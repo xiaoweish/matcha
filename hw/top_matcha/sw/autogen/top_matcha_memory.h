@@ -1,0 +1,463 @@
+// Copyright lowRISC contributors.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+
+#ifndef OPENTITAN_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_MEMORY_H_
+#define OPENTITAN_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_MEMORY_H_
+
+/**
+ * @file
+ * @brief Assembler-only Top-Specific Definitions.
+ *
+ * This file contains preprocessor definitions for use within assembly code.
+ *
+ * These are not shared with C/C++ code because these are only allowed to be
+ * preprocessor definitions, no data or type declarations are allowed. The
+ * assembler is also stricter about literals (not allowing suffixes for
+ * signed/unsigned which are sensible to use for unsigned values in C/C++).
+ */
+
+// Include guard for assembler
+#ifdef __ASSEMBLER__
+
+
+/**
+ * Memory base for sram_ctrl_ret_aon_ram_ret_aon in top matcha.
+ */
+#define TOP_MATCHA_RAM_RET_AON_BASE_ADDR 0x40600000
+
+/**
+ * Memory size for sram_ctrl_ret_aon_ram_ret_aon in top matcha.
+ */
+#define TOP_MATCHA_RAM_RET_AON_SIZE_BYTES 0x1000
+
+/**
+ * Memory base for flash_ctrl_eflash in top matcha.
+ */
+#define TOP_MATCHA_EFLASH_BASE_ADDR 0x20000000
+
+/**
+ * Memory size for flash_ctrl_eflash in top matcha.
+ */
+#define TOP_MATCHA_EFLASH_SIZE_BYTES 0x100000
+
+/**
+ * Memory base for sram_ctrl_main_ram_main in top matcha.
+ */
+#define TOP_MATCHA_RAM_MAIN_BASE_ADDR 0x10000000
+
+/**
+ * Memory size for sram_ctrl_main_ram_main in top matcha.
+ */
+#define TOP_MATCHA_RAM_MAIN_SIZE_BYTES 0x20000
+
+/**
+ * Memory base for rom_ctrl_rom in top matcha.
+ */
+#define TOP_MATCHA_ROM_BASE_ADDR 0x00008000
+
+/**
+ * Memory size for rom_ctrl_rom in top matcha.
+ */
+#define TOP_MATCHA_ROM_SIZE_BYTES 0x8000
+
+
+/**
+ * Memory base address for ram_smc in top matcha.
+ */
+#define TOP_MATCHA_RAM_SMC_BASE_ADDR 0x28000000
+
+/**
+ * Memory size for ram_smc in top matcha.
+ */
+#define TOP_MATCHA_RAM_SMC_SIZE_BYTES 0x400000
+
+
+/**
+ * Peripheral base address for uart0 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_UART0_BASE_ADDR 0x40000000
+/**
+ * Peripheral base address for uart1 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_UART1_BASE_ADDR 0x40010000
+/**
+ * Peripheral base address for uart2 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_UART2_BASE_ADDR 0x40020000
+/**
+ * Peripheral base address for uart3 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_UART3_BASE_ADDR 0x40030000
+/**
+ * Peripheral base address for gpio in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_GPIO_BASE_ADDR 0x40040000
+/**
+ * Peripheral base address for spi_device in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SPI_DEVICE_BASE_ADDR 0x40050000
+/**
+ * Peripheral base address for spi_host0 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SPI_HOST0_BASE_ADDR 0x40060000
+/**
+ * Peripheral base address for spi_host1 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SPI_HOST1_BASE_ADDR 0x40070000
+/**
+ * Peripheral base address for i2c0 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_I2C0_BASE_ADDR 0x40080000
+/**
+ * Peripheral base address for i2c1 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_I2C1_BASE_ADDR 0x40090000
+/**
+ * Peripheral base address for i2c2 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_I2C2_BASE_ADDR 0x400A0000
+/**
+ * Peripheral base address for pattgen in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_PATTGEN_BASE_ADDR 0x400E0000
+/**
+ * Peripheral base address for rv_timer in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RV_TIMER_BASE_ADDR 0x40100000
+/**
+ * Peripheral base address for rv_timer_smc in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RV_TIMER_SMC_BASE_ADDR 0x40104000
+/**
+ * Peripheral base address for usbdev in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_USBDEV_BASE_ADDR 0x40110000
+/**
+ * Peripheral base address for core device on otp_ctrl in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR 0x40130000
+/**
+ * Peripheral base address for prim device on otp_ctrl in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_OTP_CTRL_PRIM_BASE_ADDR 0x40132000
+/**
+ * Peripheral base address for lc_ctrl in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_LC_CTRL_BASE_ADDR 0x40140000
+/**
+ * Peripheral base address for alert_handler in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_ALERT_HANDLER_BASE_ADDR 0x40150000
+/**
+ * Peripheral base address for pwrmgr_aon in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_PWRMGR_AON_BASE_ADDR 0x40400000
+/**
+ * Peripheral base address for rstmgr_aon in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RSTMGR_AON_BASE_ADDR 0x40410000
+/**
+ * Peripheral base address for clkmgr_aon in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_CLKMGR_AON_BASE_ADDR 0x40420000
+/**
+ * Peripheral base address for sysrst_ctrl_aon in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SYSRST_CTRL_AON_BASE_ADDR 0x40430000
+/**
+ * Peripheral base address for adc_ctrl_aon in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_ADC_CTRL_AON_BASE_ADDR 0x40440000
+/**
+ * Peripheral base address for pwm_aon in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_PWM_AON_BASE_ADDR 0x40450000
+/**
+ * Peripheral base address for pinmux_aon in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_PINMUX_AON_BASE_ADDR 0x40460000
+/**
+ * Peripheral base address for aon_timer_aon in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_AON_TIMER_AON_BASE_ADDR 0x40470000
+/**
+ * Peripheral base address for ast in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_AST_BASE_ADDR 0x40480000
+/**
+ * Peripheral base address for sensor_ctrl in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SENSOR_CTRL_BASE_ADDR 0x40490000
+/**
+ * Peripheral base address for regs device on sram_ctrl_ret_aon in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SRAM_CTRL_RET_AON_REGS_BASE_ADDR 0x40500000
+/**
+ * Peripheral base address for ram device on sram_ctrl_ret_aon in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SRAM_CTRL_RET_AON_RAM_BASE_ADDR 0x40600000
+/**
+ * Peripheral base address for core device on flash_ctrl in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR 0x41000000
+/**
+ * Peripheral base address for prim device on flash_ctrl in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_FLASH_CTRL_PRIM_BASE_ADDR 0x41008000
+/**
+ * Peripheral base address for mem device on flash_ctrl in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_FLASH_CTRL_MEM_BASE_ADDR 0x20000000
+/**
+ * Peripheral base address for regs device on rv_dm in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RV_DM_REGS_BASE_ADDR 0x41200000
+/**
+ * Peripheral base address for rom device on rv_dm in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RV_DM_ROM_BASE_ADDR 0x10000
+/**
+ * Peripheral base address for rv_plic in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RV_PLIC_BASE_ADDR 0x48000000
+/**
+ * Peripheral base address for aes in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_AES_BASE_ADDR 0x41100000
+/**
+ * Peripheral base address for hmac in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_HMAC_BASE_ADDR 0x41110000
+/**
+ * Peripheral base address for kmac in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_KMAC_BASE_ADDR 0x41120000
+/**
+ * Peripheral base address for otbn in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_OTBN_BASE_ADDR 0x41130000
+/**
+ * Peripheral base address for keymgr in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_KEYMGR_BASE_ADDR 0x41140000
+/**
+ * Peripheral base address for csrng in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_CSRNG_BASE_ADDR 0x41150000
+/**
+ * Peripheral base address for entropy_src in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_ENTROPY_SRC_BASE_ADDR 0x41160000
+/**
+ * Peripheral base address for edn0 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_EDN0_BASE_ADDR 0x41170000
+/**
+ * Peripheral base address for edn1 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_EDN1_BASE_ADDR 0x41180000
+/**
+ * Peripheral base address for regs device on sram_ctrl_main in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SRAM_CTRL_MAIN_REGS_BASE_ADDR 0x411C0000
+/**
+ * Peripheral base address for ram device on sram_ctrl_main in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SRAM_CTRL_MAIN_RAM_BASE_ADDR 0x10000000
+/**
+ * Peripheral base address for regs device on rom_ctrl in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_ROM_CTRL_REGS_BASE_ADDR 0x411E0000
+/**
+ * Peripheral base address for rom device on rom_ctrl in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_ROM_CTRL_ROM_BASE_ADDR 0x8000
+/**
+ * Peripheral base address for cfg device on rv_core_ibex_sec in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RV_CORE_IBEX_SEC_CFG_BASE_ADDR 0x411F0000
+/**
+ * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_BASE_ADDR 0x421F0000
+/**
+ * Peripheral base address for core device on vc_top in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_VC_TOP_CORE_BASE_ADDR 0x38000000
+/**
+ * Peripheral base address for imem device on vc_top in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR 0x32000000
+/**
+ * Peripheral base address for dmem device on vc_top in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR 0x34000000
+#endif  // __ASSEMBLER__
+
+#endif  // OPENTITAN_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_MEMORY_H_
