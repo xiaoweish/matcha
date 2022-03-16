@@ -1,0 +1,39 @@
+// Copyright lowRISC contributors.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+{
+  name: "smc_ctrl"
+  import_testplans: ["hw/dv/tools/dvsim/testplans/csr_testplan.hjson",
+                     "hw/dv/tools/dvsim/testplans/alert_test_testplan.hjson",
+                     "hw/dv/tools/dvsim/testplans/intr_test_testplan.hjson",
+                     "hw/dv/tools/dvsim/testplans/stress_all_with_reset_testplan.hjson",
+                     "hw/dv/tools/dvsim/testplans/tl_device_access_types_testplan.hjson"]
+  testpoints: [
+
+    {
+      name: smc_boot_en
+      desc: '''Test the smc_boot_en functionality.
+
+            The `smc_boot_en_regwen` and `smc_boot_en_ctrl` CSRs control the
+            smc_boot_en outputs to SMC core in the following sequence:
+            - Test all `smc_boot_en_ctrl` bits when `smc_boot_en_regwen` is all 1's.
+            - Clear each `smc_boot_en_regwen` bit to verify the corresponding resets
+              are masked.
+
+            **Stimulus**:
+            - Write `smc_boot_en_ctrl` CSR with random values when regwen is all 1's.
+            - Clear each `smc_boot_en_regwen` bit and write `smc_boot_enctrl` CSR with
+              all 0's.
+            - After each regwen bit check set `smc_boot_en_ctrl` to all 1's.
+
+            **Checks**:
+            - Check that the zero bits in `smc_boot_en_ctrl` enabled by
+              `smc_boot_en_regwen` cause the respective smc_boot_en to become active.
+            - Check that the zero bits in `smc_boot_en_ctrl` disabled by
+              `smc_boot_en_regwen` have no effect on resets.
+            '''
+      milestone: D1
+      tests: []
+    }
+  ]
+}

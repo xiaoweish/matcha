@@ -1,0 +1,78 @@
+// Copyright lowRISC contributors.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+{
+  name: "smc_ctrl",
+  clocking: [{clock: "clk_i", reset: "rst_ni"}],
+  bus_interfaces: [
+    { protocol: "tlul", direction: "device" }
+  ],
+
+  inter_signal_list: [
+    { struct:  "boot_en",
+      type:    "uni",
+      name:    "smc_boot_en",
+      act:     "req",
+      package: "lc_ctrl_pkg",
+    },
+  ],
+  param_list: [
+    { name: "NumCoreBootEn",
+      desc: "Number of Core to boot enable",
+      type: "int",
+      default: "1",
+      local: "true"
+    },
+  ],
+  regwidth: "32",
+  registers: [
+    { multireg: {
+        cname: "SMC_BOOT_EN",
+        name:  "SMC_BOOT_EN_REGWEN",
+        desc:  '''
+          Register write enable for software controllable boot enable.
+          When a particular bit value is 0, the corresponding value in !!SMC_BOOT_EN_CTRL
+          can no longer be changed.
+          When a particular bit value is 1, the corresponding value in !!SMC_BOOT_EN_CTRL
+          can be changed.
+        ''',
+        count: "NumCoreBootEn",
+        swaccess: "rw0c",
+        hwaccess: "hro",
+        fields: [
+          {
+            bits: "0",
+            name: "EN",
+            desc: "Register write enable for software controllable boot enable.",
+            resval: "1",
+          },
+        ],
+      }
+    }
+
+    { multireg: {
+        cname: "SMC_BOOT_EN",
+        name:  "SMC_BOOT_EN_CTRL",
+        desc:  '''
+          Software controllable boot enable.
+          When a particular bit value is 0, the corresponding core boot is disabled.
+          When a particular bit value is 1, the corresponding core boot is enabled.
+        ''',
+        count: "NumCoreBootEn",
+        swaccess: "rw",
+        hwaccess: "hrw",
+        hwext: "true",
+        hwqe: "true",
+        fields: [
+          {
+            bits: "0",
+            name: "VAL",
+            desc: "Software boot enable.",
+            resval: "0",
+          },
+        ],
+      }
+    }
+  ],
+
+}
