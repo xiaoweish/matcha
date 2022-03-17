@@ -1,9 +1,9 @@
-// Copyright lowRISC contributors.
+// Copyright 2022 Google Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-#ifndef OPENTITAN_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_MEMORY_H_
-#define OPENTITAN_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_MEMORY_H_
+#ifndef MATCHA_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_MEMORY_H_
+#define MATCHA_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_MEMORY_H_
 
 /**
  * @file
@@ -460,4 +460,4 @@
 #define TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR 0x34000000
 #endif  // __ASSEMBLER__
 
-#endif  // OPENTITAN_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_MEMORY_H_
+#endif  // MATCHA_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_MEMORY_H_

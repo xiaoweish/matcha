@@ -1,9 +1,9 @@
-// Copyright lowRISC contributors.
+// Copyright Google Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-#ifndef OPENTITAN_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_H_
-#define OPENTITAN_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_H_
+#ifndef MATCHA_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_H_
+#define MATCHA_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_H_
 
 /**
  * @file
@@ -1802,4 +1802,4 @@ typedef enum top_matcha_hintable_clocks {
 }  // extern "C"
 #endif
 
-#endif  // OPENTITAN_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_H_
+#endif  // MATCHA_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_H_
