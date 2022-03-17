@@ -1,0 +1,87 @@
+CAPI=2:
+# Copyright lowRISC contributors.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "lowrisc:ip:vc_top:0.1"
+description: "RISCV Vector Core Top Level"
+filesets:
+  files_rtl:
+    depend:
+      - lowrisc:prim:all
+      - lowrisc:ip:tlul
+
+    files:
+      - rtl/rv32iv_pkg.sv
+      - rtl/vc_pkg.sv
+      - rtl/vc_top_reg_pkg.sv
+      - rtl/vc_top_core_reg_top.sv
+      - rtl/vc_top_imem_reg_top.sv
+      - rtl/vc_top_dmem_reg_top.sv
+      - rtl/ram_1rw.sv
+      - rtl/rv32iv_alu.sv
+      - rtl/rv32iv_id.sv
+      - rtl/rv32iv_lsu.sv
+      - rtl/rv32iv_pc.sv
+      - rtl/rv32iv_rf.sv
+      - rtl/rv32iv_top.sv
+      - rtl/rv32iv_vec_arith.sv
+      - rtl/rv32iv_vec_perm.sv
+      - rtl/rv32iv_vec_rf.sv
+      - rtl/vc_dmem.sv
+      - rtl/vc_imem.sv
+      - rtl/vc_mem_init.sv
+      - rtl/vc_top.sv
+    file_type: systemVerilogSource
+
+  files_verilator_waiver:
+    depend:
+      # common waivers
+      - lowrisc:lint:common
+      - lowrisc:lint:comportable
+    files:
+      - lint/vc_top.vlt
+    file_type: vlt
+
+  files_ascentlint_waiver:
+    depend:
+      # common waivers
+      - lowrisc:lint:common
+      - lowrisc:lint:comportable
+    files:
+      - lint/vc_top.waiver
+    file_type: waiver
+
+  files_veriblelint_waiver:
+    depend:
+      # common waivers
+      - lowrisc:lint:common
+      - lowrisc:lint:comportable
+
+parameters:
+  SYNTHESIS:
+    datatype: bool
+    paramtype: vlogdefine
+
+
+targets:
+  default: &default_target
+    filesets:
+      - tool_verilator   ? (files_verilator_waiver)
+      - tool_ascentlint  ? (files_ascentlint_waiver)
+      - tool_veriblelint ? (files_veriblelint_waiver)
+      - files_rtl
+    toplevel: vc_top
+
+  lint:
+    <<: *default_target
+    default_tool: verilator
+    parameters:
+      - SYNTHESIS=true
+    tools:
+      verilator:
+        mode: lint-only
+        verilator_options:
+          - "-Wall"
+
+
+

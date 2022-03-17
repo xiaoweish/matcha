@@ -740,13 +740,14 @@
       reset_connections: {rst_ni: "sys", rst_esc_ni: "lc_io_div4"},
       base_addr: "0x421F0000",  //To-do: double check this base address.
     },
-    // Vector Core 
+    // Vector Core
     { name: "vc_top",
       type: "vc_top",
       clock_srcs: {clk_i: "main"}, //To-do, use a different clock late.
       clock_group: "infra",
       reset_connections: {rst_ni: "sys"},
       base_addrs: {imem: "0x32000000", dmem: "0x34000000", core: "0x38000000"},
+      attr: "reggen_top",
     },
   ]
   // Memories (ROM, RAM, eFlash) are defined at the top.
