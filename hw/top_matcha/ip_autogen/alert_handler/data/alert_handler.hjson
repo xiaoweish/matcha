@@ -33,7 +33,7 @@
     { name: "NAlerts",
       desc: "Number of alert channels.",
       type: "int",
-      default: "63",
+      default: "65",
       local: "true"
     },
     { name: "NLpg",
@@ -59,6 +59,9 @@
                  5'd19,
                  5'd19,
                  5'd19,
+                 5'd19,
+                 5'd7,
+                 5'd0,
                  5'd19,
                  5'd19,
                  5'd19,
@@ -105,7 +108,6 @@
                  5'd9,
                  5'd8,
                  5'd7,
-                 5'd7,
                  5'd0,
                  5'd6,
                  5'd5,
@@ -142,6 +144,8 @@
       type: "logic [NAlerts-1:0]",
       default: '''
                {
+                 1'b1,
+                 1'b1,
                  1'b1,
                  1'b1,
                  1'b1,

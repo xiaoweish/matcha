@@ -19,7 +19,7 @@
     { name: "NumSrc",
       desc: "Number of interrupt sources",
       type: "int",
-      default: "186",
+      default: "181",
       local: "true"
     },
     { name: "NumTarget",
@@ -31,7 +31,7 @@
     { name: "PrioWidth",
       desc: "Width of priority signals",
       type: "int",
-      default: "3",
+      default: "2",
       local: "true",
     },
   ],
@@ -79,7 +79,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO1",
@@ -87,7 +87,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO2",
@@ -95,7 +95,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO3",
@@ -103,7 +103,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO4",
@@ -111,7 +111,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO5",
@@ -119,7 +119,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO6",
@@ -127,7 +127,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO7",
@@ -135,7 +135,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO8",
@@ -143,7 +143,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO9",
@@ -151,7 +151,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO10",
@@ -159,7 +159,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO11",
@@ -167,7 +167,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO12",
@@ -175,7 +175,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO13",
@@ -183,7 +183,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO14",
@@ -191,7 +191,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO15",
@@ -199,7 +199,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO16",
@@ -207,7 +207,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO17",
@@ -215,7 +215,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO18",
@@ -223,7 +223,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO19",
@@ -231,7 +231,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO20",
@@ -239,7 +239,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO21",
@@ -247,7 +247,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO22",
@@ -255,7 +255,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO23",
@@ -263,7 +263,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO24",
@@ -271,7 +271,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO25",
@@ -279,7 +279,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO26",
@@ -287,7 +287,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO27",
@@ -295,7 +295,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO28",
@@ -303,7 +303,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO29",
@@ -311,7 +311,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO30",
@@ -319,7 +319,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO31",
@@ -327,7 +327,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO32",
@@ -335,7 +335,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO33",
@@ -343,7 +343,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO34",
@@ -351,7 +351,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO35",
@@ -359,7 +359,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO36",
@@ -367,7 +367,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO37",
@@ -375,7 +375,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO38",
@@ -383,7 +383,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO39",
@@ -391,7 +391,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO40",
@@ -399,7 +399,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO41",
@@ -407,7 +407,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO42",
@@ -415,7 +415,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO43",
@@ -423,7 +423,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO44",
@@ -431,7 +431,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO45",
@@ -439,7 +439,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO46",
@@ -447,7 +447,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO47",
@@ -455,7 +455,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO48",
@@ -463,7 +463,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO49",
@@ -471,7 +471,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO50",
@@ -479,7 +479,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO51",
@@ -487,7 +487,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO52",
@@ -495,7 +495,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO53",
@@ -503,7 +503,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO54",
@@ -511,7 +511,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO55",
@@ -519,7 +519,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO56",
@@ -527,7 +527,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO57",
@@ -535,7 +535,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO58",
@@ -543,7 +543,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO59",
@@ -551,7 +551,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO60",
@@ -559,7 +559,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO61",
@@ -567,7 +567,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO62",
@@ -575,7 +575,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO63",
@@ -583,7 +583,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO64",
@@ -591,7 +591,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO65",
@@ -599,7 +599,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO66",
@@ -607,7 +607,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO67",
@@ -615,7 +615,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO68",
@@ -623,7 +623,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO69",
@@ -631,7 +631,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO70",
@@ -639,7 +639,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO71",
@@ -647,7 +647,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO72",
@@ -655,7 +655,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO73",
@@ -663,7 +663,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO74",
@@ -671,7 +671,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO75",
@@ -679,7 +679,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO76",
@@ -687,7 +687,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO77",
@@ -695,7 +695,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO78",
@@ -703,7 +703,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO79",
@@ -711,7 +711,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO80",
@@ -719,7 +719,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO81",
@@ -727,7 +727,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO82",
@@ -735,7 +735,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO83",
@@ -743,7 +743,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO84",
@@ -751,7 +751,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO85",
@@ -759,7 +759,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO86",
@@ -767,7 +767,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO87",
@@ -775,7 +775,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO88",
@@ -783,7 +783,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO89",
@@ -791,7 +791,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO90",
@@ -799,7 +799,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO91",
@@ -807,7 +807,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO92",
@@ -815,7 +815,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO93",
@@ -823,7 +823,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO94",
@@ -831,7 +831,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO95",
@@ -839,7 +839,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO96",
@@ -847,7 +847,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO97",
@@ -855,7 +855,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO98",
@@ -863,7 +863,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO99",
@@ -871,7 +871,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO100",
@@ -879,7 +879,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO101",
@@ -887,7 +887,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO102",
@@ -895,7 +895,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO103",
@@ -903,7 +903,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO104",
@@ -911,7 +911,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO105",
@@ -919,7 +919,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO106",
@@ -927,7 +927,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO107",
@@ -935,7 +935,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO108",
@@ -943,7 +943,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO109",
@@ -951,7 +951,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO110",
@@ -959,7 +959,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO111",
@@ -967,7 +967,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO112",
@@ -975,7 +975,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO113",
@@ -983,7 +983,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO114",
@@ -991,7 +991,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO115",
@@ -999,7 +999,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO116",
@@ -1007,7 +1007,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO117",
@@ -1015,7 +1015,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO118",
@@ -1023,7 +1023,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO119",
@@ -1031,7 +1031,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO120",
@@ -1039,7 +1039,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO121",
@@ -1047,7 +1047,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO122",
@@ -1055,7 +1055,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO123",
@@ -1063,7 +1063,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO124",
@@ -1071,7 +1071,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO125",
@@ -1079,7 +1079,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO126",
@@ -1087,7 +1087,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO127",
@@ -1095,7 +1095,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO128",
@@ -1103,7 +1103,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO129",
@@ -1111,7 +1111,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO130",
@@ -1119,7 +1119,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO131",
@@ -1127,7 +1127,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO132",
@@ -1135,7 +1135,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO133",
@@ -1143,7 +1143,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO134",
@@ -1151,7 +1151,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO135",
@@ -1159,7 +1159,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO136",
@@ -1167,7 +1167,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO137",
@@ -1175,7 +1175,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO138",
@@ -1183,7 +1183,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO139",
@@ -1191,7 +1191,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO140",
@@ -1199,7 +1199,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO141",
@@ -1207,7 +1207,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO142",
@@ -1215,7 +1215,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO143",
@@ -1223,7 +1223,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO144",
@@ -1231,7 +1231,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO145",
@@ -1239,7 +1239,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO146",
@@ -1247,7 +1247,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO147",
@@ -1255,7 +1255,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO148",
@@ -1263,7 +1263,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO149",
@@ -1271,7 +1271,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO150",
@@ -1279,7 +1279,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO151",
@@ -1287,7 +1287,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO152",
@@ -1295,7 +1295,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO153",
@@ -1303,7 +1303,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO154",
@@ -1311,7 +1311,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO155",
@@ -1319,7 +1319,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO156",
@@ -1327,7 +1327,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO157",
@@ -1335,7 +1335,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO158",
@@ -1343,7 +1343,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO159",
@@ -1351,7 +1351,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO160",
@@ -1359,7 +1359,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO161",
@@ -1367,7 +1367,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO162",
@@ -1375,7 +1375,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO163",
@@ -1383,7 +1383,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO164",
@@ -1391,7 +1391,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO165",
@@ -1399,7 +1399,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO166",
@@ -1407,7 +1407,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO167",
@@ -1415,7 +1415,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO168",
@@ -1423,7 +1423,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO169",
@@ -1431,7 +1431,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO170",
@@ -1439,7 +1439,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO171",
@@ -1447,7 +1447,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO172",
@@ -1455,7 +1455,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO173",
@@ -1463,7 +1463,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO174",
@@ -1471,7 +1471,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO175",
@@ -1479,7 +1479,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO176",
@@ -1487,7 +1487,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO177",
@@ -1495,7 +1495,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO178",
@@ -1503,7 +1503,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO179",
@@ -1511,7 +1511,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "PRIO180",
@@ -1519,47 +1519,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
-      ],
-    }
-    { name: "PRIO181",
-      desc: "Interrupt Source 181 Priority",
-      swaccess: "rw",
-      hwaccess: "hro",
-      fields: [
-        { bits: "2:0" }
-      ],
-    }
-    { name: "PRIO182",
-      desc: "Interrupt Source 182 Priority",
-      swaccess: "rw",
-      hwaccess: "hro",
-      fields: [
-        { bits: "2:0" }
-      ],
-    }
-    { name: "PRIO183",
-      desc: "Interrupt Source 183 Priority",
-      swaccess: "rw",
-      hwaccess: "hro",
-      fields: [
-        { bits: "2:0" }
-      ],
-    }
-    { name: "PRIO184",
-      desc: "Interrupt Source 184 Priority",
-      swaccess: "rw",
-      hwaccess: "hro",
-      fields: [
-        { bits: "2:0" }
-      ],
-    }
-    { name: "PRIO185",
-      desc: "Interrupt Source 185 Priority",
-      swaccess: "rw",
-      hwaccess: "hro",
-      fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { skipto: "0x00001000" }
@@ -1609,7 +1569,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "CC0",
@@ -1632,7 +1592,7 @@
       swaccess: "rw",
       hwaccess: "hro",
       fields: [
-        { bits: "2:0" }
+        { bits: "1:0" }
       ],
     }
     { name: "CC1",

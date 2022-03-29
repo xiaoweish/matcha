@@ -61,11 +61,31 @@
  */
 #define TOP_MATCHA_ROM_SIZE_BYTES 0x8000
 
+/**
+ * Memory base for vc_top_vc_top_imem in top matcha.
+ */
+#define TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR 0x58000000
+
+/**
+ * Memory size for vc_top_vc_top_imem in top matcha.
+ */
+#define TOP_MATCHA_VC_TOP_IMEM_SIZE_BYTES 0x1000
+
+/**
+ * Memory base for vc_top_vc_top_dmem in top matcha.
+ */
+#define TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR 0x5A000000
+
+/**
+ * Memory size for vc_top_vc_top_dmem in top matcha.
+ */
+#define TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES 0x40000
+
 
 /**
  * Memory base address for ram_smc in top matcha.
  */
-#define TOP_MATCHA_RAM_SMC_BASE_ADDR 0x28000000
+#define TOP_MATCHA_RAM_SMC_BASE_ADDR 0x50000000
 
 /**
  * Memory size for ram_smc in top matcha.
@@ -164,13 +184,6 @@
  * registers associated with the peripheral (usually via a DIF).
  */
 #define TOP_MATCHA_RV_TIMER_BASE_ADDR 0x40100000
-/**
- * Peripheral base address for rv_timer_smc in top matcha.
- *
- * This should be used with #mmio_region_from_addr to access the memory-mapped
- * registers associated with the peripheral (usually via a DIF).
- */
-#define TOP_MATCHA_RV_TIMER_SMC_BASE_ADDR 0x40104000
 /**
  * Peripheral base address for usbdev in top matcha.
  *
@@ -431,33 +444,54 @@
  */
 #define TOP_MATCHA_RV_CORE_IBEX_SEC_CFG_BASE_ADDR 0x411F0000
 /**
- * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
+ * Peripheral base address for smc_uart in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_BASE_ADDR 0x421F0000
+#define TOP_MATCHA_SMC_UART_BASE_ADDR 0x54000000
+/**
+ * Peripheral base address for rv_timer_smc in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RV_TIMER_SMC_BASE_ADDR 0x54010000
+/**
+ * Peripheral base address for rv_plic_smc in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR 0x60000000
 /**
  * Peripheral base address for core device on vc_top in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_VC_TOP_CORE_BASE_ADDR 0x38000000
+#define TOP_MATCHA_VC_TOP_CORE_BASE_ADDR 0x5C000000
 /**
  * Peripheral base address for imem device on vc_top in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR 0x32000000
+#define TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR 0x58000000
 /**
  * Peripheral base address for dmem device on vc_top in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR 0x34000000
+#define TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR 0x5A000000
+/**
+ * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_BASE_ADDR 0x54020000
 #endif  // __ASSEMBLER__
 
 #endif  // MATCHA_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_MEMORY_H_

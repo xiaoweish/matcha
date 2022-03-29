@@ -49,7 +49,7 @@ module rv_plic import rv_plic_reg_pkg::*; #(
   rv_plic_reg2hw_t reg2hw;
   rv_plic_hw2reg_t hw2reg;
 
-  localparam int MAX_PRIO    = 7;
+  localparam int MAX_PRIO    = 3;
   localparam int PRIOW = $clog2(MAX_PRIO+1);
 
   logic [NumSrc-1:0] ip;
@@ -277,19 +277,14 @@ module rv_plic import rv_plic_reg_pkg::*; #(
   assign prio[178] = reg2hw.prio178.q;
   assign prio[179] = reg2hw.prio179.q;
   assign prio[180] = reg2hw.prio180.q;
-  assign prio[181] = reg2hw.prio181.q;
-  assign prio[182] = reg2hw.prio182.q;
-  assign prio[183] = reg2hw.prio183.q;
-  assign prio[184] = reg2hw.prio184.q;
-  assign prio[185] = reg2hw.prio185.q;
 
   //////////////////////
   // Interrupt Enable //
   //////////////////////
-  for (genvar s = 0; s < 186; s++) begin : gen_ie0
+  for (genvar s = 0; s < 181; s++) begin : gen_ie0
     assign ie[0][s] = reg2hw.ie0[s].q;
   end
-  for (genvar s = 0; s < 186; s++) begin : gen_ie1
+  for (genvar s = 0; s < 181; s++) begin : gen_ie1
     assign ie[1][s] = reg2hw.ie1[s].q;
   end
 
@@ -322,7 +317,7 @@ module rv_plic import rv_plic_reg_pkg::*; #(
   ////////
   // IP //
   ////////
-  for (genvar s = 0; s < 186; s++) begin : gen_ip
+  for (genvar s = 0; s < 181; s++) begin : gen_ip
     assign hw2reg.ip[s].de = 1'b1; // Always write
     assign hw2reg.ip[s].d  = ip[s];
   end

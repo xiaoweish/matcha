@@ -13,6 +13,7 @@ filesets:
       - lowrisc:ip:rv_core_ibex
       - lowrisc:ip:rv_dm
       - lowrisc:opentitan:top_matcha_rv_plic
+      - lowrisc:opentitan:top_matcha_rv_plic_smc
       - lowrisc:ip:pinmux
       - lowrisc:ip:rv_timer
       - lowrisc:ip:tlul
@@ -42,6 +43,7 @@ filesets:
       - lowrisc:ip:vc_top
       - lowrisc:top_matcha:xbar_main
       - lowrisc:top_matcha:xbar_peri
+      - lowrisc:top_matcha:xbar_smc
       - lowrisc:ip:rstmgr
       - lowrisc:ip:pwrmgr
       - lowrisc:ip:aon_timer

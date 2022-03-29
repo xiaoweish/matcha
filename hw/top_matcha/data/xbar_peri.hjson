@@ -15,7 +15,6 @@
       reset: "rst_peri_ni",
       xbar:  "true",
       pipeline: "false"
-
     },
     { name:      "uart0",
       type:      "device",
@@ -101,12 +100,6 @@
       reset:     "rst_peri_ni",
       pipeline:  "false"
     },
-    { name:      "rv_timer_smc",
-      type:      "device",
-      clock:     "clk_peri_i",
-      reset:     "rst_peri_ni",
-      pipeline:  "false"
-    },
     { name:      "usbdev",
       type:      "device",
       clock:     "clk_peri_i",
@@ -159,13 +152,13 @@
       type:      "device",
       clock:     "clk_peri_i",
       reset:     "rst_peri_ni",
-      pipeline:  "false",
+      pipeline:  "false"
     },
     { name:      "alert_handler",
       type:      "device",
       clock:     "clk_peri_i",
       reset:     "rst_peri_ni",
-      pipeline:  "false",
+      pipeline:  "false"
     },
     { name:      "sram_ctrl_ret_aon.regs",
       type:      "device",
@@ -183,25 +176,25 @@
       type:      "device",
       clock:     "clk_peri_i",
       reset:     "rst_peri_ni",
-      pipeline:  "false",
+      pipeline:  "false"
     },
     { name:      "sysrst_ctrl_aon",
       type:      "device",
       clock:     "clk_peri_i",
       reset:     "rst_peri_ni",
-      pipeline:  "false",
-    }
+      pipeline:  "false"
+    },
     { name:      "adc_ctrl_aon",
       type:      "device",
       clock:     "clk_peri_i",
       reset:     "rst_peri_ni",
-      pipeline:  "false",
-    }
+      pipeline:  "false"
+    },
     { name:      "ast",
       type:      "device",
       clock:     "clk_peri_i",
       reset:     "rst_peri_ni",
-      pipeline:  "false",
+      pipeline:  "false"
     },
   ],
   connections: {
@@ -211,7 +204,7 @@
       "pwrmgr_aon", "rstmgr_aon", "clkmgr_aon", "pinmux_aon",
       "otp_ctrl.core", "otp_ctrl.prim", "lc_ctrl", "sensor_ctrl",
       "alert_handler", "ast", "sram_ctrl_ret_aon.ram", "sram_ctrl_ret_aon.regs",
-      "aon_timer_aon", "adc_ctrl_aon", "sysrst_ctrl_aon", "pwm_aon", "rv_timer_smc"
+      "aon_timer_aon", "adc_ctrl_aon", "sysrst_ctrl_aon", "pwm_aon"
     ],
   },
 }

@@ -124,6 +124,7 @@ module top_${top["name"]} #(
   import tlul_pkg::*;
   import top_pkg::*;
   import tl_main_pkg::*;
+  import tl_smc_pkg::*;
   import top_${top["name"]}_pkg::*;
   // Compile-time random constants
   import top_${top["name"]}_rnd_cnst_pkg::*;
@@ -157,10 +158,10 @@ module top_${top["name"]} #(
 <%
   # Interrupt source 0 is tied to 0 to conform RISC-V PLIC spec.
   # So, total number of interrupts are the number of entries in the list + 1
-  interrupt_num = sum([x["width"] if "width" in x else 1 for x in top["interrupt"]]) + 1
+  sec_interrupt_num = sum([x["width"] if "width" in x else 1 for x in top["sec_interrupt"]]) + 1
 %>\
-  logic [${interrupt_num-1}:0]  intr_vector;
-  // Interrupt source list
+  logic [${sec_interrupt_num-1}:0]  sec_intr_vector;
+  // Interrupt source list for Security core
 % for m in top["module"]:
 <%
   block = name_to_block[m['type']]
@@ -168,14 +169,43 @@ module top_${top["name"]} #(
     % if not lib.is_inst(m):
 <% continue %>
     % endif
-    % for intr in block.interrupts:
-        % if intr.bits.width() != 1:
+    % if m["name"] in top["sec_interrupt_module"]:
+        % for intr in block.interrupts:
+            % if intr.bits.width() != 1:
   logic [${intr.bits.width()-1}:0] intr_${m["name"]}_${intr.name};
-        % else:
+            % else:
   logic intr_${m["name"]}_${intr.name};
-        % endif
-    % endfor
+            % endif
+        % endfor
+    % endif
 % endfor
+
+  // smc_intr_vector for SMC core
+ <%
+  # Interrupt source 0 is tied to 0 to conform RISC-V PLIC spec.
+  # So, total number of interrupts are the number of entries in the list + 1
+  smc_interrupt_num = sum([x["width"] if "width" in x else 1 for x in top["smc_interrupt"]]) + 1
+%>\
+  logic [${smc_interrupt_num-1}:0]  smc_intr_vector;
+  // Interrupt source list for SMC core
+% for m in top["module"]:
+<%
+  block = name_to_block[m['type']]
+%>\
+    % if not lib.is_inst(m):
+<% continue %>
+    % endif
+    % if m["name"] in top["smc_interrupt_module"]:
+        % for intr in block.interrupts:
+            % if intr.bits.width() != 1:
+  logic [${intr.bits.width()-1}:0] intr_${m["name"]}_${intr.name};
+            % else:
+  logic intr_${m["name"]}_${intr.name};
+            % endif
+        % endfor
+    % endif
+% endfor
+
 
   // Alert list
   prim_alert_pkg::alert_tx_t [alert_pkg::NAlerts-1:0]  alert_tx;
@@ -280,13 +310,12 @@ module top_${top["name"]} #(
 
   ## Not all top levels have a rom controller.
   ## For those that do not, reference the ROM directly.
-  ## TODO(pbf): Use only one boot rom location.
 % if lib.is_rom_ctrl(top["module"]):
   assign rv_core_ibex_sec_boot_addr = ADDR_SPACE_ROM_CTRL__ROM;
-  assign rv_core_ibex_smc_boot_addr = ADDR_SPACE_ROM_CTRL__ROM;
+  assign rv_core_ibex_smc_boot_addr = ADDR_SPACE_RAM_SMC;
 % else:
   assign rv_core_ibex_sec_boot_addr = ADDR_SPACE_ROM;
-  assign rv_core_ibex_smc_boot_addr = ADDR_SPACE_ROM;
+  assign rv_core_ibex_smc_boot_addr = ADDR_SPACE_RAM_SMC;
 % endif
 
   ## Not all top levels have a lifecycle controller.
@@ -527,7 +556,10 @@ slice = str(alert_idx+w-1) + ":" + str(alert_idx)
       .debug_req_o({rv_core_ibex_smc_debug_req, rv_core_ibex_sec_debug_req}),
     % endif
     % if m["type"] == "rv_plic":
-      .intr_src_i (intr_vector),
+      .intr_src_i (sec_intr_vector),
+    % endif
+    % if m["type"] == "rv_plic_smc":
+      .intr_src_i (smc_intr_vector),
     % endif
     % if m["type"] == "pinmux":
 
@@ -581,15 +613,26 @@ slice = str(alert_idx+w-1) + ":" + str(alert_idx)
     % endfor
   );
 % endfor
-  // interrupt assignments
-<% base = interrupt_num %>\
-  assign intr_vector = {
-  % for intr in top["interrupt"][::-1]:
+  // security core interrupt assignments
+<% base = sec_interrupt_num %>\
+  assign sec_intr_vector = {
+  % for intr in top["sec_interrupt"][::-1]:
 <% base -= intr["width"] %>\
       intr_${intr["name"]}, // IDs [${base} +: ${intr['width']}]
   % endfor
       1'b 0 // ID [0 +: 1] is a special case and tied to zero.
   };
+
+  // smc core interrupt assignments
+<% base = smc_interrupt_num %>\
+  assign smc_intr_vector = {
+  % for intr in top["smc_interrupt"][::-1]:
+<% base -= intr["width"] %>\
+      intr_${intr["name"]}, // IDs [${base} +: ${intr['width']}]
+  % endfor
+      1'b 0 // ID [0 +: 1] is a special case and tied to zero.
+  };
+
 
   // TL-UL Crossbar
 % for xbar in top["xbar"]:
