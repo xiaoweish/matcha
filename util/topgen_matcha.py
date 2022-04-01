@@ -39,7 +39,10 @@ from topgen.top import Top
 from topgen.clocks import Clocks
 from topgen.merge import extract_clocks, connect_clocks, create_alert_lpgs
 from topgen.resets import Resets
-from topgen_utils import amend_separate_interrupt
+from topgen_utils import (amend_separate_interrupt,
+                          create_separate_interrupt_topcfg,
+                          create_smc_c_helper)
+
 
 
 # Common header for generated files
@@ -1158,7 +1161,12 @@ def main():
 
         # The C / SV file needs some complex information, so we initialize this
         # object to store it.
-        c_helper = TopGenCTest(completecfg, name_to_block)
+        # Need to apply a workaground to use the helper utilities with two
+        # plic groups
+        sec_topcfg, smc_topcfg = create_separate_interrupt_topcfg(
+            completecfg)
+        c_helper = TopGenCTest(sec_topcfg, name_to_block)
+        c_helper = create_smc_c_helper(c_helper,smc_topcfg, name_to_block)
 
         # "toplevel_pkg.sv.tpl" -> "rtl/autogen/top_{topname}_pkg.sv"
         render_template(TOPGEN_TEMPLATE_PATH / "toplevel_pkg.sv.tpl",
@@ -1181,9 +1189,6 @@ def main():
         #
         # Don't need to fix the include guard because we use different
         # header file templates.
-        # TODO(pbf/hcindyl): Need to fix the top_matcha.c and top_match.h generation step
-        # from template in which the PlicIrq source map need to be split for security core
-        #  and SMC core as RTL.
         for path in [out_path.resolve(),
                      (SRCTREE_TOP / "hw/top_{}/".format(topname)).resolve()]:
 
@@ -1205,7 +1210,7 @@ def main():
             c_helper.header_path = str(rel_header_path)
 
             # "toplevel.c.tpl" -> "sw/autogen/top_{topname}.c"
-            render_template(TOPGEN_TEMPLATE_PATH / "toplevel.c.tpl",
+            render_template(TOPGEN_TEMPLATE_MATCHA_PATH / "toplevel.c.tpl",
                             cformat_dir / f"top_{topname}.c",
                             helper=c_helper)
 

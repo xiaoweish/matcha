@@ -1160,11 +1160,16 @@ typedef enum top_matcha_plic_peripheral {
   kTopMatchaPlicPeripheralEntropySrc = 27, /**< entropy_src */
   kTopMatchaPlicPeripheralEdn0 = 28, /**< edn0 */
   kTopMatchaPlicPeripheralEdn1 = 29, /**< edn1 */
-  kTopMatchaPlicPeripheralSmcUart = 30, /**< smc_uart */
-  kTopMatchaPlicPeripheralRvTimerSmc = 31, /**< rv_timer_smc */
-  kTopMatchaPlicPeripheralVcTop = 32, /**< vc_top */
-  kTopMatchaPlicPeripheralLast = 32, /**< \internal Final PLIC peripheral */
+  kTopMatchaPlicPeripheralLast = 29, /**< \internal Final PLIC peripheral */
 } top_matcha_plic_peripheral_t;
+
+typedef enum top_matcha_plic_peripheral_smc {
+  kTopMatchaPlicPeripheralUnknownSmc = 0, /**< Unknown Peripheral */
+  kTopMatchaPlicPeripheralSmcUart = 1, /**< smc_uart */
+  kTopMatchaPlicPeripheralRvTimerSmc = 2, /**< rv_timer_smc */
+  kTopMatchaPlicPeripheralVcTop = 3, /**< vc_top */
+  kTopMatchaPlicPeripheralLastSmc = 3, /**< \internal Final PLIC peripheral */
+} top_matcha_plic_peripheral_smc_t;
 
 /**
  * PLIC Interrupt Source.
@@ -1354,21 +1359,26 @@ typedef enum top_matcha_plic_irq_id {
   kTopMatchaPlicIrqIdEdn0EdnFatalErr = 178, /**< edn0_edn_fatal_err */
   kTopMatchaPlicIrqIdEdn1EdnCmdReqDone = 179, /**< edn1_edn_cmd_req_done */
   kTopMatchaPlicIrqIdEdn1EdnFatalErr = 180, /**< edn1_edn_fatal_err */
-  kTopMatchaPlicIrqIdSmcUartTxWatermark = 181, /**< smc_uart_tx_watermark */
-  kTopMatchaPlicIrqIdSmcUartRxWatermark = 182, /**< smc_uart_rx_watermark */
-  kTopMatchaPlicIrqIdSmcUartTxEmpty = 183, /**< smc_uart_tx_empty */
-  kTopMatchaPlicIrqIdSmcUartRxOverflow = 184, /**< smc_uart_rx_overflow */
-  kTopMatchaPlicIrqIdSmcUartRxFrameErr = 185, /**< smc_uart_rx_frame_err */
-  kTopMatchaPlicIrqIdSmcUartRxBreakErr = 186, /**< smc_uart_rx_break_err */
-  kTopMatchaPlicIrqIdSmcUartRxTimeout = 187, /**< smc_uart_rx_timeout */
-  kTopMatchaPlicIrqIdSmcUartRxParityErr = 188, /**< smc_uart_rx_parity_err */
-  kTopMatchaPlicIrqIdRvTimerSmcTimerExpiredHart0Timer0 = 189, /**< rv_timer_smc_timer_expired_hart0_timer0 */
-  kTopMatchaPlicIrqIdVcTopHostReq = 190, /**< vc_top_host_req */
-  kTopMatchaPlicIrqIdVcTopFinish = 191, /**< vc_top_finish */
-  kTopMatchaPlicIrqIdVcTopInstructionFault = 192, /**< vc_top_instruction_fault */
-  kTopMatchaPlicIrqIdVcTopDataFault = 193, /**< vc_top_data_fault */
-  kTopMatchaPlicIrqIdLast = 193, /**< \internal The Last Valid Interrupt ID. */
+  kTopMatchaPlicIrqIdLast = 180, /**< \internal The Last Valid Interrupt ID. */
 } top_matcha_plic_irq_id_t;
+
+typedef enum top_matcha_plic_irq_id_smc {
+  kTopMatchaPlicIrqIdNoneSmc = 0, /**< No Interrupt */
+  kTopMatchaPlicIrqIdSmcUartTxWatermark = 1, /**< smc_uart_tx_watermark */
+  kTopMatchaPlicIrqIdSmcUartRxWatermark = 2, /**< smc_uart_rx_watermark */
+  kTopMatchaPlicIrqIdSmcUartTxEmpty = 3, /**< smc_uart_tx_empty */
+  kTopMatchaPlicIrqIdSmcUartRxOverflow = 4, /**< smc_uart_rx_overflow */
+  kTopMatchaPlicIrqIdSmcUartRxFrameErr = 5, /**< smc_uart_rx_frame_err */
+  kTopMatchaPlicIrqIdSmcUartRxBreakErr = 6, /**< smc_uart_rx_break_err */
+  kTopMatchaPlicIrqIdSmcUartRxTimeout = 7, /**< smc_uart_rx_timeout */
+  kTopMatchaPlicIrqIdSmcUartRxParityErr = 8, /**< smc_uart_rx_parity_err */
+  kTopMatchaPlicIrqIdRvTimerSmcTimerExpiredHart0Timer0 = 9, /**< rv_timer_smc_timer_expired_hart0_timer0 */
+  kTopMatchaPlicIrqIdVcTopHostReq = 10, /**< vc_top_host_req */
+  kTopMatchaPlicIrqIdVcTopFinish = 11, /**< vc_top_finish */
+  kTopMatchaPlicIrqIdVcTopInstructionFault = 12, /**< vc_top_instruction_fault */
+  kTopMatchaPlicIrqIdVcTopDataFault = 13, /**< vc_top_data_fault */
+  kTopMatchaPlicIrqIdLastSmc = 13, /**< \internal The Last Valid Interrupt ID. */
+} top_matcha_plic_irq_id_smc_t;
 
 /**
  * PLIC Interrupt Source to Peripheral Map
@@ -1377,7 +1387,10 @@ typedef enum top_matcha_plic_irq_id {
  * `top_matcha_plic_peripheral_t`.
  */
 extern const top_matcha_plic_peripheral_t
-    top_matcha_plic_interrupt_for_peripheral[194];
+    top_matcha_plic_interrupt_for_peripheral[181];
+
+extern const top_matcha_plic_peripheral_smc_t
+    top_matcha_plic_interrupt_for_peripheral_smc[14];
 
 /**
  * PLIC Interrupt Target.
@@ -1390,6 +1403,11 @@ typedef enum top_matcha_plic_target {
   kTopMatchaPlicTargetIbex1 = 1, /**< Ibex Core 1 */
   kTopMatchaPlicTargetLast = 1, /**< \internal Final PLIC target */
 } top_matcha_plic_target_t;
+
+typedef enum top_matcha_plic_target_smc {
+  kTopMatchaPlicTargetIbex0Smc = 0, /**< Ibex Core 0 */
+  kTopMatchaPlicTargetLastSmc = 0, /**< \internal Final PLIC target */
+} top_matcha_plic_target_smc_t;
 
 /**
  * Alert Handler Source Peripheral.

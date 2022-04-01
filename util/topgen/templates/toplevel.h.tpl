@@ -84,6 +84,8 @@ extern "C" {
  */
 ${helper.plic_sources.render()}
 
+${helper.smc_helper.smc_plic_sources_render()}
+
 /**
  * PLIC Interrupt Source.
  *
@@ -91,6 +93,8 @@ ${helper.plic_sources.render()}
  * the same peripheral are guaranteed to be consecutive.
  */
 ${helper.plic_interrupts.render()}
+
+${helper.smc_helper.smc_plic_interrupts_render()}
 
 /**
  * PLIC Interrupt Source to Peripheral Map
@@ -100,6 +104,8 @@ ${helper.plic_interrupts.render()}
  */
 ${helper.plic_mapping.render_declaration()}
 
+${helper.smc_helper.smc_plic_mapping_render_declaration()}
+
 /**
  * PLIC Interrupt Target.
  *
@@ -107,6 +113,8 @@ ${helper.plic_mapping.render_declaration()}
  * access for a given interrupt target.
  */
 ${helper.plic_targets.render()}
+
+${helper.smc_helper.smc_plic_targets_render()}
 
 /**
  * Alert Handler Source Peripheral.

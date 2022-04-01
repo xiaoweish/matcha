@@ -1,4 +1,4 @@
-// Copyright lowRISC contributors.
+// Copyright 2022 Google Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -11,7 +11,7 @@
  * `top_matcha_plic_peripheral_t`.
  */
 const top_matcha_plic_peripheral_t
-    top_matcha_plic_interrupt_for_peripheral[194] = {
+    top_matcha_plic_interrupt_for_peripheral[181] = {
   [kTopMatchaPlicIrqIdNone] = kTopMatchaPlicPeripheralUnknown,
   [kTopMatchaPlicIrqIdUart0TxWatermark] = kTopMatchaPlicPeripheralUart0,
   [kTopMatchaPlicIrqIdUart0RxWatermark] = kTopMatchaPlicPeripheralUart0,
@@ -193,6 +193,11 @@ const top_matcha_plic_peripheral_t
   [kTopMatchaPlicIrqIdEdn0EdnFatalErr] = kTopMatchaPlicPeripheralEdn0,
   [kTopMatchaPlicIrqIdEdn1EdnCmdReqDone] = kTopMatchaPlicPeripheralEdn1,
   [kTopMatchaPlicIrqIdEdn1EdnFatalErr] = kTopMatchaPlicPeripheralEdn1,
+};
+
+const top_matcha_plic_peripheral_smc_t
+    top_matcha_plic_interrupt_for_peripheral_smc[14] = {
+  [kTopMatchaPlicIrqIdNoneSmc] = kTopMatchaPlicPeripheralUnknownSmc,
   [kTopMatchaPlicIrqIdSmcUartTxWatermark] = kTopMatchaPlicPeripheralSmcUart,
   [kTopMatchaPlicIrqIdSmcUartRxWatermark] = kTopMatchaPlicPeripheralSmcUart,
   [kTopMatchaPlicIrqIdSmcUartTxEmpty] = kTopMatchaPlicPeripheralSmcUart,
