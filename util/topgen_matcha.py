@@ -39,6 +39,8 @@ from topgen.top import Top
 from topgen.clocks import Clocks
 from topgen.merge import extract_clocks, connect_clocks, create_alert_lpgs
 from topgen.resets import Resets
+from topgen_utils import amend_separate_interrupt
+
 
 # Common header for generated files
 warnhdr = """//
@@ -98,8 +100,8 @@ def ipgen_render(template_name: str, topname: str, params: Dict,
         ip_template = IpTemplate.from_template_path(
                       SRCTREE_TOP / "hw/top_matcha/ip_templates" / template_name)
     else:
-       ip_template = IpTemplate.from_template_path(
-                      OPENTITAN_TOP / "hw/ip_templates" / template_name)
+        ip_template = IpTemplate.from_template_path(
+                       OPENTITAN_TOP / "hw/ip_templates" / template_name)
 
     try:
         ip_config = IpConfig(ip_template.params, instance_name, params)
@@ -244,7 +246,7 @@ def generate_plic(top, out_path, plic_core, gen_doc=False):
     topname = top["name"]
     params = {}
 
-   # Priority: Currently fixed
+    # Priority: Currently fixed
     params["prio"] = 3
     if plic_core == "sec":
         # Count number of interrupts
@@ -729,66 +731,6 @@ def create_mem(item, addrsep, regwidth):
                          size_in_bytes=size_in_bytes,
                          offset=int(item.get("base_addr", "0"), 0),
                          swaccess=swaccess)
-
-
-# Following two functions added to generate new list of interrupt module and source for both core.
-# These lists are also added back topcfg for easy debug purpose.
-def separate_interrupt_modules(top: OrderedDict, name_to_block: Dict[str, IpBlock],
-                               intr_to_smc_list: list):
-    """Populate top["interrupt_module"] if necessary
-
-    Do this by adding each module in top['modules'] that defines at least one
-    interrupt.
-    """
-    if ("sec_interrupt_module" in top) or ("smc_interrupt_module" in top):
-        return
-
-    modules_sec = []
-    modules_smc = []
-    for module in top["module"]:
-        block = name_to_block[module["type"]]
-        if block.interrupts:
-            if module["name"] in intr_to_smc_list:
-                modules_smc.append(module["name"])
-            else:
-                modules_sec.append(module["name"])
-    log.info("the genreate modules_sec is: ", modules_sec)
-    top["sec_interrupt_module"] = modules_sec
-    log.info("the genreate modules_smc is: ", modules_smc)
-    top["smc_interrupt_module"] = modules_smc
-
-def amend_separate_interrupt(top: OrderedDict, name_to_block: Dict[str, IpBlock],
-                             intr_to_smc_list: list) -> OrderedDict:
-    """Check interrupt_module if exists, or just use all modules
-    """
-    separate_interrupt_modules(top, name_to_block, intr_to_smc_list)
-
-    if "sec_interrupt" not in top or top["sec_interrupt"] == "":
-        top["sec_interrupt"] = []
-
-    if "smc_interrupt" not in top or top["smc_interrupt"] == "":
-        top["smc_interrupt"] = []
-
-    interrupt_module_list = [top["sec_interrupt_module"], top["smc_interrupt_module"]]
-    interrupt_list = [top["sec_interrupt"], top["smc_interrupt"]]
-    for idx, l in enumerate(interrupt_module_list):
-        for m in l:
-            ips = list(filter(lambda module: module["name"] == m, top["module"]))
-            if len(ips) == 0:
-                log.warning(
-                    "Cannot find IP %s which is used in the interrupt_module" % m)
-                continue
-
-            ip = ips[0]
-            block = name_to_block[ip["type"]]
-
-            log.info("Adding interrupts from module %s" % ip["name"])
-            for signal in block.interrupts:
-                sig_dict = signal.as_nwt_dict('interrupt')
-                qual = lib.add_module_prefix_to_signal(sig_dict,
-                                                module=m.lower())
-                interrupt_list[idx].append(qual)
-    return top
 
 
 def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
