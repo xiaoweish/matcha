@@ -11,7 +11,7 @@
  * `top_matcha_plic_peripheral_t`.
  */
 const top_matcha_plic_peripheral_t
-    top_matcha_plic_interrupt_for_peripheral[186] = {
+    top_matcha_plic_interrupt_for_peripheral[194] = {
   [kTopMatchaPlicIrqIdNone] = kTopMatchaPlicPeripheralUnknown,
   [kTopMatchaPlicIrqIdUart0TxWatermark] = kTopMatchaPlicPeripheralUart0,
   [kTopMatchaPlicIrqIdUart0RxWatermark] = kTopMatchaPlicPeripheralUart0,
@@ -139,7 +139,6 @@ const top_matcha_plic_peripheral_t
   [kTopMatchaPlicIrqIdPattgenDoneCh0] = kTopMatchaPlicPeripheralPattgen,
   [kTopMatchaPlicIrqIdPattgenDoneCh1] = kTopMatchaPlicPeripheralPattgen,
   [kTopMatchaPlicIrqIdRvTimerTimerExpiredHart0Timer0] = kTopMatchaPlicPeripheralRvTimer,
-  [kTopMatchaPlicIrqIdRvTimerSmcTimerExpiredHart0Timer0] = kTopMatchaPlicPeripheralRvTimerSmc,
   [kTopMatchaPlicIrqIdUsbdevPktReceived] = kTopMatchaPlicPeripheralUsbdev,
   [kTopMatchaPlicIrqIdUsbdevPktSent] = kTopMatchaPlicPeripheralUsbdev,
   [kTopMatchaPlicIrqIdUsbdevDisconnected] = kTopMatchaPlicPeripheralUsbdev,
@@ -194,6 +193,15 @@ const top_matcha_plic_peripheral_t
   [kTopMatchaPlicIrqIdEdn0EdnFatalErr] = kTopMatchaPlicPeripheralEdn0,
   [kTopMatchaPlicIrqIdEdn1EdnCmdReqDone] = kTopMatchaPlicPeripheralEdn1,
   [kTopMatchaPlicIrqIdEdn1EdnFatalErr] = kTopMatchaPlicPeripheralEdn1,
+  [kTopMatchaPlicIrqIdSmcUartTxWatermark] = kTopMatchaPlicPeripheralSmcUart,
+  [kTopMatchaPlicIrqIdSmcUartRxWatermark] = kTopMatchaPlicPeripheralSmcUart,
+  [kTopMatchaPlicIrqIdSmcUartTxEmpty] = kTopMatchaPlicPeripheralSmcUart,
+  [kTopMatchaPlicIrqIdSmcUartRxOverflow] = kTopMatchaPlicPeripheralSmcUart,
+  [kTopMatchaPlicIrqIdSmcUartRxFrameErr] = kTopMatchaPlicPeripheralSmcUart,
+  [kTopMatchaPlicIrqIdSmcUartRxBreakErr] = kTopMatchaPlicPeripheralSmcUart,
+  [kTopMatchaPlicIrqIdSmcUartRxTimeout] = kTopMatchaPlicPeripheralSmcUart,
+  [kTopMatchaPlicIrqIdSmcUartRxParityErr] = kTopMatchaPlicPeripheralSmcUart,
+  [kTopMatchaPlicIrqIdRvTimerSmcTimerExpiredHart0Timer0] = kTopMatchaPlicPeripheralRvTimerSmc,
   [kTopMatchaPlicIrqIdVcTopHostReq] = kTopMatchaPlicPeripheralVcTop,
   [kTopMatchaPlicIrqIdVcTopFinish] = kTopMatchaPlicPeripheralVcTop,
   [kTopMatchaPlicIrqIdVcTopInstructionFault] = kTopMatchaPlicPeripheralVcTop,
@@ -208,7 +216,7 @@ const top_matcha_plic_peripheral_t
  * `top_matcha_alert_peripheral_t`.
  */
 const top_matcha_alert_peripheral_t
-    top_matcha_alert_for_peripheral[63] = {
+    top_matcha_alert_for_peripheral[65] = {
   [kTopMatchaAlertIdUart0FatalFault] = kTopMatchaAlertPeripheralUart0,
   [kTopMatchaAlertIdUart1FatalFault] = kTopMatchaAlertPeripheralUart1,
   [kTopMatchaAlertIdUart2FatalFault] = kTopMatchaAlertPeripheralUart2,
@@ -222,7 +230,6 @@ const top_matcha_alert_peripheral_t
   [kTopMatchaAlertIdI2c2FatalFault] = kTopMatchaAlertPeripheralI2c2,
   [kTopMatchaAlertIdPattgenFatalFault] = kTopMatchaAlertPeripheralPattgen,
   [kTopMatchaAlertIdRvTimerFatalFault] = kTopMatchaAlertPeripheralRvTimer,
-  [kTopMatchaAlertIdRvTimerSmcFatalFault] = kTopMatchaAlertPeripheralRvTimerSmc,
   [kTopMatchaAlertIdUsbdevFatalFault] = kTopMatchaAlertPeripheralUsbdev,
   [kTopMatchaAlertIdOtpCtrlFatalMacroError] = kTopMatchaAlertPeripheralOtpCtrl,
   [kTopMatchaAlertIdOtpCtrlFatalCheckError] = kTopMatchaAlertPeripheralOtpCtrl,
@@ -268,6 +275,9 @@ const top_matcha_alert_peripheral_t
   [kTopMatchaAlertIdRvCoreIbexSecRecovSwErr] = kTopMatchaAlertPeripheralRvCoreIbexSec,
   [kTopMatchaAlertIdRvCoreIbexSecFatalHwErr] = kTopMatchaAlertPeripheralRvCoreIbexSec,
   [kTopMatchaAlertIdRvCoreIbexSecRecovHwErr] = kTopMatchaAlertPeripheralRvCoreIbexSec,
+  [kTopMatchaAlertIdSmcUartFatalFault] = kTopMatchaAlertPeripheralSmcUart,
+  [kTopMatchaAlertIdRvTimerSmcFatalFault] = kTopMatchaAlertPeripheralRvTimerSmc,
+  [kTopMatchaAlertIdRvPlicSmcFatalFault] = kTopMatchaAlertPeripheralRvPlicSmc,
   [kTopMatchaAlertIdRvCoreIbexSmcFatalSwErr] = kTopMatchaAlertPeripheralRvCoreIbexSmc,
   [kTopMatchaAlertIdRvCoreIbexSmcRecovSwErr] = kTopMatchaAlertPeripheralRvCoreIbexSmc,
   [kTopMatchaAlertIdRvCoreIbexSmcFatalHwErr] = kTopMatchaAlertPeripheralRvCoreIbexSmc,

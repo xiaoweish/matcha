@@ -109,563 +109,548 @@ module rv_plic_reg_top (
   // Format: <reg>_<field>_{wd|we|qs}
   //        or <reg>_{wd|we|qs} if field == 1 or 0
   logic prio0_we;
-  logic [2:0] prio0_qs;
-  logic [2:0] prio0_wd;
+  logic [1:0] prio0_qs;
+  logic [1:0] prio0_wd;
   logic prio1_we;
-  logic [2:0] prio1_qs;
-  logic [2:0] prio1_wd;
+  logic [1:0] prio1_qs;
+  logic [1:0] prio1_wd;
   logic prio2_we;
-  logic [2:0] prio2_qs;
-  logic [2:0] prio2_wd;
+  logic [1:0] prio2_qs;
+  logic [1:0] prio2_wd;
   logic prio3_we;
-  logic [2:0] prio3_qs;
-  logic [2:0] prio3_wd;
+  logic [1:0] prio3_qs;
+  logic [1:0] prio3_wd;
   logic prio4_we;
-  logic [2:0] prio4_qs;
-  logic [2:0] prio4_wd;
+  logic [1:0] prio4_qs;
+  logic [1:0] prio4_wd;
   logic prio5_we;
-  logic [2:0] prio5_qs;
-  logic [2:0] prio5_wd;
+  logic [1:0] prio5_qs;
+  logic [1:0] prio5_wd;
   logic prio6_we;
-  logic [2:0] prio6_qs;
-  logic [2:0] prio6_wd;
+  logic [1:0] prio6_qs;
+  logic [1:0] prio6_wd;
   logic prio7_we;
-  logic [2:0] prio7_qs;
-  logic [2:0] prio7_wd;
+  logic [1:0] prio7_qs;
+  logic [1:0] prio7_wd;
   logic prio8_we;
-  logic [2:0] prio8_qs;
-  logic [2:0] prio8_wd;
+  logic [1:0] prio8_qs;
+  logic [1:0] prio8_wd;
   logic prio9_we;
-  logic [2:0] prio9_qs;
-  logic [2:0] prio9_wd;
+  logic [1:0] prio9_qs;
+  logic [1:0] prio9_wd;
   logic prio10_we;
-  logic [2:0] prio10_qs;
-  logic [2:0] prio10_wd;
+  logic [1:0] prio10_qs;
+  logic [1:0] prio10_wd;
   logic prio11_we;
-  logic [2:0] prio11_qs;
-  logic [2:0] prio11_wd;
+  logic [1:0] prio11_qs;
+  logic [1:0] prio11_wd;
   logic prio12_we;
-  logic [2:0] prio12_qs;
-  logic [2:0] prio12_wd;
+  logic [1:0] prio12_qs;
+  logic [1:0] prio12_wd;
   logic prio13_we;
-  logic [2:0] prio13_qs;
-  logic [2:0] prio13_wd;
+  logic [1:0] prio13_qs;
+  logic [1:0] prio13_wd;
   logic prio14_we;
-  logic [2:0] prio14_qs;
-  logic [2:0] prio14_wd;
+  logic [1:0] prio14_qs;
+  logic [1:0] prio14_wd;
   logic prio15_we;
-  logic [2:0] prio15_qs;
-  logic [2:0] prio15_wd;
+  logic [1:0] prio15_qs;
+  logic [1:0] prio15_wd;
   logic prio16_we;
-  logic [2:0] prio16_qs;
-  logic [2:0] prio16_wd;
+  logic [1:0] prio16_qs;
+  logic [1:0] prio16_wd;
   logic prio17_we;
-  logic [2:0] prio17_qs;
-  logic [2:0] prio17_wd;
+  logic [1:0] prio17_qs;
+  logic [1:0] prio17_wd;
   logic prio18_we;
-  logic [2:0] prio18_qs;
-  logic [2:0] prio18_wd;
+  logic [1:0] prio18_qs;
+  logic [1:0] prio18_wd;
   logic prio19_we;
-  logic [2:0] prio19_qs;
-  logic [2:0] prio19_wd;
+  logic [1:0] prio19_qs;
+  logic [1:0] prio19_wd;
   logic prio20_we;
-  logic [2:0] prio20_qs;
-  logic [2:0] prio20_wd;
+  logic [1:0] prio20_qs;
+  logic [1:0] prio20_wd;
   logic prio21_we;
-  logic [2:0] prio21_qs;
-  logic [2:0] prio21_wd;
+  logic [1:0] prio21_qs;
+  logic [1:0] prio21_wd;
   logic prio22_we;
-  logic [2:0] prio22_qs;
-  logic [2:0] prio22_wd;
+  logic [1:0] prio22_qs;
+  logic [1:0] prio22_wd;
   logic prio23_we;
-  logic [2:0] prio23_qs;
-  logic [2:0] prio23_wd;
+  logic [1:0] prio23_qs;
+  logic [1:0] prio23_wd;
   logic prio24_we;
-  logic [2:0] prio24_qs;
-  logic [2:0] prio24_wd;
+  logic [1:0] prio24_qs;
+  logic [1:0] prio24_wd;
   logic prio25_we;
-  logic [2:0] prio25_qs;
-  logic [2:0] prio25_wd;
+  logic [1:0] prio25_qs;
+  logic [1:0] prio25_wd;
   logic prio26_we;
-  logic [2:0] prio26_qs;
-  logic [2:0] prio26_wd;
+  logic [1:0] prio26_qs;
+  logic [1:0] prio26_wd;
   logic prio27_we;
-  logic [2:0] prio27_qs;
-  logic [2:0] prio27_wd;
+  logic [1:0] prio27_qs;
+  logic [1:0] prio27_wd;
   logic prio28_we;
-  logic [2:0] prio28_qs;
-  logic [2:0] prio28_wd;
+  logic [1:0] prio28_qs;
+  logic [1:0] prio28_wd;
   logic prio29_we;
-  logic [2:0] prio29_qs;
-  logic [2:0] prio29_wd;
+  logic [1:0] prio29_qs;
+  logic [1:0] prio29_wd;
   logic prio30_we;
-  logic [2:0] prio30_qs;
-  logic [2:0] prio30_wd;
+  logic [1:0] prio30_qs;
+  logic [1:0] prio30_wd;
   logic prio31_we;
-  logic [2:0] prio31_qs;
-  logic [2:0] prio31_wd;
+  logic [1:0] prio31_qs;
+  logic [1:0] prio31_wd;
   logic prio32_we;
-  logic [2:0] prio32_qs;
-  logic [2:0] prio32_wd;
+  logic [1:0] prio32_qs;
+  logic [1:0] prio32_wd;
   logic prio33_we;
-  logic [2:0] prio33_qs;
-  logic [2:0] prio33_wd;
+  logic [1:0] prio33_qs;
+  logic [1:0] prio33_wd;
   logic prio34_we;
-  logic [2:0] prio34_qs;
-  logic [2:0] prio34_wd;
+  logic [1:0] prio34_qs;
+  logic [1:0] prio34_wd;
   logic prio35_we;
-  logic [2:0] prio35_qs;
-  logic [2:0] prio35_wd;
+  logic [1:0] prio35_qs;
+  logic [1:0] prio35_wd;
   logic prio36_we;
-  logic [2:0] prio36_qs;
-  logic [2:0] prio36_wd;
+  logic [1:0] prio36_qs;
+  logic [1:0] prio36_wd;
   logic prio37_we;
-  logic [2:0] prio37_qs;
-  logic [2:0] prio37_wd;
+  logic [1:0] prio37_qs;
+  logic [1:0] prio37_wd;
   logic prio38_we;
-  logic [2:0] prio38_qs;
-  logic [2:0] prio38_wd;
+  logic [1:0] prio38_qs;
+  logic [1:0] prio38_wd;
   logic prio39_we;
-  logic [2:0] prio39_qs;
-  logic [2:0] prio39_wd;
+  logic [1:0] prio39_qs;
+  logic [1:0] prio39_wd;
   logic prio40_we;
-  logic [2:0] prio40_qs;
-  logic [2:0] prio40_wd;
+  logic [1:0] prio40_qs;
+  logic [1:0] prio40_wd;
   logic prio41_we;
-  logic [2:0] prio41_qs;
-  logic [2:0] prio41_wd;
+  logic [1:0] prio41_qs;
+  logic [1:0] prio41_wd;
   logic prio42_we;
-  logic [2:0] prio42_qs;
-  logic [2:0] prio42_wd;
+  logic [1:0] prio42_qs;
+  logic [1:0] prio42_wd;
   logic prio43_we;
-  logic [2:0] prio43_qs;
-  logic [2:0] prio43_wd;
+  logic [1:0] prio43_qs;
+  logic [1:0] prio43_wd;
   logic prio44_we;
-  logic [2:0] prio44_qs;
-  logic [2:0] prio44_wd;
+  logic [1:0] prio44_qs;
+  logic [1:0] prio44_wd;
   logic prio45_we;
-  logic [2:0] prio45_qs;
-  logic [2:0] prio45_wd;
+  logic [1:0] prio45_qs;
+  logic [1:0] prio45_wd;
   logic prio46_we;
-  logic [2:0] prio46_qs;
-  logic [2:0] prio46_wd;
+  logic [1:0] prio46_qs;
+  logic [1:0] prio46_wd;
   logic prio47_we;
-  logic [2:0] prio47_qs;
-  logic [2:0] prio47_wd;
+  logic [1:0] prio47_qs;
+  logic [1:0] prio47_wd;
   logic prio48_we;
-  logic [2:0] prio48_qs;
-  logic [2:0] prio48_wd;
+  logic [1:0] prio48_qs;
+  logic [1:0] prio48_wd;
   logic prio49_we;
-  logic [2:0] prio49_qs;
-  logic [2:0] prio49_wd;
+  logic [1:0] prio49_qs;
+  logic [1:0] prio49_wd;
   logic prio50_we;
-  logic [2:0] prio50_qs;
-  logic [2:0] prio50_wd;
+  logic [1:0] prio50_qs;
+  logic [1:0] prio50_wd;
   logic prio51_we;
-  logic [2:0] prio51_qs;
-  logic [2:0] prio51_wd;
+  logic [1:0] prio51_qs;
+  logic [1:0] prio51_wd;
   logic prio52_we;
-  logic [2:0] prio52_qs;
-  logic [2:0] prio52_wd;
+  logic [1:0] prio52_qs;
+  logic [1:0] prio52_wd;
   logic prio53_we;
-  logic [2:0] prio53_qs;
-  logic [2:0] prio53_wd;
+  logic [1:0] prio53_qs;
+  logic [1:0] prio53_wd;
   logic prio54_we;
-  logic [2:0] prio54_qs;
-  logic [2:0] prio54_wd;
+  logic [1:0] prio54_qs;
+  logic [1:0] prio54_wd;
   logic prio55_we;
-  logic [2:0] prio55_qs;
-  logic [2:0] prio55_wd;
+  logic [1:0] prio55_qs;
+  logic [1:0] prio55_wd;
   logic prio56_we;
-  logic [2:0] prio56_qs;
-  logic [2:0] prio56_wd;
+  logic [1:0] prio56_qs;
+  logic [1:0] prio56_wd;
   logic prio57_we;
-  logic [2:0] prio57_qs;
-  logic [2:0] prio57_wd;
+  logic [1:0] prio57_qs;
+  logic [1:0] prio57_wd;
   logic prio58_we;
-  logic [2:0] prio58_qs;
-  logic [2:0] prio58_wd;
+  logic [1:0] prio58_qs;
+  logic [1:0] prio58_wd;
   logic prio59_we;
-  logic [2:0] prio59_qs;
-  logic [2:0] prio59_wd;
+  logic [1:0] prio59_qs;
+  logic [1:0] prio59_wd;
   logic prio60_we;
-  logic [2:0] prio60_qs;
-  logic [2:0] prio60_wd;
+  logic [1:0] prio60_qs;
+  logic [1:0] prio60_wd;
   logic prio61_we;
-  logic [2:0] prio61_qs;
-  logic [2:0] prio61_wd;
+  logic [1:0] prio61_qs;
+  logic [1:0] prio61_wd;
   logic prio62_we;
-  logic [2:0] prio62_qs;
-  logic [2:0] prio62_wd;
+  logic [1:0] prio62_qs;
+  logic [1:0] prio62_wd;
   logic prio63_we;
-  logic [2:0] prio63_qs;
-  logic [2:0] prio63_wd;
+  logic [1:0] prio63_qs;
+  logic [1:0] prio63_wd;
   logic prio64_we;
-  logic [2:0] prio64_qs;
-  logic [2:0] prio64_wd;
+  logic [1:0] prio64_qs;
+  logic [1:0] prio64_wd;
   logic prio65_we;
-  logic [2:0] prio65_qs;
-  logic [2:0] prio65_wd;
+  logic [1:0] prio65_qs;
+  logic [1:0] prio65_wd;
   logic prio66_we;
-  logic [2:0] prio66_qs;
-  logic [2:0] prio66_wd;
+  logic [1:0] prio66_qs;
+  logic [1:0] prio66_wd;
   logic prio67_we;
-  logic [2:0] prio67_qs;
-  logic [2:0] prio67_wd;
+  logic [1:0] prio67_qs;
+  logic [1:0] prio67_wd;
   logic prio68_we;
-  logic [2:0] prio68_qs;
-  logic [2:0] prio68_wd;
+  logic [1:0] prio68_qs;
+  logic [1:0] prio68_wd;
   logic prio69_we;
-  logic [2:0] prio69_qs;
-  logic [2:0] prio69_wd;
+  logic [1:0] prio69_qs;
+  logic [1:0] prio69_wd;
   logic prio70_we;
-  logic [2:0] prio70_qs;
-  logic [2:0] prio70_wd;
+  logic [1:0] prio70_qs;
+  logic [1:0] prio70_wd;
   logic prio71_we;
-  logic [2:0] prio71_qs;
-  logic [2:0] prio71_wd;
+  logic [1:0] prio71_qs;
+  logic [1:0] prio71_wd;
   logic prio72_we;
-  logic [2:0] prio72_qs;
-  logic [2:0] prio72_wd;
+  logic [1:0] prio72_qs;
+  logic [1:0] prio72_wd;
   logic prio73_we;
-  logic [2:0] prio73_qs;
-  logic [2:0] prio73_wd;
+  logic [1:0] prio73_qs;
+  logic [1:0] prio73_wd;
   logic prio74_we;
-  logic [2:0] prio74_qs;
-  logic [2:0] prio74_wd;
+  logic [1:0] prio74_qs;
+  logic [1:0] prio74_wd;
   logic prio75_we;
-  logic [2:0] prio75_qs;
-  logic [2:0] prio75_wd;
+  logic [1:0] prio75_qs;
+  logic [1:0] prio75_wd;
   logic prio76_we;
-  logic [2:0] prio76_qs;
-  logic [2:0] prio76_wd;
+  logic [1:0] prio76_qs;
+  logic [1:0] prio76_wd;
   logic prio77_we;
-  logic [2:0] prio77_qs;
-  logic [2:0] prio77_wd;
+  logic [1:0] prio77_qs;
+  logic [1:0] prio77_wd;
   logic prio78_we;
-  logic [2:0] prio78_qs;
-  logic [2:0] prio78_wd;
+  logic [1:0] prio78_qs;
+  logic [1:0] prio78_wd;
   logic prio79_we;
-  logic [2:0] prio79_qs;
-  logic [2:0] prio79_wd;
+  logic [1:0] prio79_qs;
+  logic [1:0] prio79_wd;
   logic prio80_we;
-  logic [2:0] prio80_qs;
-  logic [2:0] prio80_wd;
+  logic [1:0] prio80_qs;
+  logic [1:0] prio80_wd;
   logic prio81_we;
-  logic [2:0] prio81_qs;
-  logic [2:0] prio81_wd;
+  logic [1:0] prio81_qs;
+  logic [1:0] prio81_wd;
   logic prio82_we;
-  logic [2:0] prio82_qs;
-  logic [2:0] prio82_wd;
+  logic [1:0] prio82_qs;
+  logic [1:0] prio82_wd;
   logic prio83_we;
-  logic [2:0] prio83_qs;
-  logic [2:0] prio83_wd;
+  logic [1:0] prio83_qs;
+  logic [1:0] prio83_wd;
   logic prio84_we;
-  logic [2:0] prio84_qs;
-  logic [2:0] prio84_wd;
+  logic [1:0] prio84_qs;
+  logic [1:0] prio84_wd;
   logic prio85_we;
-  logic [2:0] prio85_qs;
-  logic [2:0] prio85_wd;
+  logic [1:0] prio85_qs;
+  logic [1:0] prio85_wd;
   logic prio86_we;
-  logic [2:0] prio86_qs;
-  logic [2:0] prio86_wd;
+  logic [1:0] prio86_qs;
+  logic [1:0] prio86_wd;
   logic prio87_we;
-  logic [2:0] prio87_qs;
-  logic [2:0] prio87_wd;
+  logic [1:0] prio87_qs;
+  logic [1:0] prio87_wd;
   logic prio88_we;
-  logic [2:0] prio88_qs;
-  logic [2:0] prio88_wd;
+  logic [1:0] prio88_qs;
+  logic [1:0] prio88_wd;
   logic prio89_we;
-  logic [2:0] prio89_qs;
-  logic [2:0] prio89_wd;
+  logic [1:0] prio89_qs;
+  logic [1:0] prio89_wd;
   logic prio90_we;
-  logic [2:0] prio90_qs;
-  logic [2:0] prio90_wd;
+  logic [1:0] prio90_qs;
+  logic [1:0] prio90_wd;
   logic prio91_we;
-  logic [2:0] prio91_qs;
-  logic [2:0] prio91_wd;
+  logic [1:0] prio91_qs;
+  logic [1:0] prio91_wd;
   logic prio92_we;
-  logic [2:0] prio92_qs;
-  logic [2:0] prio92_wd;
+  logic [1:0] prio92_qs;
+  logic [1:0] prio92_wd;
   logic prio93_we;
-  logic [2:0] prio93_qs;
-  logic [2:0] prio93_wd;
+  logic [1:0] prio93_qs;
+  logic [1:0] prio93_wd;
   logic prio94_we;
-  logic [2:0] prio94_qs;
-  logic [2:0] prio94_wd;
+  logic [1:0] prio94_qs;
+  logic [1:0] prio94_wd;
   logic prio95_we;
-  logic [2:0] prio95_qs;
-  logic [2:0] prio95_wd;
+  logic [1:0] prio95_qs;
+  logic [1:0] prio95_wd;
   logic prio96_we;
-  logic [2:0] prio96_qs;
-  logic [2:0] prio96_wd;
+  logic [1:0] prio96_qs;
+  logic [1:0] prio96_wd;
   logic prio97_we;
-  logic [2:0] prio97_qs;
-  logic [2:0] prio97_wd;
+  logic [1:0] prio97_qs;
+  logic [1:0] prio97_wd;
   logic prio98_we;
-  logic [2:0] prio98_qs;
-  logic [2:0] prio98_wd;
+  logic [1:0] prio98_qs;
+  logic [1:0] prio98_wd;
   logic prio99_we;
-  logic [2:0] prio99_qs;
-  logic [2:0] prio99_wd;
+  logic [1:0] prio99_qs;
+  logic [1:0] prio99_wd;
   logic prio100_we;
-  logic [2:0] prio100_qs;
-  logic [2:0] prio100_wd;
+  logic [1:0] prio100_qs;
+  logic [1:0] prio100_wd;
   logic prio101_we;
-  logic [2:0] prio101_qs;
-  logic [2:0] prio101_wd;
+  logic [1:0] prio101_qs;
+  logic [1:0] prio101_wd;
   logic prio102_we;
-  logic [2:0] prio102_qs;
-  logic [2:0] prio102_wd;
+  logic [1:0] prio102_qs;
+  logic [1:0] prio102_wd;
   logic prio103_we;
-  logic [2:0] prio103_qs;
-  logic [2:0] prio103_wd;
+  logic [1:0] prio103_qs;
+  logic [1:0] prio103_wd;
   logic prio104_we;
-  logic [2:0] prio104_qs;
-  logic [2:0] prio104_wd;
+  logic [1:0] prio104_qs;
+  logic [1:0] prio104_wd;
   logic prio105_we;
-  logic [2:0] prio105_qs;
-  logic [2:0] prio105_wd;
+  logic [1:0] prio105_qs;
+  logic [1:0] prio105_wd;
   logic prio106_we;
-  logic [2:0] prio106_qs;
-  logic [2:0] prio106_wd;
+  logic [1:0] prio106_qs;
+  logic [1:0] prio106_wd;
   logic prio107_we;
-  logic [2:0] prio107_qs;
-  logic [2:0] prio107_wd;
+  logic [1:0] prio107_qs;
+  logic [1:0] prio107_wd;
   logic prio108_we;
-  logic [2:0] prio108_qs;
-  logic [2:0] prio108_wd;
+  logic [1:0] prio108_qs;
+  logic [1:0] prio108_wd;
   logic prio109_we;
-  logic [2:0] prio109_qs;
-  logic [2:0] prio109_wd;
+  logic [1:0] prio109_qs;
+  logic [1:0] prio109_wd;
   logic prio110_we;
-  logic [2:0] prio110_qs;
-  logic [2:0] prio110_wd;
+  logic [1:0] prio110_qs;
+  logic [1:0] prio110_wd;
   logic prio111_we;
-  logic [2:0] prio111_qs;
-  logic [2:0] prio111_wd;
+  logic [1:0] prio111_qs;
+  logic [1:0] prio111_wd;
   logic prio112_we;
-  logic [2:0] prio112_qs;
-  logic [2:0] prio112_wd;
+  logic [1:0] prio112_qs;
+  logic [1:0] prio112_wd;
   logic prio113_we;
-  logic [2:0] prio113_qs;
-  logic [2:0] prio113_wd;
+  logic [1:0] prio113_qs;
+  logic [1:0] prio113_wd;
   logic prio114_we;
-  logic [2:0] prio114_qs;
-  logic [2:0] prio114_wd;
+  logic [1:0] prio114_qs;
+  logic [1:0] prio114_wd;
   logic prio115_we;
-  logic [2:0] prio115_qs;
-  logic [2:0] prio115_wd;
+  logic [1:0] prio115_qs;
+  logic [1:0] prio115_wd;
   logic prio116_we;
-  logic [2:0] prio116_qs;
-  logic [2:0] prio116_wd;
+  logic [1:0] prio116_qs;
+  logic [1:0] prio116_wd;
   logic prio117_we;
-  logic [2:0] prio117_qs;
-  logic [2:0] prio117_wd;
+  logic [1:0] prio117_qs;
+  logic [1:0] prio117_wd;
   logic prio118_we;
-  logic [2:0] prio118_qs;
-  logic [2:0] prio118_wd;
+  logic [1:0] prio118_qs;
+  logic [1:0] prio118_wd;
   logic prio119_we;
-  logic [2:0] prio119_qs;
-  logic [2:0] prio119_wd;
+  logic [1:0] prio119_qs;
+  logic [1:0] prio119_wd;
   logic prio120_we;
-  logic [2:0] prio120_qs;
-  logic [2:0] prio120_wd;
+  logic [1:0] prio120_qs;
+  logic [1:0] prio120_wd;
   logic prio121_we;
-  logic [2:0] prio121_qs;
-  logic [2:0] prio121_wd;
+  logic [1:0] prio121_qs;
+  logic [1:0] prio121_wd;
   logic prio122_we;
-  logic [2:0] prio122_qs;
-  logic [2:0] prio122_wd;
+  logic [1:0] prio122_qs;
+  logic [1:0] prio122_wd;
   logic prio123_we;
-  logic [2:0] prio123_qs;
-  logic [2:0] prio123_wd;
+  logic [1:0] prio123_qs;
+  logic [1:0] prio123_wd;
   logic prio124_we;
-  logic [2:0] prio124_qs;
-  logic [2:0] prio124_wd;
+  logic [1:0] prio124_qs;
+  logic [1:0] prio124_wd;
   logic prio125_we;
-  logic [2:0] prio125_qs;
-  logic [2:0] prio125_wd;
+  logic [1:0] prio125_qs;
+  logic [1:0] prio125_wd;
   logic prio126_we;
-  logic [2:0] prio126_qs;
-  logic [2:0] prio126_wd;
+  logic [1:0] prio126_qs;
+  logic [1:0] prio126_wd;
   logic prio127_we;
-  logic [2:0] prio127_qs;
-  logic [2:0] prio127_wd;
+  logic [1:0] prio127_qs;
+  logic [1:0] prio127_wd;
   logic prio128_we;
-  logic [2:0] prio128_qs;
-  logic [2:0] prio128_wd;
+  logic [1:0] prio128_qs;
+  logic [1:0] prio128_wd;
   logic prio129_we;
-  logic [2:0] prio129_qs;
-  logic [2:0] prio129_wd;
+  logic [1:0] prio129_qs;
+  logic [1:0] prio129_wd;
   logic prio130_we;
-  logic [2:0] prio130_qs;
-  logic [2:0] prio130_wd;
+  logic [1:0] prio130_qs;
+  logic [1:0] prio130_wd;
   logic prio131_we;
-  logic [2:0] prio131_qs;
-  logic [2:0] prio131_wd;
+  logic [1:0] prio131_qs;
+  logic [1:0] prio131_wd;
   logic prio132_we;
-  logic [2:0] prio132_qs;
-  logic [2:0] prio132_wd;
+  logic [1:0] prio132_qs;
+  logic [1:0] prio132_wd;
   logic prio133_we;
-  logic [2:0] prio133_qs;
-  logic [2:0] prio133_wd;
+  logic [1:0] prio133_qs;
+  logic [1:0] prio133_wd;
   logic prio134_we;
-  logic [2:0] prio134_qs;
-  logic [2:0] prio134_wd;
+  logic [1:0] prio134_qs;
+  logic [1:0] prio134_wd;
   logic prio135_we;
-  logic [2:0] prio135_qs;
-  logic [2:0] prio135_wd;
+  logic [1:0] prio135_qs;
+  logic [1:0] prio135_wd;
   logic prio136_we;
-  logic [2:0] prio136_qs;
-  logic [2:0] prio136_wd;
+  logic [1:0] prio136_qs;
+  logic [1:0] prio136_wd;
   logic prio137_we;
-  logic [2:0] prio137_qs;
-  logic [2:0] prio137_wd;
+  logic [1:0] prio137_qs;
+  logic [1:0] prio137_wd;
   logic prio138_we;
-  logic [2:0] prio138_qs;
-  logic [2:0] prio138_wd;
+  logic [1:0] prio138_qs;
+  logic [1:0] prio138_wd;
   logic prio139_we;
-  logic [2:0] prio139_qs;
-  logic [2:0] prio139_wd;
+  logic [1:0] prio139_qs;
+  logic [1:0] prio139_wd;
   logic prio140_we;
-  logic [2:0] prio140_qs;
-  logic [2:0] prio140_wd;
+  logic [1:0] prio140_qs;
+  logic [1:0] prio140_wd;
   logic prio141_we;
-  logic [2:0] prio141_qs;
-  logic [2:0] prio141_wd;
+  logic [1:0] prio141_qs;
+  logic [1:0] prio141_wd;
   logic prio142_we;
-  logic [2:0] prio142_qs;
-  logic [2:0] prio142_wd;
+  logic [1:0] prio142_qs;
+  logic [1:0] prio142_wd;
   logic prio143_we;
-  logic [2:0] prio143_qs;
-  logic [2:0] prio143_wd;
+  logic [1:0] prio143_qs;
+  logic [1:0] prio143_wd;
   logic prio144_we;
-  logic [2:0] prio144_qs;
-  logic [2:0] prio144_wd;
+  logic [1:0] prio144_qs;
+  logic [1:0] prio144_wd;
   logic prio145_we;
-  logic [2:0] prio145_qs;
-  logic [2:0] prio145_wd;
+  logic [1:0] prio145_qs;
+  logic [1:0] prio145_wd;
   logic prio146_we;
-  logic [2:0] prio146_qs;
-  logic [2:0] prio146_wd;
+  logic [1:0] prio146_qs;
+  logic [1:0] prio146_wd;
   logic prio147_we;
-  logic [2:0] prio147_qs;
-  logic [2:0] prio147_wd;
+  logic [1:0] prio147_qs;
+  logic [1:0] prio147_wd;
   logic prio148_we;
-  logic [2:0] prio148_qs;
-  logic [2:0] prio148_wd;
+  logic [1:0] prio148_qs;
+  logic [1:0] prio148_wd;
   logic prio149_we;
-  logic [2:0] prio149_qs;
-  logic [2:0] prio149_wd;
+  logic [1:0] prio149_qs;
+  logic [1:0] prio149_wd;
   logic prio150_we;
-  logic [2:0] prio150_qs;
-  logic [2:0] prio150_wd;
+  logic [1:0] prio150_qs;
+  logic [1:0] prio150_wd;
   logic prio151_we;
-  logic [2:0] prio151_qs;
-  logic [2:0] prio151_wd;
+  logic [1:0] prio151_qs;
+  logic [1:0] prio151_wd;
   logic prio152_we;
-  logic [2:0] prio152_qs;
-  logic [2:0] prio152_wd;
+  logic [1:0] prio152_qs;
+  logic [1:0] prio152_wd;
   logic prio153_we;
-  logic [2:0] prio153_qs;
-  logic [2:0] prio153_wd;
+  logic [1:0] prio153_qs;
+  logic [1:0] prio153_wd;
   logic prio154_we;
-  logic [2:0] prio154_qs;
-  logic [2:0] prio154_wd;
+  logic [1:0] prio154_qs;
+  logic [1:0] prio154_wd;
   logic prio155_we;
-  logic [2:0] prio155_qs;
-  logic [2:0] prio155_wd;
+  logic [1:0] prio155_qs;
+  logic [1:0] prio155_wd;
   logic prio156_we;
-  logic [2:0] prio156_qs;
-  logic [2:0] prio156_wd;
+  logic [1:0] prio156_qs;
+  logic [1:0] prio156_wd;
   logic prio157_we;
-  logic [2:0] prio157_qs;
-  logic [2:0] prio157_wd;
+  logic [1:0] prio157_qs;
+  logic [1:0] prio157_wd;
   logic prio158_we;
-  logic [2:0] prio158_qs;
-  logic [2:0] prio158_wd;
+  logic [1:0] prio158_qs;
+  logic [1:0] prio158_wd;
   logic prio159_we;
-  logic [2:0] prio159_qs;
-  logic [2:0] prio159_wd;
+  logic [1:0] prio159_qs;
+  logic [1:0] prio159_wd;
   logic prio160_we;
-  logic [2:0] prio160_qs;
-  logic [2:0] prio160_wd;
+  logic [1:0] prio160_qs;
+  logic [1:0] prio160_wd;
   logic prio161_we;
-  logic [2:0] prio161_qs;
-  logic [2:0] prio161_wd;
+  logic [1:0] prio161_qs;
+  logic [1:0] prio161_wd;
   logic prio162_we;
-  logic [2:0] prio162_qs;
-  logic [2:0] prio162_wd;
+  logic [1:0] prio162_qs;
+  logic [1:0] prio162_wd;
   logic prio163_we;
-  logic [2:0] prio163_qs;
-  logic [2:0] prio163_wd;
+  logic [1:0] prio163_qs;
+  logic [1:0] prio163_wd;
   logic prio164_we;
-  logic [2:0] prio164_qs;
-  logic [2:0] prio164_wd;
+  logic [1:0] prio164_qs;
+  logic [1:0] prio164_wd;
   logic prio165_we;
-  logic [2:0] prio165_qs;
-  logic [2:0] prio165_wd;
+  logic [1:0] prio165_qs;
+  logic [1:0] prio165_wd;
   logic prio166_we;
-  logic [2:0] prio166_qs;
-  logic [2:0] prio166_wd;
+  logic [1:0] prio166_qs;
+  logic [1:0] prio166_wd;
   logic prio167_we;
-  logic [2:0] prio167_qs;
-  logic [2:0] prio167_wd;
+  logic [1:0] prio167_qs;
+  logic [1:0] prio167_wd;
   logic prio168_we;
-  logic [2:0] prio168_qs;
-  logic [2:0] prio168_wd;
+  logic [1:0] prio168_qs;
+  logic [1:0] prio168_wd;
   logic prio169_we;
-  logic [2:0] prio169_qs;
-  logic [2:0] prio169_wd;
+  logic [1:0] prio169_qs;
+  logic [1:0] prio169_wd;
   logic prio170_we;
-  logic [2:0] prio170_qs;
-  logic [2:0] prio170_wd;
+  logic [1:0] prio170_qs;
+  logic [1:0] prio170_wd;
   logic prio171_we;
-  logic [2:0] prio171_qs;
-  logic [2:0] prio171_wd;
+  logic [1:0] prio171_qs;
+  logic [1:0] prio171_wd;
   logic prio172_we;
-  logic [2:0] prio172_qs;
-  logic [2:0] prio172_wd;
+  logic [1:0] prio172_qs;
+  logic [1:0] prio172_wd;
   logic prio173_we;
-  logic [2:0] prio173_qs;
-  logic [2:0] prio173_wd;
+  logic [1:0] prio173_qs;
+  logic [1:0] prio173_wd;
   logic prio174_we;
-  logic [2:0] prio174_qs;
-  logic [2:0] prio174_wd;
+  logic [1:0] prio174_qs;
+  logic [1:0] prio174_wd;
   logic prio175_we;
-  logic [2:0] prio175_qs;
-  logic [2:0] prio175_wd;
+  logic [1:0] prio175_qs;
+  logic [1:0] prio175_wd;
   logic prio176_we;
-  logic [2:0] prio176_qs;
-  logic [2:0] prio176_wd;
+  logic [1:0] prio176_qs;
+  logic [1:0] prio176_wd;
   logic prio177_we;
-  logic [2:0] prio177_qs;
-  logic [2:0] prio177_wd;
+  logic [1:0] prio177_qs;
+  logic [1:0] prio177_wd;
   logic prio178_we;
-  logic [2:0] prio178_qs;
-  logic [2:0] prio178_wd;
+  logic [1:0] prio178_qs;
+  logic [1:0] prio178_wd;
   logic prio179_we;
-  logic [2:0] prio179_qs;
-  logic [2:0] prio179_wd;
+  logic [1:0] prio179_qs;
+  logic [1:0] prio179_wd;
   logic prio180_we;
-  logic [2:0] prio180_qs;
-  logic [2:0] prio180_wd;
-  logic prio181_we;
-  logic [2:0] prio181_qs;
-  logic [2:0] prio181_wd;
-  logic prio182_we;
-  logic [2:0] prio182_qs;
-  logic [2:0] prio182_wd;
-  logic prio183_we;
-  logic [2:0] prio183_qs;
-  logic [2:0] prio183_wd;
-  logic prio184_we;
-  logic [2:0] prio184_qs;
-  logic [2:0] prio184_wd;
-  logic prio185_we;
-  logic [2:0] prio185_qs;
-  logic [2:0] prio185_wd;
+  logic [1:0] prio180_qs;
+  logic [1:0] prio180_wd;
   logic ip_0_p_0_qs;
   logic ip_0_p_1_qs;
   logic ip_0_p_2_qs;
@@ -847,11 +832,6 @@ module rv_plic_reg_top (
   logic ip_5_p_178_qs;
   logic ip_5_p_179_qs;
   logic ip_5_p_180_qs;
-  logic ip_5_p_181_qs;
-  logic ip_5_p_182_qs;
-  logic ip_5_p_183_qs;
-  logic ip_5_p_184_qs;
-  logic ip_5_p_185_qs;
   logic ie0_0_we;
   logic ie0_0_e_0_qs;
   logic ie0_0_e_0_wd;
@@ -1220,16 +1200,6 @@ module rv_plic_reg_top (
   logic ie0_5_e_179_wd;
   logic ie0_5_e_180_qs;
   logic ie0_5_e_180_wd;
-  logic ie0_5_e_181_qs;
-  logic ie0_5_e_181_wd;
-  logic ie0_5_e_182_qs;
-  logic ie0_5_e_182_wd;
-  logic ie0_5_e_183_qs;
-  logic ie0_5_e_183_wd;
-  logic ie0_5_e_184_qs;
-  logic ie0_5_e_184_wd;
-  logic ie0_5_e_185_qs;
-  logic ie0_5_e_185_wd;
   logic ie1_0_we;
   logic ie1_0_e_0_qs;
   logic ie1_0_e_0_wd;
@@ -1598,26 +1568,16 @@ module rv_plic_reg_top (
   logic ie1_5_e_179_wd;
   logic ie1_5_e_180_qs;
   logic ie1_5_e_180_wd;
-  logic ie1_5_e_181_qs;
-  logic ie1_5_e_181_wd;
-  logic ie1_5_e_182_qs;
-  logic ie1_5_e_182_wd;
-  logic ie1_5_e_183_qs;
-  logic ie1_5_e_183_wd;
-  logic ie1_5_e_184_qs;
-  logic ie1_5_e_184_wd;
-  logic ie1_5_e_185_qs;
-  logic ie1_5_e_185_wd;
   logic threshold0_we;
-  logic [2:0] threshold0_qs;
-  logic [2:0] threshold0_wd;
+  logic [1:0] threshold0_qs;
+  logic [1:0] threshold0_wd;
   logic cc0_re;
   logic cc0_we;
   logic [7:0] cc0_qs;
   logic [7:0] cc0_wd;
   logic threshold1_we;
-  logic [2:0] threshold1_qs;
-  logic [2:0] threshold1_wd;
+  logic [1:0] threshold1_qs;
+  logic [1:0] threshold1_wd;
   logic cc1_re;
   logic cc1_we;
   logic [7:0] cc1_qs;
@@ -1634,9 +1594,9 @@ module rv_plic_reg_top (
   // Register instances
   // R[prio0]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio0 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1660,9 +1620,9 @@ module rv_plic_reg_top (
 
   // R[prio1]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio1 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1686,9 +1646,9 @@ module rv_plic_reg_top (
 
   // R[prio2]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio2 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1712,9 +1672,9 @@ module rv_plic_reg_top (
 
   // R[prio3]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio3 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1738,9 +1698,9 @@ module rv_plic_reg_top (
 
   // R[prio4]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio4 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1764,9 +1724,9 @@ module rv_plic_reg_top (
 
   // R[prio5]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio5 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1790,9 +1750,9 @@ module rv_plic_reg_top (
 
   // R[prio6]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio6 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1816,9 +1776,9 @@ module rv_plic_reg_top (
 
   // R[prio7]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio7 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1842,9 +1802,9 @@ module rv_plic_reg_top (
 
   // R[prio8]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio8 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1868,9 +1828,9 @@ module rv_plic_reg_top (
 
   // R[prio9]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio9 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1894,9 +1854,9 @@ module rv_plic_reg_top (
 
   // R[prio10]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio10 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1920,9 +1880,9 @@ module rv_plic_reg_top (
 
   // R[prio11]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio11 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1946,9 +1906,9 @@ module rv_plic_reg_top (
 
   // R[prio12]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio12 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1972,9 +1932,9 @@ module rv_plic_reg_top (
 
   // R[prio13]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio13 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1998,9 +1958,9 @@ module rv_plic_reg_top (
 
   // R[prio14]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio14 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2024,9 +1984,9 @@ module rv_plic_reg_top (
 
   // R[prio15]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio15 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2050,9 +2010,9 @@ module rv_plic_reg_top (
 
   // R[prio16]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio16 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2076,9 +2036,9 @@ module rv_plic_reg_top (
 
   // R[prio17]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio17 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2102,9 +2062,9 @@ module rv_plic_reg_top (
 
   // R[prio18]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio18 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2128,9 +2088,9 @@ module rv_plic_reg_top (
 
   // R[prio19]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio19 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2154,9 +2114,9 @@ module rv_plic_reg_top (
 
   // R[prio20]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio20 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2180,9 +2140,9 @@ module rv_plic_reg_top (
 
   // R[prio21]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio21 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2206,9 +2166,9 @@ module rv_plic_reg_top (
 
   // R[prio22]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio22 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2232,9 +2192,9 @@ module rv_plic_reg_top (
 
   // R[prio23]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio23 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2258,9 +2218,9 @@ module rv_plic_reg_top (
 
   // R[prio24]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio24 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2284,9 +2244,9 @@ module rv_plic_reg_top (
 
   // R[prio25]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio25 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2310,9 +2270,9 @@ module rv_plic_reg_top (
 
   // R[prio26]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio26 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2336,9 +2296,9 @@ module rv_plic_reg_top (
 
   // R[prio27]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio27 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2362,9 +2322,9 @@ module rv_plic_reg_top (
 
   // R[prio28]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio28 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2388,9 +2348,9 @@ module rv_plic_reg_top (
 
   // R[prio29]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio29 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2414,9 +2374,9 @@ module rv_plic_reg_top (
 
   // R[prio30]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio30 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2440,9 +2400,9 @@ module rv_plic_reg_top (
 
   // R[prio31]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio31 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2466,9 +2426,9 @@ module rv_plic_reg_top (
 
   // R[prio32]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio32 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2492,9 +2452,9 @@ module rv_plic_reg_top (
 
   // R[prio33]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio33 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2518,9 +2478,9 @@ module rv_plic_reg_top (
 
   // R[prio34]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio34 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2544,9 +2504,9 @@ module rv_plic_reg_top (
 
   // R[prio35]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio35 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2570,9 +2530,9 @@ module rv_plic_reg_top (
 
   // R[prio36]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio36 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2596,9 +2556,9 @@ module rv_plic_reg_top (
 
   // R[prio37]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio37 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2622,9 +2582,9 @@ module rv_plic_reg_top (
 
   // R[prio38]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio38 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2648,9 +2608,9 @@ module rv_plic_reg_top (
 
   // R[prio39]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio39 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2674,9 +2634,9 @@ module rv_plic_reg_top (
 
   // R[prio40]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio40 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2700,9 +2660,9 @@ module rv_plic_reg_top (
 
   // R[prio41]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio41 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2726,9 +2686,9 @@ module rv_plic_reg_top (
 
   // R[prio42]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio42 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2752,9 +2712,9 @@ module rv_plic_reg_top (
 
   // R[prio43]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio43 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2778,9 +2738,9 @@ module rv_plic_reg_top (
 
   // R[prio44]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio44 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2804,9 +2764,9 @@ module rv_plic_reg_top (
 
   // R[prio45]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio45 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2830,9 +2790,9 @@ module rv_plic_reg_top (
 
   // R[prio46]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio46 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2856,9 +2816,9 @@ module rv_plic_reg_top (
 
   // R[prio47]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio47 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2882,9 +2842,9 @@ module rv_plic_reg_top (
 
   // R[prio48]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio48 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2908,9 +2868,9 @@ module rv_plic_reg_top (
 
   // R[prio49]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio49 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2934,9 +2894,9 @@ module rv_plic_reg_top (
 
   // R[prio50]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio50 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2960,9 +2920,9 @@ module rv_plic_reg_top (
 
   // R[prio51]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio51 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -2986,9 +2946,9 @@ module rv_plic_reg_top (
 
   // R[prio52]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio52 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3012,9 +2972,9 @@ module rv_plic_reg_top (
 
   // R[prio53]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio53 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3038,9 +2998,9 @@ module rv_plic_reg_top (
 
   // R[prio54]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio54 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3064,9 +3024,9 @@ module rv_plic_reg_top (
 
   // R[prio55]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio55 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3090,9 +3050,9 @@ module rv_plic_reg_top (
 
   // R[prio56]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio56 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3116,9 +3076,9 @@ module rv_plic_reg_top (
 
   // R[prio57]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio57 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3142,9 +3102,9 @@ module rv_plic_reg_top (
 
   // R[prio58]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio58 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3168,9 +3128,9 @@ module rv_plic_reg_top (
 
   // R[prio59]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio59 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3194,9 +3154,9 @@ module rv_plic_reg_top (
 
   // R[prio60]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio60 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3220,9 +3180,9 @@ module rv_plic_reg_top (
 
   // R[prio61]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio61 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3246,9 +3206,9 @@ module rv_plic_reg_top (
 
   // R[prio62]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio62 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3272,9 +3232,9 @@ module rv_plic_reg_top (
 
   // R[prio63]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio63 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3298,9 +3258,9 @@ module rv_plic_reg_top (
 
   // R[prio64]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio64 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3324,9 +3284,9 @@ module rv_plic_reg_top (
 
   // R[prio65]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio65 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3350,9 +3310,9 @@ module rv_plic_reg_top (
 
   // R[prio66]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio66 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3376,9 +3336,9 @@ module rv_plic_reg_top (
 
   // R[prio67]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio67 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3402,9 +3362,9 @@ module rv_plic_reg_top (
 
   // R[prio68]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio68 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3428,9 +3388,9 @@ module rv_plic_reg_top (
 
   // R[prio69]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio69 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3454,9 +3414,9 @@ module rv_plic_reg_top (
 
   // R[prio70]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio70 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3480,9 +3440,9 @@ module rv_plic_reg_top (
 
   // R[prio71]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio71 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3506,9 +3466,9 @@ module rv_plic_reg_top (
 
   // R[prio72]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio72 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3532,9 +3492,9 @@ module rv_plic_reg_top (
 
   // R[prio73]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio73 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3558,9 +3518,9 @@ module rv_plic_reg_top (
 
   // R[prio74]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio74 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3584,9 +3544,9 @@ module rv_plic_reg_top (
 
   // R[prio75]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio75 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3610,9 +3570,9 @@ module rv_plic_reg_top (
 
   // R[prio76]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio76 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3636,9 +3596,9 @@ module rv_plic_reg_top (
 
   // R[prio77]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio77 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3662,9 +3622,9 @@ module rv_plic_reg_top (
 
   // R[prio78]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio78 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3688,9 +3648,9 @@ module rv_plic_reg_top (
 
   // R[prio79]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio79 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3714,9 +3674,9 @@ module rv_plic_reg_top (
 
   // R[prio80]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio80 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3740,9 +3700,9 @@ module rv_plic_reg_top (
 
   // R[prio81]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio81 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3766,9 +3726,9 @@ module rv_plic_reg_top (
 
   // R[prio82]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio82 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3792,9 +3752,9 @@ module rv_plic_reg_top (
 
   // R[prio83]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio83 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3818,9 +3778,9 @@ module rv_plic_reg_top (
 
   // R[prio84]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio84 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3844,9 +3804,9 @@ module rv_plic_reg_top (
 
   // R[prio85]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio85 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3870,9 +3830,9 @@ module rv_plic_reg_top (
 
   // R[prio86]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio86 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3896,9 +3856,9 @@ module rv_plic_reg_top (
 
   // R[prio87]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio87 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3922,9 +3882,9 @@ module rv_plic_reg_top (
 
   // R[prio88]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio88 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3948,9 +3908,9 @@ module rv_plic_reg_top (
 
   // R[prio89]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio89 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -3974,9 +3934,9 @@ module rv_plic_reg_top (
 
   // R[prio90]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio90 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4000,9 +3960,9 @@ module rv_plic_reg_top (
 
   // R[prio91]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio91 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4026,9 +3986,9 @@ module rv_plic_reg_top (
 
   // R[prio92]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio92 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4052,9 +4012,9 @@ module rv_plic_reg_top (
 
   // R[prio93]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio93 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4078,9 +4038,9 @@ module rv_plic_reg_top (
 
   // R[prio94]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio94 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4104,9 +4064,9 @@ module rv_plic_reg_top (
 
   // R[prio95]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio95 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4130,9 +4090,9 @@ module rv_plic_reg_top (
 
   // R[prio96]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio96 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4156,9 +4116,9 @@ module rv_plic_reg_top (
 
   // R[prio97]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio97 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4182,9 +4142,9 @@ module rv_plic_reg_top (
 
   // R[prio98]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio98 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4208,9 +4168,9 @@ module rv_plic_reg_top (
 
   // R[prio99]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio99 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4234,9 +4194,9 @@ module rv_plic_reg_top (
 
   // R[prio100]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio100 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4260,9 +4220,9 @@ module rv_plic_reg_top (
 
   // R[prio101]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio101 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4286,9 +4246,9 @@ module rv_plic_reg_top (
 
   // R[prio102]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio102 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4312,9 +4272,9 @@ module rv_plic_reg_top (
 
   // R[prio103]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio103 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4338,9 +4298,9 @@ module rv_plic_reg_top (
 
   // R[prio104]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio104 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4364,9 +4324,9 @@ module rv_plic_reg_top (
 
   // R[prio105]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio105 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4390,9 +4350,9 @@ module rv_plic_reg_top (
 
   // R[prio106]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio106 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4416,9 +4376,9 @@ module rv_plic_reg_top (
 
   // R[prio107]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio107 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4442,9 +4402,9 @@ module rv_plic_reg_top (
 
   // R[prio108]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio108 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4468,9 +4428,9 @@ module rv_plic_reg_top (
 
   // R[prio109]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio109 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4494,9 +4454,9 @@ module rv_plic_reg_top (
 
   // R[prio110]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio110 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4520,9 +4480,9 @@ module rv_plic_reg_top (
 
   // R[prio111]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio111 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4546,9 +4506,9 @@ module rv_plic_reg_top (
 
   // R[prio112]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio112 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4572,9 +4532,9 @@ module rv_plic_reg_top (
 
   // R[prio113]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio113 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4598,9 +4558,9 @@ module rv_plic_reg_top (
 
   // R[prio114]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio114 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4624,9 +4584,9 @@ module rv_plic_reg_top (
 
   // R[prio115]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio115 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4650,9 +4610,9 @@ module rv_plic_reg_top (
 
   // R[prio116]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio116 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4676,9 +4636,9 @@ module rv_plic_reg_top (
 
   // R[prio117]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio117 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4702,9 +4662,9 @@ module rv_plic_reg_top (
 
   // R[prio118]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio118 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4728,9 +4688,9 @@ module rv_plic_reg_top (
 
   // R[prio119]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio119 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4754,9 +4714,9 @@ module rv_plic_reg_top (
 
   // R[prio120]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio120 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4780,9 +4740,9 @@ module rv_plic_reg_top (
 
   // R[prio121]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio121 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4806,9 +4766,9 @@ module rv_plic_reg_top (
 
   // R[prio122]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio122 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4832,9 +4792,9 @@ module rv_plic_reg_top (
 
   // R[prio123]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio123 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4858,9 +4818,9 @@ module rv_plic_reg_top (
 
   // R[prio124]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio124 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4884,9 +4844,9 @@ module rv_plic_reg_top (
 
   // R[prio125]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio125 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4910,9 +4870,9 @@ module rv_plic_reg_top (
 
   // R[prio126]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio126 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4936,9 +4896,9 @@ module rv_plic_reg_top (
 
   // R[prio127]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio127 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4962,9 +4922,9 @@ module rv_plic_reg_top (
 
   // R[prio128]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio128 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -4988,9 +4948,9 @@ module rv_plic_reg_top (
 
   // R[prio129]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio129 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5014,9 +4974,9 @@ module rv_plic_reg_top (
 
   // R[prio130]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio130 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5040,9 +5000,9 @@ module rv_plic_reg_top (
 
   // R[prio131]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio131 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5066,9 +5026,9 @@ module rv_plic_reg_top (
 
   // R[prio132]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio132 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5092,9 +5052,9 @@ module rv_plic_reg_top (
 
   // R[prio133]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio133 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5118,9 +5078,9 @@ module rv_plic_reg_top (
 
   // R[prio134]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio134 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5144,9 +5104,9 @@ module rv_plic_reg_top (
 
   // R[prio135]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio135 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5170,9 +5130,9 @@ module rv_plic_reg_top (
 
   // R[prio136]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio136 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5196,9 +5156,9 @@ module rv_plic_reg_top (
 
   // R[prio137]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio137 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5222,9 +5182,9 @@ module rv_plic_reg_top (
 
   // R[prio138]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio138 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5248,9 +5208,9 @@ module rv_plic_reg_top (
 
   // R[prio139]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio139 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5274,9 +5234,9 @@ module rv_plic_reg_top (
 
   // R[prio140]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio140 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5300,9 +5260,9 @@ module rv_plic_reg_top (
 
   // R[prio141]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio141 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5326,9 +5286,9 @@ module rv_plic_reg_top (
 
   // R[prio142]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio142 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5352,9 +5312,9 @@ module rv_plic_reg_top (
 
   // R[prio143]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio143 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5378,9 +5338,9 @@ module rv_plic_reg_top (
 
   // R[prio144]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio144 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5404,9 +5364,9 @@ module rv_plic_reg_top (
 
   // R[prio145]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio145 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5430,9 +5390,9 @@ module rv_plic_reg_top (
 
   // R[prio146]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio146 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5456,9 +5416,9 @@ module rv_plic_reg_top (
 
   // R[prio147]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio147 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5482,9 +5442,9 @@ module rv_plic_reg_top (
 
   // R[prio148]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio148 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5508,9 +5468,9 @@ module rv_plic_reg_top (
 
   // R[prio149]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio149 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5534,9 +5494,9 @@ module rv_plic_reg_top (
 
   // R[prio150]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio150 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5560,9 +5520,9 @@ module rv_plic_reg_top (
 
   // R[prio151]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio151 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5586,9 +5546,9 @@ module rv_plic_reg_top (
 
   // R[prio152]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio152 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5612,9 +5572,9 @@ module rv_plic_reg_top (
 
   // R[prio153]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio153 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5638,9 +5598,9 @@ module rv_plic_reg_top (
 
   // R[prio154]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio154 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5664,9 +5624,9 @@ module rv_plic_reg_top (
 
   // R[prio155]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio155 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5690,9 +5650,9 @@ module rv_plic_reg_top (
 
   // R[prio156]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio156 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5716,9 +5676,9 @@ module rv_plic_reg_top (
 
   // R[prio157]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio157 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5742,9 +5702,9 @@ module rv_plic_reg_top (
 
   // R[prio158]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio158 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5768,9 +5728,9 @@ module rv_plic_reg_top (
 
   // R[prio159]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio159 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5794,9 +5754,9 @@ module rv_plic_reg_top (
 
   // R[prio160]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio160 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5820,9 +5780,9 @@ module rv_plic_reg_top (
 
   // R[prio161]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio161 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5846,9 +5806,9 @@ module rv_plic_reg_top (
 
   // R[prio162]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio162 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5872,9 +5832,9 @@ module rv_plic_reg_top (
 
   // R[prio163]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio163 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5898,9 +5858,9 @@ module rv_plic_reg_top (
 
   // R[prio164]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio164 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5924,9 +5884,9 @@ module rv_plic_reg_top (
 
   // R[prio165]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio165 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5950,9 +5910,9 @@ module rv_plic_reg_top (
 
   // R[prio166]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio166 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -5976,9 +5936,9 @@ module rv_plic_reg_top (
 
   // R[prio167]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio167 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6002,9 +5962,9 @@ module rv_plic_reg_top (
 
   // R[prio168]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio168 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6028,9 +5988,9 @@ module rv_plic_reg_top (
 
   // R[prio169]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio169 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6054,9 +6014,9 @@ module rv_plic_reg_top (
 
   // R[prio170]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio170 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6080,9 +6040,9 @@ module rv_plic_reg_top (
 
   // R[prio171]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio171 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6106,9 +6066,9 @@ module rv_plic_reg_top (
 
   // R[prio172]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio172 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6132,9 +6092,9 @@ module rv_plic_reg_top (
 
   // R[prio173]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio173 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6158,9 +6118,9 @@ module rv_plic_reg_top (
 
   // R[prio174]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio174 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6184,9 +6144,9 @@ module rv_plic_reg_top (
 
   // R[prio175]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio175 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6210,9 +6170,9 @@ module rv_plic_reg_top (
 
   // R[prio176]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio176 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6236,9 +6196,9 @@ module rv_plic_reg_top (
 
   // R[prio177]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio177 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6262,9 +6222,9 @@ module rv_plic_reg_top (
 
   // R[prio178]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio178 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6288,9 +6248,9 @@ module rv_plic_reg_top (
 
   // R[prio179]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio179 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6314,9 +6274,9 @@ module rv_plic_reg_top (
 
   // R[prio180]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_prio180 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -6335,136 +6295,6 @@ module rv_plic_reg_top (
 
     // to register interface (read)
     .qs     (prio180_qs)
-  );
-
-
-  // R[prio181]: V(False)
-  prim_subreg #(
-    .DW      (3),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
-  ) u_prio181 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (prio181_we),
-    .wd     (prio181_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.prio181.q),
-
-    // to register interface (read)
-    .qs     (prio181_qs)
-  );
-
-
-  // R[prio182]: V(False)
-  prim_subreg #(
-    .DW      (3),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
-  ) u_prio182 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (prio182_we),
-    .wd     (prio182_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.prio182.q),
-
-    // to register interface (read)
-    .qs     (prio182_qs)
-  );
-
-
-  // R[prio183]: V(False)
-  prim_subreg #(
-    .DW      (3),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
-  ) u_prio183 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (prio183_we),
-    .wd     (prio183_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.prio183.q),
-
-    // to register interface (read)
-    .qs     (prio183_qs)
-  );
-
-
-  // R[prio184]: V(False)
-  prim_subreg #(
-    .DW      (3),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
-  ) u_prio184 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (prio184_we),
-    .wd     (prio184_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.prio184.q),
-
-    // to register interface (read)
-    .qs     (prio184_qs)
-  );
-
-
-  // R[prio185]: V(False)
-  prim_subreg #(
-    .DW      (3),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
-  ) u_prio185 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (prio185_we),
-    .wd     (prio185_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.prio185.q),
-
-    // to register interface (read)
-    .qs     (prio185_qs)
   );
 
 
@@ -11010,131 +10840,6 @@ module rv_plic_reg_top (
     .qs     (ip_5_p_180_qs)
   );
 
-  //   F[p_181]: 21:21
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRO),
-    .RESVAL  (1'h0)
-  ) u_ip_5_p_181 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (1'b0),
-    .wd     ('0),
-
-    // from internal hardware
-    .de     (hw2reg.ip[181].de),
-    .d      (hw2reg.ip[181].d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (),
-
-    // to register interface (read)
-    .qs     (ip_5_p_181_qs)
-  );
-
-  //   F[p_182]: 22:22
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRO),
-    .RESVAL  (1'h0)
-  ) u_ip_5_p_182 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (1'b0),
-    .wd     ('0),
-
-    // from internal hardware
-    .de     (hw2reg.ip[182].de),
-    .d      (hw2reg.ip[182].d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (),
-
-    // to register interface (read)
-    .qs     (ip_5_p_182_qs)
-  );
-
-  //   F[p_183]: 23:23
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRO),
-    .RESVAL  (1'h0)
-  ) u_ip_5_p_183 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (1'b0),
-    .wd     ('0),
-
-    // from internal hardware
-    .de     (hw2reg.ip[183].de),
-    .d      (hw2reg.ip[183].d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (),
-
-    // to register interface (read)
-    .qs     (ip_5_p_183_qs)
-  );
-
-  //   F[p_184]: 24:24
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRO),
-    .RESVAL  (1'h0)
-  ) u_ip_5_p_184 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (1'b0),
-    .wd     ('0),
-
-    // from internal hardware
-    .de     (hw2reg.ip[184].de),
-    .d      (hw2reg.ip[184].d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (),
-
-    // to register interface (read)
-    .qs     (ip_5_p_184_qs)
-  );
-
-  //   F[p_185]: 25:25
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRO),
-    .RESVAL  (1'h0)
-  ) u_ip_5_p_185 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (1'b0),
-    .wd     ('0),
-
-    // from internal hardware
-    .de     (hw2reg.ip[185].de),
-    .d      (hw2reg.ip[185].d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (),
-
-    // to register interface (read)
-    .qs     (ip_5_p_185_qs)
-  );
-
 
   // Subregister 0 of Multireg ie0
   // R[ie0_0]: V(False)
@@ -15676,131 +15381,6 @@ module rv_plic_reg_top (
 
     // to register interface (read)
     .qs     (ie0_5_e_180_qs)
-  );
-
-  //   F[e_181]: 21:21
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_ie0_5_e_181 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (ie0_5_we),
-    .wd     (ie0_5_e_181_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.ie0[181].q),
-
-    // to register interface (read)
-    .qs     (ie0_5_e_181_qs)
-  );
-
-  //   F[e_182]: 22:22
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_ie0_5_e_182 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (ie0_5_we),
-    .wd     (ie0_5_e_182_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.ie0[182].q),
-
-    // to register interface (read)
-    .qs     (ie0_5_e_182_qs)
-  );
-
-  //   F[e_183]: 23:23
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_ie0_5_e_183 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (ie0_5_we),
-    .wd     (ie0_5_e_183_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.ie0[183].q),
-
-    // to register interface (read)
-    .qs     (ie0_5_e_183_qs)
-  );
-
-  //   F[e_184]: 24:24
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_ie0_5_e_184 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (ie0_5_we),
-    .wd     (ie0_5_e_184_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.ie0[184].q),
-
-    // to register interface (read)
-    .qs     (ie0_5_e_184_qs)
-  );
-
-  //   F[e_185]: 25:25
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_ie0_5_e_185 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (ie0_5_we),
-    .wd     (ie0_5_e_185_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.ie0[185].q),
-
-    // to register interface (read)
-    .qs     (ie0_5_e_185_qs)
   );
 
 
@@ -20346,137 +19926,12 @@ module rv_plic_reg_top (
     .qs     (ie1_5_e_180_qs)
   );
 
-  //   F[e_181]: 21:21
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_ie1_5_e_181 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (ie1_5_we),
-    .wd     (ie1_5_e_181_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.ie1[181].q),
-
-    // to register interface (read)
-    .qs     (ie1_5_e_181_qs)
-  );
-
-  //   F[e_182]: 22:22
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_ie1_5_e_182 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (ie1_5_we),
-    .wd     (ie1_5_e_182_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.ie1[182].q),
-
-    // to register interface (read)
-    .qs     (ie1_5_e_182_qs)
-  );
-
-  //   F[e_183]: 23:23
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_ie1_5_e_183 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (ie1_5_we),
-    .wd     (ie1_5_e_183_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.ie1[183].q),
-
-    // to register interface (read)
-    .qs     (ie1_5_e_183_qs)
-  );
-
-  //   F[e_184]: 24:24
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_ie1_5_e_184 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (ie1_5_we),
-    .wd     (ie1_5_e_184_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.ie1[184].q),
-
-    // to register interface (read)
-    .qs     (ie1_5_e_184_qs)
-  );
-
-  //   F[e_185]: 25:25
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_ie1_5_e_185 (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (ie1_5_we),
-    .wd     (ie1_5_e_185_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.ie1[185].q),
-
-    // to register interface (read)
-    .qs     (ie1_5_e_185_qs)
-  );
-
 
   // R[threshold0]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_threshold0 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -20515,9 +19970,9 @@ module rv_plic_reg_top (
 
   // R[threshold1]: V(False)
   prim_subreg #(
-    .DW      (3),
+    .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (3'h0)
+    .RESVAL  (2'h0)
   ) u_threshold1 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -20622,7 +20077,7 @@ module rv_plic_reg_top (
 
 
 
-  logic [210:0] addr_hit;
+  logic [205:0] addr_hit;
   always_comb begin
     addr_hit = '0;
     addr_hit[  0] = (reg_addr == RV_PLIC_PRIO0_OFFSET);
@@ -20806,36 +20261,31 @@ module rv_plic_reg_top (
     addr_hit[178] = (reg_addr == RV_PLIC_PRIO178_OFFSET);
     addr_hit[179] = (reg_addr == RV_PLIC_PRIO179_OFFSET);
     addr_hit[180] = (reg_addr == RV_PLIC_PRIO180_OFFSET);
-    addr_hit[181] = (reg_addr == RV_PLIC_PRIO181_OFFSET);
-    addr_hit[182] = (reg_addr == RV_PLIC_PRIO182_OFFSET);
-    addr_hit[183] = (reg_addr == RV_PLIC_PRIO183_OFFSET);
-    addr_hit[184] = (reg_addr == RV_PLIC_PRIO184_OFFSET);
-    addr_hit[185] = (reg_addr == RV_PLIC_PRIO185_OFFSET);
-    addr_hit[186] = (reg_addr == RV_PLIC_IP_0_OFFSET);
-    addr_hit[187] = (reg_addr == RV_PLIC_IP_1_OFFSET);
-    addr_hit[188] = (reg_addr == RV_PLIC_IP_2_OFFSET);
-    addr_hit[189] = (reg_addr == RV_PLIC_IP_3_OFFSET);
-    addr_hit[190] = (reg_addr == RV_PLIC_IP_4_OFFSET);
-    addr_hit[191] = (reg_addr == RV_PLIC_IP_5_OFFSET);
-    addr_hit[192] = (reg_addr == RV_PLIC_IE0_0_OFFSET);
-    addr_hit[193] = (reg_addr == RV_PLIC_IE0_1_OFFSET);
-    addr_hit[194] = (reg_addr == RV_PLIC_IE0_2_OFFSET);
-    addr_hit[195] = (reg_addr == RV_PLIC_IE0_3_OFFSET);
-    addr_hit[196] = (reg_addr == RV_PLIC_IE0_4_OFFSET);
-    addr_hit[197] = (reg_addr == RV_PLIC_IE0_5_OFFSET);
-    addr_hit[198] = (reg_addr == RV_PLIC_IE1_0_OFFSET);
-    addr_hit[199] = (reg_addr == RV_PLIC_IE1_1_OFFSET);
-    addr_hit[200] = (reg_addr == RV_PLIC_IE1_2_OFFSET);
-    addr_hit[201] = (reg_addr == RV_PLIC_IE1_3_OFFSET);
-    addr_hit[202] = (reg_addr == RV_PLIC_IE1_4_OFFSET);
-    addr_hit[203] = (reg_addr == RV_PLIC_IE1_5_OFFSET);
-    addr_hit[204] = (reg_addr == RV_PLIC_THRESHOLD0_OFFSET);
-    addr_hit[205] = (reg_addr == RV_PLIC_CC0_OFFSET);
-    addr_hit[206] = (reg_addr == RV_PLIC_THRESHOLD1_OFFSET);
-    addr_hit[207] = (reg_addr == RV_PLIC_CC1_OFFSET);
-    addr_hit[208] = (reg_addr == RV_PLIC_MSIP0_OFFSET);
-    addr_hit[209] = (reg_addr == RV_PLIC_MSIP1_OFFSET);
-    addr_hit[210] = (reg_addr == RV_PLIC_ALERT_TEST_OFFSET);
+    addr_hit[181] = (reg_addr == RV_PLIC_IP_0_OFFSET);
+    addr_hit[182] = (reg_addr == RV_PLIC_IP_1_OFFSET);
+    addr_hit[183] = (reg_addr == RV_PLIC_IP_2_OFFSET);
+    addr_hit[184] = (reg_addr == RV_PLIC_IP_3_OFFSET);
+    addr_hit[185] = (reg_addr == RV_PLIC_IP_4_OFFSET);
+    addr_hit[186] = (reg_addr == RV_PLIC_IP_5_OFFSET);
+    addr_hit[187] = (reg_addr == RV_PLIC_IE0_0_OFFSET);
+    addr_hit[188] = (reg_addr == RV_PLIC_IE0_1_OFFSET);
+    addr_hit[189] = (reg_addr == RV_PLIC_IE0_2_OFFSET);
+    addr_hit[190] = (reg_addr == RV_PLIC_IE0_3_OFFSET);
+    addr_hit[191] = (reg_addr == RV_PLIC_IE0_4_OFFSET);
+    addr_hit[192] = (reg_addr == RV_PLIC_IE0_5_OFFSET);
+    addr_hit[193] = (reg_addr == RV_PLIC_IE1_0_OFFSET);
+    addr_hit[194] = (reg_addr == RV_PLIC_IE1_1_OFFSET);
+    addr_hit[195] = (reg_addr == RV_PLIC_IE1_2_OFFSET);
+    addr_hit[196] = (reg_addr == RV_PLIC_IE1_3_OFFSET);
+    addr_hit[197] = (reg_addr == RV_PLIC_IE1_4_OFFSET);
+    addr_hit[198] = (reg_addr == RV_PLIC_IE1_5_OFFSET);
+    addr_hit[199] = (reg_addr == RV_PLIC_THRESHOLD0_OFFSET);
+    addr_hit[200] = (reg_addr == RV_PLIC_CC0_OFFSET);
+    addr_hit[201] = (reg_addr == RV_PLIC_THRESHOLD1_OFFSET);
+    addr_hit[202] = (reg_addr == RV_PLIC_CC1_OFFSET);
+    addr_hit[203] = (reg_addr == RV_PLIC_MSIP0_OFFSET);
+    addr_hit[204] = (reg_addr == RV_PLIC_MSIP1_OFFSET);
+    addr_hit[205] = (reg_addr == RV_PLIC_ALERT_TEST_OFFSET);
   end
 
   assign addrmiss = (reg_re || reg_we) ? ~|addr_hit : 1'b0 ;
@@ -21048,572 +20498,552 @@ module rv_plic_reg_top (
                (addr_hit[202] & (|(RV_PLIC_PERMIT[202] & ~reg_be))) |
                (addr_hit[203] & (|(RV_PLIC_PERMIT[203] & ~reg_be))) |
                (addr_hit[204] & (|(RV_PLIC_PERMIT[204] & ~reg_be))) |
-               (addr_hit[205] & (|(RV_PLIC_PERMIT[205] & ~reg_be))) |
-               (addr_hit[206] & (|(RV_PLIC_PERMIT[206] & ~reg_be))) |
-               (addr_hit[207] & (|(RV_PLIC_PERMIT[207] & ~reg_be))) |
-               (addr_hit[208] & (|(RV_PLIC_PERMIT[208] & ~reg_be))) |
-               (addr_hit[209] & (|(RV_PLIC_PERMIT[209] & ~reg_be))) |
-               (addr_hit[210] & (|(RV_PLIC_PERMIT[210] & ~reg_be)))));
+               (addr_hit[205] & (|(RV_PLIC_PERMIT[205] & ~reg_be)))));
   end
   assign prio0_we = addr_hit[0] & reg_we & !reg_error;
 
-  assign prio0_wd = reg_wdata[2:0];
+  assign prio0_wd = reg_wdata[1:0];
   assign prio1_we = addr_hit[1] & reg_we & !reg_error;
 
-  assign prio1_wd = reg_wdata[2:0];
+  assign prio1_wd = reg_wdata[1:0];
   assign prio2_we = addr_hit[2] & reg_we & !reg_error;
 
-  assign prio2_wd = reg_wdata[2:0];
+  assign prio2_wd = reg_wdata[1:0];
   assign prio3_we = addr_hit[3] & reg_we & !reg_error;
 
-  assign prio3_wd = reg_wdata[2:0];
+  assign prio3_wd = reg_wdata[1:0];
   assign prio4_we = addr_hit[4] & reg_we & !reg_error;
 
-  assign prio4_wd = reg_wdata[2:0];
+  assign prio4_wd = reg_wdata[1:0];
   assign prio5_we = addr_hit[5] & reg_we & !reg_error;
 
-  assign prio5_wd = reg_wdata[2:0];
+  assign prio5_wd = reg_wdata[1:0];
   assign prio6_we = addr_hit[6] & reg_we & !reg_error;
 
-  assign prio6_wd = reg_wdata[2:0];
+  assign prio6_wd = reg_wdata[1:0];
   assign prio7_we = addr_hit[7] & reg_we & !reg_error;
 
-  assign prio7_wd = reg_wdata[2:0];
+  assign prio7_wd = reg_wdata[1:0];
   assign prio8_we = addr_hit[8] & reg_we & !reg_error;
 
-  assign prio8_wd = reg_wdata[2:0];
+  assign prio8_wd = reg_wdata[1:0];
   assign prio9_we = addr_hit[9] & reg_we & !reg_error;
 
-  assign prio9_wd = reg_wdata[2:0];
+  assign prio9_wd = reg_wdata[1:0];
   assign prio10_we = addr_hit[10] & reg_we & !reg_error;
 
-  assign prio10_wd = reg_wdata[2:0];
+  assign prio10_wd = reg_wdata[1:0];
   assign prio11_we = addr_hit[11] & reg_we & !reg_error;
 
-  assign prio11_wd = reg_wdata[2:0];
+  assign prio11_wd = reg_wdata[1:0];
   assign prio12_we = addr_hit[12] & reg_we & !reg_error;
 
-  assign prio12_wd = reg_wdata[2:0];
+  assign prio12_wd = reg_wdata[1:0];
   assign prio13_we = addr_hit[13] & reg_we & !reg_error;
 
-  assign prio13_wd = reg_wdata[2:0];
+  assign prio13_wd = reg_wdata[1:0];
   assign prio14_we = addr_hit[14] & reg_we & !reg_error;
 
-  assign prio14_wd = reg_wdata[2:0];
+  assign prio14_wd = reg_wdata[1:0];
   assign prio15_we = addr_hit[15] & reg_we & !reg_error;
 
-  assign prio15_wd = reg_wdata[2:0];
+  assign prio15_wd = reg_wdata[1:0];
   assign prio16_we = addr_hit[16] & reg_we & !reg_error;
 
-  assign prio16_wd = reg_wdata[2:0];
+  assign prio16_wd = reg_wdata[1:0];
   assign prio17_we = addr_hit[17] & reg_we & !reg_error;
 
-  assign prio17_wd = reg_wdata[2:0];
+  assign prio17_wd = reg_wdata[1:0];
   assign prio18_we = addr_hit[18] & reg_we & !reg_error;
 
-  assign prio18_wd = reg_wdata[2:0];
+  assign prio18_wd = reg_wdata[1:0];
   assign prio19_we = addr_hit[19] & reg_we & !reg_error;
 
-  assign prio19_wd = reg_wdata[2:0];
+  assign prio19_wd = reg_wdata[1:0];
   assign prio20_we = addr_hit[20] & reg_we & !reg_error;
 
-  assign prio20_wd = reg_wdata[2:0];
+  assign prio20_wd = reg_wdata[1:0];
   assign prio21_we = addr_hit[21] & reg_we & !reg_error;
 
-  assign prio21_wd = reg_wdata[2:0];
+  assign prio21_wd = reg_wdata[1:0];
   assign prio22_we = addr_hit[22] & reg_we & !reg_error;
 
-  assign prio22_wd = reg_wdata[2:0];
+  assign prio22_wd = reg_wdata[1:0];
   assign prio23_we = addr_hit[23] & reg_we & !reg_error;
 
-  assign prio23_wd = reg_wdata[2:0];
+  assign prio23_wd = reg_wdata[1:0];
   assign prio24_we = addr_hit[24] & reg_we & !reg_error;
 
-  assign prio24_wd = reg_wdata[2:0];
+  assign prio24_wd = reg_wdata[1:0];
   assign prio25_we = addr_hit[25] & reg_we & !reg_error;
 
-  assign prio25_wd = reg_wdata[2:0];
+  assign prio25_wd = reg_wdata[1:0];
   assign prio26_we = addr_hit[26] & reg_we & !reg_error;
 
-  assign prio26_wd = reg_wdata[2:0];
+  assign prio26_wd = reg_wdata[1:0];
   assign prio27_we = addr_hit[27] & reg_we & !reg_error;
 
-  assign prio27_wd = reg_wdata[2:0];
+  assign prio27_wd = reg_wdata[1:0];
   assign prio28_we = addr_hit[28] & reg_we & !reg_error;
 
-  assign prio28_wd = reg_wdata[2:0];
+  assign prio28_wd = reg_wdata[1:0];
   assign prio29_we = addr_hit[29] & reg_we & !reg_error;
 
-  assign prio29_wd = reg_wdata[2:0];
+  assign prio29_wd = reg_wdata[1:0];
   assign prio30_we = addr_hit[30] & reg_we & !reg_error;
 
-  assign prio30_wd = reg_wdata[2:0];
+  assign prio30_wd = reg_wdata[1:0];
   assign prio31_we = addr_hit[31] & reg_we & !reg_error;
 
-  assign prio31_wd = reg_wdata[2:0];
+  assign prio31_wd = reg_wdata[1:0];
   assign prio32_we = addr_hit[32] & reg_we & !reg_error;
 
-  assign prio32_wd = reg_wdata[2:0];
+  assign prio32_wd = reg_wdata[1:0];
   assign prio33_we = addr_hit[33] & reg_we & !reg_error;
 
-  assign prio33_wd = reg_wdata[2:0];
+  assign prio33_wd = reg_wdata[1:0];
   assign prio34_we = addr_hit[34] & reg_we & !reg_error;
 
-  assign prio34_wd = reg_wdata[2:0];
+  assign prio34_wd = reg_wdata[1:0];
   assign prio35_we = addr_hit[35] & reg_we & !reg_error;
 
-  assign prio35_wd = reg_wdata[2:0];
+  assign prio35_wd = reg_wdata[1:0];
   assign prio36_we = addr_hit[36] & reg_we & !reg_error;
 
-  assign prio36_wd = reg_wdata[2:0];
+  assign prio36_wd = reg_wdata[1:0];
   assign prio37_we = addr_hit[37] & reg_we & !reg_error;
 
-  assign prio37_wd = reg_wdata[2:0];
+  assign prio37_wd = reg_wdata[1:0];
   assign prio38_we = addr_hit[38] & reg_we & !reg_error;
 
-  assign prio38_wd = reg_wdata[2:0];
+  assign prio38_wd = reg_wdata[1:0];
   assign prio39_we = addr_hit[39] & reg_we & !reg_error;
 
-  assign prio39_wd = reg_wdata[2:0];
+  assign prio39_wd = reg_wdata[1:0];
   assign prio40_we = addr_hit[40] & reg_we & !reg_error;
 
-  assign prio40_wd = reg_wdata[2:0];
+  assign prio40_wd = reg_wdata[1:0];
   assign prio41_we = addr_hit[41] & reg_we & !reg_error;
 
-  assign prio41_wd = reg_wdata[2:0];
+  assign prio41_wd = reg_wdata[1:0];
   assign prio42_we = addr_hit[42] & reg_we & !reg_error;
 
-  assign prio42_wd = reg_wdata[2:0];
+  assign prio42_wd = reg_wdata[1:0];
   assign prio43_we = addr_hit[43] & reg_we & !reg_error;
 
-  assign prio43_wd = reg_wdata[2:0];
+  assign prio43_wd = reg_wdata[1:0];
   assign prio44_we = addr_hit[44] & reg_we & !reg_error;
 
-  assign prio44_wd = reg_wdata[2:0];
+  assign prio44_wd = reg_wdata[1:0];
   assign prio45_we = addr_hit[45] & reg_we & !reg_error;
 
-  assign prio45_wd = reg_wdata[2:0];
+  assign prio45_wd = reg_wdata[1:0];
   assign prio46_we = addr_hit[46] & reg_we & !reg_error;
 
-  assign prio46_wd = reg_wdata[2:0];
+  assign prio46_wd = reg_wdata[1:0];
   assign prio47_we = addr_hit[47] & reg_we & !reg_error;
 
-  assign prio47_wd = reg_wdata[2:0];
+  assign prio47_wd = reg_wdata[1:0];
   assign prio48_we = addr_hit[48] & reg_we & !reg_error;
 
-  assign prio48_wd = reg_wdata[2:0];
+  assign prio48_wd = reg_wdata[1:0];
   assign prio49_we = addr_hit[49] & reg_we & !reg_error;
 
-  assign prio49_wd = reg_wdata[2:0];
+  assign prio49_wd = reg_wdata[1:0];
   assign prio50_we = addr_hit[50] & reg_we & !reg_error;
 
-  assign prio50_wd = reg_wdata[2:0];
+  assign prio50_wd = reg_wdata[1:0];
   assign prio51_we = addr_hit[51] & reg_we & !reg_error;
 
-  assign prio51_wd = reg_wdata[2:0];
+  assign prio51_wd = reg_wdata[1:0];
   assign prio52_we = addr_hit[52] & reg_we & !reg_error;
 
-  assign prio52_wd = reg_wdata[2:0];
+  assign prio52_wd = reg_wdata[1:0];
   assign prio53_we = addr_hit[53] & reg_we & !reg_error;
 
-  assign prio53_wd = reg_wdata[2:0];
+  assign prio53_wd = reg_wdata[1:0];
   assign prio54_we = addr_hit[54] & reg_we & !reg_error;
 
-  assign prio54_wd = reg_wdata[2:0];
+  assign prio54_wd = reg_wdata[1:0];
   assign prio55_we = addr_hit[55] & reg_we & !reg_error;
 
-  assign prio55_wd = reg_wdata[2:0];
+  assign prio55_wd = reg_wdata[1:0];
   assign prio56_we = addr_hit[56] & reg_we & !reg_error;
 
-  assign prio56_wd = reg_wdata[2:0];
+  assign prio56_wd = reg_wdata[1:0];
   assign prio57_we = addr_hit[57] & reg_we & !reg_error;
 
-  assign prio57_wd = reg_wdata[2:0];
+  assign prio57_wd = reg_wdata[1:0];
   assign prio58_we = addr_hit[58] & reg_we & !reg_error;
 
-  assign prio58_wd = reg_wdata[2:0];
+  assign prio58_wd = reg_wdata[1:0];
   assign prio59_we = addr_hit[59] & reg_we & !reg_error;
 
-  assign prio59_wd = reg_wdata[2:0];
+  assign prio59_wd = reg_wdata[1:0];
   assign prio60_we = addr_hit[60] & reg_we & !reg_error;
 
-  assign prio60_wd = reg_wdata[2:0];
+  assign prio60_wd = reg_wdata[1:0];
   assign prio61_we = addr_hit[61] & reg_we & !reg_error;
 
-  assign prio61_wd = reg_wdata[2:0];
+  assign prio61_wd = reg_wdata[1:0];
   assign prio62_we = addr_hit[62] & reg_we & !reg_error;
 
-  assign prio62_wd = reg_wdata[2:0];
+  assign prio62_wd = reg_wdata[1:0];
   assign prio63_we = addr_hit[63] & reg_we & !reg_error;
 
-  assign prio63_wd = reg_wdata[2:0];
+  assign prio63_wd = reg_wdata[1:0];
   assign prio64_we = addr_hit[64] & reg_we & !reg_error;
 
-  assign prio64_wd = reg_wdata[2:0];
+  assign prio64_wd = reg_wdata[1:0];
   assign prio65_we = addr_hit[65] & reg_we & !reg_error;
 
-  assign prio65_wd = reg_wdata[2:0];
+  assign prio65_wd = reg_wdata[1:0];
   assign prio66_we = addr_hit[66] & reg_we & !reg_error;
 
-  assign prio66_wd = reg_wdata[2:0];
+  assign prio66_wd = reg_wdata[1:0];
   assign prio67_we = addr_hit[67] & reg_we & !reg_error;
 
-  assign prio67_wd = reg_wdata[2:0];
+  assign prio67_wd = reg_wdata[1:0];
   assign prio68_we = addr_hit[68] & reg_we & !reg_error;
 
-  assign prio68_wd = reg_wdata[2:0];
+  assign prio68_wd = reg_wdata[1:0];
   assign prio69_we = addr_hit[69] & reg_we & !reg_error;
 
-  assign prio69_wd = reg_wdata[2:0];
+  assign prio69_wd = reg_wdata[1:0];
   assign prio70_we = addr_hit[70] & reg_we & !reg_error;
 
-  assign prio70_wd = reg_wdata[2:0];
+  assign prio70_wd = reg_wdata[1:0];
   assign prio71_we = addr_hit[71] & reg_we & !reg_error;
 
-  assign prio71_wd = reg_wdata[2:0];
+  assign prio71_wd = reg_wdata[1:0];
   assign prio72_we = addr_hit[72] & reg_we & !reg_error;
 
-  assign prio72_wd = reg_wdata[2:0];
+  assign prio72_wd = reg_wdata[1:0];
   assign prio73_we = addr_hit[73] & reg_we & !reg_error;
 
-  assign prio73_wd = reg_wdata[2:0];
+  assign prio73_wd = reg_wdata[1:0];
   assign prio74_we = addr_hit[74] & reg_we & !reg_error;
 
-  assign prio74_wd = reg_wdata[2:0];
+  assign prio74_wd = reg_wdata[1:0];
   assign prio75_we = addr_hit[75] & reg_we & !reg_error;
 
-  assign prio75_wd = reg_wdata[2:0];
+  assign prio75_wd = reg_wdata[1:0];
   assign prio76_we = addr_hit[76] & reg_we & !reg_error;
 
-  assign prio76_wd = reg_wdata[2:0];
+  assign prio76_wd = reg_wdata[1:0];
   assign prio77_we = addr_hit[77] & reg_we & !reg_error;
 
-  assign prio77_wd = reg_wdata[2:0];
+  assign prio77_wd = reg_wdata[1:0];
   assign prio78_we = addr_hit[78] & reg_we & !reg_error;
 
-  assign prio78_wd = reg_wdata[2:0];
+  assign prio78_wd = reg_wdata[1:0];
   assign prio79_we = addr_hit[79] & reg_we & !reg_error;
 
-  assign prio79_wd = reg_wdata[2:0];
+  assign prio79_wd = reg_wdata[1:0];
   assign prio80_we = addr_hit[80] & reg_we & !reg_error;
 
-  assign prio80_wd = reg_wdata[2:0];
+  assign prio80_wd = reg_wdata[1:0];
   assign prio81_we = addr_hit[81] & reg_we & !reg_error;
 
-  assign prio81_wd = reg_wdata[2:0];
+  assign prio81_wd = reg_wdata[1:0];
   assign prio82_we = addr_hit[82] & reg_we & !reg_error;
 
-  assign prio82_wd = reg_wdata[2:0];
+  assign prio82_wd = reg_wdata[1:0];
   assign prio83_we = addr_hit[83] & reg_we & !reg_error;
 
-  assign prio83_wd = reg_wdata[2:0];
+  assign prio83_wd = reg_wdata[1:0];
   assign prio84_we = addr_hit[84] & reg_we & !reg_error;
 
-  assign prio84_wd = reg_wdata[2:0];
+  assign prio84_wd = reg_wdata[1:0];
   assign prio85_we = addr_hit[85] & reg_we & !reg_error;
 
-  assign prio85_wd = reg_wdata[2:0];
+  assign prio85_wd = reg_wdata[1:0];
   assign prio86_we = addr_hit[86] & reg_we & !reg_error;
 
-  assign prio86_wd = reg_wdata[2:0];
+  assign prio86_wd = reg_wdata[1:0];
   assign prio87_we = addr_hit[87] & reg_we & !reg_error;
 
-  assign prio87_wd = reg_wdata[2:0];
+  assign prio87_wd = reg_wdata[1:0];
   assign prio88_we = addr_hit[88] & reg_we & !reg_error;
 
-  assign prio88_wd = reg_wdata[2:0];
+  assign prio88_wd = reg_wdata[1:0];
   assign prio89_we = addr_hit[89] & reg_we & !reg_error;
 
-  assign prio89_wd = reg_wdata[2:0];
+  assign prio89_wd = reg_wdata[1:0];
   assign prio90_we = addr_hit[90] & reg_we & !reg_error;
 
-  assign prio90_wd = reg_wdata[2:0];
+  assign prio90_wd = reg_wdata[1:0];
   assign prio91_we = addr_hit[91] & reg_we & !reg_error;
 
-  assign prio91_wd = reg_wdata[2:0];
+  assign prio91_wd = reg_wdata[1:0];
   assign prio92_we = addr_hit[92] & reg_we & !reg_error;
 
-  assign prio92_wd = reg_wdata[2:0];
+  assign prio92_wd = reg_wdata[1:0];
   assign prio93_we = addr_hit[93] & reg_we & !reg_error;
 
-  assign prio93_wd = reg_wdata[2:0];
+  assign prio93_wd = reg_wdata[1:0];
   assign prio94_we = addr_hit[94] & reg_we & !reg_error;
 
-  assign prio94_wd = reg_wdata[2:0];
+  assign prio94_wd = reg_wdata[1:0];
   assign prio95_we = addr_hit[95] & reg_we & !reg_error;
 
-  assign prio95_wd = reg_wdata[2:0];
+  assign prio95_wd = reg_wdata[1:0];
   assign prio96_we = addr_hit[96] & reg_we & !reg_error;
 
-  assign prio96_wd = reg_wdata[2:0];
+  assign prio96_wd = reg_wdata[1:0];
   assign prio97_we = addr_hit[97] & reg_we & !reg_error;
 
-  assign prio97_wd = reg_wdata[2:0];
+  assign prio97_wd = reg_wdata[1:0];
   assign prio98_we = addr_hit[98] & reg_we & !reg_error;
 
-  assign prio98_wd = reg_wdata[2:0];
+  assign prio98_wd = reg_wdata[1:0];
   assign prio99_we = addr_hit[99] & reg_we & !reg_error;
 
-  assign prio99_wd = reg_wdata[2:0];
+  assign prio99_wd = reg_wdata[1:0];
   assign prio100_we = addr_hit[100] & reg_we & !reg_error;
 
-  assign prio100_wd = reg_wdata[2:0];
+  assign prio100_wd = reg_wdata[1:0];
   assign prio101_we = addr_hit[101] & reg_we & !reg_error;
 
-  assign prio101_wd = reg_wdata[2:0];
+  assign prio101_wd = reg_wdata[1:0];
   assign prio102_we = addr_hit[102] & reg_we & !reg_error;
 
-  assign prio102_wd = reg_wdata[2:0];
+  assign prio102_wd = reg_wdata[1:0];
   assign prio103_we = addr_hit[103] & reg_we & !reg_error;
 
-  assign prio103_wd = reg_wdata[2:0];
+  assign prio103_wd = reg_wdata[1:0];
   assign prio104_we = addr_hit[104] & reg_we & !reg_error;
 
-  assign prio104_wd = reg_wdata[2:0];
+  assign prio104_wd = reg_wdata[1:0];
   assign prio105_we = addr_hit[105] & reg_we & !reg_error;
 
-  assign prio105_wd = reg_wdata[2:0];
+  assign prio105_wd = reg_wdata[1:0];
   assign prio106_we = addr_hit[106] & reg_we & !reg_error;
 
-  assign prio106_wd = reg_wdata[2:0];
+  assign prio106_wd = reg_wdata[1:0];
   assign prio107_we = addr_hit[107] & reg_we & !reg_error;
 
-  assign prio107_wd = reg_wdata[2:0];
+  assign prio107_wd = reg_wdata[1:0];
   assign prio108_we = addr_hit[108] & reg_we & !reg_error;
 
-  assign prio108_wd = reg_wdata[2:0];
+  assign prio108_wd = reg_wdata[1:0];
   assign prio109_we = addr_hit[109] & reg_we & !reg_error;
 
-  assign prio109_wd = reg_wdata[2:0];
+  assign prio109_wd = reg_wdata[1:0];
   assign prio110_we = addr_hit[110] & reg_we & !reg_error;
 
-  assign prio110_wd = reg_wdata[2:0];
+  assign prio110_wd = reg_wdata[1:0];
   assign prio111_we = addr_hit[111] & reg_we & !reg_error;
 
-  assign prio111_wd = reg_wdata[2:0];
+  assign prio111_wd = reg_wdata[1:0];
   assign prio112_we = addr_hit[112] & reg_we & !reg_error;
 
-  assign prio112_wd = reg_wdata[2:0];
+  assign prio112_wd = reg_wdata[1:0];
   assign prio113_we = addr_hit[113] & reg_we & !reg_error;
 
-  assign prio113_wd = reg_wdata[2:0];
+  assign prio113_wd = reg_wdata[1:0];
   assign prio114_we = addr_hit[114] & reg_we & !reg_error;
 
-  assign prio114_wd = reg_wdata[2:0];
+  assign prio114_wd = reg_wdata[1:0];
   assign prio115_we = addr_hit[115] & reg_we & !reg_error;
 
-  assign prio115_wd = reg_wdata[2:0];
+  assign prio115_wd = reg_wdata[1:0];
   assign prio116_we = addr_hit[116] & reg_we & !reg_error;
 
-  assign prio116_wd = reg_wdata[2:0];
+  assign prio116_wd = reg_wdata[1:0];
   assign prio117_we = addr_hit[117] & reg_we & !reg_error;
 
-  assign prio117_wd = reg_wdata[2:0];
+  assign prio117_wd = reg_wdata[1:0];
   assign prio118_we = addr_hit[118] & reg_we & !reg_error;
 
-  assign prio118_wd = reg_wdata[2:0];
+  assign prio118_wd = reg_wdata[1:0];
   assign prio119_we = addr_hit[119] & reg_we & !reg_error;
 
-  assign prio119_wd = reg_wdata[2:0];
+  assign prio119_wd = reg_wdata[1:0];
   assign prio120_we = addr_hit[120] & reg_we & !reg_error;
 
-  assign prio120_wd = reg_wdata[2:0];
+  assign prio120_wd = reg_wdata[1:0];
   assign prio121_we = addr_hit[121] & reg_we & !reg_error;
 
-  assign prio121_wd = reg_wdata[2:0];
+  assign prio121_wd = reg_wdata[1:0];
   assign prio122_we = addr_hit[122] & reg_we & !reg_error;
 
-  assign prio122_wd = reg_wdata[2:0];
+  assign prio122_wd = reg_wdata[1:0];
   assign prio123_we = addr_hit[123] & reg_we & !reg_error;
 
-  assign prio123_wd = reg_wdata[2:0];
+  assign prio123_wd = reg_wdata[1:0];
   assign prio124_we = addr_hit[124] & reg_we & !reg_error;
 
-  assign prio124_wd = reg_wdata[2:0];
+  assign prio124_wd = reg_wdata[1:0];
   assign prio125_we = addr_hit[125] & reg_we & !reg_error;
 
-  assign prio125_wd = reg_wdata[2:0];
+  assign prio125_wd = reg_wdata[1:0];
   assign prio126_we = addr_hit[126] & reg_we & !reg_error;
 
-  assign prio126_wd = reg_wdata[2:0];
+  assign prio126_wd = reg_wdata[1:0];
   assign prio127_we = addr_hit[127] & reg_we & !reg_error;
 
-  assign prio127_wd = reg_wdata[2:0];
+  assign prio127_wd = reg_wdata[1:0];
   assign prio128_we = addr_hit[128] & reg_we & !reg_error;
 
-  assign prio128_wd = reg_wdata[2:0];
+  assign prio128_wd = reg_wdata[1:0];
   assign prio129_we = addr_hit[129] & reg_we & !reg_error;
 
-  assign prio129_wd = reg_wdata[2:0];
+  assign prio129_wd = reg_wdata[1:0];
   assign prio130_we = addr_hit[130] & reg_we & !reg_error;
 
-  assign prio130_wd = reg_wdata[2:0];
+  assign prio130_wd = reg_wdata[1:0];
   assign prio131_we = addr_hit[131] & reg_we & !reg_error;
 
-  assign prio131_wd = reg_wdata[2:0];
+  assign prio131_wd = reg_wdata[1:0];
   assign prio132_we = addr_hit[132] & reg_we & !reg_error;
 
-  assign prio132_wd = reg_wdata[2:0];
+  assign prio132_wd = reg_wdata[1:0];
   assign prio133_we = addr_hit[133] & reg_we & !reg_error;
 
-  assign prio133_wd = reg_wdata[2:0];
+  assign prio133_wd = reg_wdata[1:0];
   assign prio134_we = addr_hit[134] & reg_we & !reg_error;
 
-  assign prio134_wd = reg_wdata[2:0];
+  assign prio134_wd = reg_wdata[1:0];
   assign prio135_we = addr_hit[135] & reg_we & !reg_error;
 
-  assign prio135_wd = reg_wdata[2:0];
+  assign prio135_wd = reg_wdata[1:0];
   assign prio136_we = addr_hit[136] & reg_we & !reg_error;
 
-  assign prio136_wd = reg_wdata[2:0];
+  assign prio136_wd = reg_wdata[1:0];
   assign prio137_we = addr_hit[137] & reg_we & !reg_error;
 
-  assign prio137_wd = reg_wdata[2:0];
+  assign prio137_wd = reg_wdata[1:0];
   assign prio138_we = addr_hit[138] & reg_we & !reg_error;
 
-  assign prio138_wd = reg_wdata[2:0];
+  assign prio138_wd = reg_wdata[1:0];
   assign prio139_we = addr_hit[139] & reg_we & !reg_error;
 
-  assign prio139_wd = reg_wdata[2:0];
+  assign prio139_wd = reg_wdata[1:0];
   assign prio140_we = addr_hit[140] & reg_we & !reg_error;
 
-  assign prio140_wd = reg_wdata[2:0];
+  assign prio140_wd = reg_wdata[1:0];
   assign prio141_we = addr_hit[141] & reg_we & !reg_error;
 
-  assign prio141_wd = reg_wdata[2:0];
+  assign prio141_wd = reg_wdata[1:0];
   assign prio142_we = addr_hit[142] & reg_we & !reg_error;
 
-  assign prio142_wd = reg_wdata[2:0];
+  assign prio142_wd = reg_wdata[1:0];
   assign prio143_we = addr_hit[143] & reg_we & !reg_error;
 
-  assign prio143_wd = reg_wdata[2:0];
+  assign prio143_wd = reg_wdata[1:0];
   assign prio144_we = addr_hit[144] & reg_we & !reg_error;
 
-  assign prio144_wd = reg_wdata[2:0];
+  assign prio144_wd = reg_wdata[1:0];
   assign prio145_we = addr_hit[145] & reg_we & !reg_error;
 
-  assign prio145_wd = reg_wdata[2:0];
+  assign prio145_wd = reg_wdata[1:0];
   assign prio146_we = addr_hit[146] & reg_we & !reg_error;
 
-  assign prio146_wd = reg_wdata[2:0];
+  assign prio146_wd = reg_wdata[1:0];
   assign prio147_we = addr_hit[147] & reg_we & !reg_error;
 
-  assign prio147_wd = reg_wdata[2:0];
+  assign prio147_wd = reg_wdata[1:0];
   assign prio148_we = addr_hit[148] & reg_we & !reg_error;
 
-  assign prio148_wd = reg_wdata[2:0];
+  assign prio148_wd = reg_wdata[1:0];
   assign prio149_we = addr_hit[149] & reg_we & !reg_error;
 
-  assign prio149_wd = reg_wdata[2:0];
+  assign prio149_wd = reg_wdata[1:0];
   assign prio150_we = addr_hit[150] & reg_we & !reg_error;
 
-  assign prio150_wd = reg_wdata[2:0];
+  assign prio150_wd = reg_wdata[1:0];
   assign prio151_we = addr_hit[151] & reg_we & !reg_error;
 
-  assign prio151_wd = reg_wdata[2:0];
+  assign prio151_wd = reg_wdata[1:0];
   assign prio152_we = addr_hit[152] & reg_we & !reg_error;
 
-  assign prio152_wd = reg_wdata[2:0];
+  assign prio152_wd = reg_wdata[1:0];
   assign prio153_we = addr_hit[153] & reg_we & !reg_error;
 
-  assign prio153_wd = reg_wdata[2:0];
+  assign prio153_wd = reg_wdata[1:0];
   assign prio154_we = addr_hit[154] & reg_we & !reg_error;
 
-  assign prio154_wd = reg_wdata[2:0];
+  assign prio154_wd = reg_wdata[1:0];
   assign prio155_we = addr_hit[155] & reg_we & !reg_error;
 
-  assign prio155_wd = reg_wdata[2:0];
+  assign prio155_wd = reg_wdata[1:0];
   assign prio156_we = addr_hit[156] & reg_we & !reg_error;
 
-  assign prio156_wd = reg_wdata[2:0];
+  assign prio156_wd = reg_wdata[1:0];
   assign prio157_we = addr_hit[157] & reg_we & !reg_error;
 
-  assign prio157_wd = reg_wdata[2:0];
+  assign prio157_wd = reg_wdata[1:0];
   assign prio158_we = addr_hit[158] & reg_we & !reg_error;
 
-  assign prio158_wd = reg_wdata[2:0];
+  assign prio158_wd = reg_wdata[1:0];
   assign prio159_we = addr_hit[159] & reg_we & !reg_error;
 
-  assign prio159_wd = reg_wdata[2:0];
+  assign prio159_wd = reg_wdata[1:0];
   assign prio160_we = addr_hit[160] & reg_we & !reg_error;
 
-  assign prio160_wd = reg_wdata[2:0];
+  assign prio160_wd = reg_wdata[1:0];
   assign prio161_we = addr_hit[161] & reg_we & !reg_error;
 
-  assign prio161_wd = reg_wdata[2:0];
+  assign prio161_wd = reg_wdata[1:0];
   assign prio162_we = addr_hit[162] & reg_we & !reg_error;
 
-  assign prio162_wd = reg_wdata[2:0];
+  assign prio162_wd = reg_wdata[1:0];
   assign prio163_we = addr_hit[163] & reg_we & !reg_error;
 
-  assign prio163_wd = reg_wdata[2:0];
+  assign prio163_wd = reg_wdata[1:0];
   assign prio164_we = addr_hit[164] & reg_we & !reg_error;
 
-  assign prio164_wd = reg_wdata[2:0];
+  assign prio164_wd = reg_wdata[1:0];
   assign prio165_we = addr_hit[165] & reg_we & !reg_error;
 
-  assign prio165_wd = reg_wdata[2:0];
+  assign prio165_wd = reg_wdata[1:0];
   assign prio166_we = addr_hit[166] & reg_we & !reg_error;
 
-  assign prio166_wd = reg_wdata[2:0];
+  assign prio166_wd = reg_wdata[1:0];
   assign prio167_we = addr_hit[167] & reg_we & !reg_error;
 
-  assign prio167_wd = reg_wdata[2:0];
+  assign prio167_wd = reg_wdata[1:0];
   assign prio168_we = addr_hit[168] & reg_we & !reg_error;
 
-  assign prio168_wd = reg_wdata[2:0];
+  assign prio168_wd = reg_wdata[1:0];
   assign prio169_we = addr_hit[169] & reg_we & !reg_error;
 
-  assign prio169_wd = reg_wdata[2:0];
+  assign prio169_wd = reg_wdata[1:0];
   assign prio170_we = addr_hit[170] & reg_we & !reg_error;
 
-  assign prio170_wd = reg_wdata[2:0];
+  assign prio170_wd = reg_wdata[1:0];
   assign prio171_we = addr_hit[171] & reg_we & !reg_error;
 
-  assign prio171_wd = reg_wdata[2:0];
+  assign prio171_wd = reg_wdata[1:0];
   assign prio172_we = addr_hit[172] & reg_we & !reg_error;
 
-  assign prio172_wd = reg_wdata[2:0];
+  assign prio172_wd = reg_wdata[1:0];
   assign prio173_we = addr_hit[173] & reg_we & !reg_error;
 
-  assign prio173_wd = reg_wdata[2:0];
+  assign prio173_wd = reg_wdata[1:0];
   assign prio174_we = addr_hit[174] & reg_we & !reg_error;
 
-  assign prio174_wd = reg_wdata[2:0];
+  assign prio174_wd = reg_wdata[1:0];
   assign prio175_we = addr_hit[175] & reg_we & !reg_error;
 
-  assign prio175_wd = reg_wdata[2:0];
+  assign prio175_wd = reg_wdata[1:0];
   assign prio176_we = addr_hit[176] & reg_we & !reg_error;
 
-  assign prio176_wd = reg_wdata[2:0];
+  assign prio176_wd = reg_wdata[1:0];
   assign prio177_we = addr_hit[177] & reg_we & !reg_error;
 
-  assign prio177_wd = reg_wdata[2:0];
+  assign prio177_wd = reg_wdata[1:0];
   assign prio178_we = addr_hit[178] & reg_we & !reg_error;
 
-  assign prio178_wd = reg_wdata[2:0];
+  assign prio178_wd = reg_wdata[1:0];
   assign prio179_we = addr_hit[179] & reg_we & !reg_error;
 
-  assign prio179_wd = reg_wdata[2:0];
+  assign prio179_wd = reg_wdata[1:0];
   assign prio180_we = addr_hit[180] & reg_we & !reg_error;
 
-  assign prio180_wd = reg_wdata[2:0];
-  assign prio181_we = addr_hit[181] & reg_we & !reg_error;
-
-  assign prio181_wd = reg_wdata[2:0];
-  assign prio182_we = addr_hit[182] & reg_we & !reg_error;
-
-  assign prio182_wd = reg_wdata[2:0];
-  assign prio183_we = addr_hit[183] & reg_we & !reg_error;
-
-  assign prio183_wd = reg_wdata[2:0];
-  assign prio184_we = addr_hit[184] & reg_we & !reg_error;
-
-  assign prio184_wd = reg_wdata[2:0];
-  assign prio185_we = addr_hit[185] & reg_we & !reg_error;
-
-  assign prio185_wd = reg_wdata[2:0];
-  assign ie0_0_we = addr_hit[192] & reg_we & !reg_error;
+  assign prio180_wd = reg_wdata[1:0];
+  assign ie0_0_we = addr_hit[187] & reg_we & !reg_error;
 
   assign ie0_0_e_0_wd = reg_wdata[0];
 
@@ -21678,7 +21108,7 @@ module rv_plic_reg_top (
   assign ie0_0_e_30_wd = reg_wdata[30];
 
   assign ie0_0_e_31_wd = reg_wdata[31];
-  assign ie0_1_we = addr_hit[193] & reg_we & !reg_error;
+  assign ie0_1_we = addr_hit[188] & reg_we & !reg_error;
 
   assign ie0_1_e_32_wd = reg_wdata[0];
 
@@ -21743,7 +21173,7 @@ module rv_plic_reg_top (
   assign ie0_1_e_62_wd = reg_wdata[30];
 
   assign ie0_1_e_63_wd = reg_wdata[31];
-  assign ie0_2_we = addr_hit[194] & reg_we & !reg_error;
+  assign ie0_2_we = addr_hit[189] & reg_we & !reg_error;
 
   assign ie0_2_e_64_wd = reg_wdata[0];
 
@@ -21808,7 +21238,7 @@ module rv_plic_reg_top (
   assign ie0_2_e_94_wd = reg_wdata[30];
 
   assign ie0_2_e_95_wd = reg_wdata[31];
-  assign ie0_3_we = addr_hit[195] & reg_we & !reg_error;
+  assign ie0_3_we = addr_hit[190] & reg_we & !reg_error;
 
   assign ie0_3_e_96_wd = reg_wdata[0];
 
@@ -21873,7 +21303,7 @@ module rv_plic_reg_top (
   assign ie0_3_e_126_wd = reg_wdata[30];
 
   assign ie0_3_e_127_wd = reg_wdata[31];
-  assign ie0_4_we = addr_hit[196] & reg_we & !reg_error;
+  assign ie0_4_we = addr_hit[191] & reg_we & !reg_error;
 
   assign ie0_4_e_128_wd = reg_wdata[0];
 
@@ -21938,7 +21368,7 @@ module rv_plic_reg_top (
   assign ie0_4_e_158_wd = reg_wdata[30];
 
   assign ie0_4_e_159_wd = reg_wdata[31];
-  assign ie0_5_we = addr_hit[197] & reg_we & !reg_error;
+  assign ie0_5_we = addr_hit[192] & reg_we & !reg_error;
 
   assign ie0_5_e_160_wd = reg_wdata[0];
 
@@ -21981,17 +21411,7 @@ module rv_plic_reg_top (
   assign ie0_5_e_179_wd = reg_wdata[19];
 
   assign ie0_5_e_180_wd = reg_wdata[20];
-
-  assign ie0_5_e_181_wd = reg_wdata[21];
-
-  assign ie0_5_e_182_wd = reg_wdata[22];
-
-  assign ie0_5_e_183_wd = reg_wdata[23];
-
-  assign ie0_5_e_184_wd = reg_wdata[24];
-
-  assign ie0_5_e_185_wd = reg_wdata[25];
-  assign ie1_0_we = addr_hit[198] & reg_we & !reg_error;
+  assign ie1_0_we = addr_hit[193] & reg_we & !reg_error;
 
   assign ie1_0_e_0_wd = reg_wdata[0];
 
@@ -22056,7 +21476,7 @@ module rv_plic_reg_top (
   assign ie1_0_e_30_wd = reg_wdata[30];
 
   assign ie1_0_e_31_wd = reg_wdata[31];
-  assign ie1_1_we = addr_hit[199] & reg_we & !reg_error;
+  assign ie1_1_we = addr_hit[194] & reg_we & !reg_error;
 
   assign ie1_1_e_32_wd = reg_wdata[0];
 
@@ -22121,7 +21541,7 @@ module rv_plic_reg_top (
   assign ie1_1_e_62_wd = reg_wdata[30];
 
   assign ie1_1_e_63_wd = reg_wdata[31];
-  assign ie1_2_we = addr_hit[200] & reg_we & !reg_error;
+  assign ie1_2_we = addr_hit[195] & reg_we & !reg_error;
 
   assign ie1_2_e_64_wd = reg_wdata[0];
 
@@ -22186,7 +21606,7 @@ module rv_plic_reg_top (
   assign ie1_2_e_94_wd = reg_wdata[30];
 
   assign ie1_2_e_95_wd = reg_wdata[31];
-  assign ie1_3_we = addr_hit[201] & reg_we & !reg_error;
+  assign ie1_3_we = addr_hit[196] & reg_we & !reg_error;
 
   assign ie1_3_e_96_wd = reg_wdata[0];
 
@@ -22251,7 +21671,7 @@ module rv_plic_reg_top (
   assign ie1_3_e_126_wd = reg_wdata[30];
 
   assign ie1_3_e_127_wd = reg_wdata[31];
-  assign ie1_4_we = addr_hit[202] & reg_we & !reg_error;
+  assign ie1_4_we = addr_hit[197] & reg_we & !reg_error;
 
   assign ie1_4_e_128_wd = reg_wdata[0];
 
@@ -22316,7 +21736,7 @@ module rv_plic_reg_top (
   assign ie1_4_e_158_wd = reg_wdata[30];
 
   assign ie1_4_e_159_wd = reg_wdata[31];
-  assign ie1_5_we = addr_hit[203] & reg_we & !reg_error;
+  assign ie1_5_we = addr_hit[198] & reg_we & !reg_error;
 
   assign ie1_5_e_160_wd = reg_wdata[0];
 
@@ -22359,37 +21779,27 @@ module rv_plic_reg_top (
   assign ie1_5_e_179_wd = reg_wdata[19];
 
   assign ie1_5_e_180_wd = reg_wdata[20];
+  assign threshold0_we = addr_hit[199] & reg_we & !reg_error;
 
-  assign ie1_5_e_181_wd = reg_wdata[21];
-
-  assign ie1_5_e_182_wd = reg_wdata[22];
-
-  assign ie1_5_e_183_wd = reg_wdata[23];
-
-  assign ie1_5_e_184_wd = reg_wdata[24];
-
-  assign ie1_5_e_185_wd = reg_wdata[25];
-  assign threshold0_we = addr_hit[204] & reg_we & !reg_error;
-
-  assign threshold0_wd = reg_wdata[2:0];
-  assign cc0_re = addr_hit[205] & reg_re & !reg_error;
-  assign cc0_we = addr_hit[205] & reg_we & !reg_error;
+  assign threshold0_wd = reg_wdata[1:0];
+  assign cc0_re = addr_hit[200] & reg_re & !reg_error;
+  assign cc0_we = addr_hit[200] & reg_we & !reg_error;
 
   assign cc0_wd = reg_wdata[7:0];
-  assign threshold1_we = addr_hit[206] & reg_we & !reg_error;
+  assign threshold1_we = addr_hit[201] & reg_we & !reg_error;
 
-  assign threshold1_wd = reg_wdata[2:0];
-  assign cc1_re = addr_hit[207] & reg_re & !reg_error;
-  assign cc1_we = addr_hit[207] & reg_we & !reg_error;
+  assign threshold1_wd = reg_wdata[1:0];
+  assign cc1_re = addr_hit[202] & reg_re & !reg_error;
+  assign cc1_we = addr_hit[202] & reg_we & !reg_error;
 
   assign cc1_wd = reg_wdata[7:0];
-  assign msip0_we = addr_hit[208] & reg_we & !reg_error;
+  assign msip0_we = addr_hit[203] & reg_we & !reg_error;
 
   assign msip0_wd = reg_wdata[0];
-  assign msip1_we = addr_hit[209] & reg_we & !reg_error;
+  assign msip1_we = addr_hit[204] & reg_we & !reg_error;
 
   assign msip1_wd = reg_wdata[0];
-  assign alert_test_we = addr_hit[210] & reg_we & !reg_error;
+  assign alert_test_we = addr_hit[205] & reg_we & !reg_error;
 
   assign alert_test_wd = reg_wdata[0];
 
@@ -22398,750 +21808,730 @@ module rv_plic_reg_top (
     reg_rdata_next = '0;
     unique case (1'b1)
       addr_hit[0]: begin
-        reg_rdata_next[2:0] = prio0_qs;
+        reg_rdata_next[1:0] = prio0_qs;
       end
 
       addr_hit[1]: begin
-        reg_rdata_next[2:0] = prio1_qs;
+        reg_rdata_next[1:0] = prio1_qs;
       end
 
       addr_hit[2]: begin
-        reg_rdata_next[2:0] = prio2_qs;
+        reg_rdata_next[1:0] = prio2_qs;
       end
 
       addr_hit[3]: begin
-        reg_rdata_next[2:0] = prio3_qs;
+        reg_rdata_next[1:0] = prio3_qs;
       end
 
       addr_hit[4]: begin
-        reg_rdata_next[2:0] = prio4_qs;
+        reg_rdata_next[1:0] = prio4_qs;
       end
 
       addr_hit[5]: begin
-        reg_rdata_next[2:0] = prio5_qs;
+        reg_rdata_next[1:0] = prio5_qs;
       end
 
       addr_hit[6]: begin
-        reg_rdata_next[2:0] = prio6_qs;
+        reg_rdata_next[1:0] = prio6_qs;
       end
 
       addr_hit[7]: begin
-        reg_rdata_next[2:0] = prio7_qs;
+        reg_rdata_next[1:0] = prio7_qs;
       end
 
       addr_hit[8]: begin
-        reg_rdata_next[2:0] = prio8_qs;
+        reg_rdata_next[1:0] = prio8_qs;
       end
 
       addr_hit[9]: begin
-        reg_rdata_next[2:0] = prio9_qs;
+        reg_rdata_next[1:0] = prio9_qs;
       end
 
       addr_hit[10]: begin
-        reg_rdata_next[2:0] = prio10_qs;
+        reg_rdata_next[1:0] = prio10_qs;
       end
 
       addr_hit[11]: begin
-        reg_rdata_next[2:0] = prio11_qs;
+        reg_rdata_next[1:0] = prio11_qs;
       end
 
       addr_hit[12]: begin
-        reg_rdata_next[2:0] = prio12_qs;
+        reg_rdata_next[1:0] = prio12_qs;
       end
 
       addr_hit[13]: begin
-        reg_rdata_next[2:0] = prio13_qs;
+        reg_rdata_next[1:0] = prio13_qs;
       end
 
       addr_hit[14]: begin
-        reg_rdata_next[2:0] = prio14_qs;
+        reg_rdata_next[1:0] = prio14_qs;
       end
 
       addr_hit[15]: begin
-        reg_rdata_next[2:0] = prio15_qs;
+        reg_rdata_next[1:0] = prio15_qs;
       end
 
       addr_hit[16]: begin
-        reg_rdata_next[2:0] = prio16_qs;
+        reg_rdata_next[1:0] = prio16_qs;
       end
 
       addr_hit[17]: begin
-        reg_rdata_next[2:0] = prio17_qs;
+        reg_rdata_next[1:0] = prio17_qs;
       end
 
       addr_hit[18]: begin
-        reg_rdata_next[2:0] = prio18_qs;
+        reg_rdata_next[1:0] = prio18_qs;
       end
 
       addr_hit[19]: begin
-        reg_rdata_next[2:0] = prio19_qs;
+        reg_rdata_next[1:0] = prio19_qs;
       end
 
       addr_hit[20]: begin
-        reg_rdata_next[2:0] = prio20_qs;
+        reg_rdata_next[1:0] = prio20_qs;
       end
 
       addr_hit[21]: begin
-        reg_rdata_next[2:0] = prio21_qs;
+        reg_rdata_next[1:0] = prio21_qs;
       end
 
       addr_hit[22]: begin
-        reg_rdata_next[2:0] = prio22_qs;
+        reg_rdata_next[1:0] = prio22_qs;
       end
 
       addr_hit[23]: begin
-        reg_rdata_next[2:0] = prio23_qs;
+        reg_rdata_next[1:0] = prio23_qs;
       end
 
       addr_hit[24]: begin
-        reg_rdata_next[2:0] = prio24_qs;
+        reg_rdata_next[1:0] = prio24_qs;
       end
 
       addr_hit[25]: begin
-        reg_rdata_next[2:0] = prio25_qs;
+        reg_rdata_next[1:0] = prio25_qs;
       end
 
       addr_hit[26]: begin
-        reg_rdata_next[2:0] = prio26_qs;
+        reg_rdata_next[1:0] = prio26_qs;
       end
 
       addr_hit[27]: begin
-        reg_rdata_next[2:0] = prio27_qs;
+        reg_rdata_next[1:0] = prio27_qs;
       end
 
       addr_hit[28]: begin
-        reg_rdata_next[2:0] = prio28_qs;
+        reg_rdata_next[1:0] = prio28_qs;
       end
 
       addr_hit[29]: begin
-        reg_rdata_next[2:0] = prio29_qs;
+        reg_rdata_next[1:0] = prio29_qs;
       end
 
       addr_hit[30]: begin
-        reg_rdata_next[2:0] = prio30_qs;
+        reg_rdata_next[1:0] = prio30_qs;
       end
 
       addr_hit[31]: begin
-        reg_rdata_next[2:0] = prio31_qs;
+        reg_rdata_next[1:0] = prio31_qs;
       end
 
       addr_hit[32]: begin
-        reg_rdata_next[2:0] = prio32_qs;
+        reg_rdata_next[1:0] = prio32_qs;
       end
 
       addr_hit[33]: begin
-        reg_rdata_next[2:0] = prio33_qs;
+        reg_rdata_next[1:0] = prio33_qs;
       end
 
       addr_hit[34]: begin
-        reg_rdata_next[2:0] = prio34_qs;
+        reg_rdata_next[1:0] = prio34_qs;
       end
 
       addr_hit[35]: begin
-        reg_rdata_next[2:0] = prio35_qs;
+        reg_rdata_next[1:0] = prio35_qs;
       end
 
       addr_hit[36]: begin
-        reg_rdata_next[2:0] = prio36_qs;
+        reg_rdata_next[1:0] = prio36_qs;
       end
 
       addr_hit[37]: begin
-        reg_rdata_next[2:0] = prio37_qs;
+        reg_rdata_next[1:0] = prio37_qs;
       end
 
       addr_hit[38]: begin
-        reg_rdata_next[2:0] = prio38_qs;
+        reg_rdata_next[1:0] = prio38_qs;
       end
 
       addr_hit[39]: begin
-        reg_rdata_next[2:0] = prio39_qs;
+        reg_rdata_next[1:0] = prio39_qs;
       end
 
       addr_hit[40]: begin
-        reg_rdata_next[2:0] = prio40_qs;
+        reg_rdata_next[1:0] = prio40_qs;
       end
 
       addr_hit[41]: begin
-        reg_rdata_next[2:0] = prio41_qs;
+        reg_rdata_next[1:0] = prio41_qs;
       end
 
       addr_hit[42]: begin
-        reg_rdata_next[2:0] = prio42_qs;
+        reg_rdata_next[1:0] = prio42_qs;
       end
 
       addr_hit[43]: begin
-        reg_rdata_next[2:0] = prio43_qs;
+        reg_rdata_next[1:0] = prio43_qs;
       end
 
       addr_hit[44]: begin
-        reg_rdata_next[2:0] = prio44_qs;
+        reg_rdata_next[1:0] = prio44_qs;
       end
 
       addr_hit[45]: begin
-        reg_rdata_next[2:0] = prio45_qs;
+        reg_rdata_next[1:0] = prio45_qs;
       end
 
       addr_hit[46]: begin
-        reg_rdata_next[2:0] = prio46_qs;
+        reg_rdata_next[1:0] = prio46_qs;
       end
 
       addr_hit[47]: begin
-        reg_rdata_next[2:0] = prio47_qs;
+        reg_rdata_next[1:0] = prio47_qs;
       end
 
       addr_hit[48]: begin
-        reg_rdata_next[2:0] = prio48_qs;
+        reg_rdata_next[1:0] = prio48_qs;
       end
 
       addr_hit[49]: begin
-        reg_rdata_next[2:0] = prio49_qs;
+        reg_rdata_next[1:0] = prio49_qs;
       end
 
       addr_hit[50]: begin
-        reg_rdata_next[2:0] = prio50_qs;
+        reg_rdata_next[1:0] = prio50_qs;
       end
 
       addr_hit[51]: begin
-        reg_rdata_next[2:0] = prio51_qs;
+        reg_rdata_next[1:0] = prio51_qs;
       end
 
       addr_hit[52]: begin
-        reg_rdata_next[2:0] = prio52_qs;
+        reg_rdata_next[1:0] = prio52_qs;
       end
 
       addr_hit[53]: begin
-        reg_rdata_next[2:0] = prio53_qs;
+        reg_rdata_next[1:0] = prio53_qs;
       end
 
       addr_hit[54]: begin
-        reg_rdata_next[2:0] = prio54_qs;
+        reg_rdata_next[1:0] = prio54_qs;
       end
 
       addr_hit[55]: begin
-        reg_rdata_next[2:0] = prio55_qs;
+        reg_rdata_next[1:0] = prio55_qs;
       end
 
       addr_hit[56]: begin
-        reg_rdata_next[2:0] = prio56_qs;
+        reg_rdata_next[1:0] = prio56_qs;
       end
 
       addr_hit[57]: begin
-        reg_rdata_next[2:0] = prio57_qs;
+        reg_rdata_next[1:0] = prio57_qs;
       end
 
       addr_hit[58]: begin
-        reg_rdata_next[2:0] = prio58_qs;
+        reg_rdata_next[1:0] = prio58_qs;
       end
 
       addr_hit[59]: begin
-        reg_rdata_next[2:0] = prio59_qs;
+        reg_rdata_next[1:0] = prio59_qs;
       end
 
       addr_hit[60]: begin
-        reg_rdata_next[2:0] = prio60_qs;
+        reg_rdata_next[1:0] = prio60_qs;
       end
 
       addr_hit[61]: begin
-        reg_rdata_next[2:0] = prio61_qs;
+        reg_rdata_next[1:0] = prio61_qs;
       end
 
       addr_hit[62]: begin
-        reg_rdata_next[2:0] = prio62_qs;
+        reg_rdata_next[1:0] = prio62_qs;
       end
 
       addr_hit[63]: begin
-        reg_rdata_next[2:0] = prio63_qs;
+        reg_rdata_next[1:0] = prio63_qs;
       end
 
       addr_hit[64]: begin
-        reg_rdata_next[2:0] = prio64_qs;
+        reg_rdata_next[1:0] = prio64_qs;
       end
 
       addr_hit[65]: begin
-        reg_rdata_next[2:0] = prio65_qs;
+        reg_rdata_next[1:0] = prio65_qs;
       end
 
       addr_hit[66]: begin
-        reg_rdata_next[2:0] = prio66_qs;
+        reg_rdata_next[1:0] = prio66_qs;
       end
 
       addr_hit[67]: begin
-        reg_rdata_next[2:0] = prio67_qs;
+        reg_rdata_next[1:0] = prio67_qs;
       end
 
       addr_hit[68]: begin
-        reg_rdata_next[2:0] = prio68_qs;
+        reg_rdata_next[1:0] = prio68_qs;
       end
 
       addr_hit[69]: begin
-        reg_rdata_next[2:0] = prio69_qs;
+        reg_rdata_next[1:0] = prio69_qs;
       end
 
       addr_hit[70]: begin
-        reg_rdata_next[2:0] = prio70_qs;
+        reg_rdata_next[1:0] = prio70_qs;
       end
 
       addr_hit[71]: begin
-        reg_rdata_next[2:0] = prio71_qs;
+        reg_rdata_next[1:0] = prio71_qs;
       end
 
       addr_hit[72]: begin
-        reg_rdata_next[2:0] = prio72_qs;
+        reg_rdata_next[1:0] = prio72_qs;
       end
 
       addr_hit[73]: begin
-        reg_rdata_next[2:0] = prio73_qs;
+        reg_rdata_next[1:0] = prio73_qs;
       end
 
       addr_hit[74]: begin
-        reg_rdata_next[2:0] = prio74_qs;
+        reg_rdata_next[1:0] = prio74_qs;
       end
 
       addr_hit[75]: begin
-        reg_rdata_next[2:0] = prio75_qs;
+        reg_rdata_next[1:0] = prio75_qs;
       end
 
       addr_hit[76]: begin
-        reg_rdata_next[2:0] = prio76_qs;
+        reg_rdata_next[1:0] = prio76_qs;
       end
 
       addr_hit[77]: begin
-        reg_rdata_next[2:0] = prio77_qs;
+        reg_rdata_next[1:0] = prio77_qs;
       end
 
       addr_hit[78]: begin
-        reg_rdata_next[2:0] = prio78_qs;
+        reg_rdata_next[1:0] = prio78_qs;
       end
 
       addr_hit[79]: begin
-        reg_rdata_next[2:0] = prio79_qs;
+        reg_rdata_next[1:0] = prio79_qs;
       end
 
       addr_hit[80]: begin
-        reg_rdata_next[2:0] = prio80_qs;
+        reg_rdata_next[1:0] = prio80_qs;
       end
 
       addr_hit[81]: begin
-        reg_rdata_next[2:0] = prio81_qs;
+        reg_rdata_next[1:0] = prio81_qs;
       end
 
       addr_hit[82]: begin
-        reg_rdata_next[2:0] = prio82_qs;
+        reg_rdata_next[1:0] = prio82_qs;
       end
 
       addr_hit[83]: begin
-        reg_rdata_next[2:0] = prio83_qs;
+        reg_rdata_next[1:0] = prio83_qs;
       end
 
       addr_hit[84]: begin
-        reg_rdata_next[2:0] = prio84_qs;
+        reg_rdata_next[1:0] = prio84_qs;
       end
 
       addr_hit[85]: begin
-        reg_rdata_next[2:0] = prio85_qs;
+        reg_rdata_next[1:0] = prio85_qs;
       end
 
       addr_hit[86]: begin
-        reg_rdata_next[2:0] = prio86_qs;
+        reg_rdata_next[1:0] = prio86_qs;
       end
 
       addr_hit[87]: begin
-        reg_rdata_next[2:0] = prio87_qs;
+        reg_rdata_next[1:0] = prio87_qs;
       end
 
       addr_hit[88]: begin
-        reg_rdata_next[2:0] = prio88_qs;
+        reg_rdata_next[1:0] = prio88_qs;
       end
 
       addr_hit[89]: begin
-        reg_rdata_next[2:0] = prio89_qs;
+        reg_rdata_next[1:0] = prio89_qs;
       end
 
       addr_hit[90]: begin
-        reg_rdata_next[2:0] = prio90_qs;
+        reg_rdata_next[1:0] = prio90_qs;
       end
 
       addr_hit[91]: begin
-        reg_rdata_next[2:0] = prio91_qs;
+        reg_rdata_next[1:0] = prio91_qs;
       end
 
       addr_hit[92]: begin
-        reg_rdata_next[2:0] = prio92_qs;
+        reg_rdata_next[1:0] = prio92_qs;
       end
 
       addr_hit[93]: begin
-        reg_rdata_next[2:0] = prio93_qs;
+        reg_rdata_next[1:0] = prio93_qs;
       end
 
       addr_hit[94]: begin
-        reg_rdata_next[2:0] = prio94_qs;
+        reg_rdata_next[1:0] = prio94_qs;
       end
 
       addr_hit[95]: begin
-        reg_rdata_next[2:0] = prio95_qs;
+        reg_rdata_next[1:0] = prio95_qs;
       end
 
       addr_hit[96]: begin
-        reg_rdata_next[2:0] = prio96_qs;
+        reg_rdata_next[1:0] = prio96_qs;
       end
 
       addr_hit[97]: begin
-        reg_rdata_next[2:0] = prio97_qs;
+        reg_rdata_next[1:0] = prio97_qs;
       end
 
       addr_hit[98]: begin
-        reg_rdata_next[2:0] = prio98_qs;
+        reg_rdata_next[1:0] = prio98_qs;
       end
 
       addr_hit[99]: begin
-        reg_rdata_next[2:0] = prio99_qs;
+        reg_rdata_next[1:0] = prio99_qs;
       end
 
       addr_hit[100]: begin
-        reg_rdata_next[2:0] = prio100_qs;
+        reg_rdata_next[1:0] = prio100_qs;
       end
 
       addr_hit[101]: begin
-        reg_rdata_next[2:0] = prio101_qs;
+        reg_rdata_next[1:0] = prio101_qs;
       end
 
       addr_hit[102]: begin
-        reg_rdata_next[2:0] = prio102_qs;
+        reg_rdata_next[1:0] = prio102_qs;
       end
 
       addr_hit[103]: begin
-        reg_rdata_next[2:0] = prio103_qs;
+        reg_rdata_next[1:0] = prio103_qs;
       end
 
       addr_hit[104]: begin
-        reg_rdata_next[2:0] = prio104_qs;
+        reg_rdata_next[1:0] = prio104_qs;
       end
 
       addr_hit[105]: begin
-        reg_rdata_next[2:0] = prio105_qs;
+        reg_rdata_next[1:0] = prio105_qs;
       end
 
       addr_hit[106]: begin
-        reg_rdata_next[2:0] = prio106_qs;
+        reg_rdata_next[1:0] = prio106_qs;
       end
 
       addr_hit[107]: begin
-        reg_rdata_next[2:0] = prio107_qs;
+        reg_rdata_next[1:0] = prio107_qs;
       end
 
       addr_hit[108]: begin
-        reg_rdata_next[2:0] = prio108_qs;
+        reg_rdata_next[1:0] = prio108_qs;
       end
 
       addr_hit[109]: begin
-        reg_rdata_next[2:0] = prio109_qs;
+        reg_rdata_next[1:0] = prio109_qs;
       end
 
       addr_hit[110]: begin
-        reg_rdata_next[2:0] = prio110_qs;
+        reg_rdata_next[1:0] = prio110_qs;
       end
 
       addr_hit[111]: begin
-        reg_rdata_next[2:0] = prio111_qs;
+        reg_rdata_next[1:0] = prio111_qs;
       end
 
       addr_hit[112]: begin
-        reg_rdata_next[2:0] = prio112_qs;
+        reg_rdata_next[1:0] = prio112_qs;
       end
 
       addr_hit[113]: begin
-        reg_rdata_next[2:0] = prio113_qs;
+        reg_rdata_next[1:0] = prio113_qs;
       end
 
       addr_hit[114]: begin
-        reg_rdata_next[2:0] = prio114_qs;
+        reg_rdata_next[1:0] = prio114_qs;
       end
 
       addr_hit[115]: begin
-        reg_rdata_next[2:0] = prio115_qs;
+        reg_rdata_next[1:0] = prio115_qs;
       end
 
       addr_hit[116]: begin
-        reg_rdata_next[2:0] = prio116_qs;
+        reg_rdata_next[1:0] = prio116_qs;
       end
 
       addr_hit[117]: begin
-        reg_rdata_next[2:0] = prio117_qs;
+        reg_rdata_next[1:0] = prio117_qs;
       end
 
       addr_hit[118]: begin
-        reg_rdata_next[2:0] = prio118_qs;
+        reg_rdata_next[1:0] = prio118_qs;
       end
 
       addr_hit[119]: begin
-        reg_rdata_next[2:0] = prio119_qs;
+        reg_rdata_next[1:0] = prio119_qs;
       end
 
       addr_hit[120]: begin
-        reg_rdata_next[2:0] = prio120_qs;
+        reg_rdata_next[1:0] = prio120_qs;
       end
 
       addr_hit[121]: begin
-        reg_rdata_next[2:0] = prio121_qs;
+        reg_rdata_next[1:0] = prio121_qs;
       end
 
       addr_hit[122]: begin
-        reg_rdata_next[2:0] = prio122_qs;
+        reg_rdata_next[1:0] = prio122_qs;
       end
 
       addr_hit[123]: begin
-        reg_rdata_next[2:0] = prio123_qs;
+        reg_rdata_next[1:0] = prio123_qs;
       end
 
       addr_hit[124]: begin
-        reg_rdata_next[2:0] = prio124_qs;
+        reg_rdata_next[1:0] = prio124_qs;
       end
 
       addr_hit[125]: begin
-        reg_rdata_next[2:0] = prio125_qs;
+        reg_rdata_next[1:0] = prio125_qs;
       end
 
       addr_hit[126]: begin
-        reg_rdata_next[2:0] = prio126_qs;
+        reg_rdata_next[1:0] = prio126_qs;
       end
 
       addr_hit[127]: begin
-        reg_rdata_next[2:0] = prio127_qs;
+        reg_rdata_next[1:0] = prio127_qs;
       end
 
       addr_hit[128]: begin
-        reg_rdata_next[2:0] = prio128_qs;
+        reg_rdata_next[1:0] = prio128_qs;
       end
 
       addr_hit[129]: begin
-        reg_rdata_next[2:0] = prio129_qs;
+        reg_rdata_next[1:0] = prio129_qs;
       end
 
       addr_hit[130]: begin
-        reg_rdata_next[2:0] = prio130_qs;
+        reg_rdata_next[1:0] = prio130_qs;
       end
 
       addr_hit[131]: begin
-        reg_rdata_next[2:0] = prio131_qs;
+        reg_rdata_next[1:0] = prio131_qs;
       end
 
       addr_hit[132]: begin
-        reg_rdata_next[2:0] = prio132_qs;
+        reg_rdata_next[1:0] = prio132_qs;
       end
 
       addr_hit[133]: begin
-        reg_rdata_next[2:0] = prio133_qs;
+        reg_rdata_next[1:0] = prio133_qs;
       end
 
       addr_hit[134]: begin
-        reg_rdata_next[2:0] = prio134_qs;
+        reg_rdata_next[1:0] = prio134_qs;
       end
 
       addr_hit[135]: begin
-        reg_rdata_next[2:0] = prio135_qs;
+        reg_rdata_next[1:0] = prio135_qs;
       end
 
       addr_hit[136]: begin
-        reg_rdata_next[2:0] = prio136_qs;
+        reg_rdata_next[1:0] = prio136_qs;
       end
 
       addr_hit[137]: begin
-        reg_rdata_next[2:0] = prio137_qs;
+        reg_rdata_next[1:0] = prio137_qs;
       end
 
       addr_hit[138]: begin
-        reg_rdata_next[2:0] = prio138_qs;
+        reg_rdata_next[1:0] = prio138_qs;
       end
 
       addr_hit[139]: begin
-        reg_rdata_next[2:0] = prio139_qs;
+        reg_rdata_next[1:0] = prio139_qs;
       end
 
       addr_hit[140]: begin
-        reg_rdata_next[2:0] = prio140_qs;
+        reg_rdata_next[1:0] = prio140_qs;
       end
 
       addr_hit[141]: begin
-        reg_rdata_next[2:0] = prio141_qs;
+        reg_rdata_next[1:0] = prio141_qs;
       end
 
       addr_hit[142]: begin
-        reg_rdata_next[2:0] = prio142_qs;
+        reg_rdata_next[1:0] = prio142_qs;
       end
 
       addr_hit[143]: begin
-        reg_rdata_next[2:0] = prio143_qs;
+        reg_rdata_next[1:0] = prio143_qs;
       end
 
       addr_hit[144]: begin
-        reg_rdata_next[2:0] = prio144_qs;
+        reg_rdata_next[1:0] = prio144_qs;
       end
 
       addr_hit[145]: begin
-        reg_rdata_next[2:0] = prio145_qs;
+        reg_rdata_next[1:0] = prio145_qs;
       end
 
       addr_hit[146]: begin
-        reg_rdata_next[2:0] = prio146_qs;
+        reg_rdata_next[1:0] = prio146_qs;
       end
 
       addr_hit[147]: begin
-        reg_rdata_next[2:0] = prio147_qs;
+        reg_rdata_next[1:0] = prio147_qs;
       end
 
       addr_hit[148]: begin
-        reg_rdata_next[2:0] = prio148_qs;
+        reg_rdata_next[1:0] = prio148_qs;
       end
 
       addr_hit[149]: begin
-        reg_rdata_next[2:0] = prio149_qs;
+        reg_rdata_next[1:0] = prio149_qs;
       end
 
       addr_hit[150]: begin
-        reg_rdata_next[2:0] = prio150_qs;
+        reg_rdata_next[1:0] = prio150_qs;
       end
 
       addr_hit[151]: begin
-        reg_rdata_next[2:0] = prio151_qs;
+        reg_rdata_next[1:0] = prio151_qs;
       end
 
       addr_hit[152]: begin
-        reg_rdata_next[2:0] = prio152_qs;
+        reg_rdata_next[1:0] = prio152_qs;
       end
 
       addr_hit[153]: begin
-        reg_rdata_next[2:0] = prio153_qs;
+        reg_rdata_next[1:0] = prio153_qs;
       end
 
       addr_hit[154]: begin
-        reg_rdata_next[2:0] = prio154_qs;
+        reg_rdata_next[1:0] = prio154_qs;
       end
 
       addr_hit[155]: begin
-        reg_rdata_next[2:0] = prio155_qs;
+        reg_rdata_next[1:0] = prio155_qs;
       end
 
       addr_hit[156]: begin
-        reg_rdata_next[2:0] = prio156_qs;
+        reg_rdata_next[1:0] = prio156_qs;
       end
 
       addr_hit[157]: begin
-        reg_rdata_next[2:0] = prio157_qs;
+        reg_rdata_next[1:0] = prio157_qs;
       end
 
       addr_hit[158]: begin
-        reg_rdata_next[2:0] = prio158_qs;
+        reg_rdata_next[1:0] = prio158_qs;
       end
 
       addr_hit[159]: begin
-        reg_rdata_next[2:0] = prio159_qs;
+        reg_rdata_next[1:0] = prio159_qs;
       end
 
       addr_hit[160]: begin
-        reg_rdata_next[2:0] = prio160_qs;
+        reg_rdata_next[1:0] = prio160_qs;
       end
 
       addr_hit[161]: begin
-        reg_rdata_next[2:0] = prio161_qs;
+        reg_rdata_next[1:0] = prio161_qs;
       end
 
       addr_hit[162]: begin
-        reg_rdata_next[2:0] = prio162_qs;
+        reg_rdata_next[1:0] = prio162_qs;
       end
 
       addr_hit[163]: begin
-        reg_rdata_next[2:0] = prio163_qs;
+        reg_rdata_next[1:0] = prio163_qs;
       end
 
       addr_hit[164]: begin
-        reg_rdata_next[2:0] = prio164_qs;
+        reg_rdata_next[1:0] = prio164_qs;
       end
 
       addr_hit[165]: begin
-        reg_rdata_next[2:0] = prio165_qs;
+        reg_rdata_next[1:0] = prio165_qs;
       end
 
       addr_hit[166]: begin
-        reg_rdata_next[2:0] = prio166_qs;
+        reg_rdata_next[1:0] = prio166_qs;
       end
 
       addr_hit[167]: begin
-        reg_rdata_next[2:0] = prio167_qs;
+        reg_rdata_next[1:0] = prio167_qs;
       end
 
       addr_hit[168]: begin
-        reg_rdata_next[2:0] = prio168_qs;
+        reg_rdata_next[1:0] = prio168_qs;
       end
 
       addr_hit[169]: begin
-        reg_rdata_next[2:0] = prio169_qs;
+        reg_rdata_next[1:0] = prio169_qs;
       end
 
       addr_hit[170]: begin
-        reg_rdata_next[2:0] = prio170_qs;
+        reg_rdata_next[1:0] = prio170_qs;
       end
 
       addr_hit[171]: begin
-        reg_rdata_next[2:0] = prio171_qs;
+        reg_rdata_next[1:0] = prio171_qs;
       end
 
       addr_hit[172]: begin
-        reg_rdata_next[2:0] = prio172_qs;
+        reg_rdata_next[1:0] = prio172_qs;
       end
 
       addr_hit[173]: begin
-        reg_rdata_next[2:0] = prio173_qs;
+        reg_rdata_next[1:0] = prio173_qs;
       end
 
       addr_hit[174]: begin
-        reg_rdata_next[2:0] = prio174_qs;
+        reg_rdata_next[1:0] = prio174_qs;
       end
 
       addr_hit[175]: begin
-        reg_rdata_next[2:0] = prio175_qs;
+        reg_rdata_next[1:0] = prio175_qs;
       end
 
       addr_hit[176]: begin
-        reg_rdata_next[2:0] = prio176_qs;
+        reg_rdata_next[1:0] = prio176_qs;
       end
 
       addr_hit[177]: begin
-        reg_rdata_next[2:0] = prio177_qs;
+        reg_rdata_next[1:0] = prio177_qs;
       end
 
       addr_hit[178]: begin
-        reg_rdata_next[2:0] = prio178_qs;
+        reg_rdata_next[1:0] = prio178_qs;
       end
 
       addr_hit[179]: begin
-        reg_rdata_next[2:0] = prio179_qs;
+        reg_rdata_next[1:0] = prio179_qs;
       end
 
       addr_hit[180]: begin
-        reg_rdata_next[2:0] = prio180_qs;
+        reg_rdata_next[1:0] = prio180_qs;
       end
 
       addr_hit[181]: begin
-        reg_rdata_next[2:0] = prio181_qs;
-      end
-
-      addr_hit[182]: begin
-        reg_rdata_next[2:0] = prio182_qs;
-      end
-
-      addr_hit[183]: begin
-        reg_rdata_next[2:0] = prio183_qs;
-      end
-
-      addr_hit[184]: begin
-        reg_rdata_next[2:0] = prio184_qs;
-      end
-
-      addr_hit[185]: begin
-        reg_rdata_next[2:0] = prio185_qs;
-      end
-
-      addr_hit[186]: begin
         reg_rdata_next[0] = ip_0_p_0_qs;
         reg_rdata_next[1] = ip_0_p_1_qs;
         reg_rdata_next[2] = ip_0_p_2_qs;
@@ -23176,7 +22566,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ip_0_p_31_qs;
       end
 
-      addr_hit[187]: begin
+      addr_hit[182]: begin
         reg_rdata_next[0] = ip_1_p_32_qs;
         reg_rdata_next[1] = ip_1_p_33_qs;
         reg_rdata_next[2] = ip_1_p_34_qs;
@@ -23211,7 +22601,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ip_1_p_63_qs;
       end
 
-      addr_hit[188]: begin
+      addr_hit[183]: begin
         reg_rdata_next[0] = ip_2_p_64_qs;
         reg_rdata_next[1] = ip_2_p_65_qs;
         reg_rdata_next[2] = ip_2_p_66_qs;
@@ -23246,7 +22636,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ip_2_p_95_qs;
       end
 
-      addr_hit[189]: begin
+      addr_hit[184]: begin
         reg_rdata_next[0] = ip_3_p_96_qs;
         reg_rdata_next[1] = ip_3_p_97_qs;
         reg_rdata_next[2] = ip_3_p_98_qs;
@@ -23281,7 +22671,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ip_3_p_127_qs;
       end
 
-      addr_hit[190]: begin
+      addr_hit[185]: begin
         reg_rdata_next[0] = ip_4_p_128_qs;
         reg_rdata_next[1] = ip_4_p_129_qs;
         reg_rdata_next[2] = ip_4_p_130_qs;
@@ -23316,7 +22706,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ip_4_p_159_qs;
       end
 
-      addr_hit[191]: begin
+      addr_hit[186]: begin
         reg_rdata_next[0] = ip_5_p_160_qs;
         reg_rdata_next[1] = ip_5_p_161_qs;
         reg_rdata_next[2] = ip_5_p_162_qs;
@@ -23338,14 +22728,9 @@ module rv_plic_reg_top (
         reg_rdata_next[18] = ip_5_p_178_qs;
         reg_rdata_next[19] = ip_5_p_179_qs;
         reg_rdata_next[20] = ip_5_p_180_qs;
-        reg_rdata_next[21] = ip_5_p_181_qs;
-        reg_rdata_next[22] = ip_5_p_182_qs;
-        reg_rdata_next[23] = ip_5_p_183_qs;
-        reg_rdata_next[24] = ip_5_p_184_qs;
-        reg_rdata_next[25] = ip_5_p_185_qs;
       end
 
-      addr_hit[192]: begin
+      addr_hit[187]: begin
         reg_rdata_next[0] = ie0_0_e_0_qs;
         reg_rdata_next[1] = ie0_0_e_1_qs;
         reg_rdata_next[2] = ie0_0_e_2_qs;
@@ -23380,7 +22765,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie0_0_e_31_qs;
       end
 
-      addr_hit[193]: begin
+      addr_hit[188]: begin
         reg_rdata_next[0] = ie0_1_e_32_qs;
         reg_rdata_next[1] = ie0_1_e_33_qs;
         reg_rdata_next[2] = ie0_1_e_34_qs;
@@ -23415,7 +22800,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie0_1_e_63_qs;
       end
 
-      addr_hit[194]: begin
+      addr_hit[189]: begin
         reg_rdata_next[0] = ie0_2_e_64_qs;
         reg_rdata_next[1] = ie0_2_e_65_qs;
         reg_rdata_next[2] = ie0_2_e_66_qs;
@@ -23450,7 +22835,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie0_2_e_95_qs;
       end
 
-      addr_hit[195]: begin
+      addr_hit[190]: begin
         reg_rdata_next[0] = ie0_3_e_96_qs;
         reg_rdata_next[1] = ie0_3_e_97_qs;
         reg_rdata_next[2] = ie0_3_e_98_qs;
@@ -23485,7 +22870,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie0_3_e_127_qs;
       end
 
-      addr_hit[196]: begin
+      addr_hit[191]: begin
         reg_rdata_next[0] = ie0_4_e_128_qs;
         reg_rdata_next[1] = ie0_4_e_129_qs;
         reg_rdata_next[2] = ie0_4_e_130_qs;
@@ -23520,7 +22905,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie0_4_e_159_qs;
       end
 
-      addr_hit[197]: begin
+      addr_hit[192]: begin
         reg_rdata_next[0] = ie0_5_e_160_qs;
         reg_rdata_next[1] = ie0_5_e_161_qs;
         reg_rdata_next[2] = ie0_5_e_162_qs;
@@ -23542,14 +22927,9 @@ module rv_plic_reg_top (
         reg_rdata_next[18] = ie0_5_e_178_qs;
         reg_rdata_next[19] = ie0_5_e_179_qs;
         reg_rdata_next[20] = ie0_5_e_180_qs;
-        reg_rdata_next[21] = ie0_5_e_181_qs;
-        reg_rdata_next[22] = ie0_5_e_182_qs;
-        reg_rdata_next[23] = ie0_5_e_183_qs;
-        reg_rdata_next[24] = ie0_5_e_184_qs;
-        reg_rdata_next[25] = ie0_5_e_185_qs;
       end
 
-      addr_hit[198]: begin
+      addr_hit[193]: begin
         reg_rdata_next[0] = ie1_0_e_0_qs;
         reg_rdata_next[1] = ie1_0_e_1_qs;
         reg_rdata_next[2] = ie1_0_e_2_qs;
@@ -23584,7 +22964,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie1_0_e_31_qs;
       end
 
-      addr_hit[199]: begin
+      addr_hit[194]: begin
         reg_rdata_next[0] = ie1_1_e_32_qs;
         reg_rdata_next[1] = ie1_1_e_33_qs;
         reg_rdata_next[2] = ie1_1_e_34_qs;
@@ -23619,7 +22999,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie1_1_e_63_qs;
       end
 
-      addr_hit[200]: begin
+      addr_hit[195]: begin
         reg_rdata_next[0] = ie1_2_e_64_qs;
         reg_rdata_next[1] = ie1_2_e_65_qs;
         reg_rdata_next[2] = ie1_2_e_66_qs;
@@ -23654,7 +23034,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie1_2_e_95_qs;
       end
 
-      addr_hit[201]: begin
+      addr_hit[196]: begin
         reg_rdata_next[0] = ie1_3_e_96_qs;
         reg_rdata_next[1] = ie1_3_e_97_qs;
         reg_rdata_next[2] = ie1_3_e_98_qs;
@@ -23689,7 +23069,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie1_3_e_127_qs;
       end
 
-      addr_hit[202]: begin
+      addr_hit[197]: begin
         reg_rdata_next[0] = ie1_4_e_128_qs;
         reg_rdata_next[1] = ie1_4_e_129_qs;
         reg_rdata_next[2] = ie1_4_e_130_qs;
@@ -23724,7 +23104,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie1_4_e_159_qs;
       end
 
-      addr_hit[203]: begin
+      addr_hit[198]: begin
         reg_rdata_next[0] = ie1_5_e_160_qs;
         reg_rdata_next[1] = ie1_5_e_161_qs;
         reg_rdata_next[2] = ie1_5_e_162_qs;
@@ -23746,38 +23126,33 @@ module rv_plic_reg_top (
         reg_rdata_next[18] = ie1_5_e_178_qs;
         reg_rdata_next[19] = ie1_5_e_179_qs;
         reg_rdata_next[20] = ie1_5_e_180_qs;
-        reg_rdata_next[21] = ie1_5_e_181_qs;
-        reg_rdata_next[22] = ie1_5_e_182_qs;
-        reg_rdata_next[23] = ie1_5_e_183_qs;
-        reg_rdata_next[24] = ie1_5_e_184_qs;
-        reg_rdata_next[25] = ie1_5_e_185_qs;
       end
 
-      addr_hit[204]: begin
-        reg_rdata_next[2:0] = threshold0_qs;
+      addr_hit[199]: begin
+        reg_rdata_next[1:0] = threshold0_qs;
       end
 
-      addr_hit[205]: begin
+      addr_hit[200]: begin
         reg_rdata_next[7:0] = cc0_qs;
       end
 
-      addr_hit[206]: begin
-        reg_rdata_next[2:0] = threshold1_qs;
+      addr_hit[201]: begin
+        reg_rdata_next[1:0] = threshold1_qs;
       end
 
-      addr_hit[207]: begin
+      addr_hit[202]: begin
         reg_rdata_next[7:0] = cc1_qs;
       end
 
-      addr_hit[208]: begin
+      addr_hit[203]: begin
         reg_rdata_next[0] = msip0_qs;
       end
 
-      addr_hit[209]: begin
+      addr_hit[204]: begin
         reg_rdata_next[0] = msip1_qs;
       end
 
-      addr_hit[210]: begin
+      addr_hit[205]: begin
         reg_rdata_next[0] = '0;
       end
 

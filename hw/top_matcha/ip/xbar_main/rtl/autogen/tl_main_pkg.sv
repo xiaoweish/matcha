@@ -27,13 +27,11 @@ package tl_main_pkg;
   localparam logic [31:0] ADDR_SPACE_OTBN                  = 32'h 41130000;
   localparam logic [31:0] ADDR_SPACE_KEYMGR                = 32'h 41140000;
   localparam logic [31:0] ADDR_SPACE_RV_CORE_IBEX_SEC__CFG = 32'h 411f0000;
-  localparam logic [31:0] ADDR_SPACE_RV_CORE_IBEX_SMC__CFG = 32'h 421f0000;
   localparam logic [31:0] ADDR_SPACE_SRAM_CTRL_MAIN__REGS  = 32'h 411c0000;
   localparam logic [31:0] ADDR_SPACE_SRAM_CTRL_MAIN__RAM   = 32'h 10000000;
-  localparam logic [31:0] ADDR_SPACE_RAM_SMC               = 32'h 28000000;
-  localparam logic [31:0] ADDR_SPACE_VC_TOP__IMEM          = 32'h 32000000;
-  localparam logic [31:0] ADDR_SPACE_VC_TOP__DMEM          = 32'h 34000000;
-  localparam logic [31:0] ADDR_SPACE_VC_TOP__CORE          = 32'h 38000000;
+  localparam logic [0:0][31:0] ADDR_SPACE_SMC                   = {
+    32'h 50000000
+  };
 
   localparam logic [31:0] ADDR_MASK_RV_DM__REGS           = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_RV_DM__ROM            = 32'h 00000fff;
@@ -56,16 +54,14 @@ package tl_main_pkg;
   localparam logic [31:0] ADDR_MASK_OTBN                  = 32'h 0000ffff;
   localparam logic [31:0] ADDR_MASK_KEYMGR                = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_RV_CORE_IBEX_SEC__CFG = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_RV_CORE_IBEX_SMC__CFG = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_SRAM_CTRL_MAIN__REGS  = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_SRAM_CTRL_MAIN__RAM   = 32'h 0001ffff;
-  localparam logic [31:0] ADDR_MASK_RAM_SMC               = 32'h 003fffff;
-  localparam logic [31:0] ADDR_MASK_VC_TOP__IMEM          = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_VC_TOP__DMEM          = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_VC_TOP__CORE          = 32'h 00000fff;
+  localparam logic [0:0][31:0] ADDR_MASK_SMC                   = {
+    32'h 0fffffff
+  };
 
-  localparam int N_HOST   = 5;
-  localparam int N_DEVICE = 26;
+  localparam int N_HOST   = 3;
+  localparam int N_DEVICE = 22;
 
   typedef enum int {
     TlRvDmRegs = 0,
@@ -87,21 +83,15 @@ package tl_main_pkg;
     TlOtbn = 16,
     TlKeymgr = 17,
     TlRvCoreIbexSecCfg = 18,
-    TlRvCoreIbexSmcCfg = 19,
-    TlSramCtrlMainRegs = 20,
-    TlSramCtrlMainRam = 21,
-    TlRamSmc = 22,
-    TlVcTopImem = 23,
-    TlVcTopDmem = 24,
-    TlVcTopCore = 25
+    TlSramCtrlMainRegs = 19,
+    TlSramCtrlMainRam = 20,
+    TlSmc = 21
   } tl_device_e;
 
   typedef enum int {
     TlRvCoreIbexSecCorei = 0,
     TlRvCoreIbexSecCored = 1,
-    TlRvCoreIbexSmcCorei = 2,
-    TlRvCoreIbexSmcCored = 3,
-    TlRvDmSba = 4
+    TlRvDmSba = 2
   } tl_host_e;
 
 endpackage

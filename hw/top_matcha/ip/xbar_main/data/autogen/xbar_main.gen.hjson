@@ -69,31 +69,7 @@
       kmac
       sram_ctrl_main.regs
       rv_core_ibex_sec.cfg
-      rv_core_ibex_smc.cfg
-      ram_smc
-      vc_top.imem
-      vc_top.dmem
-      vc_top.core
-    ]
-    rv_core_ibex_smc.corei:
-    [
-      rom_ctrl.rom
-      rv_dm.rom
-      ram_smc
-    ]
-    rv_core_ibex_smc.cored:
-    [
-      rom_ctrl.rom
-      rom_ctrl.regs
-      rv_dm.rom
-      rv_dm.regs
-      peri
-      rv_plic
-      rv_core_ibex_smc.cfg
-      ram_smc
-      vc_top.imem
-      vc_top.dmem
-      vc_top.core
+      smc
     ]
     rv_dm.sba:
     [
@@ -117,11 +93,7 @@
       kmac
       sram_ctrl_main.regs
       rv_core_ibex_sec.cfg
-      rv_core_ibex_smc.cfg
-      ram_smc
-      vc_top.imem
-      vc_top.dmem
-      vc_top.core
+      smc
     ]
   }
   nodes:
@@ -139,28 +111,6 @@
     }
     {
       name: rv_core_ibex_sec.cored
-      type: host
-      clock: clk_main_i
-      reset: rst_main_ni
-      pipeline: "false"
-      xbar: false
-      stub: false
-      inst_type: ""
-      pipeline_byp: "true"
-    }
-    {
-      name: rv_core_ibex_smc.corei
-      type: host
-      clock: clk_main_i
-      reset: rst_main_ni
-      pipeline: "false"
-      xbar: false
-      stub: false
-      inst_type: ""
-      pipeline_byp: "true"
-    }
-    {
-      name: rv_core_ibex_smc.cored
       type: host
       clock: clk_main_i
       reset: rst_main_ni
@@ -523,24 +473,6 @@
       pipeline: "true"
     }
     {
-      name: rv_core_ibex_smc.cfg
-      type: device
-      clock: clk_main_i
-      reset: rst_main_ni
-      pipeline_byp: "false"
-      inst_type: rv_core_ibex
-      addr_range:
-      [
-        {
-          base_addr: 0x421f0000
-          size_byte: 0x1000
-        }
-      ]
-      xbar: false
-      stub: false
-      pipeline: "true"
-    }
-    {
       name: sram_ctrl_main.regs
       type: device
       clock: clk_main_i
@@ -577,76 +509,21 @@
       pipeline_byp: "true"
     }
     {
-      name: ram_smc
+      name: smc
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline: "false"
-      inst_type: ram_1p
+      pipeline_byp: "false"
+      xbar: true
+      stub: false
+      pipeline: "true"
       addr_range:
       [
         {
-          base_addr: 0x28000000
-          size_byte: 0x400000
+          base_addr: 0x50000000
+          size_byte: 0x10000000
         }
       ]
-      xbar: false
-      stub: false
-      pipeline_byp: "true"
-    }
-    {
-      name: vc_top.imem
-      type: device
-      clock: clk_main_i
-      reset: rst_main_ni
-      pipeline: "false"
-      inst_type: vc_top
-      addr_range:
-      [
-        {
-          base_addr: 0x32000000
-          size_byte: 0x1000
-        }
-      ]
-      xbar: false
-      stub: false
-      pipeline_byp: "true"
-    }
-    {
-      name: vc_top.dmem
-      type: device
-      clock: clk_main_i
-      reset: rst_main_ni
-      pipeline: "false"
-      inst_type: vc_top
-      addr_range:
-      [
-        {
-          base_addr: 0x34000000
-          size_byte: 0x1000
-        }
-      ]
-      xbar: false
-      stub: false
-      pipeline_byp: "true"
-    }
-    {
-      name: vc_top.core
-      type: device
-      clock: clk_main_i
-      reset: rst_main_ni
-      pipeline: "false"
-      inst_type: vc_top
-      addr_range:
-      [
-        {
-          base_addr: 0x38000000
-          size_byte: 0x1000
-        }
-      ]
-      xbar: false
-      stub: false
-      pipeline_byp: "true"
     }
   ]
   clock: clk_main_i

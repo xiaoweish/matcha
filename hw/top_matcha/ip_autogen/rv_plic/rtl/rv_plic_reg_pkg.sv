@@ -7,9 +7,9 @@
 package rv_plic_reg_pkg;
 
   // Param list
-  parameter int NumSrc = 186;
+  parameter int NumSrc = 181;
   parameter int NumTarget = 2;
-  parameter int PrioWidth = 3;
+  parameter int PrioWidth = 2;
   parameter int NumAlerts = 1;
 
   // Address widths within the block
@@ -20,748 +20,728 @@ package rv_plic_reg_pkg;
   ////////////////////////////
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio0_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio1_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio2_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio3_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio4_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio5_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio6_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio7_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio8_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio9_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio10_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio11_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio12_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio13_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio14_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio15_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio16_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio17_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio18_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio19_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio20_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio21_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio22_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio23_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio24_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio25_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio26_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio27_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio28_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio29_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio30_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio31_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio32_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio33_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio34_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio35_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio36_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio37_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio38_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio39_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio40_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio41_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio42_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio43_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio44_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio45_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio46_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio47_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio48_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio49_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio50_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio51_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio52_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio53_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio54_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio55_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio56_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio57_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio58_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio59_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio60_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio61_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio62_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio63_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio64_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio65_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio66_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio67_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio68_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio69_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio70_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio71_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio72_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio73_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio74_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio75_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio76_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio77_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio78_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio79_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio80_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio81_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio82_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio83_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio84_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio85_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio86_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio87_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio88_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio89_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio90_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio91_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio92_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio93_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio94_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio95_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio96_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio97_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio98_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio99_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio100_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio101_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio102_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio103_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio104_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio105_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio106_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio107_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio108_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio109_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio110_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio111_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio112_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio113_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio114_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio115_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio116_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio117_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio118_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio119_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio120_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio121_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio122_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio123_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio124_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio125_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio126_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio127_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio128_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio129_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio130_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio131_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio132_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio133_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio134_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio135_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio136_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio137_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio138_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio139_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio140_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio141_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio142_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio143_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio144_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio145_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio146_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio147_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio148_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio149_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio150_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio151_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio152_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio153_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio154_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio155_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio156_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio157_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio158_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio159_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio160_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio161_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio162_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio163_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio164_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio165_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio166_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio167_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio168_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio169_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio170_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio171_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio172_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio173_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio174_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio175_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio176_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio177_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio178_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio179_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_prio180_reg_t;
-
-  typedef struct packed {
-    logic [2:0]  q;
-  } rv_plic_reg2hw_prio181_reg_t;
-
-  typedef struct packed {
-    logic [2:0]  q;
-  } rv_plic_reg2hw_prio182_reg_t;
-
-  typedef struct packed {
-    logic [2:0]  q;
-  } rv_plic_reg2hw_prio183_reg_t;
-
-  typedef struct packed {
-    logic [2:0]  q;
-  } rv_plic_reg2hw_prio184_reg_t;
-
-  typedef struct packed {
-    logic [2:0]  q;
-  } rv_plic_reg2hw_prio185_reg_t;
 
   typedef struct packed {
     logic        q;
@@ -772,7 +752,7 @@ package rv_plic_reg_pkg;
   } rv_plic_reg2hw_ie1_mreg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_threshold0_reg_t;
 
   typedef struct packed {
@@ -782,7 +762,7 @@ package rv_plic_reg_pkg;
   } rv_plic_reg2hw_cc0_reg_t;
 
   typedef struct packed {
-    logic [2:0]  q;
+    logic [1:0]  q;
   } rv_plic_reg2hw_threshold1_reg_t;
 
   typedef struct packed {
@@ -819,197 +799,192 @@ package rv_plic_reg_pkg;
 
   // Register -> HW type
   typedef struct packed {
-    rv_plic_reg2hw_prio0_reg_t prio0; // [959:957]
-    rv_plic_reg2hw_prio1_reg_t prio1; // [956:954]
-    rv_plic_reg2hw_prio2_reg_t prio2; // [953:951]
-    rv_plic_reg2hw_prio3_reg_t prio3; // [950:948]
-    rv_plic_reg2hw_prio4_reg_t prio4; // [947:945]
-    rv_plic_reg2hw_prio5_reg_t prio5; // [944:942]
-    rv_plic_reg2hw_prio6_reg_t prio6; // [941:939]
-    rv_plic_reg2hw_prio7_reg_t prio7; // [938:936]
-    rv_plic_reg2hw_prio8_reg_t prio8; // [935:933]
-    rv_plic_reg2hw_prio9_reg_t prio9; // [932:930]
-    rv_plic_reg2hw_prio10_reg_t prio10; // [929:927]
-    rv_plic_reg2hw_prio11_reg_t prio11; // [926:924]
-    rv_plic_reg2hw_prio12_reg_t prio12; // [923:921]
-    rv_plic_reg2hw_prio13_reg_t prio13; // [920:918]
-    rv_plic_reg2hw_prio14_reg_t prio14; // [917:915]
-    rv_plic_reg2hw_prio15_reg_t prio15; // [914:912]
-    rv_plic_reg2hw_prio16_reg_t prio16; // [911:909]
-    rv_plic_reg2hw_prio17_reg_t prio17; // [908:906]
-    rv_plic_reg2hw_prio18_reg_t prio18; // [905:903]
-    rv_plic_reg2hw_prio19_reg_t prio19; // [902:900]
-    rv_plic_reg2hw_prio20_reg_t prio20; // [899:897]
-    rv_plic_reg2hw_prio21_reg_t prio21; // [896:894]
-    rv_plic_reg2hw_prio22_reg_t prio22; // [893:891]
-    rv_plic_reg2hw_prio23_reg_t prio23; // [890:888]
-    rv_plic_reg2hw_prio24_reg_t prio24; // [887:885]
-    rv_plic_reg2hw_prio25_reg_t prio25; // [884:882]
-    rv_plic_reg2hw_prio26_reg_t prio26; // [881:879]
-    rv_plic_reg2hw_prio27_reg_t prio27; // [878:876]
-    rv_plic_reg2hw_prio28_reg_t prio28; // [875:873]
-    rv_plic_reg2hw_prio29_reg_t prio29; // [872:870]
-    rv_plic_reg2hw_prio30_reg_t prio30; // [869:867]
-    rv_plic_reg2hw_prio31_reg_t prio31; // [866:864]
-    rv_plic_reg2hw_prio32_reg_t prio32; // [863:861]
-    rv_plic_reg2hw_prio33_reg_t prio33; // [860:858]
-    rv_plic_reg2hw_prio34_reg_t prio34; // [857:855]
-    rv_plic_reg2hw_prio35_reg_t prio35; // [854:852]
-    rv_plic_reg2hw_prio36_reg_t prio36; // [851:849]
-    rv_plic_reg2hw_prio37_reg_t prio37; // [848:846]
-    rv_plic_reg2hw_prio38_reg_t prio38; // [845:843]
-    rv_plic_reg2hw_prio39_reg_t prio39; // [842:840]
-    rv_plic_reg2hw_prio40_reg_t prio40; // [839:837]
-    rv_plic_reg2hw_prio41_reg_t prio41; // [836:834]
-    rv_plic_reg2hw_prio42_reg_t prio42; // [833:831]
-    rv_plic_reg2hw_prio43_reg_t prio43; // [830:828]
-    rv_plic_reg2hw_prio44_reg_t prio44; // [827:825]
-    rv_plic_reg2hw_prio45_reg_t prio45; // [824:822]
-    rv_plic_reg2hw_prio46_reg_t prio46; // [821:819]
-    rv_plic_reg2hw_prio47_reg_t prio47; // [818:816]
-    rv_plic_reg2hw_prio48_reg_t prio48; // [815:813]
-    rv_plic_reg2hw_prio49_reg_t prio49; // [812:810]
-    rv_plic_reg2hw_prio50_reg_t prio50; // [809:807]
-    rv_plic_reg2hw_prio51_reg_t prio51; // [806:804]
-    rv_plic_reg2hw_prio52_reg_t prio52; // [803:801]
-    rv_plic_reg2hw_prio53_reg_t prio53; // [800:798]
-    rv_plic_reg2hw_prio54_reg_t prio54; // [797:795]
-    rv_plic_reg2hw_prio55_reg_t prio55; // [794:792]
-    rv_plic_reg2hw_prio56_reg_t prio56; // [791:789]
-    rv_plic_reg2hw_prio57_reg_t prio57; // [788:786]
-    rv_plic_reg2hw_prio58_reg_t prio58; // [785:783]
-    rv_plic_reg2hw_prio59_reg_t prio59; // [782:780]
-    rv_plic_reg2hw_prio60_reg_t prio60; // [779:777]
-    rv_plic_reg2hw_prio61_reg_t prio61; // [776:774]
-    rv_plic_reg2hw_prio62_reg_t prio62; // [773:771]
-    rv_plic_reg2hw_prio63_reg_t prio63; // [770:768]
-    rv_plic_reg2hw_prio64_reg_t prio64; // [767:765]
-    rv_plic_reg2hw_prio65_reg_t prio65; // [764:762]
-    rv_plic_reg2hw_prio66_reg_t prio66; // [761:759]
-    rv_plic_reg2hw_prio67_reg_t prio67; // [758:756]
-    rv_plic_reg2hw_prio68_reg_t prio68; // [755:753]
-    rv_plic_reg2hw_prio69_reg_t prio69; // [752:750]
-    rv_plic_reg2hw_prio70_reg_t prio70; // [749:747]
-    rv_plic_reg2hw_prio71_reg_t prio71; // [746:744]
-    rv_plic_reg2hw_prio72_reg_t prio72; // [743:741]
-    rv_plic_reg2hw_prio73_reg_t prio73; // [740:738]
-    rv_plic_reg2hw_prio74_reg_t prio74; // [737:735]
-    rv_plic_reg2hw_prio75_reg_t prio75; // [734:732]
-    rv_plic_reg2hw_prio76_reg_t prio76; // [731:729]
-    rv_plic_reg2hw_prio77_reg_t prio77; // [728:726]
-    rv_plic_reg2hw_prio78_reg_t prio78; // [725:723]
-    rv_plic_reg2hw_prio79_reg_t prio79; // [722:720]
-    rv_plic_reg2hw_prio80_reg_t prio80; // [719:717]
-    rv_plic_reg2hw_prio81_reg_t prio81; // [716:714]
-    rv_plic_reg2hw_prio82_reg_t prio82; // [713:711]
-    rv_plic_reg2hw_prio83_reg_t prio83; // [710:708]
-    rv_plic_reg2hw_prio84_reg_t prio84; // [707:705]
-    rv_plic_reg2hw_prio85_reg_t prio85; // [704:702]
-    rv_plic_reg2hw_prio86_reg_t prio86; // [701:699]
-    rv_plic_reg2hw_prio87_reg_t prio87; // [698:696]
-    rv_plic_reg2hw_prio88_reg_t prio88; // [695:693]
-    rv_plic_reg2hw_prio89_reg_t prio89; // [692:690]
-    rv_plic_reg2hw_prio90_reg_t prio90; // [689:687]
-    rv_plic_reg2hw_prio91_reg_t prio91; // [686:684]
-    rv_plic_reg2hw_prio92_reg_t prio92; // [683:681]
-    rv_plic_reg2hw_prio93_reg_t prio93; // [680:678]
-    rv_plic_reg2hw_prio94_reg_t prio94; // [677:675]
-    rv_plic_reg2hw_prio95_reg_t prio95; // [674:672]
-    rv_plic_reg2hw_prio96_reg_t prio96; // [671:669]
-    rv_plic_reg2hw_prio97_reg_t prio97; // [668:666]
-    rv_plic_reg2hw_prio98_reg_t prio98; // [665:663]
-    rv_plic_reg2hw_prio99_reg_t prio99; // [662:660]
-    rv_plic_reg2hw_prio100_reg_t prio100; // [659:657]
-    rv_plic_reg2hw_prio101_reg_t prio101; // [656:654]
-    rv_plic_reg2hw_prio102_reg_t prio102; // [653:651]
-    rv_plic_reg2hw_prio103_reg_t prio103; // [650:648]
-    rv_plic_reg2hw_prio104_reg_t prio104; // [647:645]
-    rv_plic_reg2hw_prio105_reg_t prio105; // [644:642]
-    rv_plic_reg2hw_prio106_reg_t prio106; // [641:639]
-    rv_plic_reg2hw_prio107_reg_t prio107; // [638:636]
-    rv_plic_reg2hw_prio108_reg_t prio108; // [635:633]
-    rv_plic_reg2hw_prio109_reg_t prio109; // [632:630]
-    rv_plic_reg2hw_prio110_reg_t prio110; // [629:627]
-    rv_plic_reg2hw_prio111_reg_t prio111; // [626:624]
-    rv_plic_reg2hw_prio112_reg_t prio112; // [623:621]
-    rv_plic_reg2hw_prio113_reg_t prio113; // [620:618]
-    rv_plic_reg2hw_prio114_reg_t prio114; // [617:615]
-    rv_plic_reg2hw_prio115_reg_t prio115; // [614:612]
-    rv_plic_reg2hw_prio116_reg_t prio116; // [611:609]
-    rv_plic_reg2hw_prio117_reg_t prio117; // [608:606]
-    rv_plic_reg2hw_prio118_reg_t prio118; // [605:603]
-    rv_plic_reg2hw_prio119_reg_t prio119; // [602:600]
-    rv_plic_reg2hw_prio120_reg_t prio120; // [599:597]
-    rv_plic_reg2hw_prio121_reg_t prio121; // [596:594]
-    rv_plic_reg2hw_prio122_reg_t prio122; // [593:591]
-    rv_plic_reg2hw_prio123_reg_t prio123; // [590:588]
-    rv_plic_reg2hw_prio124_reg_t prio124; // [587:585]
-    rv_plic_reg2hw_prio125_reg_t prio125; // [584:582]
-    rv_plic_reg2hw_prio126_reg_t prio126; // [581:579]
-    rv_plic_reg2hw_prio127_reg_t prio127; // [578:576]
-    rv_plic_reg2hw_prio128_reg_t prio128; // [575:573]
-    rv_plic_reg2hw_prio129_reg_t prio129; // [572:570]
-    rv_plic_reg2hw_prio130_reg_t prio130; // [569:567]
-    rv_plic_reg2hw_prio131_reg_t prio131; // [566:564]
-    rv_plic_reg2hw_prio132_reg_t prio132; // [563:561]
-    rv_plic_reg2hw_prio133_reg_t prio133; // [560:558]
-    rv_plic_reg2hw_prio134_reg_t prio134; // [557:555]
-    rv_plic_reg2hw_prio135_reg_t prio135; // [554:552]
-    rv_plic_reg2hw_prio136_reg_t prio136; // [551:549]
-    rv_plic_reg2hw_prio137_reg_t prio137; // [548:546]
-    rv_plic_reg2hw_prio138_reg_t prio138; // [545:543]
-    rv_plic_reg2hw_prio139_reg_t prio139; // [542:540]
-    rv_plic_reg2hw_prio140_reg_t prio140; // [539:537]
-    rv_plic_reg2hw_prio141_reg_t prio141; // [536:534]
-    rv_plic_reg2hw_prio142_reg_t prio142; // [533:531]
-    rv_plic_reg2hw_prio143_reg_t prio143; // [530:528]
-    rv_plic_reg2hw_prio144_reg_t prio144; // [527:525]
-    rv_plic_reg2hw_prio145_reg_t prio145; // [524:522]
-    rv_plic_reg2hw_prio146_reg_t prio146; // [521:519]
-    rv_plic_reg2hw_prio147_reg_t prio147; // [518:516]
-    rv_plic_reg2hw_prio148_reg_t prio148; // [515:513]
-    rv_plic_reg2hw_prio149_reg_t prio149; // [512:510]
-    rv_plic_reg2hw_prio150_reg_t prio150; // [509:507]
-    rv_plic_reg2hw_prio151_reg_t prio151; // [506:504]
-    rv_plic_reg2hw_prio152_reg_t prio152; // [503:501]
-    rv_plic_reg2hw_prio153_reg_t prio153; // [500:498]
-    rv_plic_reg2hw_prio154_reg_t prio154; // [497:495]
-    rv_plic_reg2hw_prio155_reg_t prio155; // [494:492]
-    rv_plic_reg2hw_prio156_reg_t prio156; // [491:489]
-    rv_plic_reg2hw_prio157_reg_t prio157; // [488:486]
-    rv_plic_reg2hw_prio158_reg_t prio158; // [485:483]
-    rv_plic_reg2hw_prio159_reg_t prio159; // [482:480]
-    rv_plic_reg2hw_prio160_reg_t prio160; // [479:477]
-    rv_plic_reg2hw_prio161_reg_t prio161; // [476:474]
-    rv_plic_reg2hw_prio162_reg_t prio162; // [473:471]
-    rv_plic_reg2hw_prio163_reg_t prio163; // [470:468]
-    rv_plic_reg2hw_prio164_reg_t prio164; // [467:465]
-    rv_plic_reg2hw_prio165_reg_t prio165; // [464:462]
-    rv_plic_reg2hw_prio166_reg_t prio166; // [461:459]
-    rv_plic_reg2hw_prio167_reg_t prio167; // [458:456]
-    rv_plic_reg2hw_prio168_reg_t prio168; // [455:453]
-    rv_plic_reg2hw_prio169_reg_t prio169; // [452:450]
-    rv_plic_reg2hw_prio170_reg_t prio170; // [449:447]
-    rv_plic_reg2hw_prio171_reg_t prio171; // [446:444]
-    rv_plic_reg2hw_prio172_reg_t prio172; // [443:441]
-    rv_plic_reg2hw_prio173_reg_t prio173; // [440:438]
-    rv_plic_reg2hw_prio174_reg_t prio174; // [437:435]
-    rv_plic_reg2hw_prio175_reg_t prio175; // [434:432]
-    rv_plic_reg2hw_prio176_reg_t prio176; // [431:429]
-    rv_plic_reg2hw_prio177_reg_t prio177; // [428:426]
-    rv_plic_reg2hw_prio178_reg_t prio178; // [425:423]
-    rv_plic_reg2hw_prio179_reg_t prio179; // [422:420]
-    rv_plic_reg2hw_prio180_reg_t prio180; // [419:417]
-    rv_plic_reg2hw_prio181_reg_t prio181; // [416:414]
-    rv_plic_reg2hw_prio182_reg_t prio182; // [413:411]
-    rv_plic_reg2hw_prio183_reg_t prio183; // [410:408]
-    rv_plic_reg2hw_prio184_reg_t prio184; // [407:405]
-    rv_plic_reg2hw_prio185_reg_t prio185; // [404:402]
-    rv_plic_reg2hw_ie0_mreg_t [185:0] ie0; // [401:216]
-    rv_plic_reg2hw_ie1_mreg_t [185:0] ie1; // [215:30]
-    rv_plic_reg2hw_threshold0_reg_t threshold0; // [29:27]
-    rv_plic_reg2hw_cc0_reg_t cc0; // [26:17]
-    rv_plic_reg2hw_threshold1_reg_t threshold1; // [16:14]
+    rv_plic_reg2hw_prio0_reg_t prio0; // [751:750]
+    rv_plic_reg2hw_prio1_reg_t prio1; // [749:748]
+    rv_plic_reg2hw_prio2_reg_t prio2; // [747:746]
+    rv_plic_reg2hw_prio3_reg_t prio3; // [745:744]
+    rv_plic_reg2hw_prio4_reg_t prio4; // [743:742]
+    rv_plic_reg2hw_prio5_reg_t prio5; // [741:740]
+    rv_plic_reg2hw_prio6_reg_t prio6; // [739:738]
+    rv_plic_reg2hw_prio7_reg_t prio7; // [737:736]
+    rv_plic_reg2hw_prio8_reg_t prio8; // [735:734]
+    rv_plic_reg2hw_prio9_reg_t prio9; // [733:732]
+    rv_plic_reg2hw_prio10_reg_t prio10; // [731:730]
+    rv_plic_reg2hw_prio11_reg_t prio11; // [729:728]
+    rv_plic_reg2hw_prio12_reg_t prio12; // [727:726]
+    rv_plic_reg2hw_prio13_reg_t prio13; // [725:724]
+    rv_plic_reg2hw_prio14_reg_t prio14; // [723:722]
+    rv_plic_reg2hw_prio15_reg_t prio15; // [721:720]
+    rv_plic_reg2hw_prio16_reg_t prio16; // [719:718]
+    rv_plic_reg2hw_prio17_reg_t prio17; // [717:716]
+    rv_plic_reg2hw_prio18_reg_t prio18; // [715:714]
+    rv_plic_reg2hw_prio19_reg_t prio19; // [713:712]
+    rv_plic_reg2hw_prio20_reg_t prio20; // [711:710]
+    rv_plic_reg2hw_prio21_reg_t prio21; // [709:708]
+    rv_plic_reg2hw_prio22_reg_t prio22; // [707:706]
+    rv_plic_reg2hw_prio23_reg_t prio23; // [705:704]
+    rv_plic_reg2hw_prio24_reg_t prio24; // [703:702]
+    rv_plic_reg2hw_prio25_reg_t prio25; // [701:700]
+    rv_plic_reg2hw_prio26_reg_t prio26; // [699:698]
+    rv_plic_reg2hw_prio27_reg_t prio27; // [697:696]
+    rv_plic_reg2hw_prio28_reg_t prio28; // [695:694]
+    rv_plic_reg2hw_prio29_reg_t prio29; // [693:692]
+    rv_plic_reg2hw_prio30_reg_t prio30; // [691:690]
+    rv_plic_reg2hw_prio31_reg_t prio31; // [689:688]
+    rv_plic_reg2hw_prio32_reg_t prio32; // [687:686]
+    rv_plic_reg2hw_prio33_reg_t prio33; // [685:684]
+    rv_plic_reg2hw_prio34_reg_t prio34; // [683:682]
+    rv_plic_reg2hw_prio35_reg_t prio35; // [681:680]
+    rv_plic_reg2hw_prio36_reg_t prio36; // [679:678]
+    rv_plic_reg2hw_prio37_reg_t prio37; // [677:676]
+    rv_plic_reg2hw_prio38_reg_t prio38; // [675:674]
+    rv_plic_reg2hw_prio39_reg_t prio39; // [673:672]
+    rv_plic_reg2hw_prio40_reg_t prio40; // [671:670]
+    rv_plic_reg2hw_prio41_reg_t prio41; // [669:668]
+    rv_plic_reg2hw_prio42_reg_t prio42; // [667:666]
+    rv_plic_reg2hw_prio43_reg_t prio43; // [665:664]
+    rv_plic_reg2hw_prio44_reg_t prio44; // [663:662]
+    rv_plic_reg2hw_prio45_reg_t prio45; // [661:660]
+    rv_plic_reg2hw_prio46_reg_t prio46; // [659:658]
+    rv_plic_reg2hw_prio47_reg_t prio47; // [657:656]
+    rv_plic_reg2hw_prio48_reg_t prio48; // [655:654]
+    rv_plic_reg2hw_prio49_reg_t prio49; // [653:652]
+    rv_plic_reg2hw_prio50_reg_t prio50; // [651:650]
+    rv_plic_reg2hw_prio51_reg_t prio51; // [649:648]
+    rv_plic_reg2hw_prio52_reg_t prio52; // [647:646]
+    rv_plic_reg2hw_prio53_reg_t prio53; // [645:644]
+    rv_plic_reg2hw_prio54_reg_t prio54; // [643:642]
+    rv_plic_reg2hw_prio55_reg_t prio55; // [641:640]
+    rv_plic_reg2hw_prio56_reg_t prio56; // [639:638]
+    rv_plic_reg2hw_prio57_reg_t prio57; // [637:636]
+    rv_plic_reg2hw_prio58_reg_t prio58; // [635:634]
+    rv_plic_reg2hw_prio59_reg_t prio59; // [633:632]
+    rv_plic_reg2hw_prio60_reg_t prio60; // [631:630]
+    rv_plic_reg2hw_prio61_reg_t prio61; // [629:628]
+    rv_plic_reg2hw_prio62_reg_t prio62; // [627:626]
+    rv_plic_reg2hw_prio63_reg_t prio63; // [625:624]
+    rv_plic_reg2hw_prio64_reg_t prio64; // [623:622]
+    rv_plic_reg2hw_prio65_reg_t prio65; // [621:620]
+    rv_plic_reg2hw_prio66_reg_t prio66; // [619:618]
+    rv_plic_reg2hw_prio67_reg_t prio67; // [617:616]
+    rv_plic_reg2hw_prio68_reg_t prio68; // [615:614]
+    rv_plic_reg2hw_prio69_reg_t prio69; // [613:612]
+    rv_plic_reg2hw_prio70_reg_t prio70; // [611:610]
+    rv_plic_reg2hw_prio71_reg_t prio71; // [609:608]
+    rv_plic_reg2hw_prio72_reg_t prio72; // [607:606]
+    rv_plic_reg2hw_prio73_reg_t prio73; // [605:604]
+    rv_plic_reg2hw_prio74_reg_t prio74; // [603:602]
+    rv_plic_reg2hw_prio75_reg_t prio75; // [601:600]
+    rv_plic_reg2hw_prio76_reg_t prio76; // [599:598]
+    rv_plic_reg2hw_prio77_reg_t prio77; // [597:596]
+    rv_plic_reg2hw_prio78_reg_t prio78; // [595:594]
+    rv_plic_reg2hw_prio79_reg_t prio79; // [593:592]
+    rv_plic_reg2hw_prio80_reg_t prio80; // [591:590]
+    rv_plic_reg2hw_prio81_reg_t prio81; // [589:588]
+    rv_plic_reg2hw_prio82_reg_t prio82; // [587:586]
+    rv_plic_reg2hw_prio83_reg_t prio83; // [585:584]
+    rv_plic_reg2hw_prio84_reg_t prio84; // [583:582]
+    rv_plic_reg2hw_prio85_reg_t prio85; // [581:580]
+    rv_plic_reg2hw_prio86_reg_t prio86; // [579:578]
+    rv_plic_reg2hw_prio87_reg_t prio87; // [577:576]
+    rv_plic_reg2hw_prio88_reg_t prio88; // [575:574]
+    rv_plic_reg2hw_prio89_reg_t prio89; // [573:572]
+    rv_plic_reg2hw_prio90_reg_t prio90; // [571:570]
+    rv_plic_reg2hw_prio91_reg_t prio91; // [569:568]
+    rv_plic_reg2hw_prio92_reg_t prio92; // [567:566]
+    rv_plic_reg2hw_prio93_reg_t prio93; // [565:564]
+    rv_plic_reg2hw_prio94_reg_t prio94; // [563:562]
+    rv_plic_reg2hw_prio95_reg_t prio95; // [561:560]
+    rv_plic_reg2hw_prio96_reg_t prio96; // [559:558]
+    rv_plic_reg2hw_prio97_reg_t prio97; // [557:556]
+    rv_plic_reg2hw_prio98_reg_t prio98; // [555:554]
+    rv_plic_reg2hw_prio99_reg_t prio99; // [553:552]
+    rv_plic_reg2hw_prio100_reg_t prio100; // [551:550]
+    rv_plic_reg2hw_prio101_reg_t prio101; // [549:548]
+    rv_plic_reg2hw_prio102_reg_t prio102; // [547:546]
+    rv_plic_reg2hw_prio103_reg_t prio103; // [545:544]
+    rv_plic_reg2hw_prio104_reg_t prio104; // [543:542]
+    rv_plic_reg2hw_prio105_reg_t prio105; // [541:540]
+    rv_plic_reg2hw_prio106_reg_t prio106; // [539:538]
+    rv_plic_reg2hw_prio107_reg_t prio107; // [537:536]
+    rv_plic_reg2hw_prio108_reg_t prio108; // [535:534]
+    rv_plic_reg2hw_prio109_reg_t prio109; // [533:532]
+    rv_plic_reg2hw_prio110_reg_t prio110; // [531:530]
+    rv_plic_reg2hw_prio111_reg_t prio111; // [529:528]
+    rv_plic_reg2hw_prio112_reg_t prio112; // [527:526]
+    rv_plic_reg2hw_prio113_reg_t prio113; // [525:524]
+    rv_plic_reg2hw_prio114_reg_t prio114; // [523:522]
+    rv_plic_reg2hw_prio115_reg_t prio115; // [521:520]
+    rv_plic_reg2hw_prio116_reg_t prio116; // [519:518]
+    rv_plic_reg2hw_prio117_reg_t prio117; // [517:516]
+    rv_plic_reg2hw_prio118_reg_t prio118; // [515:514]
+    rv_plic_reg2hw_prio119_reg_t prio119; // [513:512]
+    rv_plic_reg2hw_prio120_reg_t prio120; // [511:510]
+    rv_plic_reg2hw_prio121_reg_t prio121; // [509:508]
+    rv_plic_reg2hw_prio122_reg_t prio122; // [507:506]
+    rv_plic_reg2hw_prio123_reg_t prio123; // [505:504]
+    rv_plic_reg2hw_prio124_reg_t prio124; // [503:502]
+    rv_plic_reg2hw_prio125_reg_t prio125; // [501:500]
+    rv_plic_reg2hw_prio126_reg_t prio126; // [499:498]
+    rv_plic_reg2hw_prio127_reg_t prio127; // [497:496]
+    rv_plic_reg2hw_prio128_reg_t prio128; // [495:494]
+    rv_plic_reg2hw_prio129_reg_t prio129; // [493:492]
+    rv_plic_reg2hw_prio130_reg_t prio130; // [491:490]
+    rv_plic_reg2hw_prio131_reg_t prio131; // [489:488]
+    rv_plic_reg2hw_prio132_reg_t prio132; // [487:486]
+    rv_plic_reg2hw_prio133_reg_t prio133; // [485:484]
+    rv_plic_reg2hw_prio134_reg_t prio134; // [483:482]
+    rv_plic_reg2hw_prio135_reg_t prio135; // [481:480]
+    rv_plic_reg2hw_prio136_reg_t prio136; // [479:478]
+    rv_plic_reg2hw_prio137_reg_t prio137; // [477:476]
+    rv_plic_reg2hw_prio138_reg_t prio138; // [475:474]
+    rv_plic_reg2hw_prio139_reg_t prio139; // [473:472]
+    rv_plic_reg2hw_prio140_reg_t prio140; // [471:470]
+    rv_plic_reg2hw_prio141_reg_t prio141; // [469:468]
+    rv_plic_reg2hw_prio142_reg_t prio142; // [467:466]
+    rv_plic_reg2hw_prio143_reg_t prio143; // [465:464]
+    rv_plic_reg2hw_prio144_reg_t prio144; // [463:462]
+    rv_plic_reg2hw_prio145_reg_t prio145; // [461:460]
+    rv_plic_reg2hw_prio146_reg_t prio146; // [459:458]
+    rv_plic_reg2hw_prio147_reg_t prio147; // [457:456]
+    rv_plic_reg2hw_prio148_reg_t prio148; // [455:454]
+    rv_plic_reg2hw_prio149_reg_t prio149; // [453:452]
+    rv_plic_reg2hw_prio150_reg_t prio150; // [451:450]
+    rv_plic_reg2hw_prio151_reg_t prio151; // [449:448]
+    rv_plic_reg2hw_prio152_reg_t prio152; // [447:446]
+    rv_plic_reg2hw_prio153_reg_t prio153; // [445:444]
+    rv_plic_reg2hw_prio154_reg_t prio154; // [443:442]
+    rv_plic_reg2hw_prio155_reg_t prio155; // [441:440]
+    rv_plic_reg2hw_prio156_reg_t prio156; // [439:438]
+    rv_plic_reg2hw_prio157_reg_t prio157; // [437:436]
+    rv_plic_reg2hw_prio158_reg_t prio158; // [435:434]
+    rv_plic_reg2hw_prio159_reg_t prio159; // [433:432]
+    rv_plic_reg2hw_prio160_reg_t prio160; // [431:430]
+    rv_plic_reg2hw_prio161_reg_t prio161; // [429:428]
+    rv_plic_reg2hw_prio162_reg_t prio162; // [427:426]
+    rv_plic_reg2hw_prio163_reg_t prio163; // [425:424]
+    rv_plic_reg2hw_prio164_reg_t prio164; // [423:422]
+    rv_plic_reg2hw_prio165_reg_t prio165; // [421:420]
+    rv_plic_reg2hw_prio166_reg_t prio166; // [419:418]
+    rv_plic_reg2hw_prio167_reg_t prio167; // [417:416]
+    rv_plic_reg2hw_prio168_reg_t prio168; // [415:414]
+    rv_plic_reg2hw_prio169_reg_t prio169; // [413:412]
+    rv_plic_reg2hw_prio170_reg_t prio170; // [411:410]
+    rv_plic_reg2hw_prio171_reg_t prio171; // [409:408]
+    rv_plic_reg2hw_prio172_reg_t prio172; // [407:406]
+    rv_plic_reg2hw_prio173_reg_t prio173; // [405:404]
+    rv_plic_reg2hw_prio174_reg_t prio174; // [403:402]
+    rv_plic_reg2hw_prio175_reg_t prio175; // [401:400]
+    rv_plic_reg2hw_prio176_reg_t prio176; // [399:398]
+    rv_plic_reg2hw_prio177_reg_t prio177; // [397:396]
+    rv_plic_reg2hw_prio178_reg_t prio178; // [395:394]
+    rv_plic_reg2hw_prio179_reg_t prio179; // [393:392]
+    rv_plic_reg2hw_prio180_reg_t prio180; // [391:390]
+    rv_plic_reg2hw_ie0_mreg_t [180:0] ie0; // [389:209]
+    rv_plic_reg2hw_ie1_mreg_t [180:0] ie1; // [208:28]
+    rv_plic_reg2hw_threshold0_reg_t threshold0; // [27:26]
+    rv_plic_reg2hw_cc0_reg_t cc0; // [25:16]
+    rv_plic_reg2hw_threshold1_reg_t threshold1; // [15:14]
     rv_plic_reg2hw_cc1_reg_t cc1; // [13:4]
     rv_plic_reg2hw_msip0_reg_t msip0; // [3:3]
     rv_plic_reg2hw_msip1_reg_t msip1; // [2:2]
@@ -1018,7 +993,7 @@ package rv_plic_reg_pkg;
 
   // HW -> register type
   typedef struct packed {
-    rv_plic_hw2reg_ip_mreg_t [185:0] ip; // [387:16]
+    rv_plic_hw2reg_ip_mreg_t [180:0] ip; // [377:16]
     rv_plic_hw2reg_cc0_reg_t cc0; // [15:8]
     rv_plic_hw2reg_cc1_reg_t cc1; // [7:0]
   } rv_plic_hw2reg_t;
@@ -1205,11 +1180,6 @@ package rv_plic_reg_pkg;
   parameter logic [BlockAw-1:0] RV_PLIC_PRIO178_OFFSET = 27'h 2c8;
   parameter logic [BlockAw-1:0] RV_PLIC_PRIO179_OFFSET = 27'h 2cc;
   parameter logic [BlockAw-1:0] RV_PLIC_PRIO180_OFFSET = 27'h 2d0;
-  parameter logic [BlockAw-1:0] RV_PLIC_PRIO181_OFFSET = 27'h 2d4;
-  parameter logic [BlockAw-1:0] RV_PLIC_PRIO182_OFFSET = 27'h 2d8;
-  parameter logic [BlockAw-1:0] RV_PLIC_PRIO183_OFFSET = 27'h 2dc;
-  parameter logic [BlockAw-1:0] RV_PLIC_PRIO184_OFFSET = 27'h 2e0;
-  parameter logic [BlockAw-1:0] RV_PLIC_PRIO185_OFFSET = 27'h 2e4;
   parameter logic [BlockAw-1:0] RV_PLIC_IP_0_OFFSET = 27'h 1000;
   parameter logic [BlockAw-1:0] RV_PLIC_IP_1_OFFSET = 27'h 1004;
   parameter logic [BlockAw-1:0] RV_PLIC_IP_2_OFFSET = 27'h 1008;
@@ -1424,11 +1394,6 @@ package rv_plic_reg_pkg;
     RV_PLIC_PRIO178,
     RV_PLIC_PRIO179,
     RV_PLIC_PRIO180,
-    RV_PLIC_PRIO181,
-    RV_PLIC_PRIO182,
-    RV_PLIC_PRIO183,
-    RV_PLIC_PRIO184,
-    RV_PLIC_PRIO185,
     RV_PLIC_IP_0,
     RV_PLIC_IP_1,
     RV_PLIC_IP_2,
@@ -1457,7 +1422,7 @@ package rv_plic_reg_pkg;
   } rv_plic_id_e;
 
   // Register width information to check illegal writes
-  parameter logic [3:0] RV_PLIC_PERMIT [211] = '{
+  parameter logic [3:0] RV_PLIC_PERMIT [206] = '{
     4'b 0001, // index[  0] RV_PLIC_PRIO0
     4'b 0001, // index[  1] RV_PLIC_PRIO1
     4'b 0001, // index[  2] RV_PLIC_PRIO2
@@ -1639,36 +1604,31 @@ package rv_plic_reg_pkg;
     4'b 0001, // index[178] RV_PLIC_PRIO178
     4'b 0001, // index[179] RV_PLIC_PRIO179
     4'b 0001, // index[180] RV_PLIC_PRIO180
-    4'b 0001, // index[181] RV_PLIC_PRIO181
-    4'b 0001, // index[182] RV_PLIC_PRIO182
-    4'b 0001, // index[183] RV_PLIC_PRIO183
-    4'b 0001, // index[184] RV_PLIC_PRIO184
-    4'b 0001, // index[185] RV_PLIC_PRIO185
-    4'b 1111, // index[186] RV_PLIC_IP_0
-    4'b 1111, // index[187] RV_PLIC_IP_1
-    4'b 1111, // index[188] RV_PLIC_IP_2
-    4'b 1111, // index[189] RV_PLIC_IP_3
-    4'b 1111, // index[190] RV_PLIC_IP_4
-    4'b 1111, // index[191] RV_PLIC_IP_5
-    4'b 1111, // index[192] RV_PLIC_IE0_0
-    4'b 1111, // index[193] RV_PLIC_IE0_1
-    4'b 1111, // index[194] RV_PLIC_IE0_2
-    4'b 1111, // index[195] RV_PLIC_IE0_3
-    4'b 1111, // index[196] RV_PLIC_IE0_4
-    4'b 1111, // index[197] RV_PLIC_IE0_5
-    4'b 1111, // index[198] RV_PLIC_IE1_0
-    4'b 1111, // index[199] RV_PLIC_IE1_1
-    4'b 1111, // index[200] RV_PLIC_IE1_2
-    4'b 1111, // index[201] RV_PLIC_IE1_3
-    4'b 1111, // index[202] RV_PLIC_IE1_4
-    4'b 1111, // index[203] RV_PLIC_IE1_5
-    4'b 0001, // index[204] RV_PLIC_THRESHOLD0
-    4'b 0001, // index[205] RV_PLIC_CC0
-    4'b 0001, // index[206] RV_PLIC_THRESHOLD1
-    4'b 0001, // index[207] RV_PLIC_CC1
-    4'b 0001, // index[208] RV_PLIC_MSIP0
-    4'b 0001, // index[209] RV_PLIC_MSIP1
-    4'b 0001  // index[210] RV_PLIC_ALERT_TEST
+    4'b 1111, // index[181] RV_PLIC_IP_0
+    4'b 1111, // index[182] RV_PLIC_IP_1
+    4'b 1111, // index[183] RV_PLIC_IP_2
+    4'b 1111, // index[184] RV_PLIC_IP_3
+    4'b 1111, // index[185] RV_PLIC_IP_4
+    4'b 0111, // index[186] RV_PLIC_IP_5
+    4'b 1111, // index[187] RV_PLIC_IE0_0
+    4'b 1111, // index[188] RV_PLIC_IE0_1
+    4'b 1111, // index[189] RV_PLIC_IE0_2
+    4'b 1111, // index[190] RV_PLIC_IE0_3
+    4'b 1111, // index[191] RV_PLIC_IE0_4
+    4'b 0111, // index[192] RV_PLIC_IE0_5
+    4'b 1111, // index[193] RV_PLIC_IE1_0
+    4'b 1111, // index[194] RV_PLIC_IE1_1
+    4'b 1111, // index[195] RV_PLIC_IE1_2
+    4'b 1111, // index[196] RV_PLIC_IE1_3
+    4'b 1111, // index[197] RV_PLIC_IE1_4
+    4'b 0111, // index[198] RV_PLIC_IE1_5
+    4'b 0001, // index[199] RV_PLIC_THRESHOLD0
+    4'b 0001, // index[200] RV_PLIC_CC0
+    4'b 0001, // index[201] RV_PLIC_THRESHOLD1
+    4'b 0001, // index[202] RV_PLIC_CC1
+    4'b 0001, // index[203] RV_PLIC_MSIP0
+    4'b 0001, // index[204] RV_PLIC_MSIP1
+    4'b 0001  // index[205] RV_PLIC_ALERT_TEST
   };
 
 endpackage

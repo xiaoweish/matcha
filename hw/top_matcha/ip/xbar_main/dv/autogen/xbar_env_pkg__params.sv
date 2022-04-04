@@ -64,26 +64,14 @@ tl_device_t xbar_devices[$] = '{
     '{"rv_core_ibex_sec__cfg", '{
         '{32'h411f0000, 32'h411f0fff}
     }},
-    '{"rv_core_ibex_smc__cfg", '{
-        '{32'h421f0000, 32'h421f0fff}
-    }},
     '{"sram_ctrl_main__regs", '{
         '{32'h411c0000, 32'h411c0fff}
     }},
     '{"sram_ctrl_main__ram", '{
         '{32'h10000000, 32'h1001ffff}
     }},
-    '{"ram_smc", '{
-        '{32'h28000000, 32'h283fffff}
-    }},
-    '{"vc_top__imem", '{
-        '{32'h32000000, 32'h32000fff}
-    }},
-    '{"vc_top__dmem", '{
-        '{32'h34000000, 32'h34000fff}
-    }},
-    '{"vc_top__core", '{
-        '{32'h38000000, 32'h38000fff}
+    '{"smc", '{
+        '{32'h50000000, 32'h5fffffff}
 }}};
 
   // List of Xbar hosts
@@ -116,31 +104,9 @@ tl_host_t xbar_hosts[$] = '{
         "kmac",
         "sram_ctrl_main__regs",
         "rv_core_ibex_sec__cfg",
-        "rv_core_ibex_smc__cfg",
-        "ram_smc",
-        "vc_top__imem",
-        "vc_top__dmem",
-        "vc_top__core"}}
+        "smc"}}
     ,
-    '{"rv_core_ibex_smc__corei", 2, '{
-        "rom_ctrl__rom",
-        "rv_dm__rom",
-        "ram_smc"}}
-    ,
-    '{"rv_core_ibex_smc__cored", 3, '{
-        "rom_ctrl__rom",
-        "rom_ctrl__regs",
-        "rv_dm__rom",
-        "rv_dm__regs",
-        "peri",
-        "rv_plic",
-        "rv_core_ibex_smc__cfg",
-        "ram_smc",
-        "vc_top__imem",
-        "vc_top__dmem",
-        "vc_top__core"}}
-    ,
-    '{"rv_dm__sba", 4, '{
+    '{"rv_dm__sba", 2, '{
         "rom_ctrl__rom",
         "rom_ctrl__regs",
         "rv_dm__regs",
@@ -161,9 +127,5 @@ tl_host_t xbar_hosts[$] = '{
         "kmac",
         "sram_ctrl_main__regs",
         "rv_core_ibex_sec__cfg",
-        "rv_core_ibex_smc__cfg",
-        "ram_smc",
-        "vc_top__imem",
-        "vc_top__dmem",
-        "vc_top__core"}}
+        "smc"}}
 };

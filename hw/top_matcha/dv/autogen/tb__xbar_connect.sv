@@ -35,9 +35,9 @@ clk_rst_if clk_rst_if_io_div4(.clk(clk_io_div4), .rst_n(rst_n));
 
 tl_if rv_core_ibex_sec__corei_tl_if(clk_main, rst_n);
 tl_if rv_core_ibex_sec__cored_tl_if(clk_main, rst_n);
+tl_if rv_dm__sba_tl_if(clk_main, rst_n);
 tl_if rv_core_ibex_smc__corei_tl_if(clk_main, rst_n);
 tl_if rv_core_ibex_smc__cored_tl_if(clk_main, rst_n);
-tl_if rv_dm__sba_tl_if(clk_main, rst_n);
 
 tl_if rv_dm__regs_tl_if(clk_main, rst_n);
 tl_if rv_dm__rom_tl_if(clk_main, rst_n);
@@ -57,13 +57,8 @@ tl_if rv_plic_tl_if(clk_main, rst_n);
 tl_if otbn_tl_if(clk_main, rst_n);
 tl_if keymgr_tl_if(clk_main, rst_n);
 tl_if rv_core_ibex_sec__cfg_tl_if(clk_main, rst_n);
-tl_if rv_core_ibex_smc__cfg_tl_if(clk_main, rst_n);
 tl_if sram_ctrl_main__regs_tl_if(clk_main, rst_n);
 tl_if sram_ctrl_main__ram_tl_if(clk_main, rst_n);
-tl_if ram_smc_tl_if(clk_main, rst_n);
-tl_if vc_top__imem_tl_if(clk_main, rst_n);
-tl_if vc_top__dmem_tl_if(clk_main, rst_n);
-tl_if vc_top__core_tl_if(clk_main, rst_n);
 tl_if uart0_tl_if(clk_io_div4, rst_n);
 tl_if uart1_tl_if(clk_io_div4, rst_n);
 tl_if uart2_tl_if(clk_io_div4, rst_n);
@@ -78,7 +73,6 @@ tl_if spi_device_tl_if(clk_io_div4, rst_n);
 tl_if spi_host0_tl_if(clk_io, rst_n);
 tl_if spi_host1_tl_if(clk_io_div2, rst_n);
 tl_if rv_timer_tl_if(clk_io_div4, rst_n);
-tl_if rv_timer_smc_tl_if(clk_io_div4, rst_n);
 tl_if usbdev_tl_if(clk_io_div4, rst_n);
 tl_if pwrmgr_aon_tl_if(clk_io_div4, rst_n);
 tl_if rstmgr_aon_tl_if(clk_io_div4, rst_n);
@@ -95,6 +89,14 @@ tl_if aon_timer_aon_tl_if(clk_io_div4, rst_n);
 tl_if sysrst_ctrl_aon_tl_if(clk_io_div4, rst_n);
 tl_if adc_ctrl_aon_tl_if(clk_io_div4, rst_n);
 tl_if ast_tl_if(clk_io_div4, rst_n);
+tl_if rv_plic_smc_tl_if(clk_main, rst_n);
+tl_if rv_core_ibex_smc__cfg_tl_if(clk_main, rst_n);
+tl_if ram_smc_tl_if(clk_main, rst_n);
+tl_if smc_uart_tl_if(clk_io_div4, rst_n);
+tl_if rv_timer_smc_tl_if(clk_io_div4, rst_n);
+tl_if vc_top__imem_tl_if(clk_main, rst_n);
+tl_if vc_top__dmem_tl_if(clk_main, rst_n);
+tl_if vc_top__core_tl_if(clk_main, rst_n);
 
 initial begin
   bit xbar_mode;
@@ -104,6 +106,7 @@ initial begin
     $assertoff(0, tb);
     $asserton(0, tb.dut.top_matcha.u_xbar_main);
     $asserton(0, tb.dut.top_matcha.u_xbar_peri);
+    $asserton(0, tb.dut.top_matcha.u_xbar_smc);
 
     clk_rst_if_main.set_active(.drive_rst_n_val(0));
     clk_rst_if_main.set_freq_khz(100000000 / 1000);
@@ -120,6 +123,8 @@ initial begin
     force tb.dut.top_matcha.u_xbar_peri.clk_peri_i = clk_io_div4;
     force tb.dut.top_matcha.u_xbar_peri.clk_spi_host0_i = clk_io;
     force tb.dut.top_matcha.u_xbar_peri.clk_spi_host1_i = clk_io_div2;
+    force tb.dut.top_matcha.u_xbar_smc.clk_smc_i = clk_main;
+    force tb.dut.top_matcha.u_xbar_smc.clk_peri_i = clk_io_div4;
 
     // bypass rstmgr, force resets directly
     force tb.dut.top_matcha.u_xbar_main.rst_main_ni = rst_n;
@@ -127,11 +132,11 @@ initial begin
     force tb.dut.top_matcha.u_xbar_peri.rst_peri_ni = rst_n;
     force tb.dut.top_matcha.u_xbar_peri.rst_spi_host0_ni = rst_n;
     force tb.dut.top_matcha.u_xbar_peri.rst_spi_host1_ni = rst_n;
+    force tb.dut.top_matcha.u_xbar_smc.rst_smc_ni = rst_n;
+    force tb.dut.top_matcha.u_xbar_smc.rst_peri_ni = rst_n;
 
     `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_sec__corei, rv_core_ibex_sec, corei_tl_h)
     `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_sec__cored, rv_core_ibex_sec, cored_tl_h)
-    `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_smc__corei, rv_core_ibex_smc, corei_tl_h)
-    `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_smc__cored, rv_core_ibex_smc, cored_tl_h)
     `DRIVE_CHIP_TL_HOST_IF(rv_dm__sba, rv_dm, sba_tl_h)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_dm__regs, rv_dm, regs_tl_d)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_dm__rom, rv_dm, rom_tl_d)
@@ -151,13 +156,8 @@ initial begin
     `DRIVE_CHIP_TL_DEVICE_IF(otbn, otbn, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(keymgr, keymgr, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_core_ibex_sec__cfg, rv_core_ibex_sec, cfg_tl_d)
-    `DRIVE_CHIP_TL_DEVICE_IF(rv_core_ibex_smc__cfg, rv_core_ibex_smc, cfg_tl_d)
     `DRIVE_CHIP_TL_DEVICE_IF(sram_ctrl_main__regs, sram_ctrl_main, regs_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(sram_ctrl_main__ram, sram_ctrl_main, ram_tl)
-    `DRIVE_CHIP_TL_DEVICE_IF(ram_smc, tl_adapter_ram_smc, tl)
-    `DRIVE_CHIP_TL_DEVICE_IF(vc_top__imem, vc_top, imem_tl)
-    `DRIVE_CHIP_TL_DEVICE_IF(vc_top__dmem, vc_top, dmem_tl)
-    `DRIVE_CHIP_TL_DEVICE_IF(vc_top__core, vc_top, core_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(uart0, uart0, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(uart1, uart1, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(uart2, uart2, tl)
@@ -172,7 +172,6 @@ initial begin
     `DRIVE_CHIP_TL_DEVICE_IF(spi_host0, spi_host0, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(spi_host1, spi_host1, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_timer, rv_timer, tl)
-    `DRIVE_CHIP_TL_DEVICE_IF(rv_timer_smc, rv_timer_smc, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(usbdev, usbdev, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(pwrmgr_aon, pwrmgr_aon, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(rstmgr_aon, rstmgr_aon, tl)
@@ -189,6 +188,16 @@ initial begin
     `DRIVE_CHIP_TL_DEVICE_IF(sysrst_ctrl_aon, sysrst_ctrl_aon, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(adc_ctrl_aon, adc_ctrl_aon, tl)
     `DRIVE_CHIP_TL_EXT_DEVICE_IF(ast, ast_tl)
+    `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_smc__corei, rv_core_ibex_smc, corei_tl_h)
+    `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_smc__cored, rv_core_ibex_smc, cored_tl_h)
+    `DRIVE_CHIP_TL_DEVICE_IF(rv_plic_smc, rv_plic_smc, tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(rv_core_ibex_smc__cfg, rv_core_ibex_smc, cfg_tl_d)
+    `DRIVE_CHIP_TL_DEVICE_IF(ram_smc, ram_smc, tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(smc_uart, smc_uart, tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(rv_timer_smc, rv_timer_smc, tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(vc_top__imem, vc_top, imem_tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(vc_top__dmem, vc_top, dmem_tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(vc_top__core, vc_top, core_tl)
   end
 end
 

@@ -22,19 +22,6 @@
       reset: "rst_main_ni",
       pipeline: "false"
     },
-    { name:  "rv_core_ibex_smc.corei",
-      type:  "host",
-      clock: "clk_main_i",
-      reset: "rst_main_ni",
-      pipeline: "false"
-
-    },
-    { name:  "rv_core_ibex_smc.cored",
-      type:  "host",
-      clock: "clk_main_i",
-      reset: "rst_main_ni",
-      pipeline: "false"
-    },
     { name:      "rv_dm.sba",
       type:      "host",
       clock:     "clk_main_i",
@@ -57,19 +44,20 @@
       type:      "device",
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
-      pipeline:  "false",
+      pipeline:  "false"
     },
     { name:      "rom_ctrl.regs",
       type:      "device",
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
-      pipeline:  "false",
+      pipeline:  "false"
     },
     { name:      "peri",
       type:      "device",
       clock:     "clk_fixed_i",
       reset:     "rst_fixed_ni",
-      pipeline_byp: "false"
+      pipeline_byp: "false",
+      xbar:      "true"
     },
     { name:      "flash_ctrl.core",
       type:      "device",
@@ -95,40 +83,40 @@
       reset:     "rst_main_ni",
       pipeline_byp: "false"
     },
-    { name:         "kmac"
-      type:         "device"
-      clock:        "clk_main_i"
-      reset:        "rst_main_ni"
+    { name:         "kmac",
+      type:         "device",
+      clock:        "clk_main_i",
+      reset:        "rst_main_ni",
       pipeline_byp: "false"
-    }
+    },
     { name:      "aes",
       type:      "device",
-      clock:     "clk_main_i"
-      reset:     "rst_main_ni"
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
       pipeline_byp: "false"
     },
     { name:      "entropy_src",
       type:      "device",
-      clock:     "clk_main_i"
-      reset:     "rst_main_ni"
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
       pipeline_byp: "false"
     },
     { name:      "csrng",
       type:      "device",
-      clock:     "clk_main_i"
-      reset:     "rst_main_ni"
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
       pipeline_byp: "false"
     },
     { name:      "edn0",
       type:      "device",
-      clock:     "clk_main_i"
-      reset:     "rst_main_ni"
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
       pipeline_byp: "false"
     },
     { name:      "edn1",
       type:      "device",
-      clock:     "clk_main_i"
-      reset:     "rst_main_ni"
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
       pipeline_byp: "false"
     },
     { name:      "rv_plic",
@@ -140,23 +128,17 @@
     },
     { name:      "otbn",
       type:      "device",
-      clock:     "clk_main_i"
-      reset:     "rst_main_ni"
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
       pipeline_byp: "false"
     },
     { name:      "keymgr",
       type:      "device",
-      clock:     "clk_main_i"
-      reset:     "rst_main_ni"
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
       pipeline_byp: "false"
     },
     { name:      "rv_core_ibex_sec.cfg",
-      type:      "device",
-      clock:     "clk_main_i"
-      reset:     "rst_main_ni"
-      pipeline_byp: "false"
-    },
-    { name:      "rv_core_ibex_smc.cfg",
       type:      "device",
       clock:     "clk_main_i"
       reset:     "rst_main_ni"
@@ -174,29 +156,12 @@
       reset:     "rst_main_ni",
       pipeline: "false"
     },
-    { name:      "ram_smc",
+    { name:      "smc",
       type:      "device",
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
-      pipeline: "false"
-    },
-    { name:      "vc_top.imem",
-      type:      "device",
-      clock:     "clk_main_i",
-      reset:     "rst_main_ni",
-      pipeline: "false"
-    },
-    { name:      "vc_top.dmem",
-      type:      "device",
-      clock:     "clk_main_i",
-      reset:     "rst_main_ni",
-      pipeline: "false"
-    },
-    { name:      "vc_top.core",
-      type:      "device",
-      clock:     "clk_main_i",
-      reset:     "rst_main_ni",
-      pipeline: "false"
+      pipeline_byp: "false",
+      xbar:      "true"
     },
   ],
   connections: {
@@ -206,23 +171,13 @@
       "sram_ctrl_main.ram",  "peri", "flash_ctrl.core", "flash_ctrl.prim", "flash_ctrl.mem",
       "aes", "entropy_src", "csrng", "edn0", "edn1", "hmac",
       "rv_plic", "otbn", "keymgr", "kmac", "sram_ctrl_main.regs",
-      "rv_core_ibex_sec.cfg", "rv_core_ibex_smc.cfg", "ram_smc",
-      "vc_top.imem", "vc_top.dmem", "vc_top.core"
-    ],
-    rv_core_ibex_smc.corei:  ["rom_ctrl.rom", "rv_dm.rom", "ram_smc"],
-    rv_core_ibex_smc.cored:  [
-      "rom_ctrl.rom", "rom_ctrl.regs", "rv_dm.rom", "rv_dm.regs",
-      "peri", "rv_plic", 
-      "rv_core_ibex_smc.cfg", "ram_smc",
-      "vc_top.imem", "vc_top.dmem", "vc_top.core"
+      "rv_core_ibex_sec.cfg", "smc"
     ],
     rv_dm.sba: [
       "rom_ctrl.rom", "rom_ctrl.regs", "rv_dm.regs", "sram_ctrl_main.ram",
       "peri", "flash_ctrl.core", "flash_ctrl.prim", "flash_ctrl.mem", "aes",
       "entropy_src", "csrng", "edn0", "edn1", "hmac", "rv_plic",
-      "otbn", "keymgr", "kmac", "sram_ctrl_main.regs", "rv_core_ibex_sec.cfg",
-      "rv_core_ibex_smc.cfg", "ram_smc",
-      "vc_top.imem", "vc_top.dmem", "vc_top.core"
+      "otbn", "keymgr", "kmac", "sram_ctrl_main.regs", "rv_core_ibex_sec.cfg", "smc"
     ],
   },
 }

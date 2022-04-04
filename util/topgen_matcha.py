@@ -69,9 +69,23 @@ IPS_USING_IPGEN = [
     "alert_handler",
 ]
 
+IPS_USING_MATCHA_IPGEN = [
+    "rv_plic_smc",
+]
+
+def is_intr_to_smc(module):
+    """Returns an indication where a particular module whose interrupt to SMC core.
+    """
+    if "intr_to" not in module:
+        return False
+    elif module["intr_to"] in ["smc"]:
+        return True
+    else:
+        return False
+
 
 def ipgen_render(template_name: str, topname: str, params: Dict,
-                 out_path: Path):
+                 out_path: Path, plic_core = "sec"):
     """ Render an IP template for a specific toplevel using ipgen.
 
     The generated IP block is placed in the "ip_autogen" directory of the
@@ -80,8 +94,12 @@ def ipgen_render(template_name: str, topname: str, params: Dict,
     Aborts the program execution in case of an error.
     """
     instance_name = f"top_{topname}_{template_name}"
-    ip_template = IpTemplate.from_template_path(
-        OPENTITAN_TOP / "hw/ip_templates" / template_name)
+    if plic_core == "smc":
+        ip_template = IpTemplate.from_template_path(
+                      SRCTREE_TOP / "hw/top_matcha/ip_templates" / template_name)
+    else:
+       ip_template = IpTemplate.from_template_path(
+                      OPENTITAN_TOP / "hw/ip_templates" / template_name)
 
     try:
         ip_config = IpConfig(ip_template.params, instance_name, params)
@@ -222,24 +240,28 @@ def generate_alert_handler(top, out_path, gen_doc=False):
                       ignore_errors=True)
 
 
-def generate_plic(top, out_path, gen_doc=False):
+def generate_plic(top, out_path, plic_core, gen_doc=False):
     topname = top["name"]
     params = {}
 
-    # Count number of interrupts
-    # Interrupt source 0 is tied to 0 to conform RISC-V PLIC spec.
-    # So, total number of interrupts are the number of entries in the list + 1
-    params["src"] = sum([x["width"] if "width" in x else 1
-                        for x in top["interrupt"]]) + 1
+   # Priority: Currently fixed
+    params["prio"] = 3
+    if plic_core == "sec":
+        # Count number of interrupts
+        # Interrupt source 0 is tied to 0 to conform RISC-V PLIC spec.
+        # So, total number of interrupts are the number of entries in the list + 1
+        params["src"] = sum([x["width"] if "width" in x else 1
+                        for x in top["sec_interrupt"]]) + 1
+        params["target"] = int(top["num_cores"], 0) if "num_cores" in top else 1
+        ipgen_render("rv_plic", topname, params, out_path, plic_core)
+    else: # smc case
+        params["src"] = sum([x["width"] if "width" in x else 1
+                        for x in top["smc_interrupt"]]) + 1
+        params["target"] = 1
+        ipgen_render("rv_plic_smc", topname, params, out_path, plic_core)
 
-    # Target and priority: Currently fixed
-    params["target"] = int(top["num_cores"], 0) if "num_cores" in top else 1
-    params["prio"] = 7
-
-    ipgen_render("rv_plic", topname, params, out_path)
     if not gen_doc:
         shutil.rmtree(out_path / "ip_autogen/rv_plic/doc", ignore_errors=True)
-
 
 def generate_pinmux(top, out_path):
 
@@ -709,6 +731,66 @@ def create_mem(item, addrsep, regwidth):
                          swaccess=swaccess)
 
 
+# Following two functions added to generate new list of interrupt module and source for both core.
+# These lists are also added back topcfg for easy debug purpose.
+def separate_interrupt_modules(top: OrderedDict, name_to_block: Dict[str, IpBlock],
+                               intr_to_smc_list: list):
+    """Populate top["interrupt_module"] if necessary
+
+    Do this by adding each module in top['modules'] that defines at least one
+    interrupt.
+    """
+    if ("sec_interrupt_module" in top) or ("smc_interrupt_module" in top):
+        return
+
+    modules_sec = []
+    modules_smc = []
+    for module in top["module"]:
+        block = name_to_block[module["type"]]
+        if block.interrupts:
+            if module["name"] in intr_to_smc_list:
+                modules_smc.append(module["name"])
+            else:
+                modules_sec.append(module["name"])
+    log.info("the genreate modules_sec is: ", modules_sec)
+    top["sec_interrupt_module"] = modules_sec
+    log.info("the genreate modules_smc is: ", modules_smc)
+    top["smc_interrupt_module"] = modules_smc
+
+def amend_separate_interrupt(top: OrderedDict, name_to_block: Dict[str, IpBlock],
+                             intr_to_smc_list: list) -> OrderedDict:
+    """Check interrupt_module if exists, or just use all modules
+    """
+    separate_interrupt_modules(top, name_to_block, intr_to_smc_list)
+
+    if "sec_interrupt" not in top or top["sec_interrupt"] == "":
+        top["sec_interrupt"] = []
+
+    if "smc_interrupt" not in top or top["smc_interrupt"] == "":
+        top["smc_interrupt"] = []
+
+    interrupt_module_list = [top["sec_interrupt_module"], top["smc_interrupt_module"]]
+    interrupt_list = [top["sec_interrupt"], top["smc_interrupt"]]
+    for idx, l in enumerate(interrupt_module_list):
+        for m in l:
+            ips = list(filter(lambda module: module["name"] == m, top["module"]))
+            if len(ips) == 0:
+                log.warning(
+                    "Cannot find IP %s which is used in the interrupt_module" % m)
+                continue
+
+            ip = ips[0]
+            block = name_to_block[ip["type"]]
+
+            log.info("Adding interrupts from module %s" % ip["name"])
+            for signal in block.interrupts:
+                sig_dict = signal.as_nwt_dict('interrupt')
+                qual = lib.add_module_prefix_to_signal(sig_dict,
+                                                module=m.lower())
+                interrupt_list[idx].append(qual)
+    return top
+
+
 def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
     # Create generated list
     # These modules are generated through topgen
@@ -725,6 +807,13 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
         if lib.is_top_reggen(module)
     ]
     log.info("Filtered list is {}".format(top_only_list))
+
+    # These modules are generate interrupt to SMC core only
+    intr_to_smc_list = [
+        module["name"] for module in topcfg["module"]
+        if is_intr_to_smc(module)
+    ]
+    log.info("Filtered list is {}".format(intr_to_smc_list))
 
     topname = topcfg["name"]
 
@@ -756,7 +845,7 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
         # the output path.  For modules not generated before, it may exist in a
         # pre-defined area already.
         log.info("Appending {}".format(ip))
-        if ip in IPS_USING_IPGEN:
+        if ip in IPS_USING_IPGEN + IPS_USING_MATCHA_IPGEN:
             ip_relpath = "ip_autogen"
             desc_file_relpath = "data"
         else:
@@ -792,14 +881,20 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
             # of as soon as we don't arbitrarily template IP description Hjson
             # files any more.
             if ip_name in generated_list and not ip_desc_file.is_file():
-                if ip_name in IPS_USING_IPGEN:
+                if ip_name in IPS_USING_IPGEN + IPS_USING_MATCHA_IPGEN:
                     log.info(
                         "To-be-auto-generated Hjson %s does not yet exist. "
                         "Falling back to the default configuration of template "
                         "%s for initial validation." %
                         (ip_desc_file, ip_name))
 
-                    tpl_path = OPENTITAN_TOP / "hw/ip_templates" / ip_name
+                    if ip_name in IPS_USING_IPGEN:
+                        tpl_path = OPENTITAN_TOP / "hw/ip_templates" / ip_name
+                    elif ip_name in IPS_USING_MATCHA_IPGEN:
+                        tpl_path = SRCTREE_TOP / "hw/top_matcha/ip_templates" / ip_name
+                    else:
+                        tpl_path = OPENTITAN_TOP / "hw/ip_templates" / ip_name
+
                     ip_template = IpTemplate.from_template_path(tpl_path)
                     ip_config = IpConfig(ip_template.params,
                                          f"top_{topname}_{ip_name}")
@@ -861,6 +956,9 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
 
     completecfg = merge_top(topcfg, name_to_block, xbar_objs)
 
+    # amend to topcfg with separate interrupt lists for both security core and smc core.
+    completecfg = amend_separate_interrupt(topcfg, name_to_block, intr_to_smc_list)
+
     # Generate flash controller and flash memory
     generate_flash(topcfg, out_path)
 
@@ -868,7 +966,8 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
     if not args.no_plic and \
        not args.alert_handler_only and \
        not args.xbar_only:
-        generate_plic(completecfg, out_path, args.gen_ip_doc)
+        generate_plic(completecfg, out_path, "sec", args.gen_ip_doc)
+        generate_plic(completecfg, out_path, "smc", args.gen_ip_doc)
         if args.plic_only:
             sys.exit()
 
@@ -1140,6 +1239,9 @@ def main():
         #
         # Don't need to fix the include guard because we use different
         # header file templates.
+        # TODO(pbf/hcindyl): Need to fix the top_matcha.c and top_match.h generation step
+        # from template in which the PlicIrq source map need to be split for security core
+        #  and SMC core as RTL.
         for path in [out_path.resolve(),
                      (SRCTREE_TOP / "hw/top_{}/".format(topname)).resolve()]:
 

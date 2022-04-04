@@ -78,7 +78,6 @@
       adc_ctrl_aon
       sysrst_ctrl_aon
       pwm_aon
-      rv_timer_smc
     ]
   }
   nodes:
@@ -339,24 +338,6 @@
       [
         {
           base_addr: 0x40100000
-          size_byte: 0x1000
-        }
-      ]
-      xbar: false
-      stub: false
-      pipeline_byp: "true"
-    }
-    {
-      name: rv_timer_smc
-      type: device
-      clock: clk_peri_i
-      reset: rst_peri_ni
-      pipeline: "false"
-      inst_type: rv_timer
-      addr_range:
-      [
-        {
-          base_addr: 0x40104000
           size_byte: 0x1000
         }
       ]

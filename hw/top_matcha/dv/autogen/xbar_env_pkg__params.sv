@@ -61,26 +61,11 @@ tl_device_t xbar_devices[$] = '{
     '{"rv_core_ibex_sec__cfg", '{
         '{32'h411f0000, 32'h411f0fff}
     }},
-    '{"rv_core_ibex_smc__cfg", '{
-        '{32'h421f0000, 32'h421f0fff}
-    }},
     '{"sram_ctrl_main__regs", '{
         '{32'h411c0000, 32'h411c0fff}
     }},
     '{"sram_ctrl_main__ram", '{
         '{32'h10000000, 32'h1001ffff}
-    }},
-    '{"ram_smc", '{
-        '{32'h28000000, 32'h283fffff}
-    }},
-    '{"vc_top__imem", '{
-        '{32'h32000000, 32'h32000fff}
-    }},
-    '{"vc_top__dmem", '{
-        '{32'h34000000, 32'h34000fff}
-    }},
-    '{"vc_top__core", '{
-        '{32'h38000000, 32'h38000fff}
     }},
     '{"uart0", '{
         '{32'h40000000, 32'h40000fff}
@@ -123,9 +108,6 @@ tl_device_t xbar_devices[$] = '{
     }},
     '{"rv_timer", '{
         '{32'h40100000, 32'h40100fff}
-    }},
-    '{"rv_timer_smc", '{
-        '{32'h40104000, 32'h40104fff}
     }},
     '{"usbdev", '{
         '{32'h40110000, 32'h40110fff}
@@ -174,6 +156,30 @@ tl_device_t xbar_devices[$] = '{
     }},
     '{"ast", '{
         '{32'h40480000, 32'h40480fff}
+    }},
+    '{"rv_plic_smc", '{
+        '{32'h60000000, 32'h67ffffff}
+    }},
+    '{"rv_core_ibex_smc__cfg", '{
+        '{32'h54020000, 32'h54020fff}
+    }},
+    '{"ram_smc", '{
+        '{32'h50000000, 32'h503fffff}
+    }},
+    '{"smc_uart", '{
+        '{32'h54000000, 32'h54000fff}
+    }},
+    '{"rv_timer_smc", '{
+        '{32'h54010000, 32'h54010fff}
+    }},
+    '{"vc_top__imem", '{
+        '{32'h58000000, 32'h58000fff}
+    }},
+    '{"vc_top__dmem", '{
+        '{32'h5a000000, 32'h5a03ffff}
+    }},
+    '{"vc_top__core", '{
+        '{32'h5c000000, 32'h5c000fff}
     }}};
 
   // List of Xbar hosts
@@ -220,7 +226,6 @@ tl_host_t xbar_hosts[$] = '{
         "adc_ctrl_aon",
         "sysrst_ctrl_aon",
         "pwm_aon",
-        "rv_timer_smc",
         "flash_ctrl__core",
         "flash_ctrl__prim",
         "flash_ctrl__mem",
@@ -236,61 +241,21 @@ tl_host_t xbar_hosts[$] = '{
         "kmac",
         "sram_ctrl_main__regs",
         "rv_core_ibex_sec__cfg",
-        "rv_core_ibex_smc__cfg",
         "ram_smc",
         "vc_top__imem",
         "vc_top__dmem",
-        "vc_top__core"}}
-    ,
-    '{"rv_core_ibex_smc__corei", 2, '{
-        "rom_ctrl__rom",
-        "rv_dm__rom",
-        "ram_smc"}}
-    ,
-    '{"rv_core_ibex_smc__cored", 3, '{
-        "rom_ctrl__rom",
-        "rom_ctrl__regs",
-        "rv_dm__rom",
-        "rv_dm__regs",
-        "uart0",
-        "uart1",
-        "uart2",
-        "uart3",
-        "i2c0",
-        "i2c1",
-        "i2c2",
-        "pattgen",
-        "gpio",
-        "spi_device",
-        "spi_host0",
-        "spi_host1",
-        "rv_timer",
-        "usbdev",
-        "pwrmgr_aon",
-        "rstmgr_aon",
-        "clkmgr_aon",
-        "pinmux_aon",
-        "otp_ctrl__core",
-        "otp_ctrl__prim",
-        "lc_ctrl",
-        "sensor_ctrl",
-        "alert_handler",
-        "ast",
-        "sram_ctrl_ret_aon__ram",
-        "sram_ctrl_ret_aon__regs",
-        "aon_timer_aon",
-        "adc_ctrl_aon",
-        "sysrst_ctrl_aon",
-        "pwm_aon",
+        "vc_top__core",
+        "ram_smc",
+        "ram_smc",
+        "rv_core_ibex_smc__cfg",
+        "smc_uart",
         "rv_timer_smc",
-        "rv_plic",
-        "rv_core_ibex_smc__cfg",
-        "ram_smc",
+        "rv_plic_smc",
         "vc_top__imem",
         "vc_top__dmem",
         "vc_top__core"}}
     ,
-    '{"rv_dm__sba", 4, '{
+    '{"rv_dm__sba", 2, '{
         "rom_ctrl__rom",
         "rom_ctrl__regs",
         "rv_dm__regs",
@@ -325,7 +290,6 @@ tl_host_t xbar_hosts[$] = '{
         "adc_ctrl_aon",
         "sysrst_ctrl_aon",
         "pwm_aon",
-        "rv_timer_smc",
         "flash_ctrl__core",
         "flash_ctrl__prim",
         "flash_ctrl__mem",
@@ -341,8 +305,16 @@ tl_host_t xbar_hosts[$] = '{
         "kmac",
         "sram_ctrl_main__regs",
         "rv_core_ibex_sec__cfg",
-        "rv_core_ibex_smc__cfg",
         "ram_smc",
+        "vc_top__imem",
+        "vc_top__dmem",
+        "vc_top__core",
+        "ram_smc",
+        "ram_smc",
+        "rv_core_ibex_smc__cfg",
+        "smc_uart",
+        "rv_timer_smc",
+        "rv_plic_smc",
         "vc_top__imem",
         "vc_top__dmem",
         "vc_top__core"}}

@@ -49,9 +49,6 @@ tl_device_t xbar_devices[$] = '{
     '{"rv_timer", '{
         '{32'h40100000, 32'h40100fff}
     }},
-    '{"rv_timer_smc", '{
-        '{32'h40104000, 32'h40104fff}
-    }},
     '{"usbdev", '{
         '{32'h40110000, 32'h40110fff}
     }},
@@ -133,6 +130,5 @@ tl_host_t xbar_hosts[$] = '{
         "aon_timer_aon",
         "adc_ctrl_aon",
         "sysrst_ctrl_aon",
-        "pwm_aon",
-        "rv_timer_smc"}}
+        "pwm_aon"}}
 };

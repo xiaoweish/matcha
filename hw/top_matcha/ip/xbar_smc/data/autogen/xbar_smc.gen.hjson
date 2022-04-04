@@ -1,0 +1,247 @@
+// Copyright 2022 Google Inc.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// ------------------- W A R N I N G: A U T O - G E N E R A T E D   C O D E !! -------------------//
+// PLEASE DO NOT HAND-EDIT THIS FILE. IT HAS BEEN AUTO-GENERATED WITH THE FOLLOWING COMMAND:
+// util/topgen_matcha.py -t hw/top_matcha/data/top_matcha.hjson -o hw/top_matcha/
+
+{
+  name: smc
+  clock_srcs:
+  {
+    clk_smc_i: main
+    clk_peri_i: io_div4
+  }
+  clock_group: infra
+  reset: rst_smc_ni
+  reset_connections:
+  {
+    rst_smc_ni:
+    {
+      name: sys
+      domain: "0"
+    }
+    rst_peri_ni:
+    {
+      name: sys_io_div4
+      domain: "0"
+    }
+  }
+  clock_connections:
+  {
+    clk_smc_i: clkmgr_aon_clocks.clk_main_infra
+    clk_peri_i: clkmgr_aon_clocks.clk_io_div4_infra
+  }
+  domain:
+  [
+    "0"
+  ]
+  connections:
+  {
+    main:
+    [
+      ram_smc
+      vc_top.imem
+      vc_top.dmem
+      vc_top.core
+    ]
+    rv_core_ibex_smc.corei:
+    [
+      ram_smc
+    ]
+    rv_core_ibex_smc.cored:
+    [
+      ram_smc
+      rv_core_ibex_smc.cfg
+      smc_uart
+      rv_timer_smc
+      rv_plic_smc
+      vc_top.imem
+      vc_top.dmem
+      vc_top.core
+    ]
+  }
+  nodes:
+  [
+    {
+      name: main
+      type: host
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      xbar: true
+      pipeline: "false"
+      stub: false
+      inst_type: ""
+      pipeline_byp: "true"
+    }
+    {
+      name: rv_core_ibex_smc.corei
+      type: host
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      xbar: false
+      stub: false
+      inst_type: ""
+      pipeline_byp: "true"
+    }
+    {
+      name: rv_core_ibex_smc.cored
+      type: host
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      xbar: false
+      stub: false
+      inst_type: ""
+      pipeline_byp: "true"
+    }
+    {
+      name: rv_plic_smc
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      inst_type: rv_plic_smc
+      pipeline_byp: "false"
+      addr_range:
+      [
+        {
+          base_addr: 0x60000000
+          size_byte: 0x8000000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: "true"
+    }
+    {
+      name: rv_core_ibex_smc.cfg
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline_byp: "false"
+      inst_type: rv_core_ibex
+      addr_range:
+      [
+        {
+          base_addr: 0x54020000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: "true"
+    }
+    {
+      name: ram_smc
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      inst_type: ram_1p
+      addr_range:
+      [
+        {
+          base_addr: 0x50000000
+          size_byte: 0x400000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline_byp: "true"
+    }
+    {
+      name: smc_uart
+      type: device
+      clock: clk_peri_i
+      reset: rst_peri_ni
+      pipeline: "false"
+      inst_type: uart
+      addr_range:
+      [
+        {
+          base_addr: 0x54000000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline_byp: "true"
+    }
+    {
+      name: rv_timer_smc
+      type: device
+      clock: clk_peri_i
+      reset: rst_peri_ni
+      pipeline: "false"
+      inst_type: rv_timer
+      addr_range:
+      [
+        {
+          base_addr: 0x54010000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline_byp: "true"
+    }
+    {
+      name: vc_top.imem
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      inst_type: vc_top
+      addr_range:
+      [
+        {
+          base_addr: 0x58000000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline_byp: "true"
+    }
+    {
+      name: vc_top.dmem
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      inst_type: vc_top
+      addr_range:
+      [
+        {
+          base_addr: 0x5a000000
+          size_byte: 0x40000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline_byp: "true"
+    }
+    {
+      name: vc_top.core
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      inst_type: vc_top
+      addr_range:
+      [
+        {
+          base_addr: 0x5c000000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline_byp: "true"
+    }
+  ]
+  clock: clk_smc_i
+  type: xbar
+}

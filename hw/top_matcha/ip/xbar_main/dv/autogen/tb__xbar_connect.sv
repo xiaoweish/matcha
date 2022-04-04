@@ -19,8 +19,6 @@ initial force dut.rst_fixed_ni = rst_n;
 // Host TileLink interface connections
 `CONNECT_TL_HOST_IF(rv_core_ibex_sec__corei, dut, clk_main_i, rst_n)
 `CONNECT_TL_HOST_IF(rv_core_ibex_sec__cored, dut, clk_main_i, rst_n)
-`CONNECT_TL_HOST_IF(rv_core_ibex_smc__corei, dut, clk_main_i, rst_n)
-`CONNECT_TL_HOST_IF(rv_core_ibex_smc__cored, dut, clk_main_i, rst_n)
 `CONNECT_TL_HOST_IF(rv_dm__sba, dut, clk_main_i, rst_n)
 
 // Device TileLink interface connections
@@ -43,10 +41,6 @@ initial force dut.rst_fixed_ni = rst_n;
 `CONNECT_TL_DEVICE_IF(otbn, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(keymgr, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(rv_core_ibex_sec__cfg, dut, clk_main_i, rst_n)
-`CONNECT_TL_DEVICE_IF(rv_core_ibex_smc__cfg, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(sram_ctrl_main__regs, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(sram_ctrl_main__ram, dut, clk_main_i, rst_n)
-`CONNECT_TL_DEVICE_IF(ram_smc, dut, clk_main_i, rst_n)
-`CONNECT_TL_DEVICE_IF(vc_top__imem, dut, clk_main_i, rst_n)
-`CONNECT_TL_DEVICE_IF(vc_top__dmem, dut, clk_main_i, rst_n)
-`CONNECT_TL_DEVICE_IF(vc_top__core, dut, clk_main_i, rst_n)
+`CONNECT_TL_DEVICE_IF(smc, dut, clk_main_i, rst_n)

@@ -141,16 +141,6 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_RV_TIMER_SIZE_BYTES = 32'h1000;
 
   /**
-   * Peripheral base address for rv_timer_smc in top matcha.
-   */
-  parameter int unsigned TOP_MATCHA_RV_TIMER_SMC_BASE_ADDR = 32'h40104000;
-
-  /**
-   * Peripheral size in bytes for rv_timer_smc in top matcha.
-   */
-  parameter int unsigned TOP_MATCHA_RV_TIMER_SMC_SIZE_BYTES = 32'h1000;
-
-  /**
    * Peripheral base address for usbdev in top matcha.
    */
   parameter int unsigned TOP_MATCHA_USBDEV_BASE_ADDR = 32'h40110000;
@@ -521,19 +511,39 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SEC_CFG_SIZE_BYTES = 32'h1000;
 
   /**
-   * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
+   * Peripheral base address for smc_uart in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_BASE_ADDR = 32'h421F0000;
+  parameter int unsigned TOP_MATCHA_SMC_UART_BASE_ADDR = 32'h54000000;
 
   /**
-   * Peripheral size in bytes for cfg device on rv_core_ibex_smc in top matcha.
+   * Peripheral size in bytes for smc_uart in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_SMC_UART_SIZE_BYTES = 32'h1000;
+
+  /**
+   * Peripheral base address for rv_timer_smc in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_RV_TIMER_SMC_BASE_ADDR = 32'h54010000;
+
+  /**
+   * Peripheral size in bytes for rv_timer_smc in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_RV_TIMER_SMC_SIZE_BYTES = 32'h1000;
+
+  /**
+   * Peripheral base address for rv_plic_smc in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR = 32'h60000000;
+
+  /**
+   * Peripheral size in bytes for rv_plic_smc in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_RV_PLIC_SMC_SIZE_BYTES = 32'h8000000;
 
   /**
    * Peripheral base address for core device on vc_top in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_VC_TOP_CORE_BASE_ADDR = 32'h38000000;
+  parameter int unsigned TOP_MATCHA_VC_TOP_CORE_BASE_ADDR = 32'h5C000000;
 
   /**
    * Peripheral size in bytes for core device on vc_top in top matcha.
@@ -543,7 +553,7 @@ package top_matcha_pkg;
   /**
    * Peripheral base address for imem device on vc_top in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR = 32'h32000000;
+  parameter int unsigned TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR = 32'h58000000;
 
   /**
    * Peripheral size in bytes for imem device on vc_top in top matcha.
@@ -553,17 +563,27 @@ package top_matcha_pkg;
   /**
    * Peripheral base address for dmem device on vc_top in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR = 32'h34000000;
+  parameter int unsigned TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR = 32'h5A000000;
 
   /**
    * Peripheral size in bytes for dmem device on vc_top in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES = 32'h40000;
+
+  /**
+   * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_BASE_ADDR = 32'h54020000;
+
+  /**
+   * Peripheral size in bytes for cfg device on rv_core_ibex_smc in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_SIZE_BYTES = 32'h1000;
 
   /**
    * Memory base address for ram_smc in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RAM_SMC_BASE_ADDR = 32'h28000000;
+  parameter int unsigned TOP_MATCHA_RAM_SMC_BASE_ADDR = 32'h50000000;
 
   /**
    * Memory size for ram_smc in top matcha.
@@ -609,6 +629,26 @@ package top_matcha_pkg;
    * Memory size for rom in top matcha.
    */
   parameter int unsigned TOP_MATCHA_ROM_SIZE_BYTES = 32'h8000;
+
+  /**
+   * Memory base address for vc_top_imem in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR = 32'h58000000;
+
+  /**
+   * Memory size for vc_top_imem in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_VC_TOP_IMEM_SIZE_BYTES = 32'h1000;
+
+  /**
+   * Memory base address for vc_top_dmem in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR = 32'h5a000000;
+
+  /**
+   * Memory size for vc_top_dmem in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES = 32'h40000;
 
 
   // Enumeration of IO power domains.
@@ -668,7 +708,7 @@ package top_matcha_pkg;
     MioInUart0Rx = 42,
     MioInUart1Rx = 43,
     MioInUart2Rx = 44,
-    MioInUart3Rx = 45,
+    MioInSmcUartRx = 45,
     MioInSpiDeviceTpmCsb = 46,
     MioInFlashCtrlTck = 47,
     MioInFlashCtrlTms = 48,
@@ -728,7 +768,7 @@ package top_matcha_pkg;
     MioOutUart0Tx = 42,
     MioOutUart1Tx = 43,
     MioOutUart2Tx = 44,
-    MioOutUart3Tx = 45,
+    MioOutSmcUartTx = 45,
     MioOutPattgenPda0Tx = 46,
     MioOutPattgenPcl0Tx = 47,
     MioOutPattgenPda1Tx = 48,

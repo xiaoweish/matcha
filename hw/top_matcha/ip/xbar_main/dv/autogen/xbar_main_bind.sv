@@ -18,18 +18,6 @@ module xbar_main_bind;
     .h2d    (tl_rv_core_ibex_sec__cored_i),
     .d2h    (tl_rv_core_ibex_sec__cored_o)
   );
-  bind xbar_main tlul_assert #(.EndpointType("Device")) tlul_assert_host_rv_core_ibex_smc__corei (
-    .clk_i  (clk_main_i),
-    .rst_ni (rst_main_ni),
-    .h2d    (tl_rv_core_ibex_smc__corei_i),
-    .d2h    (tl_rv_core_ibex_smc__corei_o)
-  );
-  bind xbar_main tlul_assert #(.EndpointType("Device")) tlul_assert_host_rv_core_ibex_smc__cored (
-    .clk_i  (clk_main_i),
-    .rst_ni (rst_main_ni),
-    .h2d    (tl_rv_core_ibex_smc__cored_i),
-    .d2h    (tl_rv_core_ibex_smc__cored_o)
-  );
   bind xbar_main tlul_assert #(.EndpointType("Device")) tlul_assert_host_rv_dm__sba (
     .clk_i  (clk_main_i),
     .rst_ni (rst_main_ni),
@@ -152,12 +140,6 @@ module xbar_main_bind;
     .h2d    (tl_rv_core_ibex_sec__cfg_o),
     .d2h    (tl_rv_core_ibex_sec__cfg_i)
   );
-  bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_rv_core_ibex_smc__cfg (
-    .clk_i  (clk_main_i),
-    .rst_ni (rst_main_ni),
-    .h2d    (tl_rv_core_ibex_smc__cfg_o),
-    .d2h    (tl_rv_core_ibex_smc__cfg_i)
-  );
   bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_sram_ctrl_main__regs (
     .clk_i  (clk_main_i),
     .rst_ni (rst_main_ni),
@@ -170,29 +152,11 @@ module xbar_main_bind;
     .h2d    (tl_sram_ctrl_main__ram_o),
     .d2h    (tl_sram_ctrl_main__ram_i)
   );
-  bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_ram_smc (
+  bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_smc (
     .clk_i  (clk_main_i),
     .rst_ni (rst_main_ni),
-    .h2d    (tl_ram_smc_o),
-    .d2h    (tl_ram_smc_i)
-  );
-  bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_vc_top__imem (
-    .clk_i  (clk_main_i),
-    .rst_ni (rst_main_ni),
-    .h2d    (tl_vc_top__imem_o),
-    .d2h    (tl_vc_top__imem_i)
-  );
-  bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_vc_top__dmem (
-    .clk_i  (clk_main_i),
-    .rst_ni (rst_main_ni),
-    .h2d    (tl_vc_top__dmem_o),
-    .d2h    (tl_vc_top__dmem_i)
-  );
-  bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_vc_top__core (
-    .clk_i  (clk_main_i),
-    .rst_ni (rst_main_ni),
-    .h2d    (tl_vc_top__core_o),
-    .d2h    (tl_vc_top__core_i)
+    .h2d    (tl_smc_o),
+    .d2h    (tl_smc_i)
   );
 
 endmodule
