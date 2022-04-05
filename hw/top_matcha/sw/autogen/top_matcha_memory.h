@@ -62,24 +62,24 @@
 #define TOP_MATCHA_ROM_SIZE_BYTES 0x8000
 
 /**
- * Memory base for vc_top_vc_top_imem in top matcha.
+ * Memory base for vc_top_ram_vec_imem in top matcha.
  */
-#define TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR 0x58000000
+#define TOP_MATCHA_RAM_VEC_IMEM_BASE_ADDR 0x58000000
 
 /**
- * Memory size for vc_top_vc_top_imem in top matcha.
+ * Memory size for vc_top_ram_vec_imem in top matcha.
  */
-#define TOP_MATCHA_VC_TOP_IMEM_SIZE_BYTES 0x1000
+#define TOP_MATCHA_RAM_VEC_IMEM_SIZE_BYTES 0x100000
 
 /**
- * Memory base for vc_top_vc_top_dmem in top matcha.
+ * Memory base for vc_top_ram_vec_dmem in top matcha.
  */
-#define TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR 0x5A000000
+#define TOP_MATCHA_RAM_VEC_DMEM_BASE_ADDR 0x5A000000
 
 /**
- * Memory size for vc_top_vc_top_dmem in top matcha.
+ * Memory size for vc_top_ram_vec_dmem in top matcha.
  */
-#define TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES 0x40000
+#define TOP_MATCHA_RAM_VEC_DMEM_SIZE_BYTES 0x1000000
 
 
 /**

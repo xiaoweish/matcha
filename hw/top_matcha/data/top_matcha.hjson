@@ -768,20 +768,23 @@
                   },
       // Memory regions must be associated with a dedicated
       // TL-UL device interface.
+      // TODO(pbf): Shrink memory size late. Currently use 1MB/16MB to match simulator setting.
       memory: {
         imem: {
-            label:    "vc_top_imem",
+            label:    "ram_vec_imem",
             swaccess:   "rw",
             exec:       "True",
             byte_write: "True",
-            size:     "0x1000"
+            base_addr: "0x58000000",
+            size:     "0x100000"
           }
         dmem: {
-            label:    "vc_top_dmem",
+            label:    "ram_vec_dmem",
             swaccess:   "rw",
             exec:       "True",
             byte_write: "True",
-            size:     "0x40000"
+            base_addr: "0x5A000000",
+            size:     "0x1000000"
           }
         }
       attr: "reggen_top",

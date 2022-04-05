@@ -1013,7 +1013,7 @@ extern "C" {
  * address between #TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR and
  * `TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR + TOP_MATCHA_VC_TOP_IMEM_SIZE_BYTES`.
  */
-#define TOP_MATCHA_VC_TOP_IMEM_SIZE_BYTES 0x1000u
+#define TOP_MATCHA_VC_TOP_IMEM_SIZE_BYTES 0x100000u
 
 /**
  * Peripheral base address for dmem device on vc_top in top matcha.
@@ -1031,7 +1031,7 @@ extern "C" {
  * address between #TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR and
  * `TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR + TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES`.
  */
-#define TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES 0x40000u
+#define TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES 0x1000000u
 
 /**
  * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
@@ -1103,24 +1103,24 @@ extern "C" {
 #define TOP_MATCHA_ROM_SIZE_BYTES 0x8000u
 
 /**
- * Memory base address for vc_top_imem in top matcha.
+ * Memory base address for ram_vec_imem in top matcha.
  */
-#define TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR 0x58000000u
+#define TOP_MATCHA_RAM_VEC_IMEM_BASE_ADDR 0x58000000u
 
 /**
- * Memory size for vc_top_imem in top matcha.
+ * Memory size for ram_vec_imem in top matcha.
  */
-#define TOP_MATCHA_VC_TOP_IMEM_SIZE_BYTES 0x1000u
+#define TOP_MATCHA_RAM_VEC_IMEM_SIZE_BYTES 0x100000u
 
 /**
- * Memory base address for vc_top_dmem in top matcha.
+ * Memory base address for ram_vec_dmem in top matcha.
  */
-#define TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR 0x5A000000u
+#define TOP_MATCHA_RAM_VEC_DMEM_BASE_ADDR 0x5A000000u
 
 /**
- * Memory size for vc_top_dmem in top matcha.
+ * Memory size for ram_vec_dmem in top matcha.
  */
-#define TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES 0x40000u
+#define TOP_MATCHA_RAM_VEC_DMEM_SIZE_BYTES 0x1000000u
 
 
 /**

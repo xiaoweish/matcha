@@ -23,10 +23,10 @@ tl_device_t xbar_devices[$] = '{
         '{32'h54010000, 32'h54010fff}
     }},
     '{"vc_top__imem", '{
-        '{32'h58000000, 32'h58000fff}
+        '{32'h58000000, 32'h580fffff}
     }},
     '{"vc_top__dmem", '{
-        '{32'h5a000000, 32'h5a03ffff}
+        '{32'h5a000000, 32'h5affffff}
     }},
     '{"vc_top__core", '{
         '{32'h5c000000, 32'h5c000fff}

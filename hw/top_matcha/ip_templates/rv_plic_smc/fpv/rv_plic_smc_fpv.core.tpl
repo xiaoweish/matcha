@@ -13,9 +13,9 @@ filesets:
       - ${instance_vlnv("lowrisc:ip:rv_plic_smc")}
       - lowrisc:fpv:csr_assert_gen
     files:
-      - tb/rv_plic_bind_fpv.sv
-      - tb/rv_plic_tb.sv
-      - vip/rv_plic_assert_fpv.sv
+      - tb/rv_plic_smc_bind_fpv.sv
+      - tb/rv_plic_smc_tb.sv
+      - vip/rv_plic_smc_assert_fpv.sv
     file_type: systemVerilogSource
 
 
@@ -35,7 +35,7 @@ targets:
       - files_formal
     generate:
       - csr_assert_gen
-    toplevel: rv_plic_tb
+    toplevel: rv_plic_smc_tb
 
   formal:
     <<: *default_target
