@@ -48,7 +48,7 @@
 
   // To-do: add parameter defintions here.
   param_list: [
-  { name:    "FifoDepth",
+  { name:    "MailboxDepth",
       type:    "int",
       default: "8",
       desc:    "Mailbox FIFO depth"
@@ -79,7 +79,7 @@
       { name: "mboxr",
         desc: "Mailbox read register address",
         swaccess: "ro",
-        hwaccess: "hwo",
+        hwaccess: "hrw",
         hwext:    "true"
         hwre:     "true"
         fields: [

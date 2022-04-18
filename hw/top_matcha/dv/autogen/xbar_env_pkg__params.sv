@@ -67,6 +67,9 @@ tl_device_t xbar_devices[$] = '{
     '{"sram_ctrl_main__ram", '{
         '{32'h10000000, 32'h1001ffff}
     }},
+    '{"mailbox_sec", '{
+        '{32'h40800000, 32'h40800fff}
+    }},
     '{"uart0", '{
         '{32'h40000000, 32'h40000fff}
     }},
@@ -172,6 +175,9 @@ tl_device_t xbar_devices[$] = '{
     '{"rv_timer_smc", '{
         '{32'h54010000, 32'h54010fff}
     }},
+    '{"mailbox_smc", '{
+        '{32'h540f1000, 32'h540f1fff}
+    }},
     '{"vc_top__imem", '{
         '{32'h58000000, 32'h580fffff}
     }},
@@ -251,9 +257,11 @@ tl_host_t xbar_hosts[$] = '{
         "smc_uart",
         "rv_timer_smc",
         "rv_plic_smc",
+        "mailbox_smc",
         "vc_top__imem",
         "vc_top__dmem",
-        "vc_top__core"}}
+        "vc_top__core",
+        "mailbox_sec"}}
     ,
     '{"rv_dm__sba", 2, '{
         "rom_ctrl__rom",
@@ -315,7 +323,9 @@ tl_host_t xbar_hosts[$] = '{
         "smc_uart",
         "rv_timer_smc",
         "rv_plic_smc",
+        "mailbox_smc",
         "vc_top__imem",
         "vc_top__dmem",
-        "vc_top__core"}}
+        "vc_top__core",
+        "mailbox_sec"}}
 };

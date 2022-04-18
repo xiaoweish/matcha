@@ -11,7 +11,7 @@
  * `top_matcha_plic_peripheral_t`.
  */
 const top_matcha_plic_peripheral_t
-    top_matcha_plic_interrupt_for_peripheral[181] = {
+    top_matcha_plic_interrupt_for_peripheral[184] = {
   [kTopMatchaPlicIrqIdNone] = kTopMatchaPlicPeripheralUnknown,
   [kTopMatchaPlicIrqIdUart0TxWatermark] = kTopMatchaPlicPeripheralUart0,
   [kTopMatchaPlicIrqIdUart0RxWatermark] = kTopMatchaPlicPeripheralUart0,
@@ -193,10 +193,13 @@ const top_matcha_plic_peripheral_t
   [kTopMatchaPlicIrqIdEdn0EdnFatalErr] = kTopMatchaPlicPeripheralEdn0,
   [kTopMatchaPlicIrqIdEdn1EdnCmdReqDone] = kTopMatchaPlicPeripheralEdn1,
   [kTopMatchaPlicIrqIdEdn1EdnFatalErr] = kTopMatchaPlicPeripheralEdn1,
+  [kTopMatchaPlicIrqIdMailboxSecWtirq] = kTopMatchaPlicPeripheralMailboxSec,
+  [kTopMatchaPlicIrqIdMailboxSecRtirq] = kTopMatchaPlicPeripheralMailboxSec,
+  [kTopMatchaPlicIrqIdMailboxSecEirq] = kTopMatchaPlicPeripheralMailboxSec,
 };
 
 const top_matcha_plic_peripheral_smc_t
-    top_matcha_plic_interrupt_for_peripheral_smc[14] = {
+    top_matcha_plic_interrupt_for_peripheral_smc[17] = {
   [kTopMatchaPlicIrqIdNoneSmc] = kTopMatchaPlicPeripheralUnknownSmc,
   [kTopMatchaPlicIrqIdSmcUartTxWatermark] = kTopMatchaPlicPeripheralSmcUart,
   [kTopMatchaPlicIrqIdSmcUartRxWatermark] = kTopMatchaPlicPeripheralSmcUart,
@@ -207,6 +210,9 @@ const top_matcha_plic_peripheral_smc_t
   [kTopMatchaPlicIrqIdSmcUartRxTimeout] = kTopMatchaPlicPeripheralSmcUart,
   [kTopMatchaPlicIrqIdSmcUartRxParityErr] = kTopMatchaPlicPeripheralSmcUart,
   [kTopMatchaPlicIrqIdRvTimerSmcTimerExpiredHart0Timer0] = kTopMatchaPlicPeripheralRvTimerSmc,
+  [kTopMatchaPlicIrqIdMailboxSmcWtirq] = kTopMatchaPlicPeripheralMailboxSmc,
+  [kTopMatchaPlicIrqIdMailboxSmcRtirq] = kTopMatchaPlicPeripheralMailboxSmc,
+  [kTopMatchaPlicIrqIdMailboxSmcEirq] = kTopMatchaPlicPeripheralMailboxSmc,
   [kTopMatchaPlicIrqIdVcTopHostReq] = kTopMatchaPlicPeripheralVcTop,
   [kTopMatchaPlicIrqIdVcTopFinish] = kTopMatchaPlicPeripheralVcTop,
   [kTopMatchaPlicIrqIdVcTopInstructionFault] = kTopMatchaPlicPeripheralVcTop,

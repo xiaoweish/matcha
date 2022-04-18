@@ -63,6 +63,12 @@
     }
     { struct: "tl"
       type:   "req_rsp"
+      name:   "tl_mailbox_smc"
+      act:    "req"
+      package: "tlul_pkg"
+    }
+    { struct: "tl"
+      type:   "req_rsp"
       name:   "tl_vc_top__imem"
       act:    "req"
       package: "tlul_pkg"

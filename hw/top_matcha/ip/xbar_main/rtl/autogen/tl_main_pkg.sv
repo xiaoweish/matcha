@@ -29,6 +29,7 @@ package tl_main_pkg;
   localparam logic [31:0] ADDR_SPACE_RV_CORE_IBEX_SEC__CFG = 32'h 411f0000;
   localparam logic [31:0] ADDR_SPACE_SRAM_CTRL_MAIN__REGS  = 32'h 411c0000;
   localparam logic [31:0] ADDR_SPACE_SRAM_CTRL_MAIN__RAM   = 32'h 10000000;
+  localparam logic [31:0] ADDR_SPACE_MAILBOX_SEC           = 32'h 40800000;
   localparam logic [0:0][31:0] ADDR_SPACE_SMC                   = {
     32'h 50000000
   };
@@ -56,12 +57,13 @@ package tl_main_pkg;
   localparam logic [31:0] ADDR_MASK_RV_CORE_IBEX_SEC__CFG = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_SRAM_CTRL_MAIN__REGS  = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_SRAM_CTRL_MAIN__RAM   = 32'h 0001ffff;
+  localparam logic [31:0] ADDR_MASK_MAILBOX_SEC           = 32'h 00000fff;
   localparam logic [0:0][31:0] ADDR_MASK_SMC                   = {
     32'h 0fffffff
   };
 
   localparam int N_HOST   = 3;
-  localparam int N_DEVICE = 22;
+  localparam int N_DEVICE = 23;
 
   typedef enum int {
     TlRvDmRegs = 0,
@@ -85,7 +87,8 @@ package tl_main_pkg;
     TlRvCoreIbexSecCfg = 18,
     TlSramCtrlMainRegs = 19,
     TlSramCtrlMainRam = 20,
-    TlSmc = 21
+    TlMailboxSec = 21,
+    TlSmc = 22
   } tl_device_e;
 
   typedef enum int {

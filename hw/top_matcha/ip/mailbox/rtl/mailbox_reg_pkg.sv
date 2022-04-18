@@ -1,4 +1,4 @@
-// Copyright 2022 Google LLC contributors.
+// Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -56,6 +56,11 @@ package mailbox_reg_pkg;
     logic [31:0] q;
     logic        qe;
   } mailbox_reg2hw_mboxw_reg_t;
+
+  typedef struct packed {
+    logic [31:0] q;
+    logic        re;
+  } mailbox_reg2hw_mboxr_reg_t;
 
   typedef struct packed {
     logic [2:0]  q;
@@ -119,10 +124,11 @@ package mailbox_reg_pkg;
 
   // Register -> HW type
   typedef struct packed {
-    mailbox_reg2hw_intr_state_reg_t intr_state; // [52:50]
-    mailbox_reg2hw_intr_enable_reg_t intr_enable; // [49:47]
-    mailbox_reg2hw_intr_test_reg_t intr_test; // [46:41]
-    mailbox_reg2hw_mboxw_reg_t mboxw; // [40:8]
+    mailbox_reg2hw_intr_state_reg_t intr_state; // [85:83]
+    mailbox_reg2hw_intr_enable_reg_t intr_enable; // [82:80]
+    mailbox_reg2hw_intr_test_reg_t intr_test; // [79:74]
+    mailbox_reg2hw_mboxw_reg_t mboxw; // [73:41]
+    mailbox_reg2hw_mboxr_reg_t mboxr; // [40:8]
     mailbox_reg2hw_wirqt_reg_t wirqt; // [7:5]
     mailbox_reg2hw_rirqt_reg_t rirqt; // [4:2]
     mailbox_reg2hw_ctrl_reg_t ctrl; // [1:0]

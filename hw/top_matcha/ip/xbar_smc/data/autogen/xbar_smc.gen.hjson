@@ -57,6 +57,7 @@
       smc_uart
       rv_timer_smc
       rv_plic_smc
+      mailbox_smc
       vc_top.imem
       vc_top.dmem
       vc_top.core
@@ -180,6 +181,24 @@
       [
         {
           base_addr: 0x54010000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline_byp: "true"
+    }
+    {
+      name: mailbox_smc
+      type: device
+      clock: clk_peri_i
+      reset: rst_peri_ni
+      pipeline: "false"
+      inst_type: mailbox
+      addr_range:
+      [
+        {
+          base_addr: 0x540f1000
           size_byte: 0x1000
         }
       ]

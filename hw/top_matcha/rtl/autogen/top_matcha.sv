@@ -1,4 +1,4 @@
-// Copyright 2022 Google Inc.
+// Copyright 2022 Google LLC.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -100,6 +100,10 @@ module top_matcha #(
   // parameters for smc_uart
   // parameters for rv_timer_smc
   // parameters for rv_plic_smc
+  // parameters for mailbox_sec
+  parameter int MailboxSecMailboxDepth = 8,
+  // parameters for mailbox_smc
+  parameter int MailboxSmcMailboxDepth = 8,
   // parameters for vc_top
   parameter bit VcTopvc_test_param = 0,
   // parameters for rv_core_ibex_smc
@@ -388,11 +392,13 @@ module top_matcha #(
   logic        cio_smc_uart_tx_en_d2p;
   // rv_timer_smc
   // rv_plic_smc
+  // mailbox_sec
+  // mailbox_smc
   // vc_top
   // rv_core_ibex_smc
 
 
-  logic [180:0]  sec_intr_vector;
+  logic [183:0]  sec_intr_vector;
   // Interrupt source list for Security core
   logic intr_uart0_tx_watermark;
   logic intr_uart0_rx_watermark;
@@ -543,9 +549,12 @@ module top_matcha #(
   logic intr_edn0_edn_fatal_err;
   logic intr_edn1_edn_cmd_req_done;
   logic intr_edn1_edn_fatal_err;
+  logic intr_mailbox_sec_wtirq;
+  logic intr_mailbox_sec_rtirq;
+  logic intr_mailbox_sec_eirq;
 
   // smc_intr_vector for SMC core
-   logic [13:0]  smc_intr_vector;
+   logic [16:0]  smc_intr_vector;
   // Interrupt source list for SMC core
   logic intr_smc_uart_tx_watermark;
   logic intr_smc_uart_rx_watermark;
@@ -556,6 +565,9 @@ module top_matcha #(
   logic intr_smc_uart_rx_timeout;
   logic intr_smc_uart_rx_parity_err;
   logic intr_rv_timer_smc_timer_expired_hart0_timer0;
+  logic intr_mailbox_smc_wtirq;
+  logic intr_mailbox_smc_rtirq;
+  logic intr_mailbox_smc_eirq;
   logic intr_vc_top_host_req;
   logic intr_vc_top_finish;
   logic intr_vc_top_instruction_fault;
@@ -707,6 +719,8 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       sram_ctrl_main_regs_tl_rsp;
   tlul_pkg::tl_h2d_t       sram_ctrl_main_ram_tl_req;
   tlul_pkg::tl_d2h_t       sram_ctrl_main_ram_tl_rsp;
+  tlul_pkg::tl_h2d_t       mailbox_sec_tl_req;
+  tlul_pkg::tl_d2h_t       mailbox_sec_tl_rsp;
   tlul_pkg::tl_h2d_t       main_tl_smc_req;
   tlul_pkg::tl_d2h_t       main_tl_smc_rsp;
   tlul_pkg::tl_h2d_t       uart0_tl_req;
@@ -781,6 +795,8 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       smc_uart_tl_rsp;
   tlul_pkg::tl_h2d_t       rv_timer_smc_tl_req;
   tlul_pkg::tl_d2h_t       rv_timer_smc_tl_rsp;
+  tlul_pkg::tl_h2d_t       mailbox_smc_tl_req;
+  tlul_pkg::tl_d2h_t       mailbox_smc_tl_rsp;
   tlul_pkg::tl_h2d_t       vc_top_imem_tl_req;
   tlul_pkg::tl_d2h_t       vc_top_imem_tl_rsp;
   tlul_pkg::tl_h2d_t       vc_top_dmem_tl_req;
@@ -1125,7 +1141,6 @@ module top_matcha #(
     assign unused_rst_en_39 = rstmgr_aon_rst_en.vp_fetch_en[rstmgr_pkg::Domain0Sel];
 
   // Peripheral Instantiation
-
 
   uart #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[0:0])
@@ -2735,6 +2750,31 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_main_infra),
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
+  mailbox #(
+    .MailboxDepth(MailboxSecMailboxDepth)
+  ) u_mailbox_sec (
+
+      // Interrupt
+      .intr_core0_wtirq_o (intr_mailbox_sec_wtirq),
+      .intr_core1_wtirq_o (intr_mailbox_smc_wtirq),
+      .intr_core0_rtirq_o (intr_mailbox_sec_rtirq),
+      .intr_core1_rtirq_o (intr_mailbox_smc_rtirq),
+      .intr_core0_eirq_o (intr_mailbox_sec_eirq),
+      .intr_core1_eirq_o (intr_mailbox_smc_eirq),
+
+      // Inter-module signals
+      .core0_tl_i(mailbox_sec_tl_req),
+      .core0_tl_o(mailbox_sec_tl_rsp),
+
+      .core1_tl_i(mailbox_smc_tl_req),
+      .core1_tl_o(mailbox_smc_tl_rsp),
+
+      .test_i (1'b0),
+
+      // Clock and reset connections
+      .clk_i (clkmgr_aon_clocks.clk_main_infra),
+      .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
+  );
   vc_top #(
     .vc_test_param(VcTopvc_test_param)
   ) u_vc_top (
@@ -2819,8 +2859,12 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
       .rst_esc_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
+
   // security core interrupt assignments
   assign sec_intr_vector = {
+      intr_mailbox_sec_eirq, // IDs [183 +: 1]
+      intr_mailbox_sec_rtirq, // IDs [182 +: 1]
+      intr_mailbox_sec_wtirq, // IDs [181 +: 1]
       intr_edn1_edn_fatal_err, // IDs [180 +: 1]
       intr_edn1_edn_cmd_req_done, // IDs [179 +: 1]
       intr_edn0_edn_fatal_err, // IDs [178 +: 1]
@@ -2975,10 +3019,13 @@ module top_matcha #(
 
   // smc core interrupt assignments
   assign smc_intr_vector = {
-      intr_vc_top_data_fault, // IDs [13 +: 1]
-      intr_vc_top_instruction_fault, // IDs [12 +: 1]
-      intr_vc_top_finish, // IDs [11 +: 1]
-      intr_vc_top_host_req, // IDs [10 +: 1]
+      intr_vc_top_data_fault, // IDs [16 +: 1]
+      intr_vc_top_instruction_fault, // IDs [15 +: 1]
+      intr_vc_top_finish, // IDs [14 +: 1]
+      intr_vc_top_host_req, // IDs [13 +: 1]
+      intr_mailbox_smc_eirq, // IDs [12 +: 1]
+      intr_mailbox_smc_rtirq, // IDs [11 +: 1]
+      intr_mailbox_smc_wtirq, // IDs [10 +: 1]
       intr_rv_timer_smc_timer_expired_hart0_timer0, // IDs [9 +: 1]
       intr_smc_uart_rx_parity_err, // IDs [8 +: 1]
       intr_smc_uart_rx_timeout, // IDs [7 +: 1]
@@ -3094,6 +3141,10 @@ module top_matcha #(
     // port: tl_sram_ctrl_main__ram
     .tl_sram_ctrl_main__ram_o(sram_ctrl_main_ram_tl_req),
     .tl_sram_ctrl_main__ram_i(sram_ctrl_main_ram_tl_rsp),
+
+    // port: tl_mailbox_sec
+    .tl_mailbox_sec_o(mailbox_sec_tl_req),
+    .tl_mailbox_sec_i(mailbox_sec_tl_rsp),
 
     // port: tl_smc
     .tl_smc_o(main_tl_smc_req),
@@ -3274,6 +3325,10 @@ module top_matcha #(
     // port: tl_rv_timer_smc
     .tl_rv_timer_smc_o(rv_timer_smc_tl_req),
     .tl_rv_timer_smc_i(rv_timer_smc_tl_rsp),
+
+    // port: tl_mailbox_smc
+    .tl_mailbox_smc_o(mailbox_smc_tl_req),
+    .tl_mailbox_smc_i(mailbox_smc_tl_rsp),
 
     // port: tl_vc_top__imem
     .tl_vc_top__imem_o(vc_top_imem_tl_req),

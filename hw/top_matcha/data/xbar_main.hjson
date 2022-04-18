@@ -156,6 +156,12 @@
       reset:     "rst_main_ni",
       pipeline: "false"
     },
+    { name:      "mailbox_sec",
+      type:      "device",
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
+      pipeline_byp: "false",
+    },
     { name:      "smc",
       type:      "device",
       clock:     "clk_main_i",
@@ -171,13 +177,13 @@
       "sram_ctrl_main.ram",  "peri", "flash_ctrl.core", "flash_ctrl.prim", "flash_ctrl.mem",
       "aes", "entropy_src", "csrng", "edn0", "edn1", "hmac",
       "rv_plic", "otbn", "keymgr", "kmac", "sram_ctrl_main.regs",
-      "rv_core_ibex_sec.cfg", "smc"
+      "rv_core_ibex_sec.cfg", "smc", "mailbox_sec"
     ],
     rv_dm.sba: [
       "rom_ctrl.rom", "rom_ctrl.regs", "rv_dm.regs", "sram_ctrl_main.ram",
       "peri", "flash_ctrl.core", "flash_ctrl.prim", "flash_ctrl.mem", "aes",
       "entropy_src", "csrng", "edn0", "edn1", "hmac", "rv_plic",
-      "otbn", "keymgr", "kmac", "sram_ctrl_main.regs", "rv_core_ibex_sec.cfg", "smc"
+      "otbn", "keymgr", "kmac", "sram_ctrl_main.regs", "rv_core_ibex_sec.cfg", "smc", "mailbox_sec"
     ],
   },
 }

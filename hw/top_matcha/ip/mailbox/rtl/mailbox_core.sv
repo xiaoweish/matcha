@@ -143,9 +143,4 @@ module mailbox_core  #(
     .intr_o                 (intr_eirq_o)
   );
 
-
-  // unused registers
-  logic unused_reg;
-  assign unused_reg = ^reg2hw.alert_test;
-
 endmodule

@@ -1,4 +1,4 @@
-// Copyright 2022 Google LLC contributors.
+// Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -9,7 +9,6 @@
 module mailbox_reg_top (
   input clk_i,
   input rst_ni,
-
   input  tlul_pkg::tl_h2d_t tl_i,
   output tlul_pkg::tl_d2h_t tl_o,
   // To HW
@@ -154,7 +153,6 @@ module mailbox_reg_top (
 
   // Register instances
   // R[intr_state]: V(False)
-
   //   F[wtirq]: 0:0
   prim_subreg #(
     .DW      (1),
@@ -180,7 +178,6 @@ module mailbox_reg_top (
     .qs     (intr_state_wtirq_qs)
   );
 
-
   //   F[rtirq]: 1:1
   prim_subreg #(
     .DW      (1),
@@ -205,7 +202,6 @@ module mailbox_reg_top (
     // to register interface (read)
     .qs     (intr_state_rtirq_qs)
   );
-
 
   //   F[eirq]: 2:2
   prim_subreg #(
@@ -234,7 +230,6 @@ module mailbox_reg_top (
 
 
   // R[intr_enable]: V(False)
-
   //   F[wtirq]: 0:0
   prim_subreg #(
     .DW      (1),
@@ -260,7 +255,6 @@ module mailbox_reg_top (
     .qs     (intr_enable_wtirq_qs)
   );
 
-
   //   F[rtirq]: 1:1
   prim_subreg #(
     .DW      (1),
@@ -285,7 +279,6 @@ module mailbox_reg_top (
     // to register interface (read)
     .qs     (intr_enable_rtirq_qs)
   );
-
 
   //   F[eirq]: 2:2
   prim_subreg #(
@@ -314,7 +307,6 @@ module mailbox_reg_top (
 
 
   // R[intr_test]: V(True)
-
   //   F[wtirq]: 0:0
   prim_subreg_ext #(
     .DW    (1)
@@ -329,7 +321,6 @@ module mailbox_reg_top (
     .qs     ()
   );
 
-
   //   F[rtirq]: 1:1
   prim_subreg_ext #(
     .DW    (1)
@@ -343,7 +334,6 @@ module mailbox_reg_top (
     .q      (reg2hw.intr_test.rtirq.q),
     .qs     ()
   );
-
 
   //   F[eirq]: 2:2
   prim_subreg_ext #(
@@ -361,7 +351,6 @@ module mailbox_reg_top (
 
 
   // R[mboxw]: V(False)
-
   prim_subreg #(
     .DW      (32),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -388,7 +377,6 @@ module mailbox_reg_top (
 
 
   // R[mboxr]: V(True)
-
   prim_subreg_ext #(
     .DW    (32)
   ) u_mboxr (
@@ -398,13 +386,12 @@ module mailbox_reg_top (
     .d      (hw2reg.mboxr.d),
     .qre    (reg2hw.mboxr.re),
     .qe     (),
-    .q      (),
+    .q      (reg2hw.mboxr.q),
     .qs     (mboxr_qs)
   );
 
 
   // R[status]: V(True)
-
   //   F[empty]: 0:0
   prim_subreg_ext #(
     .DW    (1)
@@ -418,7 +405,6 @@ module mailbox_reg_top (
     .q      (),
     .qs     (status_empty_qs)
   );
-
 
   //   F[full]: 1:1
   prim_subreg_ext #(
@@ -434,7 +420,6 @@ module mailbox_reg_top (
     .qs     (status_full_qs)
   );
 
-
   //   F[wfifol]: 2:2
   prim_subreg_ext #(
     .DW    (1)
@@ -448,7 +433,6 @@ module mailbox_reg_top (
     .q      (),
     .qs     (status_wfifol_qs)
   );
-
 
   //   F[rfifol]: 3:3
   prim_subreg_ext #(
@@ -466,7 +450,6 @@ module mailbox_reg_top (
 
 
   // R[error]: V(True)
-
   //   F[read_error]: 0:0
   prim_subreg_ext #(
     .DW    (1)
@@ -480,7 +463,6 @@ module mailbox_reg_top (
     .q      (),
     .qs     (error_read_error_qs)
   );
-
 
   //   F[write_error]: 1:1
   prim_subreg_ext #(
@@ -498,7 +480,6 @@ module mailbox_reg_top (
 
 
   // R[wirqt]: V(False)
-
   prim_subreg #(
     .DW      (3),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -525,7 +506,6 @@ module mailbox_reg_top (
 
 
   // R[rirqt]: V(False)
-
   prim_subreg #(
     .DW      (3),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -552,7 +532,6 @@ module mailbox_reg_top (
 
 
   // R[ctrl]: V(False)
-
   //   F[flush_rfifo]: 0:0
   prim_subreg #(
     .DW      (1),
@@ -578,7 +557,6 @@ module mailbox_reg_top (
     .qs     (ctrl_flush_rfifo_qs)
   );
 
-
   //   F[flush_wfifo]: 1:1
   prim_subreg #(
     .DW      (1),
@@ -603,7 +581,6 @@ module mailbox_reg_top (
     // to register interface (read)
     .qs     (ctrl_flush_wfifo_qs)
   );
-
 
 
 
@@ -738,12 +715,18 @@ module mailbox_reg_top (
     endcase
   end
 
+  // shadow busy
+  logic shadow_busy;
+  assign shadow_busy = 1'b0;
+
   // register busy
+  logic reg_busy_sel;
+  assign reg_busy = reg_busy_sel | shadow_busy;
   always_comb begin
-    reg_busy = '0;
+    reg_busy_sel = '0;
     unique case (1'b1)
       default: begin
-        reg_busy  = '0;
+        reg_busy_sel  = '0;
       end
     endcase
   end

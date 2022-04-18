@@ -738,22 +738,27 @@
       attr: "templated",
     },
 
-// TODO(pbf): following modules are placholder, will use them when mailbox IP ready.
-//    { name: "mailbox_sec",
-//      type: "mailbox",
-//      clock_srcs: {clk_i: "main"},
-//      clock_group: "infra",
-//      reset_connections: {rst_ni: "sys"},
-//      base_addr: "0x400F0000",  //per shodan.repl
-//    },
-//    { name: "mailbox_smc",
-//      type: "mailbox",
-//      clock_srcs: {clk_i: "smc"},
-//      clock_group: "infra",
-//      reset_connections: {rst_ni: "sys"},
-//      base_addr: "0x400F1000",  //per shodan.repl
-//      intr_to: "smc",
-//    },
+    // Second mailbox module is only for reg, interrupt and tlul interface generation only.
+    // There will be only one mailbox IP in top level RTL. In the toplevel.sv.tpl, the second
+    // mailbox IP instantiation will be skipped.
+    { name: "mailbox_sec",
+      type: "mailbox",
+      clock_srcs: {clk_i: "main"},
+      clock_group: "infra",
+      reset_connections: {rst_ni: "sys"},
+      base_addr: "0x40800000",  // TODO(pbf): This is new proposed address and will update shodan.repl
+      //size:     "0x1000",
+      attr: "reggen_top",
+    },
+    { name: "mailbox_smc",
+      type: "mailbox",
+      clock_srcs: {clk_i: "main"}, // TODO(pbf): change clock to SMC if needed
+      clock_group: "infra",
+      reset_connections: {rst_ni: "sys"},
+      base_addr: "0x540F1000",  // TODO(pbf): This is new proposed address and will update shodan.repl
+      //size:     "0x1000",
+      intr_to: "smc",
+    },
 
     // Vector Core
     { name: "vc_top",

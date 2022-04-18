@@ -465,6 +465,20 @@
  */
 #define TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR 0x60000000
 /**
+ * Peripheral base address for mailbox_sec in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_MAILBOX_SEC_BASE_ADDR 0x40800000
+/**
+ * Peripheral base address for mailbox_smc in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_MAILBOX_SMC_BASE_ADDR 0x540F1000
+/**
  * Peripheral base address for core device on vc_top in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped

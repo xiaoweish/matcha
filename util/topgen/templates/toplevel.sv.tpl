@@ -1,4 +1,4 @@
-// Copyright 2022 Google Inc.
+// Copyright 2022 Google LLC.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 ${gencmd}
@@ -474,11 +474,14 @@ for rst in output_rsts:
 % endfor
 
   // Peripheral Instantiation
-
 <% alert_idx = 0 %>
 % for m in top["module"]:
 <%
-if not lib.is_inst(m):
+## Hacked here to skip the second mailbox ip instantiation.
+## In the top_matcha.hjson, we instantiated two modules of mailbox from the same IP,
+## only to generate two separate interrupt, tlul and registers of mailbox to two different
+## cores (security and smc). However only one IP in the RTL top level need to be instantiated.
+if (not lib.is_inst(m)) or (m["name"] == "mailbox_smc") :
      continue
 
 block = name_to_block[m['type']]
@@ -525,7 +528,12 @@ slice = str(alert_idx+w-1) + ":" + str(alert_idx)
 
       // Interrupt
       % endif
+      % if m["name"] == "mailbox_sec":
+      .${lib.ljust("intr_core0_"+intr.name+"_o",max_intrwidth+7)} (intr_mailbox_sec_${intr.name}),
+      .${lib.ljust("intr_core1_"+intr.name+"_o",max_intrwidth+7)} (intr_mailbox_smc_${intr.name}),
+      % else:
       .${lib.ljust("intr_"+intr.name+"_o",max_intrwidth+7)} (intr_${m["name"]}_${intr.name}),
+      % endif
     % endfor
     % if block.alerts:
       % for alert in block.alerts:
@@ -541,8 +549,10 @@ slice = str(alert_idx+w-1) + ":" + str(alert_idx)
       % for sig in m['inter_signal_list']:
         ## TODO: handle below condition in lib.py
         % if sig['type'] == "req_rsp":
+           % if m["name"] not in {"mailbox_sec", "mailbox_smc"}:
       .${lib.im_portname(sig,"req")}(${lib.im_netname(sig, "req")}),
       .${lib.im_portname(sig,"rsp")}(${lib.im_netname(sig, "rsp")}),
+           %endif
         % elif sig['type'] == "io":
       .${lib.im_portname(sig,"io")}(${lib.im_netname(sig, "io")}),
         % elif sig['type'] == "uni":
@@ -582,6 +592,15 @@ slice = str(alert_idx+w-1) + ":" + str(alert_idx)
       .dio_in_i,
 
     % endif
+    % if m["type"] == "mailbox":
+      .core0_tl_i(mailbox_sec_tl_req),
+      .core0_tl_o(mailbox_sec_tl_rsp),
+
+      .core1_tl_i(mailbox_smc_tl_req),
+      .core1_tl_o(mailbox_smc_tl_rsp),
+
+      .test_i (1'b0),
+    % endif
     % if m["type"] == "alert_handler":
       // alert signals
       .alert_rx_o  ( alert_rx ),
@@ -613,6 +632,7 @@ slice = str(alert_idx+w-1) + ":" + str(alert_idx)
     % endfor
   );
 % endfor
+
   // security core interrupt assignments
 <% base = sec_interrupt_num %>\
   assign sec_intr_vector = {

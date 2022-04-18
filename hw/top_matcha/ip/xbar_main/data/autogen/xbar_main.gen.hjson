@@ -70,6 +70,7 @@
       sram_ctrl_main.regs
       rv_core_ibex_sec.cfg
       smc
+      mailbox_sec
     ]
     rv_dm.sba:
     [
@@ -94,6 +95,7 @@
       sram_ctrl_main.regs
       rv_core_ibex_sec.cfg
       smc
+      mailbox_sec
     ]
   }
   nodes:
@@ -507,6 +509,24 @@
       xbar: false
       stub: false
       pipeline_byp: "true"
+    }
+    {
+      name: mailbox_sec
+      type: device
+      clock: clk_main_i
+      reset: rst_main_ni
+      pipeline_byp: "false"
+      inst_type: mailbox
+      addr_range:
+      [
+        {
+          base_addr: 0x40800000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: "true"
     }
     {
       name: smc

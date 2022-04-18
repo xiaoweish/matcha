@@ -7,7 +7,7 @@
 package rv_plic_smc_reg_pkg;
 
   // Param list
-  parameter int NumSrc = 14;
+  parameter int NumSrc = 17;
   parameter int NumTarget = 1;
   parameter int PrioWidth = 2;
   parameter int NumAlerts = 1;
@@ -76,6 +76,18 @@ package rv_plic_smc_reg_pkg;
   } rv_plic_smc_reg2hw_prio13_reg_t;
 
   typedef struct packed {
+    logic [1:0]  q;
+  } rv_plic_smc_reg2hw_prio14_reg_t;
+
+  typedef struct packed {
+    logic [1:0]  q;
+  } rv_plic_smc_reg2hw_prio15_reg_t;
+
+  typedef struct packed {
+    logic [1:0]  q;
+  } rv_plic_smc_reg2hw_prio16_reg_t;
+
+  typedef struct packed {
     logic        q;
   } rv_plic_smc_reg2hw_ie0_mreg_t;
 
@@ -84,7 +96,7 @@ package rv_plic_smc_reg_pkg;
   } rv_plic_smc_reg2hw_threshold0_reg_t;
 
   typedef struct packed {
-    logic [3:0]  q;
+    logic [4:0]  q;
     logic        qe;
     logic        re;
   } rv_plic_smc_reg2hw_cc0_reg_t;
@@ -104,36 +116,39 @@ package rv_plic_smc_reg_pkg;
   } rv_plic_smc_hw2reg_ip_mreg_t;
 
   typedef struct packed {
-    logic [3:0]  d;
+    logic [4:0]  d;
   } rv_plic_smc_hw2reg_cc0_reg_t;
 
   // Register -> HW type
   typedef struct packed {
-    rv_plic_smc_reg2hw_prio0_reg_t prio0; // [52:51]
-    rv_plic_smc_reg2hw_prio1_reg_t prio1; // [50:49]
-    rv_plic_smc_reg2hw_prio2_reg_t prio2; // [48:47]
-    rv_plic_smc_reg2hw_prio3_reg_t prio3; // [46:45]
-    rv_plic_smc_reg2hw_prio4_reg_t prio4; // [44:43]
-    rv_plic_smc_reg2hw_prio5_reg_t prio5; // [42:41]
-    rv_plic_smc_reg2hw_prio6_reg_t prio6; // [40:39]
-    rv_plic_smc_reg2hw_prio7_reg_t prio7; // [38:37]
-    rv_plic_smc_reg2hw_prio8_reg_t prio8; // [36:35]
-    rv_plic_smc_reg2hw_prio9_reg_t prio9; // [34:33]
-    rv_plic_smc_reg2hw_prio10_reg_t prio10; // [32:31]
-    rv_plic_smc_reg2hw_prio11_reg_t prio11; // [30:29]
-    rv_plic_smc_reg2hw_prio12_reg_t prio12; // [28:27]
-    rv_plic_smc_reg2hw_prio13_reg_t prio13; // [26:25]
-    rv_plic_smc_reg2hw_ie0_mreg_t [13:0] ie0; // [24:11]
-    rv_plic_smc_reg2hw_threshold0_reg_t threshold0; // [10:9]
-    rv_plic_smc_reg2hw_cc0_reg_t cc0; // [8:3]
+    rv_plic_smc_reg2hw_prio0_reg_t prio0; // [62:61]
+    rv_plic_smc_reg2hw_prio1_reg_t prio1; // [60:59]
+    rv_plic_smc_reg2hw_prio2_reg_t prio2; // [58:57]
+    rv_plic_smc_reg2hw_prio3_reg_t prio3; // [56:55]
+    rv_plic_smc_reg2hw_prio4_reg_t prio4; // [54:53]
+    rv_plic_smc_reg2hw_prio5_reg_t prio5; // [52:51]
+    rv_plic_smc_reg2hw_prio6_reg_t prio6; // [50:49]
+    rv_plic_smc_reg2hw_prio7_reg_t prio7; // [48:47]
+    rv_plic_smc_reg2hw_prio8_reg_t prio8; // [46:45]
+    rv_plic_smc_reg2hw_prio9_reg_t prio9; // [44:43]
+    rv_plic_smc_reg2hw_prio10_reg_t prio10; // [42:41]
+    rv_plic_smc_reg2hw_prio11_reg_t prio11; // [40:39]
+    rv_plic_smc_reg2hw_prio12_reg_t prio12; // [38:37]
+    rv_plic_smc_reg2hw_prio13_reg_t prio13; // [36:35]
+    rv_plic_smc_reg2hw_prio14_reg_t prio14; // [34:33]
+    rv_plic_smc_reg2hw_prio15_reg_t prio15; // [32:31]
+    rv_plic_smc_reg2hw_prio16_reg_t prio16; // [30:29]
+    rv_plic_smc_reg2hw_ie0_mreg_t [16:0] ie0; // [28:12]
+    rv_plic_smc_reg2hw_threshold0_reg_t threshold0; // [11:10]
+    rv_plic_smc_reg2hw_cc0_reg_t cc0; // [9:3]
     rv_plic_smc_reg2hw_msip0_reg_t msip0; // [2:2]
     rv_plic_smc_reg2hw_alert_test_reg_t alert_test; // [1:0]
   } rv_plic_smc_reg2hw_t;
 
   // HW -> register type
   typedef struct packed {
-    rv_plic_smc_hw2reg_ip_mreg_t [13:0] ip; // [31:4]
-    rv_plic_smc_hw2reg_cc0_reg_t cc0; // [3:0]
+    rv_plic_smc_hw2reg_ip_mreg_t [16:0] ip; // [38:5]
+    rv_plic_smc_hw2reg_cc0_reg_t cc0; // [4:0]
   } rv_plic_smc_hw2reg_t;
 
   // Register offsets
@@ -151,6 +166,9 @@ package rv_plic_smc_reg_pkg;
   parameter logic [BlockAw-1:0] RV_PLIC_SMC_PRIO11_OFFSET = 27'h 2c;
   parameter logic [BlockAw-1:0] RV_PLIC_SMC_PRIO12_OFFSET = 27'h 30;
   parameter logic [BlockAw-1:0] RV_PLIC_SMC_PRIO13_OFFSET = 27'h 34;
+  parameter logic [BlockAw-1:0] RV_PLIC_SMC_PRIO14_OFFSET = 27'h 38;
+  parameter logic [BlockAw-1:0] RV_PLIC_SMC_PRIO15_OFFSET = 27'h 3c;
+  parameter logic [BlockAw-1:0] RV_PLIC_SMC_PRIO16_OFFSET = 27'h 40;
   parameter logic [BlockAw-1:0] RV_PLIC_SMC_IP_OFFSET = 27'h 1000;
   parameter logic [BlockAw-1:0] RV_PLIC_SMC_IE0_OFFSET = 27'h 2000;
   parameter logic [BlockAw-1:0] RV_PLIC_SMC_THRESHOLD0_OFFSET = 27'h 200000;
@@ -159,7 +177,7 @@ package rv_plic_smc_reg_pkg;
   parameter logic [BlockAw-1:0] RV_PLIC_SMC_ALERT_TEST_OFFSET = 27'h 4004000;
 
   // Reset values for hwext registers and their fields
-  parameter logic [3:0] RV_PLIC_SMC_CC0_RESVAL = 4'h 0;
+  parameter logic [4:0] RV_PLIC_SMC_CC0_RESVAL = 5'h 0;
   parameter logic [0:0] RV_PLIC_SMC_ALERT_TEST_RESVAL = 1'h 0;
 
   // Register index
@@ -178,6 +196,9 @@ package rv_plic_smc_reg_pkg;
     RV_PLIC_SMC_PRIO11,
     RV_PLIC_SMC_PRIO12,
     RV_PLIC_SMC_PRIO13,
+    RV_PLIC_SMC_PRIO14,
+    RV_PLIC_SMC_PRIO15,
+    RV_PLIC_SMC_PRIO16,
     RV_PLIC_SMC_IP,
     RV_PLIC_SMC_IE0,
     RV_PLIC_SMC_THRESHOLD0,
@@ -187,7 +208,7 @@ package rv_plic_smc_reg_pkg;
   } rv_plic_smc_id_e;
 
   // Register width information to check illegal writes
-  parameter logic [3:0] RV_PLIC_SMC_PERMIT [20] = '{
+  parameter logic [3:0] RV_PLIC_SMC_PERMIT [23] = '{
     4'b 0001, // index[ 0] RV_PLIC_SMC_PRIO0
     4'b 0001, // index[ 1] RV_PLIC_SMC_PRIO1
     4'b 0001, // index[ 2] RV_PLIC_SMC_PRIO2
@@ -202,12 +223,15 @@ package rv_plic_smc_reg_pkg;
     4'b 0001, // index[11] RV_PLIC_SMC_PRIO11
     4'b 0001, // index[12] RV_PLIC_SMC_PRIO12
     4'b 0001, // index[13] RV_PLIC_SMC_PRIO13
-    4'b 0011, // index[14] RV_PLIC_SMC_IP
-    4'b 0011, // index[15] RV_PLIC_SMC_IE0
-    4'b 0001, // index[16] RV_PLIC_SMC_THRESHOLD0
-    4'b 0001, // index[17] RV_PLIC_SMC_CC0
-    4'b 0001, // index[18] RV_PLIC_SMC_MSIP0
-    4'b 0001  // index[19] RV_PLIC_SMC_ALERT_TEST
+    4'b 0001, // index[14] RV_PLIC_SMC_PRIO14
+    4'b 0001, // index[15] RV_PLIC_SMC_PRIO15
+    4'b 0001, // index[16] RV_PLIC_SMC_PRIO16
+    4'b 0111, // index[17] RV_PLIC_SMC_IP
+    4'b 0111, // index[18] RV_PLIC_SMC_IE0
+    4'b 0001, // index[19] RV_PLIC_SMC_THRESHOLD0
+    4'b 0001, // index[20] RV_PLIC_SMC_CC0
+    4'b 0001, // index[21] RV_PLIC_SMC_MSIP0
+    4'b 0001  // index[22] RV_PLIC_SMC_ALERT_TEST
   };
 
 endpackage
