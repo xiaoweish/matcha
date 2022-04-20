@@ -8,7 +8,7 @@ import logging as log
 import sys
 from collections import OrderedDict
 from mako.template import Template
-from typing import Dict
+from typing import Dict, Tuple
 
 from reggen.ip_block import IpBlock
 from topgen import lib as lib
@@ -105,7 +105,7 @@ def create_smc_c_helper(helper: TopGenCTest, topcfg: OrderedDict,
 
 
 def create_separate_interrupt_topcfg(
-    top: OrderedDict,) -> tuple[OrderedDict, OrderedDict]:
+    top: OrderedDict,) -> Tuple[OrderedDict, OrderedDict]:
     """ Create two topcfg dictionaries from separated interrupt groups.
 
     This is a workaround to use the Opentitan utility infrastructure to generate
