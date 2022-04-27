@@ -42,6 +42,7 @@
     main:
     [
       ram_smc
+      smc_ctrl
       vc_top.imem
       vc_top.dmem
       vc_top.core
@@ -126,7 +127,7 @@
       addr_range:
       [
         {
-          base_addr: 0x54020000
+          base_addr: 0x54030000
           size_byte: 0x1000
         }
       ]
@@ -207,6 +208,24 @@
       pipeline_byp: "true"
     }
     {
+      name: smc_ctrl
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      inst_type: smc_ctrl
+      addr_range:
+      [
+        {
+          base_addr: 0x54020000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline_byp: "true"
+    }
+    {
       name: vc_top.imem
       type: device
       clock: clk_smc_i
@@ -245,8 +264,8 @@
     {
       name: vc_top.core
       type: device
-      clock: clk_smc_i
-      reset: rst_smc_ni
+      clock: clk_peri_i
+      reset: rst_peri_ni
       pipeline: "false"
       inst_type: vc_top
       addr_range:

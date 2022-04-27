@@ -99,6 +99,7 @@ module top_matcha #(
   parameter bit RvCoreIbexSecPipeLine = 0,
   // parameters for smc_uart
   // parameters for rv_timer_smc
+  // parameters for smc_ctrl
   // parameters for rv_plic_smc
   // parameters for mailbox_sec
   parameter int MailboxSecMailboxDepth = 8,
@@ -391,6 +392,7 @@ module top_matcha #(
   logic        cio_smc_uart_tx_d2p;
   logic        cio_smc_uart_tx_en_d2p;
   // rv_timer_smc
+  // smc_ctrl
   // rv_plic_smc
   // mailbox_sec
   // mailbox_smc
@@ -665,6 +667,7 @@ module top_matcha #(
   ibex_pkg::crash_dump_t       rv_core_ibex_sec_crash_dump;
   pwrmgr_pkg::pwr_cpu_t       rv_core_ibex_sec_pwrmgr;
   logic       rv_core_ibex_smc_rst_cpu_n;
+  lc_ctrl_pkg::lc_tx_t       rv_core_ibex_smc_pwrmgr_cpu_en;
   spi_device_pkg::passthrough_req_t       spi_device_passthrough_req;
   spi_device_pkg::passthrough_rsp_t       spi_device_passthrough_rsp;
   logic       rv_dm_ndmreset_req;
@@ -797,6 +800,8 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       rv_timer_smc_tl_rsp;
   tlul_pkg::tl_h2d_t       mailbox_smc_tl_req;
   tlul_pkg::tl_d2h_t       mailbox_smc_tl_rsp;
+  tlul_pkg::tl_h2d_t       smc_ctrl_tl_req;
+  tlul_pkg::tl_d2h_t       smc_ctrl_tl_rsp;
   tlul_pkg::tl_h2d_t       vc_top_imem_tl_req;
   tlul_pkg::tl_d2h_t       vc_top_imem_tl_rsp;
   tlul_pkg::tl_h2d_t       vc_top_dmem_tl_req;
@@ -1023,6 +1028,9 @@ module top_matcha #(
   // infra_sys_0
   assign lpg_cg_en[19] = clkmgr_aon_cg_en.main_infra;
   assign lpg_rst_en[19] = rstmgr_aon_rst_en.sys[rstmgr_pkg::Domain0Sel];
+  // secure_sys_io_div4_0
+  assign lpg_cg_en[20] = clkmgr_aon_cg_en.io_div4_secure;
+  assign lpg_rst_en[20] = rstmgr_aon_rst_en.sys_io_div4[rstmgr_pkg::Domain0Sel];
 
 // tie-off unused connections
     prim_mubi_pkg::mubi4_t unused_cg_en_0;
@@ -2731,6 +2739,17 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_io_div4_timers),
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
+  smc_ctrl u_smc_ctrl (
+
+      // Inter-module signals
+      .smc_boot_en_o(rv_core_ibex_smc_pwrmgr_cpu_en),
+      .tl_i(smc_ctrl_tl_req),
+      .tl_o(smc_ctrl_tl_rsp),
+
+      // Clock and reset connections
+      .clk_i (clkmgr_aon_clocks.clk_io_div4_secure),
+      .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
+  );
   rv_plic_smc #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[60:60])
   ) u_rv_plic_smc (
@@ -2841,7 +2860,7 @@ module top_matcha #(
       .debug_req_i(rv_core_ibex_smc_debug_req),
       .crash_dump_o(),
       .lc_cpu_en_i(lc_ctrl_pkg::LC_TX_DEFAULT),
-      .pwrmgr_cpu_en_i(lc_ctrl_pkg::LC_TX_DEFAULT),
+      .pwrmgr_cpu_en_i(rv_core_ibex_smc_pwrmgr_cpu_en),
       .pwrmgr_o(),
       .nmi_wdog_i('0),
       .corei_tl_h_o(smc_tl_rv_core_ibex_smc__corei_req),
@@ -3329,6 +3348,10 @@ module top_matcha #(
     // port: tl_mailbox_smc
     .tl_mailbox_smc_o(mailbox_smc_tl_req),
     .tl_mailbox_smc_i(mailbox_smc_tl_rsp),
+
+    // port: tl_smc_ctrl
+    .tl_smc_ctrl_o(smc_ctrl_tl_req),
+    .tl_smc_ctrl_i(smc_ctrl_tl_rsp),
 
     // port: tl_vc_top__imem
     .tl_vc_top__imem_o(vc_top_imem_tl_req),

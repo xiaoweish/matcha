@@ -10,6 +10,7 @@ filesets:
       - lowrisc:ip:uart:0.1
       - lowrisc:opentitan:top_matcha_alert_handler
       - lowrisc:ip:gpio
+      - google:ip:smc_ctrl
       - lowrisc:ip:rv_core_ibex
       - lowrisc:ip:rv_dm
       - lowrisc:opentitan:top_matcha_rv_plic

@@ -69,6 +69,12 @@
     }
     { struct: "tl"
       type:   "req_rsp"
+      name:   "tl_smc_ctrl"
+      act:    "req"
+      package: "tlul_pkg"
+    }
+    { struct: "tl"
+      type:   "req_rsp"
       name:   "tl_vc_top__imem"
       act:    "req"
       package: "tlul_pkg"

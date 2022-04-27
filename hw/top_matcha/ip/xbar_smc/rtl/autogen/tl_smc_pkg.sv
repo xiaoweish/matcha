@@ -7,11 +7,12 @@
 package tl_smc_pkg;
 
   localparam logic [31:0] ADDR_SPACE_RV_PLIC_SMC           = 32'h 60000000;
-  localparam logic [31:0] ADDR_SPACE_RV_CORE_IBEX_SMC__CFG = 32'h 54020000;
+  localparam logic [31:0] ADDR_SPACE_RV_CORE_IBEX_SMC__CFG = 32'h 54030000;
   localparam logic [31:0] ADDR_SPACE_RAM_SMC               = 32'h 50000000;
   localparam logic [31:0] ADDR_SPACE_SMC_UART              = 32'h 54000000;
   localparam logic [31:0] ADDR_SPACE_RV_TIMER_SMC          = 32'h 54010000;
   localparam logic [31:0] ADDR_SPACE_MAILBOX_SMC           = 32'h 540f1000;
+  localparam logic [31:0] ADDR_SPACE_SMC_CTRL              = 32'h 54020000;
   localparam logic [31:0] ADDR_SPACE_VC_TOP__IMEM          = 32'h 58000000;
   localparam logic [31:0] ADDR_SPACE_VC_TOP__DMEM          = 32'h 5a000000;
   localparam logic [31:0] ADDR_SPACE_VC_TOP__CORE          = 32'h 5c000000;
@@ -22,12 +23,13 @@ package tl_smc_pkg;
   localparam logic [31:0] ADDR_MASK_SMC_UART              = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_RV_TIMER_SMC          = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_MAILBOX_SMC           = 32'h 00000fff;
+  localparam logic [31:0] ADDR_MASK_SMC_CTRL              = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_VC_TOP__IMEM          = 32'h 000fffff;
   localparam logic [31:0] ADDR_MASK_VC_TOP__DMEM          = 32'h 00ffffff;
   localparam logic [31:0] ADDR_MASK_VC_TOP__CORE          = 32'h 00000fff;
 
   localparam int N_HOST   = 3;
-  localparam int N_DEVICE = 9;
+  localparam int N_DEVICE = 10;
 
   typedef enum int {
     TlRvPlicSmc = 0,
@@ -36,9 +38,10 @@ package tl_smc_pkg;
     TlSmcUart = 3,
     TlRvTimerSmc = 4,
     TlMailboxSmc = 5,
-    TlVcTopImem = 6,
-    TlVcTopDmem = 7,
-    TlVcTopCore = 8
+    TlSmcCtrl = 6,
+    TlVcTopImem = 7,
+    TlVcTopDmem = 8,
+    TlVcTopCore = 9
   } tl_device_e;
 
   typedef enum int {

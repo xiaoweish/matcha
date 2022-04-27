@@ -96,9 +96,10 @@ tl_if ram_smc_tl_if(clk_main, rst_n);
 tl_if smc_uart_tl_if(clk_io_div4, rst_n);
 tl_if rv_timer_smc_tl_if(clk_io_div4, rst_n);
 tl_if mailbox_smc_tl_if(clk_io_div4, rst_n);
+tl_if smc_ctrl_tl_if(clk_main, rst_n);
 tl_if vc_top__imem_tl_if(clk_main, rst_n);
 tl_if vc_top__dmem_tl_if(clk_main, rst_n);
-tl_if vc_top__core_tl_if(clk_main, rst_n);
+tl_if vc_top__core_tl_if(clk_io_div4, rst_n);
 
 initial begin
   bit xbar_mode;
@@ -199,6 +200,7 @@ initial begin
     `DRIVE_CHIP_TL_DEVICE_IF(smc_uart, smc_uart, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_timer_smc, rv_timer_smc, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(mailbox_smc, mailbox_smc, tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(smc_ctrl, smc_ctrl, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(vc_top__imem, vc_top, imem_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(vc_top__dmem, vc_top, dmem_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(vc_top__core, vc_top, core_tl)

@@ -458,6 +458,13 @@
  */
 #define TOP_MATCHA_RV_TIMER_SMC_BASE_ADDR 0x54010000
 /**
+ * Peripheral base address for smc_ctrl in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SMC_CTRL_BASE_ADDR 0x54020000
+/**
  * Peripheral base address for rv_plic_smc in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
@@ -505,7 +512,7 @@
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_BASE_ADDR 0x54020000
+#define TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_BASE_ADDR 0x54030000
 #endif  // __ASSEMBLER__
 
 #endif  // MATCHA_HW_TOP_MATCHA_SW_AUTOGEN_TOP_MATCHA_MEMORY_H_

@@ -62,6 +62,12 @@ module xbar_smc_bind;
     .h2d    (tl_mailbox_smc_o),
     .d2h    (tl_mailbox_smc_i)
   );
+  bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_smc_ctrl (
+    .clk_i  (clk_smc_i),
+    .rst_ni (rst_smc_ni),
+    .h2d    (tl_smc_ctrl_o),
+    .d2h    (tl_smc_ctrl_i)
+  );
   bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_vc_top__imem (
     .clk_i  (clk_smc_i),
     .rst_ni (rst_smc_ni),
@@ -75,8 +81,8 @@ module xbar_smc_bind;
     .d2h    (tl_vc_top__dmem_i)
   );
   bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_vc_top__core (
-    .clk_i  (clk_smc_i),
-    .rst_ni (rst_smc_ni),
+    .clk_i  (clk_peri_i),
+    .rst_ni (rst_peri_ni),
     .h2d    (tl_vc_top__core_o),
     .d2h    (tl_vc_top__core_i)
   );

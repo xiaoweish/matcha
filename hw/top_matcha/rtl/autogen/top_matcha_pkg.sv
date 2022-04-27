@@ -531,6 +531,16 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_RV_TIMER_SMC_SIZE_BYTES = 32'h1000;
 
   /**
+   * Peripheral base address for smc_ctrl in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_SMC_CTRL_BASE_ADDR = 32'h54020000;
+
+  /**
+   * Peripheral size in bytes for smc_ctrl in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_SMC_CTRL_SIZE_BYTES = 32'h1000;
+
+  /**
    * Peripheral base address for rv_plic_smc in top matcha.
    */
   parameter int unsigned TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR = 32'h60000000;
@@ -593,7 +603,7 @@ package top_matcha_pkg;
   /**
    * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_BASE_ADDR = 32'h54020000;
+  parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_BASE_ADDR = 32'h54030000;
 
   /**
    * Peripheral size in bytes for cfg device on rv_core_ibex_smc in top matcha.
