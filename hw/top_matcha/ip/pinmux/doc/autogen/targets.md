@@ -5,8 +5,8 @@ util/topgen.py -t hw/top_matcha/data/top_matcha.hjson -o hw/top_matcha/
 
 -->
 
-|  Target Name  |  #IO Banks  |  #Muxed Pads  |  #Direct Pads  |  #Manual Pads  |  #Total Pads  |                                 Pinout / Pinmux Tables                                 |
-|:-------------:|:-----------:|:-------------:|:--------------:|:--------------:|:-------------:|:--------------------------------------------------------------------------------------:|
-|     ASIC      |      4      |      47       |       14       |       9        |      70       |    [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_asic/index.html)    |
-|     CW310     |      4      |      29       |       4        |       18       |      51       |   [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_cw310/index.html)    |
-|  NEXYSVIDEO   |      4      |      29       |       4        |       16       |      49       | [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_nexysvideo/index.html) |
+|  Target Name  |  #IO Banks  |  #Muxed Pads  |  #Direct Pads  |  #Manual Pads  |  #Total Pads  |                              Pinout / Pinmux Tables                               |
+|:-------------:|:-----------:|:-------------:|:--------------:|:--------------:|:-------------:|:---------------------------------------------------------------------------------:|
+|     ASIC      |      4      |      47       |       14       |       9        |      70       | [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_asic/index.html)  |
+|     CW310     |      4      |      29       |       4        |       18       |      51       | [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_cw310/index.html) |
+|     NEXUS     |      4      |      34       |       10       |       18       |      62       | [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_nexus/index.html) |

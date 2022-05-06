@@ -113,6 +113,18 @@ Run verilator simulation using above build image:
 m matcha_hw_verilator_sim_run
 ```
 
+Run FPGA compilation flow for Nexus FPGA board:
+
+```bash
+m matcha_hw_fpga_nexus
+```
+
+## The FPGA compiled bitstream and reports (resource utilization, pin assignment, etc) can be found in following directory:
+<root_dir>/out/matcha/hw/synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus.bit
+<root_dir>/out/matcha/hw/synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/*.rpt
+<root_dir>/out/matcha/hw/synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/synth_1/*.rpt
+
+
 ## To-Be-Added:
- FPGA flow
+
  DV flow

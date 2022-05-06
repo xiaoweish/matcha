@@ -1,4 +1,4 @@
-// Copyright lowRISC contributors.
+// Copyright 2022 Google Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -1022,6 +1022,7 @@ module chip_matcha_cw310 #(
 // TODO: align this with ASIC version to minimize the duplication.
 // Also need to add AST simulation and FPGA emulation models for things like entropy source -
 // otherwise Verilator / FPGA will hang.
+// TODO(pbf): double check if any different setting needed for Nexus
   top_matcha #(
     .AesMasking(1'b1),
     .AesSBoxImpl(aes_pkg::SBoxImplDom),
@@ -1036,9 +1037,12 @@ module chip_matcha_cw310 #(
     .OtbnRegFile(otbn_pkg::RegFileFPGA),
     .OtpCtrlMemInitFile(OtpCtrlMemInitFile),
     .RomCtrlBootRomInitFile(BootRomInitFile),
-    .RvCoreIbexRegFile(ibex_pkg::RegFileFPGA),
-    .RvCoreIbexPipeLine(1),
-    .RvCoreIbexSecureIbex(0),
+    .RvCoreIbexSecRegFile(ibex_pkg::RegFileFPGA),
+    .RvCoreIbexSecPipeLine(1),
+    .RvCoreIbexSecSecureIbex(0),
+    .RvCoreIbexSmcRegFile(ibex_pkg::RegFileFPGA),
+    .RvCoreIbexSmcPipeLine(1),
+    .RvCoreIbexSmcSecureIbex(0),
     .SramCtrlRetAonInstrExec(0),
     .SramCtrlMainInstrExec(1),
     .PinmuxAonTargetCfg(PinmuxTargetCfg)

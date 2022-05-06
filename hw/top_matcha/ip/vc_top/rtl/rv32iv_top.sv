@@ -106,8 +106,10 @@ rv32iv_alu rv32iv_alu (
 );
 
 //-------------------------------------------------------------------------
-// Vector Regfile
+// Vector Regfile: comment out for now due to incompleted design.
 //-------------------------------------------------------------------------
+
+/*
 logic [511:0] vs1_data, vs2_data, vec_arith0, vec_arith1, vec_arith2, vec_arith3,
               vec_perm, vd_data0, vd_data1, vd_data2, vd_data3;
 
@@ -132,6 +134,7 @@ rv32iv_vec_rf rv32iv_vec_rf (
   .vd_data2,
   .vd_data3
 );
+
 
 //-------------------------------------------------------------------------
 // Vector Arithmetic Unit
@@ -158,6 +161,7 @@ rv32iv_vec_arith rv32iv_vec_arith (
   .vec_arith2,
   .vec_arith3
 );
+*/
 
 //-------------------------------------------------------------------------
 // LSU (load store unit), the LSU contains the D-MEM (data memory)

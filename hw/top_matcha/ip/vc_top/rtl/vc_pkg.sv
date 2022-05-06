@@ -16,7 +16,7 @@ package vc_pkg;
 
   //------------------------------------------------------------------------
   // D-Mem related parameters
-  parameter int DMemSize = 1 * MB;
+  parameter int DMemSize = 4 * MB;
 
   parameter int DMemAw = $clog2(DMemSize);  // Width of address bus
 

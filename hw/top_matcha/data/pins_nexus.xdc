@@ -1,0 +1,155 @@
+## Copyright lowRISC contributors.
+## Licensed under the Apache License, Version 2.0, see LICENSE for details.
+## SPDX-License-Identifier: Apache-2.0
+
+## Nexus FPGA Board.
+##
+## TODO(pbf): to update pinout for new FPGA "xcvu13p-fhga2104-2-e"
+
+## Clock Signal: 100Mhz REFCLK (Pin U13 or T13 at Bank 72, or Pin AP13/AR13 at Bank 67)
+## Single end inside FPGA for now, while Nexus board routed as diff-pair.
+set_property -dict { PACKAGE_PIN U13 IOSTANDARD LVCMOS18 } [get_ports { IO_CLK }]; # PLL_CLK2
+
+## Clock constraints
+## set via clocks.xdc
+
+## Preserve prim_prince modules and setup multi-cycle paths
+## These are no longer required, but kept here as a reference
+## set_property KEEP_HIERARCHY TRUE [get_cells top_matcha/u_flash_eflash/gen_flash_banks[*].i_core/u_scramble/u_cipher]
+## set_multicycle_path -setup 2 -through [get_pins -of_objects [get_cells top_matcha/u_flash_eflash/gen_flash_banks[*].i_core/u_scramble/u_cipher]]
+## set_multicycle_path -hold 1  -through [get_pins -of_objects [get_cells top_matcha/u_flash_eflash/gen_flash_banks[*].i_core/u_scramble/u_cipher]]
+
+#set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets IO_SDCK_IBUF]; # SDCK clock to be ignored
+
+## LEDs in Bank 68 LVCMOS12
+set_property -dict { PACKAGE_PIN R36  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOA8 }]; #LED_B_0
+set_property -dict { PACKAGE_PIN T31  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOB0 }]; #LED_B_1
+set_property -dict { PACKAGE_PIN P31  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOB1 }]; #LED_B_2
+set_property -dict { PACKAGE_PIN N37  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOB2 }]; #LED_B_3
+set_property -dict { PACKAGE_PIN M38  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOB3 }]; #LED_B_4
+set_property -dict { PACKAGE_PIN L38  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOB4 }]; #LED_B_5
+set_property -dict { PACKAGE_PIN L36  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOB5 }]; #LED_B_6
+set_property -dict { PACKAGE_PIN K36  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOB6 }]; #LED_B_7
+
+## Buttons in Bank 68 LVCMOS12
+set_property -dict { PACKAGE_PIN W31 IOSTANDARD LVCMOS12 } [get_ports { POR_N }]; #pushbutton PBA1
+
+## Switches (4 in Bank60 for Nexus: FPGA_SW[0-3] LVCMOS18, to DIP Switch SW03)
+set_property -dict { PACKAGE_PIN AT30 IOSTANDARD LVCMOS18 }  [get_ports { IOA0 }]; #FPGA_SW0
+set_property -dict { PACKAGE_PIN AT31 IOSTANDARD LVCMOS18 }  [get_ports { IOA1 }]; #FPGA_SW1
+set_property -dict { PACKAGE_PIN AR32 IOSTANDARD LVCMOS18 }  [get_ports { IOA2 }]; #FPGA_SW2
+set_property -dict { PACKAGE_PIN AR33 IOSTANDARD LVCMOS18 }  [get_ports { IOA3 }]; #FPGA_SW3
+
+## Switches (another 4 in Bank66 for Nexus: FPGA_SW[4-7] LVCMOS18, to both DIP switch SW47 and debug header J259)
+set_property -dict { PACKAGE_PIN BF9  IOSTANDARD LVCMOS18 }  [get_ports { IOA4 }]; #FPGA_SW4
+set_property -dict { PACKAGE_PIN BE9  IOSTANDARD LVCMOS18 }  [get_ports { IOA5 }]; #FPGA_SW5
+set_property -dict { PACKAGE_PIN BF10 IOSTANDARD LVCMOS18 }  [get_ports { IOA6 }]; #FPGA_SW6
+set_property -dict { PACKAGE_PIN BE10 IOSTANDARD LVCMOS18 }  [get_ports { IOA7 }]; #FPGA_SW7
+
+## SPI_Device  (SPI Device connect to SPI1 to MCU through 1v8<->3V3 level shifter, Bank60 LVCMOS18)
+set_property -dict { PACKAGE_PIN AT32 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_CLK }]; #SCK (SPI1_SCK/FPGA_MCU_1P8_5)
+set_property -dict { PACKAGE_PIN AU33 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_D0 }];  #SDI (SPI1_MOSI/FPGA_MCU_1P8_3)
+set_property -dict { PACKAGE_PIN AV34 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_D1 }];  #SDO (SPI1_MISO/FPGA_MCU_1P8_4)
+set_property -dict { PACKAGE_PIN AU32 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_CS_L }];#CSB (SPI1_NSS/FPGA_MCU_1P8_6)
+
+## JTAG (Dedicate JTAG pin header for ARM/RISC-V, connected to header J291 through level shifter U291)
+## in bank 65 and 66 LVCMOS18
+## This is different from CW310 in which JTAG and SPI_Device are overlaid.
+## TODO(pbf): Check PULLUP/DN for JTAG signals
+set_property -dict { PACKAGE_PIN BE18 IOSTANDARD LVCMOS18 PULLTYPE PULLDOWN } [get_ports { IOR0 }]; #JTAG TMS (FPGA_ARM_TMS)
+set_property -dict { PACKAGE_PIN BE17 IOSTANDARD LVCMOS18 PULLTYPE PULLDOWN } [get_ports { IOR1 }]; #JTAG TDO (FPGA_ARM_TDO)
+set_property -dict { PACKAGE_PIN BB19 IOSTANDARD LVCMOS18 PULLTYPE PULLDOWN } [get_ports { IOR2 }]; #JTAG TDI (FPGA_ARM_TDI)
+set_property -dict { PACKAGE_PIN AW18 IOSTANDARD LVCMOS18 PULLTYPE PULLDOWN } [get_ports { IOR3 }]; #JTAG TCK (FPGA_ARM_TCLK)
+set_property -dict { PACKAGE_PIN BC19 IOSTANDARD LVCMOS18 } [get_ports { IOR4 }]; #JTAG_TRST (FPGA_ARAM_TRSTN)
+set_property -dict { PACKAGE_PIN BC16 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { IO_JSRST_N }]; #JTAG SRST (FPGA_ARM_NSRST)
+
+## SPI HOST (connected to FLASH1 U6 on Nexus, FPGA Bank 73, LVCMOS18)
+set_property -dict { PACKAGE_PIN A16 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST_CLK }];   #SCK (FLASH1_SCK)
+set_property -dict { PACKAGE_PIN B16 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D0 }]; #SDO (FLASH1_D0)
+set_property -dict { PACKAGE_PIN C13 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D1 }]; #SD1 (FLASH1_D1)
+set_property -dict { PACKAGE_PIN C12 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D2 }]; #SD2 (FLASH1_D2)
+set_property -dict { PACKAGE_PIN H15 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D3 }]; #SD3 (FLASH1_D3)
+set_property -dict { PACKAGE_PIN A14 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST_CS_L }]; #CSB (FLASH1_CSB)
+## TODO(pbf): assign reset pin for external Flash.
+#set_property -dict { PACKAGE_PIN C15 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_RST_L }]; #CSB (FLASH1_CSB)
+
+## Nexus PMOD3 connect to interace Connector (J263, 3.3V through level shifter), Bank62 LVCMOS18
+set_property -dict { PACKAGE_PIN AU40  IOSTANDARD LVCMOS18 } [get_ports { IOC2 }]; #PMOD3_1_FPGA
+set_property -dict { PACKAGE_PIN AV40  IOSTANDARD LVCMOS18 } [get_ports { IOC3 }]; #PMOD3_2_FPGA
+set_property -dict { PACKAGE_PIN AW40  IOSTANDARD LVCMOS18 } [get_ports { IOC4 }]; #PMOD3_3_FPGA
+set_property -dict { PACKAGE_PIN AY39  IOSTANDARD LVCMOS18 } [get_ports { IOC5 }]; #PMOD3_4_FPGA
+set_property -dict { PACKAGE_PIN AU39  IOSTANDARD LVCMOS18 } [get_ports { IOC6 }]; #PMOD3_7_FPGA
+set_property -dict { PACKAGE_PIN AV39  IOSTANDARD LVCMOS18 } [get_ports { IOC7 }]; #PMOD3_8_FPGA
+set_property -dict { PACKAGE_PIN AW37  IOSTANDARD LVCMOS18 } [get_ports { IOC8 }]; #PMOD3_9_FPGA
+set_property -dict { PACKAGE_PIN AW38  IOSTANDARD LVCMOS18 } [get_ports { IOC9 }]; #PMOD3_10_FPGA
+
+## Nexus PMOD1 and 2 for Valiant camera parallel interace Connector (J255), Bank63 LVCMOS18
+## Placeholder for now, will enable when RTL code ready for ISP and Camera interface.
+#set_property -dict { PACKAGE_PIN AK29  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D0 }]; #PMOD1_7_FPGA
+#set_property -dict { PACKAGE_PIN AL29  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D1 }]; #PMOD1_1_FPGA
+#set_property -dict { PACKAGE_PIN AL31  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D2 }]; #PMOD1_8_FPGA
+#set_property -dict { PACKAGE_PIN AL32  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D3 }]; #PMOD1_2_FPGA
+#set_property -dict { PACKAGE_PIN AL30  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D4 }]; #PMOD1_9_FPGA
+#set_property -dict { PACKAGE_PIN AM29  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D5 }]; #PMOD1_3_FPGA
+#set_property -dict { PACKAGE_PIN AM33  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D6 }]; #PMOD1_10_FPGA
+#set_property -dict { PACKAGE_PIN AM32  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D7 }]; #PMOD1_4_FPGA
+#set_property -dict { PACKAGE_PIN AN33  IOSTANDARD LVCMOS18 } [get_ports { PCAM_PCLK}]; #PMOD2_1_FPGA
+#set_property -dict { PACKAGE_PIN AN34  IOSTANDARD LVCMOS18 } [get_ports { PCAM_MCLK }]; #PMOD2_7_FPGA
+#set_property -dict { PACKAGE_PIN AT37  IOSTANDARD LVCMOS18 } [get_ports { PCAM_TRIG }]; #PMOD2_10_FPGA
+#set_property -dict { PACKAGE_PIN AM31  IOSTANDARD LVCMOS18 } [get_ports { PCAM_FVLD }]; #PMOD2_2_FPGA
+#set_property -dict { PACKAGE_PIN AP33  IOSTANDARD LVCMOS18 } [get_ports { PCAM_LVLD }]; #PMOD2_8_FPGA
+#set_property -dict { PACKAGE_PIN AR35  IOSTANDARD LVCMOS18 } [get_ports { PCAM_SCL }]; #PMOD2_9_FPGA
+#set_property -dict { PACKAGE_PIN AT35  IOSTANDARD LVCMOS18 } [get_ports { PCAM_SDA }]; #PMOD2_3_FPGA
+#set_property -dict { PACKAGE_PIN AT36  IOSTANDARD LVCMOS18 } [get_ports { PCAM_INT }]; #PMOD2_4_FPGA
+
+
+## Nexus PMOD4 Connector (J264) Bank63 LVCMOS18
+set_property -dict { PACKAGE_PIN AY38 IOSTANDARD LVCMOS18 } [get_ports { IO_TRIGGER }]; #J264 PIN 1 PMOD4_1_FPGA- Capture Trigger
+set_property -dict { PACKAGE_PIN BA39 IOSTANDARD LVCMOS18 } [get_ports { IO_CLKOUT }];  #J264 PIN 2 PMOD4_2_FPGA - Target clock
+
+## TI TUSB1T1105AMHX USB Transceiver "usbdev" testing, Bank 64 LVCMOS18
+set_property -dict { PACKAGE_PIN AW23  IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DP_TX }]; #USB0_VPO
+set_property -dict { PACKAGE_PIN AW22  IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DN_TX }]; #USB0_VMO
+set_property -dict { PACKAGE_PIN AY22   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DP_RX }]; #USB0_VP
+set_property -dict { PACKAGE_PIN BA22   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DN_RX }]; #USB0_VM
+## USRUSB_SOFTCONN(not used, conneted to PMOD4_10_FPGA as placeholder)
+set_property -dict { PACKAGE_PIN BC40  IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DPPULLUP }];
+## TODO(pbf): check if there is USB sense pin in Nexus FPGA, connected to EXP1x10_J271_P1 as placeholder.
+set_property -dict { PACKAGE_PIN AK30   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_SENSE }]; #VBUS_DETECT
+set_property -dict { PACKAGE_PIN AU21  IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_OE_N }]; #USB0_OEB
+set_property -dict { PACKAGE_PIN AV21   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_D_RX }]; #USB0_RCV
+## TODO(pbf): Re-use port IO_UPHY_SPD/SUS for MODE/CFG of TI USB1T1105A tranciver. Need to tie either high or low with logic.
+set_property -dict { PACKAGE_PIN BA21  IOSTANDARD LVCMOS18 PULLTYPE PULLUP} [get_ports { IO_UPHY_SPD }]; #USB0_MODE
+set_property -dict { PACKAGE_PIN AT21  IOSTANDARD LVCMOS18 PULLTYPE PULLUP} [get_ports { IO_UPHY_SUS }]; #USB0_CFG
+
+## Not used - route to header PMOD4 for now. Bank62 LVCMOS18
+set_property -dict { PACKAGE_PIN AW35   IOSTANDARD LVCMOS18 } [get_ports { USB_P }]; #PMOD4_3_FPGA
+set_property -dict { PACKAGE_PIN AY35   IOSTANDARD LVCMOS18 } [get_ports { USB_N }]; #PMOD4_4_FPGA
+set_property -dict { PACKAGE_PIN AY40   IOSTANDARD LVCMOS18 } [get_ports { IO_USB_SENSE0 }]; #PMOD4_7_FPGA
+set_property -dict { PACKAGE_PIN BA40   IOSTANDARD LVCMOS18 } [get_ports { IO_USB_DNPULLUP0 }]; #PMOD4_8_FPGA
+set_property -dict { PACKAGE_PIN AW36   IOSTANDARD LVCMOS18 } [get_ports { IO_USB_DPPULLUP0 }]; #PMOD4_9_FPGA
+
+## Not used - - route to header  J271 for now. Bank63 LVCMOS18
+set_property -dict { PACKAGE_PIN AJ30   IOSTANDARD LVCMOS18 } [get_ports { IOB7 }]; #EXP1x10_J271_P3
+set_property -dict { PACKAGE_PIN AH30   IOSTANDARD LVCMOS18 } [get_ports { IOB8 }]; #EXP1x10_J271_P5
+set_property -dict { PACKAGE_PIN AJ31   IOSTANDARD LVCMOS18 } [get_ports { IOB9 }]; #EXP1x10_J271_P7
+
+## UART0 (Security Core UART0, default connect to FTDI CDBUS, late may map to SOM_FPGA_GPIO for in-system monitor)
+## Bank 65, LVCMOS18
+set_property -dict { PACKAGE_PIN BF20 IOSTANDARD LVCMOS18 } [get_ports { IOC11 }]; #FTDI_RX_FPGA_TX_1P8 - Matcha UART0 TX
+set_property -dict { PACKAGE_PIN BD20  IOSTANDARD LVCMOS18 } [get_ports { IOC10 }]; #FTDI_TX_FPGA_RX_1P8 - Matcha UART0 RX
+#set_property -dict { PACKAGE_PIN BC20 IOSTANDARD LVCMOS18 } [get_ports { xx }]; #FTDI_FPGA_CTS - not used in Matcha
+#set_property -dict { PACKAGE_PIN BE20 IOSTANDARD LVCMOS18 } [get_ports { xx }]; #FTDI_FPGA_RTS - not used in Matcha
+
+## UART1 (Security Core UART1 or SMC core UART, default connect to CP2103 U250, Bank 74, LVCMOS18
+## late may map to SOM_FPGA_GPIO for in-system monitor)
+set_property -dict { PACKAGE_PIN R23 IOSTANDARD LVCMOS18 } [get_ports { IOC9 }]; #FPGA_UART_TX - Matcha UART1 TX
+set_property -dict { PACKAGE_PIN T23 IOSTANDARD LVCMOS18 } [get_ports { IOC8 }]; #FPGA_UART_RX - Matcha UART1 RX
+#set_property -dict { PACKAGE_PIN P22 IOSTANDARD LVCMOS18 } [get_ports { xx }]; #FPGA_UART_CTS - not used in Matcha
+#set_property -dict { PACKAGE_PIN R22 IOSTANDARD LVCMOS18 } [get_ports { xx }]; #FPGA_UART_RTS - not used in Matcha
+
+## Configuration options, can be used for all designs
+set_property CONFIG_VOLTAGE 1.8 [current_design]
+## Different from 7 Series or UltraScale, no CFGBVS pin in UltraScal+ device,
+## Became RSVGND pin and need to be connected to GND (as Nexus schematic pin AB11)
+#set_property CFGBVS GND [current_design]

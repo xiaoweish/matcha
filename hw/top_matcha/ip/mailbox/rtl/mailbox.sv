@@ -134,9 +134,9 @@ mailbox_reg_top u1_reg (
     .mbox_r_flush_o ( r_mbox_flush[1] ),
     .mbox_r_usage_i ( mbox_usage[0]   ),
     // interrupt output, level triggered, active high
-    .intr_wtirq_o (intr_core0_wtirq_o),
-    .intr_rtirq_o (intr_core0_rtirq_o),
-    .intr_eirq_o  (intr_core0_eirq_o)
+    .intr_wtirq_o (intr_core1_wtirq_o),
+    .intr_rtirq_o (intr_core1_rtirq_o),
+    .intr_eirq_o  (intr_core1_eirq_o)
   );
 
 

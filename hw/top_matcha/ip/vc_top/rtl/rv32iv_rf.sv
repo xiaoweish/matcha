@@ -138,7 +138,8 @@ always_comb begin
     if (avl <= vlmax_nxt)
       vl_nxt = avl;
     else if (avl < 2*vlmax_nxt)
-      vl_nxt = $ceil(avl/2);
+      // vl_nxt = $ceil(avl/2);
+       vl_nxt = (avl +1)/2; // workaround $ceil() at Xilinx tool, other Xilinx compile error.
     else
       vl_nxt = vlmax_nxt;
   end
