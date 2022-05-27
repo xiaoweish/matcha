@@ -3,12 +3,11 @@
 ## SPDX-License-Identifier: Apache-2.0
 
 ## Nexus FPGA Board.
-##
-## TODO(pbf): to update pinout for new FPGA "xcvu13p-fhga2104-2-e"
 
-## Clock Signal: 100Mhz REFCLK (Pin U13 or T13 at Bank 72, or Pin AP13/AR13 at Bank 67)
-## Single end inside FPGA for now, while Nexus board routed as diff-pair.
-set_property -dict { PACKAGE_PIN U13 IOSTANDARD LVCMOS18 } [get_ports { IO_CLK }]; # PLL_CLK2
+## Clock Signal: 100Mhz REFCLK (Pin U13 and T13 at Bank 72)
+## TODO(pbf): Nexus board routed as diff-pair. Use LVDS or DIFF-SSTL18?
+set_property -dict { PACKAGE_PIN U13 IOSTANDARD DIFF_SSTL18_I } [get_ports { IO_CLK }]; # CK_100M00_FPGA_1_P
+set_property -dict { PACKAGE_PIN T13 IOSTANDARD DIFF_SSTL18_I } [get_ports { IO_CLK_N }]; # CK_100M00_FPGA_1_N
 
 ## Clock constraints
 ## set via clocks.xdc
@@ -46,11 +45,17 @@ set_property -dict { PACKAGE_PIN BE9  IOSTANDARD LVCMOS18 }  [get_ports { IOA5 }
 set_property -dict { PACKAGE_PIN BF10 IOSTANDARD LVCMOS18 }  [get_ports { IOA6 }]; #FPGA_SW6
 set_property -dict { PACKAGE_PIN BE10 IOSTANDARD LVCMOS18 }  [get_ports { IOA7 }]; #FPGA_SW7
 
-## SPI_Device  (SPI Device connect to SPI1 to MCU through 1v8<->3V3 level shifter, Bank60 LVCMOS18)
-set_property -dict { PACKAGE_PIN AT32 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_CLK }]; #SCK (SPI1_SCK/FPGA_MCU_1P8_5)
-set_property -dict { PACKAGE_PIN AU33 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_D0 }];  #SDI (SPI1_MOSI/FPGA_MCU_1P8_3)
-set_property -dict { PACKAGE_PIN AV34 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_D1 }];  #SDO (SPI1_MISO/FPGA_MCU_1P8_4)
-set_property -dict { PACKAGE_PIN AU32 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_CS_L }];#CSB (SPI1_NSS/FPGA_MCU_1P8_6)
+## SPI_Device  Option 1: (SPI Device connect to SPI1 to MCU through 1v8<->3V3 level shifter, Bank60 LVCMOS18)
+#set_property -dict { PACKAGE_PIN AT32 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_CLK }]; #SCK (SPI1_SCK/FPGA_MCU_1P8_5)
+#set_property -dict { PACKAGE_PIN AU33 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_D0 }];  #SDI (SPI1_MOSI/FPGA_MCU_1P8_3)
+#set_property -dict { PACKAGE_PIN AV34 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_D1 }];  #SDO (SPI1_MISO/FPGA_MCU_1P8_4)
+#set_property -dict { PACKAGE_PIN AU32 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_CS_L }];#CSB (SPI1_NSS/FPGA_MCU_1P8_6)
+
+## SPI_Device  Option 2: (SPI Device connect to FTDI ADBUS through 1v8<->3V3 level shifter, Bank65 LVCMOS18)
+set_property -dict { PACKAGE_PIN AV19 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_CLK }]; #SCK (FT_AD0_SCK)
+set_property -dict { PACKAGE_PIN AV20 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_D0 }];  #SDI (FT_AD1_MOSI)
+set_property -dict { PACKAGE_PIN AV18 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_D1 }];  #SDO (FT_AD2_MISO)
+set_property -dict { PACKAGE_PIN AW20 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV_CS_L }];#CSB (FT_AD3_SS)
 
 ## JTAG (Dedicate JTAG pin header for ARM/RISC-V, connected to header J291 through level shifter U291)
 ## in bank 65 and 66 LVCMOS18
@@ -114,8 +119,8 @@ set_property -dict { PACKAGE_PIN AY22   IOSTANDARD LVCMOS18 } [get_ports { IO_UP
 set_property -dict { PACKAGE_PIN BA22   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DN_RX }]; #USB0_VM
 ## USRUSB_SOFTCONN(not used, conneted to PMOD4_10_FPGA as placeholder)
 set_property -dict { PACKAGE_PIN BC40  IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DPPULLUP }];
-## TODO(pbf): check if there is USB sense pin in Nexus FPGA, connected to EXP1x10_J271_P1 as placeholder.
-set_property -dict { PACKAGE_PIN AK30   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_SENSE }]; #VBUS_DETECT
+## Roman added USB voltage sense pin to AY17 of Bank65  of Nexus FPGA in the latest revision board.
+set_property -dict { PACKAGE_PIN AY17   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_SENSE }]; #USB0_VBUS_SENSEB
 set_property -dict { PACKAGE_PIN AU21  IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_OE_N }]; #USB0_OEB
 set_property -dict { PACKAGE_PIN AV21   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_D_RX }]; #USB0_RCV
 ## TODO(pbf): Re-use port IO_UPHY_SPD/SUS for MODE/CFG of TI USB1T1105A tranciver. Need to tie either high or low with logic.

@@ -32,6 +32,7 @@ module chip_matcha_nexus #(
   inout SPI_DEV_CLK, // Dedicated Pad for spi_device_sck
   inout SPI_DEV_CS_L, // Dedicated Pad for spi_device_csb
   inout IO_CLK, // Manual Pad
+  inout IO_CLK_N, // Manual Pad
   inout IO_JSRST_N, // Manual Pad
   inout IO_USB_SENSE0, // Manual Pad
   inout IO_USB_DNPULLUP0, // Manual Pad
@@ -217,6 +218,7 @@ module chip_matcha_nexus #(
   logic manual_in_usb_p, manual_out_usb_p, manual_oe_usb_p;
   logic manual_in_usb_n, manual_out_usb_n, manual_oe_usb_n;
   logic manual_in_io_clk, manual_out_io_clk, manual_oe_io_clk;
+  logic manual_in_io_clk_n, manual_out_io_clk_n, manual_oe_io_clk_n;
   logic manual_in_io_jsrst_n, manual_out_io_jsrst_n, manual_oe_io_jsrst_n;
   logic manual_in_io_usb_sense0, manual_out_io_usb_sense0, manual_oe_io_usb_sense0;
   logic manual_in_io_usb_dnpullup0, manual_out_io_usb_dnpullup0, manual_oe_io_usb_dnpullup0;
@@ -236,6 +238,7 @@ module chip_matcha_nexus #(
   pad_attr_t manual_attr_usb_p;
   pad_attr_t manual_attr_usb_n;
   pad_attr_t manual_attr_io_clk;
+  pad_attr_t manual_attr_io_clk_n;
   pad_attr_t manual_attr_io_jsrst_n;
   pad_attr_t manual_attr_io_usb_sense0;
   pad_attr_t manual_attr_io_usb_dnpullup0;
@@ -315,7 +318,7 @@ module chip_matcha_nexus #(
   padring #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
-    .NDioPads(28),
+    .NDioPads(29),
     .NMioPads(34),
     .DioPadType ({
       BidirStd, // IO_TRIGGER
@@ -332,7 +335,8 @@ module chip_matcha_nexus #(
       BidirStd, // IO_USB_DNPULLUP0
       BidirStd, // IO_USB_SENSE0
       InputStd, // IO_JSRST_N
-      InputStd, // IO_CLK
+      AnalogIn0, // IO_CLK_N
+      AnalogIn0, // IO_CLK
       InputStd, // SPI_DEV_CS_L
       InputStd, // SPI_DEV_CLK
       BidirStd, // SPI_DEV_D1
@@ -404,6 +408,7 @@ module chip_matcha_nexus #(
       IO_USB_DNPULLUP0,
       IO_USB_SENSE0,
       IO_JSRST_N,
+      IO_CLK_N,
       IO_CLK,
       SPI_DEV_CS_L,
       SPI_DEV_CLK,
@@ -473,6 +478,7 @@ module chip_matcha_nexus #(
         manual_in_io_usb_dnpullup0,
         manual_in_io_usb_sense0,
         manual_in_io_jsrst_n,
+        manual_in_io_clk_n,
         manual_in_io_clk,
         dio_in[DioSpiDeviceCsb],
         dio_in[DioSpiDeviceSck],
@@ -503,6 +509,7 @@ module chip_matcha_nexus #(
         manual_out_io_usb_dnpullup0,
         manual_out_io_usb_sense0,
         manual_out_io_jsrst_n,
+        manual_out_io_clk_n,
         manual_out_io_clk,
         dio_out[DioSpiDeviceCsb],
         dio_out[DioSpiDeviceSck],
@@ -533,6 +540,7 @@ module chip_matcha_nexus #(
         manual_oe_io_usb_dnpullup0,
         manual_oe_io_usb_sense0,
         manual_oe_io_jsrst_n,
+        manual_oe_io_clk_n,
         manual_oe_io_clk,
         dio_oe[DioSpiDeviceCsb],
         dio_oe[DioSpiDeviceSck],
@@ -563,6 +571,7 @@ module chip_matcha_nexus #(
         manual_attr_io_usb_dnpullup0,
         manual_attr_io_usb_sense0,
         manual_attr_io_jsrst_n,
+        manual_attr_io_clk_n,
         manual_attr_io_clk,
         dio_attr[DioSpiDeviceCsb],
         dio_attr[DioSpiDeviceSck],
@@ -870,6 +879,7 @@ module chip_matcha_nexus #(
     .AddClkBuf(0)
   ) clkgen (
     .clk_i(manual_in_io_clk),
+    .clk_n_i(manual_in_io_clk_n),
     .rst_ni(manual_in_por_n),
     .jtag_srst_ni(manual_in_io_jsrst_n),
     .clk_main_o(clk_main),

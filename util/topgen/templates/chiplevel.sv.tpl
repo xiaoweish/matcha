@@ -691,6 +691,7 @@ module chip_${top["name"]}_${target["name"]} (
     .AddClkBuf(0)
   ) clkgen (
     .clk_i(manual_in_io_clk),
+    .clk_n_i(manual_in_io_clk_n),
     .rst_ni(manual_in_por_n),
     .jtag_srst_ni(manual_in_io_jsrst_n),
     .clk_main_o(clk_main),

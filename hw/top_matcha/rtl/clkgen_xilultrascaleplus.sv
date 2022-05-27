@@ -7,6 +7,7 @@ module clkgen_xilultrascaleplus # (
   parameter bit AddClkBuf = 1
 ) (
   input  clk_i,
+  input  clk_n_i,
   input  rst_ni,
   input  jtag_srst_ni,
   output clk_main_o,
@@ -25,6 +26,14 @@ module clkgen_xilultrascaleplus # (
   logic clk_48_unbuf;
   logic clk_aon_buf;
   logic clk_aon_unbuf;
+  logic clk_ibufds_o;
+
+  // Input IBUFDS conver diff-pair to single-end
+  IBUFDS clk_ibufds (
+    .I  (clk_i),
+    .IB (clk_n_i),
+    .O  (clk_ibufds_o)
+  );
 
   PLLE2_ADV #(
     .BANDWIDTH            ("OPTIMIZED"),
@@ -53,7 +62,7 @@ module clkgen_xilultrascaleplus # (
     .CLKOUT5             (),
      // Input clock control
     .CLKFBIN             (clk_fb_buf),
-    .CLKIN1              (clk_i),
+    .CLKIN1              (clk_ibufds_o),
     .CLKIN2              (1'b0),
      // Tied to always select the primary input clock
     .CLKINSEL            (1'b1),
