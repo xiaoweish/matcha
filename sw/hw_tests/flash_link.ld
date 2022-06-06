@@ -1,4 +1,4 @@
-/* Copyright lowRISC contributors. */
+/* Copyright 2022 Google Inc. All Rights Reserved. */
 /* Licensed under the Apache License, Version 2.0, see LICENSE for details. */
 /* SPDX-License-Identifier: Apache-2.0 */
 
@@ -158,5 +158,5 @@ SECTIONS {
     _bss_end = .;
   } > ram_main
 
-  INCLUDE sw/device/info_sections.ld
+  INCLUDE external/lowrisc_opentitan/sw/device/info_sections.ld
 }
