@@ -68,6 +68,12 @@ module xbar_smc_bind;
     .h2d    (tl_smc_ctrl_o),
     .d2h    (tl_smc_ctrl_i)
   );
+  bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_cam_i2c (
+    .clk_i  (clk_smc_i),
+    .rst_ni (rst_smc_ni),
+    .h2d    (tl_cam_i2c_o),
+    .d2h    (tl_cam_i2c_i)
+  );
   bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_vc_top__imem (
     .clk_i  (clk_smc_i),
     .rst_ni (rst_smc_ni),

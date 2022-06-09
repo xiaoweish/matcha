@@ -159,65 +159,162 @@ module rv_plic_smc_reg_top (
   logic prio16_we;
   logic [1:0] prio16_qs;
   logic [1:0] prio16_wd;
-  logic ip_p_0_qs;
-  logic ip_p_1_qs;
-  logic ip_p_2_qs;
-  logic ip_p_3_qs;
-  logic ip_p_4_qs;
-  logic ip_p_5_qs;
-  logic ip_p_6_qs;
-  logic ip_p_7_qs;
-  logic ip_p_8_qs;
-  logic ip_p_9_qs;
-  logic ip_p_10_qs;
-  logic ip_p_11_qs;
-  logic ip_p_12_qs;
-  logic ip_p_13_qs;
-  logic ip_p_14_qs;
-  logic ip_p_15_qs;
-  logic ip_p_16_qs;
-  logic ie0_we;
-  logic ie0_e_0_qs;
-  logic ie0_e_0_wd;
-  logic ie0_e_1_qs;
-  logic ie0_e_1_wd;
-  logic ie0_e_2_qs;
-  logic ie0_e_2_wd;
-  logic ie0_e_3_qs;
-  logic ie0_e_3_wd;
-  logic ie0_e_4_qs;
-  logic ie0_e_4_wd;
-  logic ie0_e_5_qs;
-  logic ie0_e_5_wd;
-  logic ie0_e_6_qs;
-  logic ie0_e_6_wd;
-  logic ie0_e_7_qs;
-  logic ie0_e_7_wd;
-  logic ie0_e_8_qs;
-  logic ie0_e_8_wd;
-  logic ie0_e_9_qs;
-  logic ie0_e_9_wd;
-  logic ie0_e_10_qs;
-  logic ie0_e_10_wd;
-  logic ie0_e_11_qs;
-  logic ie0_e_11_wd;
-  logic ie0_e_12_qs;
-  logic ie0_e_12_wd;
-  logic ie0_e_13_qs;
-  logic ie0_e_13_wd;
-  logic ie0_e_14_qs;
-  logic ie0_e_14_wd;
-  logic ie0_e_15_qs;
-  logic ie0_e_15_wd;
-  logic ie0_e_16_qs;
-  logic ie0_e_16_wd;
+  logic prio17_we;
+  logic [1:0] prio17_qs;
+  logic [1:0] prio17_wd;
+  logic prio18_we;
+  logic [1:0] prio18_qs;
+  logic [1:0] prio18_wd;
+  logic prio19_we;
+  logic [1:0] prio19_qs;
+  logic [1:0] prio19_wd;
+  logic prio20_we;
+  logic [1:0] prio20_qs;
+  logic [1:0] prio20_wd;
+  logic prio21_we;
+  logic [1:0] prio21_qs;
+  logic [1:0] prio21_wd;
+  logic prio22_we;
+  logic [1:0] prio22_qs;
+  logic [1:0] prio22_wd;
+  logic prio23_we;
+  logic [1:0] prio23_qs;
+  logic [1:0] prio23_wd;
+  logic prio24_we;
+  logic [1:0] prio24_qs;
+  logic [1:0] prio24_wd;
+  logic prio25_we;
+  logic [1:0] prio25_qs;
+  logic [1:0] prio25_wd;
+  logic prio26_we;
+  logic [1:0] prio26_qs;
+  logic [1:0] prio26_wd;
+  logic prio27_we;
+  logic [1:0] prio27_qs;
+  logic [1:0] prio27_wd;
+  logic prio28_we;
+  logic [1:0] prio28_qs;
+  logic [1:0] prio28_wd;
+  logic prio29_we;
+  logic [1:0] prio29_qs;
+  logic [1:0] prio29_wd;
+  logic prio30_we;
+  logic [1:0] prio30_qs;
+  logic [1:0] prio30_wd;
+  logic prio31_we;
+  logic [1:0] prio31_qs;
+  logic [1:0] prio31_wd;
+  logic prio32_we;
+  logic [1:0] prio32_qs;
+  logic [1:0] prio32_wd;
+  logic ip_0_p_0_qs;
+  logic ip_0_p_1_qs;
+  logic ip_0_p_2_qs;
+  logic ip_0_p_3_qs;
+  logic ip_0_p_4_qs;
+  logic ip_0_p_5_qs;
+  logic ip_0_p_6_qs;
+  logic ip_0_p_7_qs;
+  logic ip_0_p_8_qs;
+  logic ip_0_p_9_qs;
+  logic ip_0_p_10_qs;
+  logic ip_0_p_11_qs;
+  logic ip_0_p_12_qs;
+  logic ip_0_p_13_qs;
+  logic ip_0_p_14_qs;
+  logic ip_0_p_15_qs;
+  logic ip_0_p_16_qs;
+  logic ip_0_p_17_qs;
+  logic ip_0_p_18_qs;
+  logic ip_0_p_19_qs;
+  logic ip_0_p_20_qs;
+  logic ip_0_p_21_qs;
+  logic ip_0_p_22_qs;
+  logic ip_0_p_23_qs;
+  logic ip_0_p_24_qs;
+  logic ip_0_p_25_qs;
+  logic ip_0_p_26_qs;
+  logic ip_0_p_27_qs;
+  logic ip_0_p_28_qs;
+  logic ip_0_p_29_qs;
+  logic ip_0_p_30_qs;
+  logic ip_0_p_31_qs;
+  logic ip_1_qs;
+  logic ie0_0_we;
+  logic ie0_0_e_0_qs;
+  logic ie0_0_e_0_wd;
+  logic ie0_0_e_1_qs;
+  logic ie0_0_e_1_wd;
+  logic ie0_0_e_2_qs;
+  logic ie0_0_e_2_wd;
+  logic ie0_0_e_3_qs;
+  logic ie0_0_e_3_wd;
+  logic ie0_0_e_4_qs;
+  logic ie0_0_e_4_wd;
+  logic ie0_0_e_5_qs;
+  logic ie0_0_e_5_wd;
+  logic ie0_0_e_6_qs;
+  logic ie0_0_e_6_wd;
+  logic ie0_0_e_7_qs;
+  logic ie0_0_e_7_wd;
+  logic ie0_0_e_8_qs;
+  logic ie0_0_e_8_wd;
+  logic ie0_0_e_9_qs;
+  logic ie0_0_e_9_wd;
+  logic ie0_0_e_10_qs;
+  logic ie0_0_e_10_wd;
+  logic ie0_0_e_11_qs;
+  logic ie0_0_e_11_wd;
+  logic ie0_0_e_12_qs;
+  logic ie0_0_e_12_wd;
+  logic ie0_0_e_13_qs;
+  logic ie0_0_e_13_wd;
+  logic ie0_0_e_14_qs;
+  logic ie0_0_e_14_wd;
+  logic ie0_0_e_15_qs;
+  logic ie0_0_e_15_wd;
+  logic ie0_0_e_16_qs;
+  logic ie0_0_e_16_wd;
+  logic ie0_0_e_17_qs;
+  logic ie0_0_e_17_wd;
+  logic ie0_0_e_18_qs;
+  logic ie0_0_e_18_wd;
+  logic ie0_0_e_19_qs;
+  logic ie0_0_e_19_wd;
+  logic ie0_0_e_20_qs;
+  logic ie0_0_e_20_wd;
+  logic ie0_0_e_21_qs;
+  logic ie0_0_e_21_wd;
+  logic ie0_0_e_22_qs;
+  logic ie0_0_e_22_wd;
+  logic ie0_0_e_23_qs;
+  logic ie0_0_e_23_wd;
+  logic ie0_0_e_24_qs;
+  logic ie0_0_e_24_wd;
+  logic ie0_0_e_25_qs;
+  logic ie0_0_e_25_wd;
+  logic ie0_0_e_26_qs;
+  logic ie0_0_e_26_wd;
+  logic ie0_0_e_27_qs;
+  logic ie0_0_e_27_wd;
+  logic ie0_0_e_28_qs;
+  logic ie0_0_e_28_wd;
+  logic ie0_0_e_29_qs;
+  logic ie0_0_e_29_wd;
+  logic ie0_0_e_30_qs;
+  logic ie0_0_e_30_wd;
+  logic ie0_0_e_31_qs;
+  logic ie0_0_e_31_wd;
+  logic ie0_1_we;
+  logic ie0_1_qs;
+  logic ie0_1_wd;
   logic threshold0_we;
   logic [1:0] threshold0_qs;
   logic [1:0] threshold0_wd;
   logic cc0_re;
   logic cc0_we;
-  logic [4:0] cc0_qs;
-  logic [4:0] cc0_wd;
+  logic [5:0] cc0_qs;
+  logic [5:0] cc0_wd;
   logic msip0_we;
   logic msip0_qs;
   logic msip0_wd;
@@ -667,14 +764,430 @@ module rv_plic_smc_reg_top (
   );
 
 
+  // R[prio17]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio17 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio17_we),
+    .wd     (prio17_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio17.q),
+
+    // to register interface (read)
+    .qs     (prio17_qs)
+  );
+
+
+  // R[prio18]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio18 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio18_we),
+    .wd     (prio18_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio18.q),
+
+    // to register interface (read)
+    .qs     (prio18_qs)
+  );
+
+
+  // R[prio19]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio19 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio19_we),
+    .wd     (prio19_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio19.q),
+
+    // to register interface (read)
+    .qs     (prio19_qs)
+  );
+
+
+  // R[prio20]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio20 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio20_we),
+    .wd     (prio20_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio20.q),
+
+    // to register interface (read)
+    .qs     (prio20_qs)
+  );
+
+
+  // R[prio21]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio21 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio21_we),
+    .wd     (prio21_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio21.q),
+
+    // to register interface (read)
+    .qs     (prio21_qs)
+  );
+
+
+  // R[prio22]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio22 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio22_we),
+    .wd     (prio22_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio22.q),
+
+    // to register interface (read)
+    .qs     (prio22_qs)
+  );
+
+
+  // R[prio23]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio23 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio23_we),
+    .wd     (prio23_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio23.q),
+
+    // to register interface (read)
+    .qs     (prio23_qs)
+  );
+
+
+  // R[prio24]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio24 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio24_we),
+    .wd     (prio24_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio24.q),
+
+    // to register interface (read)
+    .qs     (prio24_qs)
+  );
+
+
+  // R[prio25]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio25 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio25_we),
+    .wd     (prio25_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio25.q),
+
+    // to register interface (read)
+    .qs     (prio25_qs)
+  );
+
+
+  // R[prio26]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio26 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio26_we),
+    .wd     (prio26_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio26.q),
+
+    // to register interface (read)
+    .qs     (prio26_qs)
+  );
+
+
+  // R[prio27]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio27 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio27_we),
+    .wd     (prio27_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio27.q),
+
+    // to register interface (read)
+    .qs     (prio27_qs)
+  );
+
+
+  // R[prio28]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio28 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio28_we),
+    .wd     (prio28_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio28.q),
+
+    // to register interface (read)
+    .qs     (prio28_qs)
+  );
+
+
+  // R[prio29]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio29 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio29_we),
+    .wd     (prio29_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio29.q),
+
+    // to register interface (read)
+    .qs     (prio29_qs)
+  );
+
+
+  // R[prio30]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio30 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio30_we),
+    .wd     (prio30_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio30.q),
+
+    // to register interface (read)
+    .qs     (prio30_qs)
+  );
+
+
+  // R[prio31]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio31 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio31_we),
+    .wd     (prio31_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio31.q),
+
+    // to register interface (read)
+    .qs     (prio31_qs)
+  );
+
+
+  // R[prio32]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio32 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio32_we),
+    .wd     (prio32_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio32.q),
+
+    // to register interface (read)
+    .qs     (prio32_qs)
+  );
+
+
   // Subregister 0 of Multireg ip
-  // R[ip]: V(False)
+  // R[ip_0]: V(False)
   //   F[p_0]: 0:0
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_0 (
+  ) u_ip_0_p_0 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -691,7 +1204,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_0_qs)
+    .qs     (ip_0_p_0_qs)
   );
 
   //   F[p_1]: 1:1
@@ -699,7 +1212,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_1 (
+  ) u_ip_0_p_1 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -716,7 +1229,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_1_qs)
+    .qs     (ip_0_p_1_qs)
   );
 
   //   F[p_2]: 2:2
@@ -724,7 +1237,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_2 (
+  ) u_ip_0_p_2 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -741,7 +1254,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_2_qs)
+    .qs     (ip_0_p_2_qs)
   );
 
   //   F[p_3]: 3:3
@@ -749,7 +1262,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_3 (
+  ) u_ip_0_p_3 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -766,7 +1279,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_3_qs)
+    .qs     (ip_0_p_3_qs)
   );
 
   //   F[p_4]: 4:4
@@ -774,7 +1287,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_4 (
+  ) u_ip_0_p_4 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -791,7 +1304,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_4_qs)
+    .qs     (ip_0_p_4_qs)
   );
 
   //   F[p_5]: 5:5
@@ -799,7 +1312,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_5 (
+  ) u_ip_0_p_5 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -816,7 +1329,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_5_qs)
+    .qs     (ip_0_p_5_qs)
   );
 
   //   F[p_6]: 6:6
@@ -824,7 +1337,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_6 (
+  ) u_ip_0_p_6 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -841,7 +1354,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_6_qs)
+    .qs     (ip_0_p_6_qs)
   );
 
   //   F[p_7]: 7:7
@@ -849,7 +1362,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_7 (
+  ) u_ip_0_p_7 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -866,7 +1379,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_7_qs)
+    .qs     (ip_0_p_7_qs)
   );
 
   //   F[p_8]: 8:8
@@ -874,7 +1387,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_8 (
+  ) u_ip_0_p_8 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -891,7 +1404,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_8_qs)
+    .qs     (ip_0_p_8_qs)
   );
 
   //   F[p_9]: 9:9
@@ -899,7 +1412,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_9 (
+  ) u_ip_0_p_9 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -916,7 +1429,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_9_qs)
+    .qs     (ip_0_p_9_qs)
   );
 
   //   F[p_10]: 10:10
@@ -924,7 +1437,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_10 (
+  ) u_ip_0_p_10 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -941,7 +1454,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_10_qs)
+    .qs     (ip_0_p_10_qs)
   );
 
   //   F[p_11]: 11:11
@@ -949,7 +1462,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_11 (
+  ) u_ip_0_p_11 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -966,7 +1479,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_11_qs)
+    .qs     (ip_0_p_11_qs)
   );
 
   //   F[p_12]: 12:12
@@ -974,7 +1487,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_12 (
+  ) u_ip_0_p_12 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -991,7 +1504,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_12_qs)
+    .qs     (ip_0_p_12_qs)
   );
 
   //   F[p_13]: 13:13
@@ -999,7 +1512,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_13 (
+  ) u_ip_0_p_13 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -1016,7 +1529,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_13_qs)
+    .qs     (ip_0_p_13_qs)
   );
 
   //   F[p_14]: 14:14
@@ -1024,7 +1537,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_14 (
+  ) u_ip_0_p_14 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -1041,7 +1554,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_14_qs)
+    .qs     (ip_0_p_14_qs)
   );
 
   //   F[p_15]: 15:15
@@ -1049,7 +1562,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_15 (
+  ) u_ip_0_p_15 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -1066,7 +1579,7 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_15_qs)
+    .qs     (ip_0_p_15_qs)
   );
 
   //   F[p_16]: 16:16
@@ -1074,7 +1587,7 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_p_16 (
+  ) u_ip_0_p_16 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -1091,24 +1604,426 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_p_16_qs)
+    .qs     (ip_0_p_16_qs)
+  );
+
+  //   F[p_17]: 17:17
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_17 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[17].de),
+    .d      (hw2reg.ip[17].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_17_qs)
+  );
+
+  //   F[p_18]: 18:18
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_18 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[18].de),
+    .d      (hw2reg.ip[18].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_18_qs)
+  );
+
+  //   F[p_19]: 19:19
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_19 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[19].de),
+    .d      (hw2reg.ip[19].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_19_qs)
+  );
+
+  //   F[p_20]: 20:20
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_20 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[20].de),
+    .d      (hw2reg.ip[20].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_20_qs)
+  );
+
+  //   F[p_21]: 21:21
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_21 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[21].de),
+    .d      (hw2reg.ip[21].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_21_qs)
+  );
+
+  //   F[p_22]: 22:22
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_22 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[22].de),
+    .d      (hw2reg.ip[22].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_22_qs)
+  );
+
+  //   F[p_23]: 23:23
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_23 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[23].de),
+    .d      (hw2reg.ip[23].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_23_qs)
+  );
+
+  //   F[p_24]: 24:24
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_24 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[24].de),
+    .d      (hw2reg.ip[24].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_24_qs)
+  );
+
+  //   F[p_25]: 25:25
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_25 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[25].de),
+    .d      (hw2reg.ip[25].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_25_qs)
+  );
+
+  //   F[p_26]: 26:26
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_26 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[26].de),
+    .d      (hw2reg.ip[26].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_26_qs)
+  );
+
+  //   F[p_27]: 27:27
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_27 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[27].de),
+    .d      (hw2reg.ip[27].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_27_qs)
+  );
+
+  //   F[p_28]: 28:28
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_28 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[28].de),
+    .d      (hw2reg.ip[28].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_28_qs)
+  );
+
+  //   F[p_29]: 29:29
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_29 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[29].de),
+    .d      (hw2reg.ip[29].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_29_qs)
+  );
+
+  //   F[p_30]: 30:30
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_30 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[30].de),
+    .d      (hw2reg.ip[30].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_30_qs)
+  );
+
+  //   F[p_31]: 31:31
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_0_p_31 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[31].de),
+    .d      (hw2reg.ip[31].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_0_p_31_qs)
+  );
+
+
+  // Subregister 1 of Multireg ip
+  // R[ip_1]: V(False)
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_1 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[32].de),
+    .d      (hw2reg.ip[32].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_1_qs)
   );
 
 
   // Subregister 0 of Multireg ie0
-  // R[ie0]: V(False)
+  // R[ie0_0]: V(False)
   //   F[e_0]: 0:0
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_0 (
+  ) u_ie0_0_e_0 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_0_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_0_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1119,7 +2034,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[0].q),
 
     // to register interface (read)
-    .qs     (ie0_e_0_qs)
+    .qs     (ie0_0_e_0_qs)
   );
 
   //   F[e_1]: 1:1
@@ -1127,13 +2042,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_1 (
+  ) u_ie0_0_e_1 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_1_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_1_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1144,7 +2059,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[1].q),
 
     // to register interface (read)
-    .qs     (ie0_e_1_qs)
+    .qs     (ie0_0_e_1_qs)
   );
 
   //   F[e_2]: 2:2
@@ -1152,13 +2067,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_2 (
+  ) u_ie0_0_e_2 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_2_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_2_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1169,7 +2084,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[2].q),
 
     // to register interface (read)
-    .qs     (ie0_e_2_qs)
+    .qs     (ie0_0_e_2_qs)
   );
 
   //   F[e_3]: 3:3
@@ -1177,13 +2092,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_3 (
+  ) u_ie0_0_e_3 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_3_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_3_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1194,7 +2109,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[3].q),
 
     // to register interface (read)
-    .qs     (ie0_e_3_qs)
+    .qs     (ie0_0_e_3_qs)
   );
 
   //   F[e_4]: 4:4
@@ -1202,13 +2117,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_4 (
+  ) u_ie0_0_e_4 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_4_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_4_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1219,7 +2134,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[4].q),
 
     // to register interface (read)
-    .qs     (ie0_e_4_qs)
+    .qs     (ie0_0_e_4_qs)
   );
 
   //   F[e_5]: 5:5
@@ -1227,13 +2142,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_5 (
+  ) u_ie0_0_e_5 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_5_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_5_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1244,7 +2159,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[5].q),
 
     // to register interface (read)
-    .qs     (ie0_e_5_qs)
+    .qs     (ie0_0_e_5_qs)
   );
 
   //   F[e_6]: 6:6
@@ -1252,13 +2167,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_6 (
+  ) u_ie0_0_e_6 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_6_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_6_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1269,7 +2184,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[6].q),
 
     // to register interface (read)
-    .qs     (ie0_e_6_qs)
+    .qs     (ie0_0_e_6_qs)
   );
 
   //   F[e_7]: 7:7
@@ -1277,13 +2192,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_7 (
+  ) u_ie0_0_e_7 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_7_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_7_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1294,7 +2209,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[7].q),
 
     // to register interface (read)
-    .qs     (ie0_e_7_qs)
+    .qs     (ie0_0_e_7_qs)
   );
 
   //   F[e_8]: 8:8
@@ -1302,13 +2217,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_8 (
+  ) u_ie0_0_e_8 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_8_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_8_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1319,7 +2234,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[8].q),
 
     // to register interface (read)
-    .qs     (ie0_e_8_qs)
+    .qs     (ie0_0_e_8_qs)
   );
 
   //   F[e_9]: 9:9
@@ -1327,13 +2242,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_9 (
+  ) u_ie0_0_e_9 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_9_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_9_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1344,7 +2259,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[9].q),
 
     // to register interface (read)
-    .qs     (ie0_e_9_qs)
+    .qs     (ie0_0_e_9_qs)
   );
 
   //   F[e_10]: 10:10
@@ -1352,13 +2267,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_10 (
+  ) u_ie0_0_e_10 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_10_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_10_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1369,7 +2284,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[10].q),
 
     // to register interface (read)
-    .qs     (ie0_e_10_qs)
+    .qs     (ie0_0_e_10_qs)
   );
 
   //   F[e_11]: 11:11
@@ -1377,13 +2292,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_11 (
+  ) u_ie0_0_e_11 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_11_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_11_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1394,7 +2309,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[11].q),
 
     // to register interface (read)
-    .qs     (ie0_e_11_qs)
+    .qs     (ie0_0_e_11_qs)
   );
 
   //   F[e_12]: 12:12
@@ -1402,13 +2317,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_12 (
+  ) u_ie0_0_e_12 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_12_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_12_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1419,7 +2334,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[12].q),
 
     // to register interface (read)
-    .qs     (ie0_e_12_qs)
+    .qs     (ie0_0_e_12_qs)
   );
 
   //   F[e_13]: 13:13
@@ -1427,13 +2342,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_13 (
+  ) u_ie0_0_e_13 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_13_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_13_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1444,7 +2359,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[13].q),
 
     // to register interface (read)
-    .qs     (ie0_e_13_qs)
+    .qs     (ie0_0_e_13_qs)
   );
 
   //   F[e_14]: 14:14
@@ -1452,13 +2367,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_14 (
+  ) u_ie0_0_e_14 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_14_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_14_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1469,7 +2384,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[14].q),
 
     // to register interface (read)
-    .qs     (ie0_e_14_qs)
+    .qs     (ie0_0_e_14_qs)
   );
 
   //   F[e_15]: 15:15
@@ -1477,13 +2392,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_15 (
+  ) u_ie0_0_e_15 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_15_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_15_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1494,7 +2409,7 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[15].q),
 
     // to register interface (read)
-    .qs     (ie0_e_15_qs)
+    .qs     (ie0_0_e_15_qs)
   );
 
   //   F[e_16]: 16:16
@@ -1502,13 +2417,13 @@ module rv_plic_smc_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_e_16 (
+  ) u_ie0_0_e_16 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ie0_we),
-    .wd     (ie0_e_16_wd),
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_16_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1519,7 +2434,409 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[16].q),
 
     // to register interface (read)
-    .qs     (ie0_e_16_qs)
+    .qs     (ie0_0_e_16_qs)
+  );
+
+  //   F[e_17]: 17:17
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_17 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_17_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[17].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_17_qs)
+  );
+
+  //   F[e_18]: 18:18
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_18 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_18_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[18].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_18_qs)
+  );
+
+  //   F[e_19]: 19:19
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_19 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_19_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[19].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_19_qs)
+  );
+
+  //   F[e_20]: 20:20
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_20 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_20_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[20].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_20_qs)
+  );
+
+  //   F[e_21]: 21:21
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_21 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_21_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[21].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_21_qs)
+  );
+
+  //   F[e_22]: 22:22
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_22 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_22_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[22].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_22_qs)
+  );
+
+  //   F[e_23]: 23:23
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_23 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_23_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[23].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_23_qs)
+  );
+
+  //   F[e_24]: 24:24
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_24 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_24_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[24].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_24_qs)
+  );
+
+  //   F[e_25]: 25:25
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_25 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_25_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[25].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_25_qs)
+  );
+
+  //   F[e_26]: 26:26
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_26 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_26_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[26].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_26_qs)
+  );
+
+  //   F[e_27]: 27:27
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_27 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_27_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[27].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_27_qs)
+  );
+
+  //   F[e_28]: 28:28
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_28 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_28_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[28].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_28_qs)
+  );
+
+  //   F[e_29]: 29:29
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_29 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_29_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[29].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_29_qs)
+  );
+
+  //   F[e_30]: 30:30
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_30 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_30_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[30].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_30_qs)
+  );
+
+  //   F[e_31]: 31:31
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_0_e_31 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_0_we),
+    .wd     (ie0_0_e_31_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[31].q),
+
+    // to register interface (read)
+    .qs     (ie0_0_e_31_qs)
+  );
+
+
+  // Subregister 1 of Multireg ie0
+  // R[ie0_1]: V(False)
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_1 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_1_we),
+    .wd     (ie0_1_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[32].q),
+
+    // to register interface (read)
+    .qs     (ie0_1_qs)
   );
 
 
@@ -1551,7 +2868,7 @@ module rv_plic_smc_reg_top (
 
   // R[cc0]: V(True)
   prim_subreg_ext #(
-    .DW    (5)
+    .DW    (6)
   ) u_cc0 (
     .re     (cc0_re),
     .we     (cc0_we),
@@ -1606,7 +2923,7 @@ module rv_plic_smc_reg_top (
 
 
 
-  logic [22:0] addr_hit;
+  logic [40:0] addr_hit;
   always_comb begin
     addr_hit = '0;
     addr_hit[ 0] = (reg_addr == RV_PLIC_SMC_PRIO0_OFFSET);
@@ -1626,12 +2943,30 @@ module rv_plic_smc_reg_top (
     addr_hit[14] = (reg_addr == RV_PLIC_SMC_PRIO14_OFFSET);
     addr_hit[15] = (reg_addr == RV_PLIC_SMC_PRIO15_OFFSET);
     addr_hit[16] = (reg_addr == RV_PLIC_SMC_PRIO16_OFFSET);
-    addr_hit[17] = (reg_addr == RV_PLIC_SMC_IP_OFFSET);
-    addr_hit[18] = (reg_addr == RV_PLIC_SMC_IE0_OFFSET);
-    addr_hit[19] = (reg_addr == RV_PLIC_SMC_THRESHOLD0_OFFSET);
-    addr_hit[20] = (reg_addr == RV_PLIC_SMC_CC0_OFFSET);
-    addr_hit[21] = (reg_addr == RV_PLIC_SMC_MSIP0_OFFSET);
-    addr_hit[22] = (reg_addr == RV_PLIC_SMC_ALERT_TEST_OFFSET);
+    addr_hit[17] = (reg_addr == RV_PLIC_SMC_PRIO17_OFFSET);
+    addr_hit[18] = (reg_addr == RV_PLIC_SMC_PRIO18_OFFSET);
+    addr_hit[19] = (reg_addr == RV_PLIC_SMC_PRIO19_OFFSET);
+    addr_hit[20] = (reg_addr == RV_PLIC_SMC_PRIO20_OFFSET);
+    addr_hit[21] = (reg_addr == RV_PLIC_SMC_PRIO21_OFFSET);
+    addr_hit[22] = (reg_addr == RV_PLIC_SMC_PRIO22_OFFSET);
+    addr_hit[23] = (reg_addr == RV_PLIC_SMC_PRIO23_OFFSET);
+    addr_hit[24] = (reg_addr == RV_PLIC_SMC_PRIO24_OFFSET);
+    addr_hit[25] = (reg_addr == RV_PLIC_SMC_PRIO25_OFFSET);
+    addr_hit[26] = (reg_addr == RV_PLIC_SMC_PRIO26_OFFSET);
+    addr_hit[27] = (reg_addr == RV_PLIC_SMC_PRIO27_OFFSET);
+    addr_hit[28] = (reg_addr == RV_PLIC_SMC_PRIO28_OFFSET);
+    addr_hit[29] = (reg_addr == RV_PLIC_SMC_PRIO29_OFFSET);
+    addr_hit[30] = (reg_addr == RV_PLIC_SMC_PRIO30_OFFSET);
+    addr_hit[31] = (reg_addr == RV_PLIC_SMC_PRIO31_OFFSET);
+    addr_hit[32] = (reg_addr == RV_PLIC_SMC_PRIO32_OFFSET);
+    addr_hit[33] = (reg_addr == RV_PLIC_SMC_IP_0_OFFSET);
+    addr_hit[34] = (reg_addr == RV_PLIC_SMC_IP_1_OFFSET);
+    addr_hit[35] = (reg_addr == RV_PLIC_SMC_IE0_0_OFFSET);
+    addr_hit[36] = (reg_addr == RV_PLIC_SMC_IE0_1_OFFSET);
+    addr_hit[37] = (reg_addr == RV_PLIC_SMC_THRESHOLD0_OFFSET);
+    addr_hit[38] = (reg_addr == RV_PLIC_SMC_CC0_OFFSET);
+    addr_hit[39] = (reg_addr == RV_PLIC_SMC_MSIP0_OFFSET);
+    addr_hit[40] = (reg_addr == RV_PLIC_SMC_ALERT_TEST_OFFSET);
   end
 
   assign addrmiss = (reg_re || reg_we) ? ~|addr_hit : 1'b0 ;
@@ -1661,7 +2996,25 @@ module rv_plic_smc_reg_top (
                (addr_hit[19] & (|(RV_PLIC_SMC_PERMIT[19] & ~reg_be))) |
                (addr_hit[20] & (|(RV_PLIC_SMC_PERMIT[20] & ~reg_be))) |
                (addr_hit[21] & (|(RV_PLIC_SMC_PERMIT[21] & ~reg_be))) |
-               (addr_hit[22] & (|(RV_PLIC_SMC_PERMIT[22] & ~reg_be)))));
+               (addr_hit[22] & (|(RV_PLIC_SMC_PERMIT[22] & ~reg_be))) |
+               (addr_hit[23] & (|(RV_PLIC_SMC_PERMIT[23] & ~reg_be))) |
+               (addr_hit[24] & (|(RV_PLIC_SMC_PERMIT[24] & ~reg_be))) |
+               (addr_hit[25] & (|(RV_PLIC_SMC_PERMIT[25] & ~reg_be))) |
+               (addr_hit[26] & (|(RV_PLIC_SMC_PERMIT[26] & ~reg_be))) |
+               (addr_hit[27] & (|(RV_PLIC_SMC_PERMIT[27] & ~reg_be))) |
+               (addr_hit[28] & (|(RV_PLIC_SMC_PERMIT[28] & ~reg_be))) |
+               (addr_hit[29] & (|(RV_PLIC_SMC_PERMIT[29] & ~reg_be))) |
+               (addr_hit[30] & (|(RV_PLIC_SMC_PERMIT[30] & ~reg_be))) |
+               (addr_hit[31] & (|(RV_PLIC_SMC_PERMIT[31] & ~reg_be))) |
+               (addr_hit[32] & (|(RV_PLIC_SMC_PERMIT[32] & ~reg_be))) |
+               (addr_hit[33] & (|(RV_PLIC_SMC_PERMIT[33] & ~reg_be))) |
+               (addr_hit[34] & (|(RV_PLIC_SMC_PERMIT[34] & ~reg_be))) |
+               (addr_hit[35] & (|(RV_PLIC_SMC_PERMIT[35] & ~reg_be))) |
+               (addr_hit[36] & (|(RV_PLIC_SMC_PERMIT[36] & ~reg_be))) |
+               (addr_hit[37] & (|(RV_PLIC_SMC_PERMIT[37] & ~reg_be))) |
+               (addr_hit[38] & (|(RV_PLIC_SMC_PERMIT[38] & ~reg_be))) |
+               (addr_hit[39] & (|(RV_PLIC_SMC_PERMIT[39] & ~reg_be))) |
+               (addr_hit[40] & (|(RV_PLIC_SMC_PERMIT[40] & ~reg_be)))));
   end
   assign prio0_we = addr_hit[0] & reg_we & !reg_error;
 
@@ -1714,52 +3067,133 @@ module rv_plic_smc_reg_top (
   assign prio16_we = addr_hit[16] & reg_we & !reg_error;
 
   assign prio16_wd = reg_wdata[1:0];
-  assign ie0_we = addr_hit[18] & reg_we & !reg_error;
+  assign prio17_we = addr_hit[17] & reg_we & !reg_error;
 
-  assign ie0_e_0_wd = reg_wdata[0];
+  assign prio17_wd = reg_wdata[1:0];
+  assign prio18_we = addr_hit[18] & reg_we & !reg_error;
 
-  assign ie0_e_1_wd = reg_wdata[1];
+  assign prio18_wd = reg_wdata[1:0];
+  assign prio19_we = addr_hit[19] & reg_we & !reg_error;
 
-  assign ie0_e_2_wd = reg_wdata[2];
+  assign prio19_wd = reg_wdata[1:0];
+  assign prio20_we = addr_hit[20] & reg_we & !reg_error;
 
-  assign ie0_e_3_wd = reg_wdata[3];
+  assign prio20_wd = reg_wdata[1:0];
+  assign prio21_we = addr_hit[21] & reg_we & !reg_error;
 
-  assign ie0_e_4_wd = reg_wdata[4];
+  assign prio21_wd = reg_wdata[1:0];
+  assign prio22_we = addr_hit[22] & reg_we & !reg_error;
 
-  assign ie0_e_5_wd = reg_wdata[5];
+  assign prio22_wd = reg_wdata[1:0];
+  assign prio23_we = addr_hit[23] & reg_we & !reg_error;
 
-  assign ie0_e_6_wd = reg_wdata[6];
+  assign prio23_wd = reg_wdata[1:0];
+  assign prio24_we = addr_hit[24] & reg_we & !reg_error;
 
-  assign ie0_e_7_wd = reg_wdata[7];
+  assign prio24_wd = reg_wdata[1:0];
+  assign prio25_we = addr_hit[25] & reg_we & !reg_error;
 
-  assign ie0_e_8_wd = reg_wdata[8];
+  assign prio25_wd = reg_wdata[1:0];
+  assign prio26_we = addr_hit[26] & reg_we & !reg_error;
 
-  assign ie0_e_9_wd = reg_wdata[9];
+  assign prio26_wd = reg_wdata[1:0];
+  assign prio27_we = addr_hit[27] & reg_we & !reg_error;
 
-  assign ie0_e_10_wd = reg_wdata[10];
+  assign prio27_wd = reg_wdata[1:0];
+  assign prio28_we = addr_hit[28] & reg_we & !reg_error;
 
-  assign ie0_e_11_wd = reg_wdata[11];
+  assign prio28_wd = reg_wdata[1:0];
+  assign prio29_we = addr_hit[29] & reg_we & !reg_error;
 
-  assign ie0_e_12_wd = reg_wdata[12];
+  assign prio29_wd = reg_wdata[1:0];
+  assign prio30_we = addr_hit[30] & reg_we & !reg_error;
 
-  assign ie0_e_13_wd = reg_wdata[13];
+  assign prio30_wd = reg_wdata[1:0];
+  assign prio31_we = addr_hit[31] & reg_we & !reg_error;
 
-  assign ie0_e_14_wd = reg_wdata[14];
+  assign prio31_wd = reg_wdata[1:0];
+  assign prio32_we = addr_hit[32] & reg_we & !reg_error;
 
-  assign ie0_e_15_wd = reg_wdata[15];
+  assign prio32_wd = reg_wdata[1:0];
+  assign ie0_0_we = addr_hit[35] & reg_we & !reg_error;
 
-  assign ie0_e_16_wd = reg_wdata[16];
-  assign threshold0_we = addr_hit[19] & reg_we & !reg_error;
+  assign ie0_0_e_0_wd = reg_wdata[0];
+
+  assign ie0_0_e_1_wd = reg_wdata[1];
+
+  assign ie0_0_e_2_wd = reg_wdata[2];
+
+  assign ie0_0_e_3_wd = reg_wdata[3];
+
+  assign ie0_0_e_4_wd = reg_wdata[4];
+
+  assign ie0_0_e_5_wd = reg_wdata[5];
+
+  assign ie0_0_e_6_wd = reg_wdata[6];
+
+  assign ie0_0_e_7_wd = reg_wdata[7];
+
+  assign ie0_0_e_8_wd = reg_wdata[8];
+
+  assign ie0_0_e_9_wd = reg_wdata[9];
+
+  assign ie0_0_e_10_wd = reg_wdata[10];
+
+  assign ie0_0_e_11_wd = reg_wdata[11];
+
+  assign ie0_0_e_12_wd = reg_wdata[12];
+
+  assign ie0_0_e_13_wd = reg_wdata[13];
+
+  assign ie0_0_e_14_wd = reg_wdata[14];
+
+  assign ie0_0_e_15_wd = reg_wdata[15];
+
+  assign ie0_0_e_16_wd = reg_wdata[16];
+
+  assign ie0_0_e_17_wd = reg_wdata[17];
+
+  assign ie0_0_e_18_wd = reg_wdata[18];
+
+  assign ie0_0_e_19_wd = reg_wdata[19];
+
+  assign ie0_0_e_20_wd = reg_wdata[20];
+
+  assign ie0_0_e_21_wd = reg_wdata[21];
+
+  assign ie0_0_e_22_wd = reg_wdata[22];
+
+  assign ie0_0_e_23_wd = reg_wdata[23];
+
+  assign ie0_0_e_24_wd = reg_wdata[24];
+
+  assign ie0_0_e_25_wd = reg_wdata[25];
+
+  assign ie0_0_e_26_wd = reg_wdata[26];
+
+  assign ie0_0_e_27_wd = reg_wdata[27];
+
+  assign ie0_0_e_28_wd = reg_wdata[28];
+
+  assign ie0_0_e_29_wd = reg_wdata[29];
+
+  assign ie0_0_e_30_wd = reg_wdata[30];
+
+  assign ie0_0_e_31_wd = reg_wdata[31];
+  assign ie0_1_we = addr_hit[36] & reg_we & !reg_error;
+
+  assign ie0_1_wd = reg_wdata[0];
+  assign threshold0_we = addr_hit[37] & reg_we & !reg_error;
 
   assign threshold0_wd = reg_wdata[1:0];
-  assign cc0_re = addr_hit[20] & reg_re & !reg_error;
-  assign cc0_we = addr_hit[20] & reg_we & !reg_error;
+  assign cc0_re = addr_hit[38] & reg_re & !reg_error;
+  assign cc0_we = addr_hit[38] & reg_we & !reg_error;
 
-  assign cc0_wd = reg_wdata[4:0];
-  assign msip0_we = addr_hit[21] & reg_we & !reg_error;
+  assign cc0_wd = reg_wdata[5:0];
+  assign msip0_we = addr_hit[39] & reg_we & !reg_error;
 
   assign msip0_wd = reg_wdata[0];
-  assign alert_test_we = addr_hit[22] & reg_we & !reg_error;
+  assign alert_test_we = addr_hit[40] & reg_we & !reg_error;
 
   assign alert_test_wd = reg_wdata[0];
 
@@ -1836,58 +3270,160 @@ module rv_plic_smc_reg_top (
       end
 
       addr_hit[17]: begin
-        reg_rdata_next[0] = ip_p_0_qs;
-        reg_rdata_next[1] = ip_p_1_qs;
-        reg_rdata_next[2] = ip_p_2_qs;
-        reg_rdata_next[3] = ip_p_3_qs;
-        reg_rdata_next[4] = ip_p_4_qs;
-        reg_rdata_next[5] = ip_p_5_qs;
-        reg_rdata_next[6] = ip_p_6_qs;
-        reg_rdata_next[7] = ip_p_7_qs;
-        reg_rdata_next[8] = ip_p_8_qs;
-        reg_rdata_next[9] = ip_p_9_qs;
-        reg_rdata_next[10] = ip_p_10_qs;
-        reg_rdata_next[11] = ip_p_11_qs;
-        reg_rdata_next[12] = ip_p_12_qs;
-        reg_rdata_next[13] = ip_p_13_qs;
-        reg_rdata_next[14] = ip_p_14_qs;
-        reg_rdata_next[15] = ip_p_15_qs;
-        reg_rdata_next[16] = ip_p_16_qs;
+        reg_rdata_next[1:0] = prio17_qs;
       end
 
       addr_hit[18]: begin
-        reg_rdata_next[0] = ie0_e_0_qs;
-        reg_rdata_next[1] = ie0_e_1_qs;
-        reg_rdata_next[2] = ie0_e_2_qs;
-        reg_rdata_next[3] = ie0_e_3_qs;
-        reg_rdata_next[4] = ie0_e_4_qs;
-        reg_rdata_next[5] = ie0_e_5_qs;
-        reg_rdata_next[6] = ie0_e_6_qs;
-        reg_rdata_next[7] = ie0_e_7_qs;
-        reg_rdata_next[8] = ie0_e_8_qs;
-        reg_rdata_next[9] = ie0_e_9_qs;
-        reg_rdata_next[10] = ie0_e_10_qs;
-        reg_rdata_next[11] = ie0_e_11_qs;
-        reg_rdata_next[12] = ie0_e_12_qs;
-        reg_rdata_next[13] = ie0_e_13_qs;
-        reg_rdata_next[14] = ie0_e_14_qs;
-        reg_rdata_next[15] = ie0_e_15_qs;
-        reg_rdata_next[16] = ie0_e_16_qs;
+        reg_rdata_next[1:0] = prio18_qs;
       end
 
       addr_hit[19]: begin
-        reg_rdata_next[1:0] = threshold0_qs;
+        reg_rdata_next[1:0] = prio19_qs;
       end
 
       addr_hit[20]: begin
-        reg_rdata_next[4:0] = cc0_qs;
+        reg_rdata_next[1:0] = prio20_qs;
       end
 
       addr_hit[21]: begin
-        reg_rdata_next[0] = msip0_qs;
+        reg_rdata_next[1:0] = prio21_qs;
       end
 
       addr_hit[22]: begin
+        reg_rdata_next[1:0] = prio22_qs;
+      end
+
+      addr_hit[23]: begin
+        reg_rdata_next[1:0] = prio23_qs;
+      end
+
+      addr_hit[24]: begin
+        reg_rdata_next[1:0] = prio24_qs;
+      end
+
+      addr_hit[25]: begin
+        reg_rdata_next[1:0] = prio25_qs;
+      end
+
+      addr_hit[26]: begin
+        reg_rdata_next[1:0] = prio26_qs;
+      end
+
+      addr_hit[27]: begin
+        reg_rdata_next[1:0] = prio27_qs;
+      end
+
+      addr_hit[28]: begin
+        reg_rdata_next[1:0] = prio28_qs;
+      end
+
+      addr_hit[29]: begin
+        reg_rdata_next[1:0] = prio29_qs;
+      end
+
+      addr_hit[30]: begin
+        reg_rdata_next[1:0] = prio30_qs;
+      end
+
+      addr_hit[31]: begin
+        reg_rdata_next[1:0] = prio31_qs;
+      end
+
+      addr_hit[32]: begin
+        reg_rdata_next[1:0] = prio32_qs;
+      end
+
+      addr_hit[33]: begin
+        reg_rdata_next[0] = ip_0_p_0_qs;
+        reg_rdata_next[1] = ip_0_p_1_qs;
+        reg_rdata_next[2] = ip_0_p_2_qs;
+        reg_rdata_next[3] = ip_0_p_3_qs;
+        reg_rdata_next[4] = ip_0_p_4_qs;
+        reg_rdata_next[5] = ip_0_p_5_qs;
+        reg_rdata_next[6] = ip_0_p_6_qs;
+        reg_rdata_next[7] = ip_0_p_7_qs;
+        reg_rdata_next[8] = ip_0_p_8_qs;
+        reg_rdata_next[9] = ip_0_p_9_qs;
+        reg_rdata_next[10] = ip_0_p_10_qs;
+        reg_rdata_next[11] = ip_0_p_11_qs;
+        reg_rdata_next[12] = ip_0_p_12_qs;
+        reg_rdata_next[13] = ip_0_p_13_qs;
+        reg_rdata_next[14] = ip_0_p_14_qs;
+        reg_rdata_next[15] = ip_0_p_15_qs;
+        reg_rdata_next[16] = ip_0_p_16_qs;
+        reg_rdata_next[17] = ip_0_p_17_qs;
+        reg_rdata_next[18] = ip_0_p_18_qs;
+        reg_rdata_next[19] = ip_0_p_19_qs;
+        reg_rdata_next[20] = ip_0_p_20_qs;
+        reg_rdata_next[21] = ip_0_p_21_qs;
+        reg_rdata_next[22] = ip_0_p_22_qs;
+        reg_rdata_next[23] = ip_0_p_23_qs;
+        reg_rdata_next[24] = ip_0_p_24_qs;
+        reg_rdata_next[25] = ip_0_p_25_qs;
+        reg_rdata_next[26] = ip_0_p_26_qs;
+        reg_rdata_next[27] = ip_0_p_27_qs;
+        reg_rdata_next[28] = ip_0_p_28_qs;
+        reg_rdata_next[29] = ip_0_p_29_qs;
+        reg_rdata_next[30] = ip_0_p_30_qs;
+        reg_rdata_next[31] = ip_0_p_31_qs;
+      end
+
+      addr_hit[34]: begin
+        reg_rdata_next[0] = ip_1_qs;
+      end
+
+      addr_hit[35]: begin
+        reg_rdata_next[0] = ie0_0_e_0_qs;
+        reg_rdata_next[1] = ie0_0_e_1_qs;
+        reg_rdata_next[2] = ie0_0_e_2_qs;
+        reg_rdata_next[3] = ie0_0_e_3_qs;
+        reg_rdata_next[4] = ie0_0_e_4_qs;
+        reg_rdata_next[5] = ie0_0_e_5_qs;
+        reg_rdata_next[6] = ie0_0_e_6_qs;
+        reg_rdata_next[7] = ie0_0_e_7_qs;
+        reg_rdata_next[8] = ie0_0_e_8_qs;
+        reg_rdata_next[9] = ie0_0_e_9_qs;
+        reg_rdata_next[10] = ie0_0_e_10_qs;
+        reg_rdata_next[11] = ie0_0_e_11_qs;
+        reg_rdata_next[12] = ie0_0_e_12_qs;
+        reg_rdata_next[13] = ie0_0_e_13_qs;
+        reg_rdata_next[14] = ie0_0_e_14_qs;
+        reg_rdata_next[15] = ie0_0_e_15_qs;
+        reg_rdata_next[16] = ie0_0_e_16_qs;
+        reg_rdata_next[17] = ie0_0_e_17_qs;
+        reg_rdata_next[18] = ie0_0_e_18_qs;
+        reg_rdata_next[19] = ie0_0_e_19_qs;
+        reg_rdata_next[20] = ie0_0_e_20_qs;
+        reg_rdata_next[21] = ie0_0_e_21_qs;
+        reg_rdata_next[22] = ie0_0_e_22_qs;
+        reg_rdata_next[23] = ie0_0_e_23_qs;
+        reg_rdata_next[24] = ie0_0_e_24_qs;
+        reg_rdata_next[25] = ie0_0_e_25_qs;
+        reg_rdata_next[26] = ie0_0_e_26_qs;
+        reg_rdata_next[27] = ie0_0_e_27_qs;
+        reg_rdata_next[28] = ie0_0_e_28_qs;
+        reg_rdata_next[29] = ie0_0_e_29_qs;
+        reg_rdata_next[30] = ie0_0_e_30_qs;
+        reg_rdata_next[31] = ie0_0_e_31_qs;
+      end
+
+      addr_hit[36]: begin
+        reg_rdata_next[0] = ie0_1_qs;
+      end
+
+      addr_hit[37]: begin
+        reg_rdata_next[1:0] = threshold0_qs;
+      end
+
+      addr_hit[38]: begin
+        reg_rdata_next[5:0] = cc0_qs;
+      end
+
+      addr_hit[39]: begin
+        reg_rdata_next[0] = msip0_qs;
+      end
+
+      addr_hit[40]: begin
         reg_rdata_next[0] = '0;
       end
 

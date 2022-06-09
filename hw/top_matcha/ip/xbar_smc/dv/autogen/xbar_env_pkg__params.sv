@@ -28,6 +28,9 @@ tl_device_t xbar_devices[$] = '{
     '{"smc_ctrl", '{
         '{32'h54020000, 32'h54020fff}
     }},
+    '{"cam_i2c", '{
+        '{32'h54040000, 32'h54040fff}
+    }},
     '{"vc_top__imem", '{
         '{32'h58000000, 32'h580fffff}
     }},
@@ -56,6 +59,7 @@ tl_host_t xbar_hosts[$] = '{
         "rv_timer_smc",
         "rv_plic_smc",
         "mailbox_smc",
+        "cam_i2c",
         "vc_top__imem",
         "vc_top__dmem",
         "vc_top__core"}}

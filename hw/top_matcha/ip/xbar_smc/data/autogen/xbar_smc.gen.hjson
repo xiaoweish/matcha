@@ -59,6 +59,7 @@
       rv_timer_smc
       rv_plic_smc
       mailbox_smc
+      cam_i2c
       vc_top.imem
       vc_top.dmem
       vc_top.core
@@ -218,6 +219,24 @@
       [
         {
           base_addr: 0x54020000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline_byp: "true"
+    }
+    {
+      name: cam_i2c
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      inst_type: i2c
+      addr_range:
+      [
+        {
+          base_addr: 0x54040000
           size_byte: 0x1000
         }
       ]

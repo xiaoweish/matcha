@@ -737,6 +737,14 @@
       base_addr: "0x54020000",
       attr: "reggen_top",
     }
+    { name: "cam_i2c",
+      type: "i2c",
+      clock_srcs: {clk_i: "io_div4"},
+      clock_group: "secure",
+      reset_connections: {rst_ni: "sys_io_div4"},
+      base_addr: "0x54040000",
+      intr_to: "smc",
+    }
     { name: "rv_plic_smc",
       type: "rv_plic_smc",
       clock_srcs: {clk_i: "main"},
@@ -1383,6 +1391,8 @@
       { instance: "sysrst_ctrl_aon", port: 'pwrb_out',       connection: 'muxed',  pad: ''             , desc: ''},
       { instance: "sysrst_ctrl_aon", port: 'lid_open',       connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "sysrst_ctrl_aon", port: 'z3_wakeup',      connection: 'muxed' , pad: ''             , desc: ''},
+      // Camera Interface
+      { instance: "cam_i2c",         port: '',               connection: 'muxed' , pad: ''             , desc: ''},
     ],
 
     num_wkup_detect: 8
@@ -1520,7 +1530,7 @@
           'FLASH_TEST_MODE0', 'FLASH_TEST_MODE1',
           'IOB10', 'IOB11', 'IOB12',
           'IOC0', 'IOC1', 'IOC12',
-          'IOR5', 'IOR6', 'IOR7', 'IOR8', 'IOR9', 'IOR10', 'IOR11', 'IOR12', 'IOR13'
+          'IOR5', 'IOR6', 'IOR8', 'IOR9', 'IOR11', 'IOR12', 'IOR13'
         ],
 
         add_pads: [

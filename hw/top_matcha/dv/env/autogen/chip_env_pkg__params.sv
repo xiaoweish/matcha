@@ -65,6 +65,7 @@ parameter string LIST_OF_ALERTS[] = {
   "rv_core_ibex_sec_recov_hw_err",
   "smc_uart_fatal_fault",
   "rv_timer_smc_fatal_fault",
+  "cam_i2c_fatal_fault",
   "rv_plic_smc_fatal_fault",
   "rv_core_ibex_smc_fatal_sw_err",
   "rv_core_ibex_smc_recov_sw_err",
@@ -72,4 +73,4 @@ parameter string LIST_OF_ALERTS[] = {
   "rv_core_ibex_smc_recov_hw_err"
 };
 
-parameter uint NUM_ALERTS = 65;
+parameter uint NUM_ALERTS = 66;

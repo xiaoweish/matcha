@@ -541,6 +541,16 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_SMC_CTRL_SIZE_BYTES = 32'h1000;
 
   /**
+   * Peripheral base address for cam_i2c in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_CAM_I2C_BASE_ADDR = 32'h54040000;
+
+  /**
+   * Peripheral size in bytes for cam_i2c in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_CAM_I2C_SIZE_BYTES = 32'h1000;
+
+  /**
    * Peripheral base address for rv_plic_smc in top matcha.
    */
   parameter int unsigned TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR = 32'h60000000;
@@ -735,21 +745,23 @@ package top_matcha_pkg;
     MioInSpiHost1Sd1 = 39,
     MioInSpiHost1Sd2 = 40,
     MioInSpiHost1Sd3 = 41,
-    MioInUart0Rx = 42,
-    MioInUart1Rx = 43,
-    MioInUart2Rx = 44,
-    MioInSmcUartRx = 45,
-    MioInSpiDeviceTpmCsb = 46,
-    MioInFlashCtrlTck = 47,
-    MioInFlashCtrlTms = 48,
-    MioInFlashCtrlTdi = 49,
-    MioInSysrstCtrlAonAcPresent = 50,
-    MioInSysrstCtrlAonKey0In = 51,
-    MioInSysrstCtrlAonKey1In = 52,
-    MioInSysrstCtrlAonKey2In = 53,
-    MioInSysrstCtrlAonPwrbIn = 54,
-    MioInSysrstCtrlAonLidOpen = 55,
-    MioInCount = 56
+    MioInCamI2cSda = 42,
+    MioInCamI2cScl = 43,
+    MioInUart0Rx = 44,
+    MioInUart1Rx = 45,
+    MioInUart2Rx = 46,
+    MioInSmcUartRx = 47,
+    MioInSpiDeviceTpmCsb = 48,
+    MioInFlashCtrlTck = 49,
+    MioInFlashCtrlTms = 50,
+    MioInFlashCtrlTdi = 51,
+    MioInSysrstCtrlAonAcPresent = 52,
+    MioInSysrstCtrlAonKey0In = 53,
+    MioInSysrstCtrlAonKey1In = 54,
+    MioInSysrstCtrlAonKey2In = 55,
+    MioInSysrstCtrlAonPwrbIn = 56,
+    MioInSysrstCtrlAonLidOpen = 57,
+    MioInCount = 58
   } mio_in_e;
 
   typedef enum {
@@ -795,40 +807,42 @@ package top_matcha_pkg;
     MioOutSpiHost1Sd1 = 39,
     MioOutSpiHost1Sd2 = 40,
     MioOutSpiHost1Sd3 = 41,
-    MioOutUart0Tx = 42,
-    MioOutUart1Tx = 43,
-    MioOutUart2Tx = 44,
-    MioOutSmcUartTx = 45,
-    MioOutPattgenPda0Tx = 46,
-    MioOutPattgenPcl0Tx = 47,
-    MioOutPattgenPda1Tx = 48,
-    MioOutPattgenPcl1Tx = 49,
-    MioOutSpiHost1Sck = 50,
-    MioOutSpiHost1Csb = 51,
-    MioOutFlashCtrlTdo = 52,
-    MioOutSensorCtrlAstDebugOut0 = 53,
-    MioOutSensorCtrlAstDebugOut1 = 54,
-    MioOutSensorCtrlAstDebugOut2 = 55,
-    MioOutSensorCtrlAstDebugOut3 = 56,
-    MioOutSensorCtrlAstDebugOut4 = 57,
-    MioOutSensorCtrlAstDebugOut5 = 58,
-    MioOutSensorCtrlAstDebugOut6 = 59,
-    MioOutSensorCtrlAstDebugOut7 = 60,
-    MioOutSensorCtrlAstDebugOut8 = 61,
-    MioOutPwmAonPwm0 = 62,
-    MioOutPwmAonPwm1 = 63,
-    MioOutPwmAonPwm2 = 64,
-    MioOutPwmAonPwm3 = 65,
-    MioOutPwmAonPwm4 = 66,
-    MioOutPwmAonPwm5 = 67,
-    MioOutOtpCtrlTest0 = 68,
-    MioOutSysrstCtrlAonBatDisable = 69,
-    MioOutSysrstCtrlAonKey0Out = 70,
-    MioOutSysrstCtrlAonKey1Out = 71,
-    MioOutSysrstCtrlAonKey2Out = 72,
-    MioOutSysrstCtrlAonPwrbOut = 73,
-    MioOutSysrstCtrlAonZ3Wakeup = 74,
-    MioOutCount = 75
+    MioOutCamI2cSda = 42,
+    MioOutCamI2cScl = 43,
+    MioOutUart0Tx = 44,
+    MioOutUart1Tx = 45,
+    MioOutUart2Tx = 46,
+    MioOutSmcUartTx = 47,
+    MioOutPattgenPda0Tx = 48,
+    MioOutPattgenPcl0Tx = 49,
+    MioOutPattgenPda1Tx = 50,
+    MioOutPattgenPcl1Tx = 51,
+    MioOutSpiHost1Sck = 52,
+    MioOutSpiHost1Csb = 53,
+    MioOutFlashCtrlTdo = 54,
+    MioOutSensorCtrlAstDebugOut0 = 55,
+    MioOutSensorCtrlAstDebugOut1 = 56,
+    MioOutSensorCtrlAstDebugOut2 = 57,
+    MioOutSensorCtrlAstDebugOut3 = 58,
+    MioOutSensorCtrlAstDebugOut4 = 59,
+    MioOutSensorCtrlAstDebugOut5 = 60,
+    MioOutSensorCtrlAstDebugOut6 = 61,
+    MioOutSensorCtrlAstDebugOut7 = 62,
+    MioOutSensorCtrlAstDebugOut8 = 63,
+    MioOutPwmAonPwm0 = 64,
+    MioOutPwmAonPwm1 = 65,
+    MioOutPwmAonPwm2 = 66,
+    MioOutPwmAonPwm3 = 67,
+    MioOutPwmAonPwm4 = 68,
+    MioOutPwmAonPwm5 = 69,
+    MioOutOtpCtrlTest0 = 70,
+    MioOutSysrstCtrlAonBatDisable = 71,
+    MioOutSysrstCtrlAonKey0Out = 72,
+    MioOutSysrstCtrlAonKey1Out = 73,
+    MioOutSysrstCtrlAonKey2Out = 74,
+    MioOutSysrstCtrlAonPwrbOut = 75,
+    MioOutSysrstCtrlAonZ3Wakeup = 76,
+    MioOutCount = 77
   } mio_out_e;
 
   // Enumeration for DIO signals, used on both the top and chip-levels.

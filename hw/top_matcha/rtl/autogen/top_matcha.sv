@@ -100,6 +100,7 @@ module top_matcha #(
   // parameters for smc_uart
   // parameters for rv_timer_smc
   // parameters for smc_ctrl
+  // parameters for cam_i2c
   // parameters for rv_plic_smc
   // parameters for mailbox_sec
   parameter int MailboxSecMailboxDepth = 8,
@@ -222,9 +223,9 @@ module top_matcha #(
   import top_matcha_rnd_cnst_pkg::*;
 
   // Signals
-  logic [55:0] mio_p2d;
-  logic [74:0] mio_d2p;
-  logic [74:0] mio_en_d2p;
+  logic [57:0] mio_p2d;
+  logic [76:0] mio_d2p;
+  logic [76:0] mio_en_d2p;
   logic [23:0] dio_p2d;
   logic [23:0] dio_d2p;
   logic [23:0] dio_en_d2p;
@@ -393,6 +394,13 @@ module top_matcha #(
   logic        cio_smc_uart_tx_en_d2p;
   // rv_timer_smc
   // smc_ctrl
+  // cam_i2c
+  logic        cio_cam_i2c_sda_p2d;
+  logic        cio_cam_i2c_scl_p2d;
+  logic        cio_cam_i2c_sda_d2p;
+  logic        cio_cam_i2c_sda_en_d2p;
+  logic        cio_cam_i2c_scl_d2p;
+  logic        cio_cam_i2c_scl_en_d2p;
   // rv_plic_smc
   // mailbox_sec
   // mailbox_smc
@@ -556,7 +564,7 @@ module top_matcha #(
   logic intr_mailbox_sec_eirq;
 
   // smc_intr_vector for SMC core
-   logic [16:0]  smc_intr_vector;
+   logic [32:0]  smc_intr_vector;
   // Interrupt source list for SMC core
   logic intr_smc_uart_tx_watermark;
   logic intr_smc_uart_rx_watermark;
@@ -567,6 +575,22 @@ module top_matcha #(
   logic intr_smc_uart_rx_timeout;
   logic intr_smc_uart_rx_parity_err;
   logic intr_rv_timer_smc_timer_expired_hart0_timer0;
+  logic intr_cam_i2c_fmt_watermark;
+  logic intr_cam_i2c_rx_watermark;
+  logic intr_cam_i2c_fmt_overflow;
+  logic intr_cam_i2c_rx_overflow;
+  logic intr_cam_i2c_nak;
+  logic intr_cam_i2c_scl_interference;
+  logic intr_cam_i2c_sda_interference;
+  logic intr_cam_i2c_stretch_timeout;
+  logic intr_cam_i2c_sda_unstable;
+  logic intr_cam_i2c_trans_complete;
+  logic intr_cam_i2c_tx_empty;
+  logic intr_cam_i2c_tx_nonempty;
+  logic intr_cam_i2c_tx_overflow;
+  logic intr_cam_i2c_acq_overflow;
+  logic intr_cam_i2c_ack_stop;
+  logic intr_cam_i2c_host_timeout;
   logic intr_mailbox_smc_wtirq;
   logic intr_mailbox_smc_rtirq;
   logic intr_mailbox_smc_eirq;
@@ -802,6 +826,8 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       mailbox_smc_tl_rsp;
   tlul_pkg::tl_h2d_t       smc_ctrl_tl_req;
   tlul_pkg::tl_d2h_t       smc_ctrl_tl_rsp;
+  tlul_pkg::tl_h2d_t       cam_i2c_tl_req;
+  tlul_pkg::tl_d2h_t       cam_i2c_tl_rsp;
   tlul_pkg::tl_h2d_t       vc_top_imem_tl_req;
   tlul_pkg::tl_d2h_t       vc_top_imem_tl_rsp;
   tlul_pkg::tl_h2d_t       vc_top_dmem_tl_req;
@@ -2750,12 +2776,55 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_io_div4_secure),
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
-  rv_plic_smc #(
+  i2c #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[60:60])
-  ) u_rv_plic_smc (
+  ) u_cam_i2c (
+
+      // Input
+      .cio_sda_i    (cio_cam_i2c_sda_p2d),
+      .cio_scl_i    (cio_cam_i2c_scl_p2d),
+
+      // Output
+      .cio_sda_o    (cio_cam_i2c_sda_d2p),
+      .cio_sda_en_o (cio_cam_i2c_sda_en_d2p),
+      .cio_scl_o    (cio_cam_i2c_scl_d2p),
+      .cio_scl_en_o (cio_cam_i2c_scl_en_d2p),
+
+      // Interrupt
+      .intr_fmt_watermark_o    (intr_cam_i2c_fmt_watermark),
+      .intr_rx_watermark_o     (intr_cam_i2c_rx_watermark),
+      .intr_fmt_overflow_o     (intr_cam_i2c_fmt_overflow),
+      .intr_rx_overflow_o      (intr_cam_i2c_rx_overflow),
+      .intr_nak_o              (intr_cam_i2c_nak),
+      .intr_scl_interference_o (intr_cam_i2c_scl_interference),
+      .intr_sda_interference_o (intr_cam_i2c_sda_interference),
+      .intr_stretch_timeout_o  (intr_cam_i2c_stretch_timeout),
+      .intr_sda_unstable_o     (intr_cam_i2c_sda_unstable),
+      .intr_trans_complete_o   (intr_cam_i2c_trans_complete),
+      .intr_tx_empty_o         (intr_cam_i2c_tx_empty),
+      .intr_tx_nonempty_o      (intr_cam_i2c_tx_nonempty),
+      .intr_tx_overflow_o      (intr_cam_i2c_tx_overflow),
+      .intr_acq_overflow_o     (intr_cam_i2c_acq_overflow),
+      .intr_ack_stop_o         (intr_cam_i2c_ack_stop),
+      .intr_host_timeout_o     (intr_cam_i2c_host_timeout),
       // [60]: fatal_fault
       .alert_tx_o  ( alert_tx[60:60] ),
       .alert_rx_i  ( alert_rx[60:60] ),
+
+      // Inter-module signals
+      .tl_i(cam_i2c_tl_req),
+      .tl_o(cam_i2c_tl_rsp),
+
+      // Clock and reset connections
+      .clk_i (clkmgr_aon_clocks.clk_io_div4_secure),
+      .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
+  );
+  rv_plic_smc #(
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[61:61])
+  ) u_rv_plic_smc (
+      // [61]: fatal_fault
+      .alert_tx_o  ( alert_tx[61:61] ),
+      .alert_rx_i  ( alert_rx[61:61] ),
 
       // Inter-module signals
       .irq_o(rv_plic_smc_irq),
@@ -2817,7 +2886,7 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   rv_core_ibex #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[64:61]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[65:62]),
     .RndCnstLfsrSeed(RndCnstRvCoreIbexSmcLfsrSeed),
     .RndCnstLfsrPerm(RndCnstRvCoreIbexSmcLfsrPerm),
     .PMPEnable(RvCoreIbexSmcPMPEnable),
@@ -2840,12 +2909,12 @@ module top_matcha #(
     .DmExceptionAddr(RvCoreIbexSmcDmExceptionAddr),
     .PipeLine(RvCoreIbexSmcPipeLine)
   ) u_rv_core_ibex_smc (
-      // [61]: fatal_sw_err
-      // [62]: recov_sw_err
-      // [63]: fatal_hw_err
-      // [64]: recov_hw_err
-      .alert_tx_o  ( alert_tx[64:61] ),
-      .alert_rx_i  ( alert_rx[64:61] ),
+      // [62]: fatal_sw_err
+      // [63]: recov_sw_err
+      // [64]: fatal_hw_err
+      // [65]: recov_hw_err
+      .alert_tx_o  ( alert_tx[65:62] ),
+      .alert_rx_i  ( alert_rx[65:62] ),
 
       // Inter-module signals
       .rst_cpu_n_o(rv_core_ibex_smc_rst_cpu_n),
@@ -3038,13 +3107,29 @@ module top_matcha #(
 
   // smc core interrupt assignments
   assign smc_intr_vector = {
-      intr_vc_top_data_fault, // IDs [16 +: 1]
-      intr_vc_top_instruction_fault, // IDs [15 +: 1]
-      intr_vc_top_finish, // IDs [14 +: 1]
-      intr_vc_top_host_req, // IDs [13 +: 1]
-      intr_mailbox_smc_eirq, // IDs [12 +: 1]
-      intr_mailbox_smc_rtirq, // IDs [11 +: 1]
-      intr_mailbox_smc_wtirq, // IDs [10 +: 1]
+      intr_vc_top_data_fault, // IDs [32 +: 1]
+      intr_vc_top_instruction_fault, // IDs [31 +: 1]
+      intr_vc_top_finish, // IDs [30 +: 1]
+      intr_vc_top_host_req, // IDs [29 +: 1]
+      intr_mailbox_smc_eirq, // IDs [28 +: 1]
+      intr_mailbox_smc_rtirq, // IDs [27 +: 1]
+      intr_mailbox_smc_wtirq, // IDs [26 +: 1]
+      intr_cam_i2c_host_timeout, // IDs [25 +: 1]
+      intr_cam_i2c_ack_stop, // IDs [24 +: 1]
+      intr_cam_i2c_acq_overflow, // IDs [23 +: 1]
+      intr_cam_i2c_tx_overflow, // IDs [22 +: 1]
+      intr_cam_i2c_tx_nonempty, // IDs [21 +: 1]
+      intr_cam_i2c_tx_empty, // IDs [20 +: 1]
+      intr_cam_i2c_trans_complete, // IDs [19 +: 1]
+      intr_cam_i2c_sda_unstable, // IDs [18 +: 1]
+      intr_cam_i2c_stretch_timeout, // IDs [17 +: 1]
+      intr_cam_i2c_sda_interference, // IDs [16 +: 1]
+      intr_cam_i2c_scl_interference, // IDs [15 +: 1]
+      intr_cam_i2c_nak, // IDs [14 +: 1]
+      intr_cam_i2c_rx_overflow, // IDs [13 +: 1]
+      intr_cam_i2c_fmt_overflow, // IDs [12 +: 1]
+      intr_cam_i2c_rx_watermark, // IDs [11 +: 1]
+      intr_cam_i2c_fmt_watermark, // IDs [10 +: 1]
       intr_rv_timer_smc_timer_expired_hart0_timer0, // IDs [9 +: 1]
       intr_smc_uart_rx_parity_err, // IDs [8 +: 1]
       intr_smc_uart_rx_timeout, // IDs [7 +: 1]
@@ -3353,6 +3438,10 @@ module top_matcha #(
     .tl_smc_ctrl_o(smc_ctrl_tl_req),
     .tl_smc_ctrl_i(smc_ctrl_tl_rsp),
 
+    // port: tl_cam_i2c
+    .tl_cam_i2c_o(cam_i2c_tl_req),
+    .tl_cam_i2c_i(cam_i2c_tl_rsp),
+
     // port: tl_vc_top__imem
     .tl_vc_top__imem_o(vc_top_imem_tl_req),
     .tl_vc_top__imem_i(vc_top_imem_tl_rsp),
@@ -3413,6 +3502,8 @@ module top_matcha #(
   assign cio_spi_host1_sd_p2d[1] = mio_p2d[MioInSpiHost1Sd1];
   assign cio_spi_host1_sd_p2d[2] = mio_p2d[MioInSpiHost1Sd2];
   assign cio_spi_host1_sd_p2d[3] = mio_p2d[MioInSpiHost1Sd3];
+  assign cio_cam_i2c_sda_p2d = mio_p2d[MioInCamI2cSda];
+  assign cio_cam_i2c_scl_p2d = mio_p2d[MioInCamI2cScl];
   assign cio_uart0_rx_p2d = mio_p2d[MioInUart0Rx];
   assign cio_uart1_rx_p2d = mio_p2d[MioInUart1Rx];
   assign cio_uart2_rx_p2d = mio_p2d[MioInUart2Rx];
@@ -3471,6 +3562,8 @@ module top_matcha #(
   assign mio_d2p[MioOutSpiHost1Sd1] = cio_spi_host1_sd_d2p[1];
   assign mio_d2p[MioOutSpiHost1Sd2] = cio_spi_host1_sd_d2p[2];
   assign mio_d2p[MioOutSpiHost1Sd3] = cio_spi_host1_sd_d2p[3];
+  assign mio_d2p[MioOutCamI2cSda] = cio_cam_i2c_sda_d2p;
+  assign mio_d2p[MioOutCamI2cScl] = cio_cam_i2c_scl_d2p;
   assign mio_d2p[MioOutUart0Tx] = cio_uart0_tx_d2p;
   assign mio_d2p[MioOutUart1Tx] = cio_uart1_tx_d2p;
   assign mio_d2p[MioOutUart2Tx] = cio_uart2_tx_d2p;
@@ -3548,6 +3641,8 @@ module top_matcha #(
   assign mio_en_d2p[MioOutSpiHost1Sd1] = cio_spi_host1_sd_en_d2p[1];
   assign mio_en_d2p[MioOutSpiHost1Sd2] = cio_spi_host1_sd_en_d2p[2];
   assign mio_en_d2p[MioOutSpiHost1Sd3] = cio_spi_host1_sd_en_d2p[3];
+  assign mio_en_d2p[MioOutCamI2cSda] = cio_cam_i2c_sda_en_d2p;
+  assign mio_en_d2p[MioOutCamI2cScl] = cio_cam_i2c_scl_en_d2p;
   assign mio_en_d2p[MioOutUart0Tx] = cio_uart0_tx_en_d2p;
   assign mio_en_d2p[MioOutUart1Tx] = cio_uart1_tx_en_d2p;
   assign mio_en_d2p[MioOutUart2Tx] = cio_uart2_tx_en_d2p;

@@ -82,7 +82,9 @@ module chip_matcha_nexus #(
   inout IOR1, // MIO Pad 36
   inout IOR2, // MIO Pad 37
   inout IOR3, // MIO Pad 38
-  inout IOR4  // MIO Pad 39
+  inout IOR4, // MIO Pad 39
+  inout IOR7, // MIO Pad 42
+  inout IOR10  // MIO Pad 43
 );
 
   import top_matcha_pkg::*;
@@ -288,16 +290,10 @@ module chip_matcha_nexus #(
   assign mio_in[41] = 1'b0;
   assign mio_in_raw[41] = 1'b0;
   assign unused_sig[62] = mio_out[41] ^ mio_oe[41];
-  assign mio_in[42] = 1'b0;
-  assign mio_in_raw[42] = 1'b0;
-  assign unused_sig[63] = mio_out[42] ^ mio_oe[42];
   assign dio_in[DioSysrstCtrlAonEcRstL] = 1'b0;
   assign unused_sig[64] = dio_out[DioSysrstCtrlAonEcRstL] ^ dio_oe[DioSysrstCtrlAonEcRstL];
   assign dio_in[DioSysrstCtrlAonFlashWpL] = 1'b0;
   assign unused_sig[65] = dio_out[DioSysrstCtrlAonFlashWpL] ^ dio_oe[DioSysrstCtrlAonFlashWpL];
-  assign mio_in[43] = 1'b0;
-  assign mio_in_raw[43] = 1'b0;
-  assign unused_sig[66] = mio_out[43] ^ mio_oe[43];
   assign mio_in[44] = 1'b0;
   assign mio_in_raw[44] = 1'b0;
   assign unused_sig[67] = mio_out[44] ^ mio_oe[44];
@@ -319,7 +315,7 @@ module chip_matcha_nexus #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
     .NDioPads(29),
-    .NMioPads(34),
+    .NMioPads(36),
     .DioPadType ({
       BidirStd, // IO_TRIGGER
       BidirStd, // IO_CLKOUT
@@ -352,6 +348,8 @@ module chip_matcha_nexus #(
       InputStd  // POR_N
     }),
     .MioPadType ({
+      BidirOd, // IOR10
+      BidirStd, // IOR7
       BidirStd, // IOR4
       BidirStd, // IOR3
       BidirStd, // IOR2
@@ -426,6 +424,8 @@ module chip_matcha_nexus #(
     }),
 
     .mio_pad_io ({
+      IOR10,
+      IOR7,
       IOR4,
       IOR3,
       IOR2,
@@ -589,26 +589,31 @@ module chip_matcha_nexus #(
       }),
 
     .mio_in_o ({
+        mio_in[43:42],
         mio_in[39:35],
         mio_in[33:24],
         mio_in[18:0]
       }),
     .mio_out_i ({
+        mio_out[43:42],
         mio_out[39:35],
         mio_out[33:24],
         mio_out[18:0]
       }),
     .mio_oe_i ({
+        mio_oe[43:42],
         mio_oe[39:35],
         mio_oe[33:24],
         mio_oe[18:0]
       }),
     .mio_attr_i ({
+        mio_attr[43:42],
         mio_attr[39:35],
         mio_attr[33:24],
         mio_attr[18:0]
       }),
     .mio_in_raw_o ({
+        mio_in_raw[43:42],
         mio_in_raw[39:35],
         mio_in_raw[33:24],
         mio_in_raw[18:0]

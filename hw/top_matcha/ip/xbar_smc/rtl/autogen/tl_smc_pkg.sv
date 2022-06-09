@@ -13,6 +13,7 @@ package tl_smc_pkg;
   localparam logic [31:0] ADDR_SPACE_RV_TIMER_SMC          = 32'h 54010000;
   localparam logic [31:0] ADDR_SPACE_MAILBOX_SMC           = 32'h 540f1000;
   localparam logic [31:0] ADDR_SPACE_SMC_CTRL              = 32'h 54020000;
+  localparam logic [31:0] ADDR_SPACE_CAM_I2C               = 32'h 54040000;
   localparam logic [31:0] ADDR_SPACE_VC_TOP__IMEM          = 32'h 58000000;
   localparam logic [31:0] ADDR_SPACE_VC_TOP__DMEM          = 32'h 5a000000;
   localparam logic [31:0] ADDR_SPACE_VC_TOP__CORE          = 32'h 5c000000;
@@ -24,12 +25,13 @@ package tl_smc_pkg;
   localparam logic [31:0] ADDR_MASK_RV_TIMER_SMC          = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_MAILBOX_SMC           = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_SMC_CTRL              = 32'h 00000fff;
+  localparam logic [31:0] ADDR_MASK_CAM_I2C               = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_VC_TOP__IMEM          = 32'h 000fffff;
   localparam logic [31:0] ADDR_MASK_VC_TOP__DMEM          = 32'h 00ffffff;
   localparam logic [31:0] ADDR_MASK_VC_TOP__CORE          = 32'h 00000fff;
 
   localparam int N_HOST   = 3;
-  localparam int N_DEVICE = 10;
+  localparam int N_DEVICE = 11;
 
   typedef enum int {
     TlRvPlicSmc = 0,
@@ -39,9 +41,10 @@ package tl_smc_pkg;
     TlRvTimerSmc = 4,
     TlMailboxSmc = 5,
     TlSmcCtrl = 6,
-    TlVcTopImem = 7,
-    TlVcTopDmem = 8,
-    TlVcTopCore = 9
+    TlCamI2C = 7,
+    TlVcTopImem = 8,
+    TlVcTopDmem = 9,
+    TlVcTopCore = 10
   } tl_device_e;
 
   typedef enum int {
