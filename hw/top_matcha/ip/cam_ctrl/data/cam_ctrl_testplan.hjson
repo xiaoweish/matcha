@@ -1,0 +1,30 @@
+// Copyright 2022 Google LLC contributors.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+{
+  name: "cam_ctrl"
+  import_testplans: ["hw/dv/tools/dvsim/testplans/csr_testplan.hjson",
+                     "hw/dv/tools/dvsim/testplans/alert_test_testplan.hjson",
+                     "hw/dv/tools/dvsim/testplans/intr_test_testplan.hjson",
+                     "hw/dv/tools/dvsim/testplans/stress_all_with_reset_testplan.hjson",
+                     "hw/dv/tools/dvsim/testplans/tl_device_access_types_testplan.hjson"]
+  testpoints: [
+
+    {
+      name: cam_trig
+      desc: '''Test the smc_trig functionality.
+
+            The `cam_trig_ctrl` CSRs control the cam_trig outputs to Camera interface:
+            - Test `cam_trig_ctrl` bits.
+            **Stimulus**:
+            - Write `cam_trig_ctrl` CSR with random values.
+            - Clear `cam_trig_ctrl` CSR with all 0's.
+
+            **Checks**:
+            - Check the interface signal cam_trig toggle with register setting.
+            '''
+      milestone: D1
+      tests: []
+    }
+  ]
+}

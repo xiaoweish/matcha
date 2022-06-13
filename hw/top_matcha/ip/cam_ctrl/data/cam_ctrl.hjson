@@ -1,0 +1,36 @@
+// Copyright 2022 Google LLC contributors.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+{
+  name: "cam_ctrl",
+  clocking: [{clock: "clk_i", reset: "rst_ni"}],
+  bus_interfaces: [
+    { protocol: "tlul", direction: "device" }
+  ],
+  interrupt_list: [
+    {
+      name: "cam_motion_detect"
+      desc: "raised if the cam detect motion through active high cam_int input signal."
+    }
+  ],
+  available_input_list: [
+    { name: "cam_int", desc: "cam interrupt signal as indication of motion detection" }
+  ],
+  available_output_list: [
+    { name: "cam_trig", desc: "Software controlled camera trigger signal" }
+  ],
+  regwidth: "32",
+  registers: [
+      { name: "CTRL",
+      desc: "CAM control register",
+      swaccess: "rw",
+      hwaccess: "hro",
+      fields: [
+        { bits: "0",
+          name: "TRIG",
+          desc: "CAM_TRIG enable, set 1 to enable the active CAM_TRIG output signal"
+        }
+      ]
+    }
+  ]
+}
