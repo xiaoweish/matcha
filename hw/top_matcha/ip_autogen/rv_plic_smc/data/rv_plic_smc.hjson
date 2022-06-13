@@ -19,7 +19,7 @@
     { name: "NumSrc",
       desc: "Number of interrupt sources",
       type: "int",
-      default: "33",
+      default: "34",
       local: "true"
     },
     { name: "NumTarget",
@@ -332,6 +332,14 @@
     }
     { name: "PRIO32",
       desc: "Interrupt Source 32 Priority",
+      swaccess: "rw",
+      hwaccess: "hro",
+      fields: [
+        { bits: "1:0" }
+      ],
+    }
+    { name: "PRIO33",
+      desc: "Interrupt Source 33 Priority",
       swaccess: "rw",
       hwaccess: "hro",
       fields: [

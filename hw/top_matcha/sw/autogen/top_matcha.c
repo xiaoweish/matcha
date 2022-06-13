@@ -199,7 +199,7 @@ const top_matcha_plic_peripheral_t
 };
 
 const top_matcha_plic_peripheral_smc_t
-    top_matcha_plic_interrupt_for_peripheral_smc[33] = {
+    top_matcha_plic_interrupt_for_peripheral_smc[34] = {
   [kTopMatchaPlicIrqIdNoneSmc] = kTopMatchaPlicPeripheralUnknownSmc,
   [kTopMatchaPlicIrqIdSmcUartTxWatermark] = kTopMatchaPlicPeripheralSmcUart,
   [kTopMatchaPlicIrqIdSmcUartRxWatermark] = kTopMatchaPlicPeripheralSmcUart,
@@ -226,6 +226,7 @@ const top_matcha_plic_peripheral_smc_t
   [kTopMatchaPlicIrqIdCamI2cAcqOverflow] = kTopMatchaPlicPeripheralCamI2c,
   [kTopMatchaPlicIrqIdCamI2cAckStop] = kTopMatchaPlicPeripheralCamI2c,
   [kTopMatchaPlicIrqIdCamI2cHostTimeout] = kTopMatchaPlicPeripheralCamI2c,
+  [kTopMatchaPlicIrqIdCamCtrlCamMotionDetect] = kTopMatchaPlicPeripheralCamCtrl,
   [kTopMatchaPlicIrqIdMailboxSmcWtirq] = kTopMatchaPlicPeripheralMailboxSmc,
   [kTopMatchaPlicIrqIdMailboxSmcRtirq] = kTopMatchaPlicPeripheralMailboxSmc,
   [kTopMatchaPlicIrqIdMailboxSmcEirq] = kTopMatchaPlicPeripheralMailboxSmc,

@@ -183,7 +183,7 @@
     { name: "NDioPads",
       desc: "Number of dedicated IO pads",
       type: "int",
-      default: "24",
+      default: "26",
       local: "true"
     },
     { name: "NWkupDetect",

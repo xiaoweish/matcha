@@ -207,6 +207,9 @@ module rv_plic_smc_reg_top (
   logic prio32_we;
   logic [1:0] prio32_qs;
   logic [1:0] prio32_wd;
+  logic prio33_we;
+  logic [1:0] prio33_qs;
+  logic [1:0] prio33_wd;
   logic ip_0_p_0_qs;
   logic ip_0_p_1_qs;
   logic ip_0_p_2_qs;
@@ -239,7 +242,8 @@ module rv_plic_smc_reg_top (
   logic ip_0_p_29_qs;
   logic ip_0_p_30_qs;
   logic ip_0_p_31_qs;
-  logic ip_1_qs;
+  logic ip_1_p_32_qs;
+  logic ip_1_p_33_qs;
   logic ie0_0_we;
   logic ie0_0_e_0_qs;
   logic ie0_0_e_0_wd;
@@ -306,8 +310,10 @@ module rv_plic_smc_reg_top (
   logic ie0_0_e_31_qs;
   logic ie0_0_e_31_wd;
   logic ie0_1_we;
-  logic ie0_1_qs;
-  logic ie0_1_wd;
+  logic ie0_1_e_32_qs;
+  logic ie0_1_e_32_wd;
+  logic ie0_1_e_33_qs;
+  logic ie0_1_e_33_wd;
   logic threshold0_we;
   logic [1:0] threshold0_qs;
   logic [1:0] threshold0_wd;
@@ -1180,6 +1186,32 @@ module rv_plic_smc_reg_top (
   );
 
 
+  // R[prio33]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio33 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio33_we),
+    .wd     (prio33_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio33.q),
+
+    // to register interface (read)
+    .qs     (prio33_qs)
+  );
+
+
   // Subregister 0 of Multireg ip
   // R[ip_0]: V(False)
   //   F[p_0]: 0:0
@@ -1985,11 +2017,12 @@ module rv_plic_smc_reg_top (
 
   // Subregister 1 of Multireg ip
   // R[ip_1]: V(False)
+  //   F[p_32]: 0:0
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
-  ) u_ip_1 (
+  ) u_ip_1_p_32 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
@@ -2006,7 +2039,32 @@ module rv_plic_smc_reg_top (
     .q      (),
 
     // to register interface (read)
-    .qs     (ip_1_qs)
+    .qs     (ip_1_p_32_qs)
+  );
+
+  //   F[p_33]: 1:1
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_1_p_33 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[33].de),
+    .d      (hw2reg.ip[33].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+
+    // to register interface (read)
+    .qs     (ip_1_p_33_qs)
   );
 
 
@@ -2815,17 +2873,18 @@ module rv_plic_smc_reg_top (
 
   // Subregister 1 of Multireg ie0
   // R[ie0_1]: V(False)
+  //   F[e_32]: 0:0
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_ie0_1 (
+  ) u_ie0_1_e_32 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
     .we     (ie0_1_we),
-    .wd     (ie0_1_wd),
+    .wd     (ie0_1_e_32_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -2836,7 +2895,32 @@ module rv_plic_smc_reg_top (
     .q      (reg2hw.ie0[32].q),
 
     // to register interface (read)
-    .qs     (ie0_1_qs)
+    .qs     (ie0_1_e_32_qs)
+  );
+
+  //   F[e_33]: 1:1
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_1_e_33 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_1_we),
+    .wd     (ie0_1_e_33_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[33].q),
+
+    // to register interface (read)
+    .qs     (ie0_1_e_33_qs)
   );
 
 
@@ -2923,7 +3007,7 @@ module rv_plic_smc_reg_top (
 
 
 
-  logic [40:0] addr_hit;
+  logic [41:0] addr_hit;
   always_comb begin
     addr_hit = '0;
     addr_hit[ 0] = (reg_addr == RV_PLIC_SMC_PRIO0_OFFSET);
@@ -2959,14 +3043,15 @@ module rv_plic_smc_reg_top (
     addr_hit[30] = (reg_addr == RV_PLIC_SMC_PRIO30_OFFSET);
     addr_hit[31] = (reg_addr == RV_PLIC_SMC_PRIO31_OFFSET);
     addr_hit[32] = (reg_addr == RV_PLIC_SMC_PRIO32_OFFSET);
-    addr_hit[33] = (reg_addr == RV_PLIC_SMC_IP_0_OFFSET);
-    addr_hit[34] = (reg_addr == RV_PLIC_SMC_IP_1_OFFSET);
-    addr_hit[35] = (reg_addr == RV_PLIC_SMC_IE0_0_OFFSET);
-    addr_hit[36] = (reg_addr == RV_PLIC_SMC_IE0_1_OFFSET);
-    addr_hit[37] = (reg_addr == RV_PLIC_SMC_THRESHOLD0_OFFSET);
-    addr_hit[38] = (reg_addr == RV_PLIC_SMC_CC0_OFFSET);
-    addr_hit[39] = (reg_addr == RV_PLIC_SMC_MSIP0_OFFSET);
-    addr_hit[40] = (reg_addr == RV_PLIC_SMC_ALERT_TEST_OFFSET);
+    addr_hit[33] = (reg_addr == RV_PLIC_SMC_PRIO33_OFFSET);
+    addr_hit[34] = (reg_addr == RV_PLIC_SMC_IP_0_OFFSET);
+    addr_hit[35] = (reg_addr == RV_PLIC_SMC_IP_1_OFFSET);
+    addr_hit[36] = (reg_addr == RV_PLIC_SMC_IE0_0_OFFSET);
+    addr_hit[37] = (reg_addr == RV_PLIC_SMC_IE0_1_OFFSET);
+    addr_hit[38] = (reg_addr == RV_PLIC_SMC_THRESHOLD0_OFFSET);
+    addr_hit[39] = (reg_addr == RV_PLIC_SMC_CC0_OFFSET);
+    addr_hit[40] = (reg_addr == RV_PLIC_SMC_MSIP0_OFFSET);
+    addr_hit[41] = (reg_addr == RV_PLIC_SMC_ALERT_TEST_OFFSET);
   end
 
   assign addrmiss = (reg_re || reg_we) ? ~|addr_hit : 1'b0 ;
@@ -3014,7 +3099,8 @@ module rv_plic_smc_reg_top (
                (addr_hit[37] & (|(RV_PLIC_SMC_PERMIT[37] & ~reg_be))) |
                (addr_hit[38] & (|(RV_PLIC_SMC_PERMIT[38] & ~reg_be))) |
                (addr_hit[39] & (|(RV_PLIC_SMC_PERMIT[39] & ~reg_be))) |
-               (addr_hit[40] & (|(RV_PLIC_SMC_PERMIT[40] & ~reg_be)))));
+               (addr_hit[40] & (|(RV_PLIC_SMC_PERMIT[40] & ~reg_be))) |
+               (addr_hit[41] & (|(RV_PLIC_SMC_PERMIT[41] & ~reg_be)))));
   end
   assign prio0_we = addr_hit[0] & reg_we & !reg_error;
 
@@ -3115,7 +3201,10 @@ module rv_plic_smc_reg_top (
   assign prio32_we = addr_hit[32] & reg_we & !reg_error;
 
   assign prio32_wd = reg_wdata[1:0];
-  assign ie0_0_we = addr_hit[35] & reg_we & !reg_error;
+  assign prio33_we = addr_hit[33] & reg_we & !reg_error;
+
+  assign prio33_wd = reg_wdata[1:0];
+  assign ie0_0_we = addr_hit[36] & reg_we & !reg_error;
 
   assign ie0_0_e_0_wd = reg_wdata[0];
 
@@ -3180,20 +3269,22 @@ module rv_plic_smc_reg_top (
   assign ie0_0_e_30_wd = reg_wdata[30];
 
   assign ie0_0_e_31_wd = reg_wdata[31];
-  assign ie0_1_we = addr_hit[36] & reg_we & !reg_error;
+  assign ie0_1_we = addr_hit[37] & reg_we & !reg_error;
 
-  assign ie0_1_wd = reg_wdata[0];
-  assign threshold0_we = addr_hit[37] & reg_we & !reg_error;
+  assign ie0_1_e_32_wd = reg_wdata[0];
+
+  assign ie0_1_e_33_wd = reg_wdata[1];
+  assign threshold0_we = addr_hit[38] & reg_we & !reg_error;
 
   assign threshold0_wd = reg_wdata[1:0];
-  assign cc0_re = addr_hit[38] & reg_re & !reg_error;
-  assign cc0_we = addr_hit[38] & reg_we & !reg_error;
+  assign cc0_re = addr_hit[39] & reg_re & !reg_error;
+  assign cc0_we = addr_hit[39] & reg_we & !reg_error;
 
   assign cc0_wd = reg_wdata[5:0];
-  assign msip0_we = addr_hit[39] & reg_we & !reg_error;
+  assign msip0_we = addr_hit[40] & reg_we & !reg_error;
 
   assign msip0_wd = reg_wdata[0];
-  assign alert_test_we = addr_hit[40] & reg_we & !reg_error;
+  assign alert_test_we = addr_hit[41] & reg_we & !reg_error;
 
   assign alert_test_wd = reg_wdata[0];
 
@@ -3334,6 +3425,10 @@ module rv_plic_smc_reg_top (
       end
 
       addr_hit[33]: begin
+        reg_rdata_next[1:0] = prio33_qs;
+      end
+
+      addr_hit[34]: begin
         reg_rdata_next[0] = ip_0_p_0_qs;
         reg_rdata_next[1] = ip_0_p_1_qs;
         reg_rdata_next[2] = ip_0_p_2_qs;
@@ -3368,11 +3463,12 @@ module rv_plic_smc_reg_top (
         reg_rdata_next[31] = ip_0_p_31_qs;
       end
 
-      addr_hit[34]: begin
-        reg_rdata_next[0] = ip_1_qs;
+      addr_hit[35]: begin
+        reg_rdata_next[0] = ip_1_p_32_qs;
+        reg_rdata_next[1] = ip_1_p_33_qs;
       end
 
-      addr_hit[35]: begin
+      addr_hit[36]: begin
         reg_rdata_next[0] = ie0_0_e_0_qs;
         reg_rdata_next[1] = ie0_0_e_1_qs;
         reg_rdata_next[2] = ie0_0_e_2_qs;
@@ -3407,23 +3503,24 @@ module rv_plic_smc_reg_top (
         reg_rdata_next[31] = ie0_0_e_31_qs;
       end
 
-      addr_hit[36]: begin
-        reg_rdata_next[0] = ie0_1_qs;
-      end
-
       addr_hit[37]: begin
-        reg_rdata_next[1:0] = threshold0_qs;
+        reg_rdata_next[0] = ie0_1_e_32_qs;
+        reg_rdata_next[1] = ie0_1_e_33_qs;
       end
 
       addr_hit[38]: begin
-        reg_rdata_next[5:0] = cc0_qs;
+        reg_rdata_next[1:0] = threshold0_qs;
       end
 
       addr_hit[39]: begin
-        reg_rdata_next[0] = msip0_qs;
+        reg_rdata_next[5:0] = cc0_qs;
       end
 
       addr_hit[40]: begin
+        reg_rdata_next[0] = msip0_qs;
+      end
+
+      addr_hit[41]: begin
         reg_rdata_next[0] = '0;
       end
 

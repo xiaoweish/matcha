@@ -32,6 +32,8 @@ module chip_matcha_asic (
   inout SPI_DEV_D3, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_CLK, // Dedicated Pad for spi_device_sck
   inout SPI_DEV_CS_L, // Dedicated Pad for spi_device_csb
+  inout CAM_TRIG, // Dedicated Pad for cam_ctrl_cam_trig
+  inout CAM_INT, // Dedicated Pad for cam_ctrl_cam_int
   inout IOR8, // Dedicated Pad for sysrst_ctrl_aon_ec_rst_l
   inout IOR9, // Dedicated Pad for sysrst_ctrl_aon_flash_wp_l
 
@@ -127,9 +129,11 @@ module chip_matcha_asic (
       BidirTol, // DIO usbdev_dn_pullup
       BidirTol, // DIO usbdev_dp_pullup
       BidirTol, // DIO usbdev_se0
+      BidirStd, // DIO cam_ctrl_cam_trig
       BidirStd, // DIO spi_host0_csb
       BidirStd, // DIO spi_host0_sck
       BidirTol, // DIO usbdev_sense
+      InputStd, // DIO cam_ctrl_cam_int
       InputStd, // DIO spi_device_csb
       InputStd, // DIO spi_device_sck
       BidirOd, // DIO sysrst_ctrl_aon_ec_rst_l
@@ -248,13 +252,15 @@ module chip_matcha_asic (
   padring #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
-    .NDioPads(23),
+    .NDioPads(25),
     .NMioPads(47),
     .PhysicalPads(1),
     .NIoBanks(int'(IoBankCount)),
     .DioScanRole ({
       scan_role_pkg::DioPadIor9ScanRole,
       scan_role_pkg::DioPadIor8ScanRole,
+      scan_role_pkg::DioPadCamIntScanRole,
+      scan_role_pkg::DioPadCamTrigScanRole,
       scan_role_pkg::DioPadSpiDevCsLScanRole,
       scan_role_pkg::DioPadSpiDevClkScanRole,
       scan_role_pkg::DioPadSpiDevD3ScanRole,
@@ -329,6 +335,8 @@ module chip_matcha_asic (
     .DioPadBank ({
       IoBankVcc, // IOR9
       IoBankVcc, // IOR8
+      IoBankVioa, // CAM_INT
+      IoBankVioa, // CAM_TRIG
       IoBankVioa, // SPI_DEV_CS_L
       IoBankVioa, // SPI_DEV_CLK
       IoBankVioa, // SPI_DEV_D3
@@ -403,6 +411,8 @@ module chip_matcha_asic (
     .DioPadType ({
       BidirOd, // IOR9
       BidirOd, // IOR8
+      InputStd, // CAM_INT
+      BidirStd, // CAM_TRIG
       InputStd, // SPI_DEV_CS_L
       InputStd, // SPI_DEV_CLK
       BidirStd, // SPI_DEV_D3
@@ -483,6 +493,8 @@ module chip_matcha_asic (
     .dio_pad_io ({
       IOR9,
       IOR8,
+      CAM_INT,
+      CAM_TRIG,
       SPI_DEV_CS_L,
       SPI_DEV_CLK,
       SPI_DEV_D3,
@@ -560,6 +572,8 @@ module chip_matcha_asic (
     .dio_in_o ({
         dio_in[DioSysrstCtrlAonFlashWpL],
         dio_in[DioSysrstCtrlAonEcRstL],
+        dio_in[DioCamCtrlCamInt],
+        dio_in[DioCamCtrlCamTrig],
         dio_in[DioSpiDeviceCsb],
         dio_in[DioSpiDeviceSck],
         dio_in[DioSpiDeviceSd3],
@@ -585,6 +599,8 @@ module chip_matcha_asic (
     .dio_out_i ({
         dio_out[DioSysrstCtrlAonFlashWpL],
         dio_out[DioSysrstCtrlAonEcRstL],
+        dio_out[DioCamCtrlCamInt],
+        dio_out[DioCamCtrlCamTrig],
         dio_out[DioSpiDeviceCsb],
         dio_out[DioSpiDeviceSck],
         dio_out[DioSpiDeviceSd3],
@@ -610,6 +626,8 @@ module chip_matcha_asic (
     .dio_oe_i ({
         dio_oe[DioSysrstCtrlAonFlashWpL],
         dio_oe[DioSysrstCtrlAonEcRstL],
+        dio_oe[DioCamCtrlCamInt],
+        dio_oe[DioCamCtrlCamTrig],
         dio_oe[DioSpiDeviceCsb],
         dio_oe[DioSpiDeviceSck],
         dio_oe[DioSpiDeviceSd3],
@@ -635,6 +653,8 @@ module chip_matcha_asic (
     .dio_attr_i ({
         dio_attr[DioSysrstCtrlAonFlashWpL],
         dio_attr[DioSysrstCtrlAonEcRstL],
+        dio_attr[DioCamCtrlCamInt],
+        dio_attr[DioCamCtrlCamTrig],
         dio_attr[DioSpiDeviceCsb],
         dio_attr[DioSpiDeviceSck],
         dio_attr[DioSpiDeviceSd3],

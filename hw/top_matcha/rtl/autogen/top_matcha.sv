@@ -101,6 +101,7 @@ module top_matcha #(
   // parameters for rv_timer_smc
   // parameters for smc_ctrl
   // parameters for cam_i2c
+  // parameters for cam_ctrl
   // parameters for rv_plic_smc
   // parameters for mailbox_sec
   parameter int MailboxSecMailboxDepth = 8,
@@ -136,9 +137,9 @@ module top_matcha #(
   output logic [46:0] mio_out_o,
   output logic [46:0] mio_oe_o,
   // Dedicated I/O
-  input        [23:0] dio_in_i,
-  output logic [23:0] dio_out_o,
-  output logic [23:0] dio_oe_o,
+  input        [25:0] dio_in_i,
+  output logic [25:0] dio_out_o,
+  output logic [25:0] dio_oe_o,
 
   // pad attributes to padring
   output prim_pad_wrapper_pkg::pad_attr_t [pinmux_reg_pkg::NMioPads-1:0] mio_attr_o,
@@ -226,9 +227,9 @@ module top_matcha #(
   logic [57:0] mio_p2d;
   logic [76:0] mio_d2p;
   logic [76:0] mio_en_d2p;
-  logic [23:0] dio_p2d;
-  logic [23:0] dio_d2p;
-  logic [23:0] dio_en_d2p;
+  logic [25:0] dio_p2d;
+  logic [25:0] dio_d2p;
+  logic [25:0] dio_en_d2p;
   // uart0
   logic        cio_uart0_rx_p2d;
   logic        cio_uart0_tx_d2p;
@@ -401,6 +402,10 @@ module top_matcha #(
   logic        cio_cam_i2c_sda_en_d2p;
   logic        cio_cam_i2c_scl_d2p;
   logic        cio_cam_i2c_scl_en_d2p;
+  // cam_ctrl
+  logic        cio_cam_ctrl_cam_int_p2d;
+  logic        cio_cam_ctrl_cam_trig_d2p;
+  logic        cio_cam_ctrl_cam_trig_en_d2p;
   // rv_plic_smc
   // mailbox_sec
   // mailbox_smc
@@ -564,7 +569,7 @@ module top_matcha #(
   logic intr_mailbox_sec_eirq;
 
   // smc_intr_vector for SMC core
-   logic [32:0]  smc_intr_vector;
+   logic [33:0]  smc_intr_vector;
   // Interrupt source list for SMC core
   logic intr_smc_uart_tx_watermark;
   logic intr_smc_uart_rx_watermark;
@@ -591,6 +596,7 @@ module top_matcha #(
   logic intr_cam_i2c_acq_overflow;
   logic intr_cam_i2c_ack_stop;
   logic intr_cam_i2c_host_timeout;
+  logic intr_cam_ctrl_cam_motion_detect;
   logic intr_mailbox_smc_wtirq;
   logic intr_mailbox_smc_rtirq;
   logic intr_mailbox_smc_eirq;
@@ -828,6 +834,8 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       smc_ctrl_tl_rsp;
   tlul_pkg::tl_h2d_t       cam_i2c_tl_req;
   tlul_pkg::tl_d2h_t       cam_i2c_tl_rsp;
+  tlul_pkg::tl_h2d_t       cam_ctrl_tl_req;
+  tlul_pkg::tl_d2h_t       cam_ctrl_tl_rsp;
   tlul_pkg::tl_h2d_t       vc_top_imem_tl_req;
   tlul_pkg::tl_d2h_t       vc_top_imem_tl_rsp;
   tlul_pkg::tl_h2d_t       vc_top_dmem_tl_req;
@@ -2819,6 +2827,26 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_io_div4_secure),
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
+  cam_ctrl u_cam_ctrl (
+
+      // Input
+      .cio_cam_int_i     (cio_cam_ctrl_cam_int_p2d),
+
+      // Output
+      .cio_cam_trig_o    (cio_cam_ctrl_cam_trig_d2p),
+      .cio_cam_trig_en_o (cio_cam_ctrl_cam_trig_en_d2p),
+
+      // Interrupt
+      .intr_cam_motion_detect_o (intr_cam_ctrl_cam_motion_detect),
+
+      // Inter-module signals
+      .tl_i(cam_ctrl_tl_req),
+      .tl_o(cam_ctrl_tl_rsp),
+
+      // Clock and reset connections
+      .clk_i (clkmgr_aon_clocks.clk_io_div4_secure),
+      .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
+  );
   rv_plic_smc #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[61:61])
   ) u_rv_plic_smc (
@@ -3107,13 +3135,14 @@ module top_matcha #(
 
   // smc core interrupt assignments
   assign smc_intr_vector = {
-      intr_vc_top_data_fault, // IDs [32 +: 1]
-      intr_vc_top_instruction_fault, // IDs [31 +: 1]
-      intr_vc_top_finish, // IDs [30 +: 1]
-      intr_vc_top_host_req, // IDs [29 +: 1]
-      intr_mailbox_smc_eirq, // IDs [28 +: 1]
-      intr_mailbox_smc_rtirq, // IDs [27 +: 1]
-      intr_mailbox_smc_wtirq, // IDs [26 +: 1]
+      intr_vc_top_data_fault, // IDs [33 +: 1]
+      intr_vc_top_instruction_fault, // IDs [32 +: 1]
+      intr_vc_top_finish, // IDs [31 +: 1]
+      intr_vc_top_host_req, // IDs [30 +: 1]
+      intr_mailbox_smc_eirq, // IDs [29 +: 1]
+      intr_mailbox_smc_rtirq, // IDs [28 +: 1]
+      intr_mailbox_smc_wtirq, // IDs [27 +: 1]
+      intr_cam_ctrl_cam_motion_detect, // IDs [26 +: 1]
       intr_cam_i2c_host_timeout, // IDs [25 +: 1]
       intr_cam_i2c_ack_stop, // IDs [24 +: 1]
       intr_cam_i2c_acq_overflow, // IDs [23 +: 1]
@@ -3442,6 +3471,10 @@ module top_matcha #(
     .tl_cam_i2c_o(cam_i2c_tl_req),
     .tl_cam_i2c_i(cam_i2c_tl_rsp),
 
+    // port: tl_cam_ctrl
+    .tl_cam_ctrl_o(cam_ctrl_tl_req),
+    .tl_cam_ctrl_i(cam_ctrl_tl_rsp),
+
     // port: tl_vc_top__imem
     .tl_vc_top__imem_o(vc_top_imem_tl_req),
     .tl_vc_top__imem_i(vc_top_imem_tl_rsp),
@@ -3678,7 +3711,7 @@ module top_matcha #(
   assign mio_en_d2p[MioOutSysrstCtrlAonZ3Wakeup] = cio_sysrst_ctrl_aon_z3_wakeup_en_d2p;
 
   // All dedicated inputs
-  logic [23:0] unused_dio_p2d;
+  logic [25:0] unused_dio_p2d;
   assign unused_dio_p2d = dio_p2d;
   assign cio_spi_host0_sd_p2d[0] = dio_p2d[DioSpiHost0Sd0];
   assign cio_spi_host0_sd_p2d[1] = dio_p2d[DioSpiHost0Sd1];
@@ -3694,6 +3727,7 @@ module top_matcha #(
   assign cio_sysrst_ctrl_aon_ec_rst_l_p2d = dio_p2d[DioSysrstCtrlAonEcRstL];
   assign cio_spi_device_sck_p2d = dio_p2d[DioSpiDeviceSck];
   assign cio_spi_device_csb_p2d = dio_p2d[DioSpiDeviceCsb];
+  assign cio_cam_ctrl_cam_int_p2d = dio_p2d[DioCamCtrlCamInt];
   assign cio_usbdev_sense_p2d = dio_p2d[DioUsbdevSense];
 
     // All dedicated outputs
@@ -3711,9 +3745,11 @@ module top_matcha #(
   assign dio_d2p[DioSysrstCtrlAonEcRstL] = cio_sysrst_ctrl_aon_ec_rst_l_d2p;
   assign dio_d2p[DioSpiDeviceSck] = 1'b0;
   assign dio_d2p[DioSpiDeviceCsb] = 1'b0;
+  assign dio_d2p[DioCamCtrlCamInt] = 1'b0;
   assign dio_d2p[DioUsbdevSense] = 1'b0;
   assign dio_d2p[DioSpiHost0Sck] = cio_spi_host0_sck_d2p;
   assign dio_d2p[DioSpiHost0Csb] = cio_spi_host0_csb_d2p;
+  assign dio_d2p[DioCamCtrlCamTrig] = cio_cam_ctrl_cam_trig_d2p;
   assign dio_d2p[DioUsbdevSe0] = cio_usbdev_se0_d2p;
   assign dio_d2p[DioUsbdevDpPullup] = cio_usbdev_dp_pullup_d2p;
   assign dio_d2p[DioUsbdevDnPullup] = cio_usbdev_dn_pullup_d2p;
@@ -3737,9 +3773,11 @@ module top_matcha #(
   assign dio_en_d2p[DioSysrstCtrlAonEcRstL] = cio_sysrst_ctrl_aon_ec_rst_l_en_d2p;
   assign dio_en_d2p[DioSpiDeviceSck] = 1'b0;
   assign dio_en_d2p[DioSpiDeviceCsb] = 1'b0;
+  assign dio_en_d2p[DioCamCtrlCamInt] = 1'b0;
   assign dio_en_d2p[DioUsbdevSense] = 1'b0;
   assign dio_en_d2p[DioSpiHost0Sck] = cio_spi_host0_sck_en_d2p;
   assign dio_en_d2p[DioSpiHost0Csb] = cio_spi_host0_csb_en_d2p;
+  assign dio_en_d2p[DioCamCtrlCamTrig] = cio_cam_ctrl_cam_trig_en_d2p;
   assign dio_en_d2p[DioUsbdevSe0] = cio_usbdev_se0_en_d2p;
   assign dio_en_d2p[DioUsbdevDpPullup] = cio_usbdev_dp_pullup_en_d2p;
   assign dio_en_d2p[DioUsbdevDnPullup] = cio_usbdev_dn_pullup_en_d2p;

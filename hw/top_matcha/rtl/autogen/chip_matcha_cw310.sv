@@ -25,6 +25,8 @@ module chip_matcha_cw310 #(
   inout SPI_DEV_D1, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_CLK, // Dedicated Pad for spi_device_sck
   inout SPI_DEV_CS_L, // Dedicated Pad for spi_device_csb
+  inout CAM_TRIG, // Dedicated Pad for cam_ctrl_cam_trig
+  inout CAM_INT, // Dedicated Pad for cam_ctrl_cam_int
   inout IO_CLK, // Manual Pad
   inout IO_JSRST_N, // Manual Pad
   inout IO_USB_SENSE0, // Manual Pad
@@ -115,9 +117,11 @@ module chip_matcha_cw310 #(
       BidirTol, // DIO usbdev_dn_pullup
       BidirTol, // DIO usbdev_dp_pullup
       BidirTol, // DIO usbdev_se0
+      BidirStd, // DIO cam_ctrl_cam_trig
       BidirStd, // DIO spi_host0_csb
       BidirStd, // DIO spi_host0_sck
       BidirTol, // DIO usbdev_sense
+      InputStd, // DIO cam_ctrl_cam_int
       InputStd, // DIO spi_device_csb
       InputStd, // DIO spi_device_sck
       BidirOd, // DIO sysrst_ctrl_aon_ec_rst_l
@@ -245,7 +249,7 @@ module chip_matcha_cw310 #(
   /////////////////////////
 
   // Only signals going to non-custom pads need to be tied off.
-  logic [69:0] unused_sig;
+  logic [71:0] unused_sig;
   assign dio_in[DioSpiHost0Sd0] = 1'b0;
   assign unused_sig[9] = dio_out[DioSpiHost0Sd0] ^ dio_oe[DioSpiHost0Sd0];
   assign dio_in[DioSpiHost0Sd1] = 1'b0;
@@ -264,62 +268,62 @@ module chip_matcha_cw310 #(
   assign unused_sig[18] = dio_out[DioSpiDeviceSd3] ^ dio_oe[DioSpiDeviceSd3];
   assign mio_in[19] = 1'b0;
   assign mio_in_raw[19] = 1'b0;
-  assign unused_sig[40] = mio_out[19] ^ mio_oe[19];
+  assign unused_sig[42] = mio_out[19] ^ mio_oe[19];
   assign mio_in[20] = 1'b0;
   assign mio_in_raw[20] = 1'b0;
-  assign unused_sig[41] = mio_out[20] ^ mio_oe[20];
+  assign unused_sig[43] = mio_out[20] ^ mio_oe[20];
   assign mio_in[21] = 1'b0;
   assign mio_in_raw[21] = 1'b0;
-  assign unused_sig[42] = mio_out[21] ^ mio_oe[21];
+  assign unused_sig[44] = mio_out[21] ^ mio_oe[21];
   assign mio_in[22] = 1'b0;
   assign mio_in_raw[22] = 1'b0;
-  assign unused_sig[43] = mio_out[22] ^ mio_oe[22];
+  assign unused_sig[45] = mio_out[22] ^ mio_oe[22];
   assign mio_in[23] = 1'b0;
   assign mio_in_raw[23] = 1'b0;
-  assign unused_sig[44] = mio_out[23] ^ mio_oe[23];
+  assign unused_sig[46] = mio_out[23] ^ mio_oe[23];
   assign mio_in[34] = 1'b0;
   assign mio_in_raw[34] = 1'b0;
-  assign unused_sig[55] = mio_out[34] ^ mio_oe[34];
+  assign unused_sig[57] = mio_out[34] ^ mio_oe[34];
   assign mio_in[35] = 1'b0;
   assign mio_in_raw[35] = 1'b0;
-  assign unused_sig[56] = mio_out[35] ^ mio_oe[35];
+  assign unused_sig[58] = mio_out[35] ^ mio_oe[35];
   assign mio_in[36] = 1'b0;
   assign mio_in_raw[36] = 1'b0;
-  assign unused_sig[57] = mio_out[36] ^ mio_oe[36];
+  assign unused_sig[59] = mio_out[36] ^ mio_oe[36];
   assign mio_in[37] = 1'b0;
   assign mio_in_raw[37] = 1'b0;
-  assign unused_sig[58] = mio_out[37] ^ mio_oe[37];
+  assign unused_sig[60] = mio_out[37] ^ mio_oe[37];
   assign mio_in[38] = 1'b0;
   assign mio_in_raw[38] = 1'b0;
-  assign unused_sig[59] = mio_out[38] ^ mio_oe[38];
+  assign unused_sig[61] = mio_out[38] ^ mio_oe[38];
   assign mio_in[39] = 1'b0;
   assign mio_in_raw[39] = 1'b0;
-  assign unused_sig[60] = mio_out[39] ^ mio_oe[39];
+  assign unused_sig[62] = mio_out[39] ^ mio_oe[39];
   assign mio_in[40] = 1'b0;
   assign mio_in_raw[40] = 1'b0;
-  assign unused_sig[61] = mio_out[40] ^ mio_oe[40];
+  assign unused_sig[63] = mio_out[40] ^ mio_oe[40];
   assign mio_in[41] = 1'b0;
   assign mio_in_raw[41] = 1'b0;
-  assign unused_sig[62] = mio_out[41] ^ mio_oe[41];
+  assign unused_sig[64] = mio_out[41] ^ mio_oe[41];
   assign mio_in[42] = 1'b0;
   assign mio_in_raw[42] = 1'b0;
-  assign unused_sig[63] = mio_out[42] ^ mio_oe[42];
+  assign unused_sig[65] = mio_out[42] ^ mio_oe[42];
   assign dio_in[DioSysrstCtrlAonEcRstL] = 1'b0;
-  assign unused_sig[64] = dio_out[DioSysrstCtrlAonEcRstL] ^ dio_oe[DioSysrstCtrlAonEcRstL];
+  assign unused_sig[66] = dio_out[DioSysrstCtrlAonEcRstL] ^ dio_oe[DioSysrstCtrlAonEcRstL];
   assign dio_in[DioSysrstCtrlAonFlashWpL] = 1'b0;
-  assign unused_sig[65] = dio_out[DioSysrstCtrlAonFlashWpL] ^ dio_oe[DioSysrstCtrlAonFlashWpL];
+  assign unused_sig[67] = dio_out[DioSysrstCtrlAonFlashWpL] ^ dio_oe[DioSysrstCtrlAonFlashWpL];
   assign mio_in[43] = 1'b0;
   assign mio_in_raw[43] = 1'b0;
-  assign unused_sig[66] = mio_out[43] ^ mio_oe[43];
+  assign unused_sig[68] = mio_out[43] ^ mio_oe[43];
   assign mio_in[44] = 1'b0;
   assign mio_in_raw[44] = 1'b0;
-  assign unused_sig[67] = mio_out[44] ^ mio_oe[44];
+  assign unused_sig[69] = mio_out[44] ^ mio_oe[44];
   assign mio_in[45] = 1'b0;
   assign mio_in_raw[45] = 1'b0;
-  assign unused_sig[68] = mio_out[45] ^ mio_oe[45];
+  assign unused_sig[70] = mio_out[45] ^ mio_oe[45];
   assign mio_in[46] = 1'b0;
   assign mio_in_raw[46] = 1'b0;
-  assign unused_sig[69] = mio_out[46] ^ mio_oe[46];
+  assign unused_sig[71] = mio_out[46] ^ mio_oe[46];
 
   //////////////////////
   // Padring Instance //
@@ -331,7 +335,7 @@ module chip_matcha_cw310 #(
   padring #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
-    .NDioPads(22),
+    .NDioPads(24),
     .NMioPads(29),
     .DioPadType ({
       BidirStd, // IO_TRIGGER
@@ -349,6 +353,8 @@ module chip_matcha_cw310 #(
       BidirStd, // IO_USB_SENSE0
       InputStd, // IO_JSRST_N
       InputStd, // IO_CLK
+      InputStd, // CAM_INT
+      BidirStd, // CAM_TRIG
       InputStd, // SPI_DEV_CS_L
       InputStd, // SPI_DEV_CLK
       BidirStd, // SPI_DEV_D1
@@ -410,6 +416,8 @@ module chip_matcha_cw310 #(
       IO_USB_SENSE0,
       IO_JSRST_N,
       IO_CLK,
+      CAM_INT,
+      CAM_TRIG,
       SPI_DEV_CS_L,
       SPI_DEV_CLK,
       SPI_DEV_D1,
@@ -468,6 +476,8 @@ module chip_matcha_cw310 #(
         manual_in_io_usb_sense0,
         manual_in_io_jsrst_n,
         manual_in_io_clk,
+        dio_in[DioCamCtrlCamInt],
+        dio_in[DioCamCtrlCamTrig],
         dio_in[DioSpiDeviceCsb],
         dio_in[DioSpiDeviceSck],
         dio_in[DioSpiDeviceSd1],
@@ -492,6 +502,8 @@ module chip_matcha_cw310 #(
         manual_out_io_usb_sense0,
         manual_out_io_jsrst_n,
         manual_out_io_clk,
+        dio_out[DioCamCtrlCamInt],
+        dio_out[DioCamCtrlCamTrig],
         dio_out[DioSpiDeviceCsb],
         dio_out[DioSpiDeviceSck],
         dio_out[DioSpiDeviceSd1],
@@ -516,6 +528,8 @@ module chip_matcha_cw310 #(
         manual_oe_io_usb_sense0,
         manual_oe_io_jsrst_n,
         manual_oe_io_clk,
+        dio_oe[DioCamCtrlCamInt],
+        dio_oe[DioCamCtrlCamTrig],
         dio_oe[DioSpiDeviceCsb],
         dio_oe[DioSpiDeviceSck],
         dio_oe[DioSpiDeviceSd1],
@@ -540,6 +554,8 @@ module chip_matcha_cw310 #(
         manual_attr_io_usb_sense0,
         manual_attr_io_jsrst_n,
         manual_attr_io_clk,
+        dio_attr[DioCamCtrlCamInt],
+        dio_attr[DioCamCtrlCamTrig],
         dio_attr[DioSpiDeviceCsb],
         dio_attr[DioSpiDeviceSck],
         dio_attr[DioSpiDeviceSd1],
