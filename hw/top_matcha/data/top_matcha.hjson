@@ -745,6 +745,15 @@
       base_addr: "0x54040000",
       intr_to: "smc",
     }
+    { name: "cam_ctrl",
+      type: "cam_ctrl",
+      clock_srcs: {clk_i: "io_div4"},
+      clock_group: "secure",
+      reset_connections: {rst_ni: "sys_io_div4"},
+      base_addr: "0x54050000",
+      attr: "reggen_top",
+      intr_to: "smc",
+    }
     { name: "rv_plic_smc",
       type: "rv_plic_smc",
       clock_srcs: {clk_i: "main"},
@@ -1240,6 +1249,8 @@
       { name: 'SPI_DEV_D3'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device data'},
       { name: 'SPI_DEV_CLK'     , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device clock'},
       { name: 'SPI_DEV_CS_L'    , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device chip select'},
+      { name: 'CAM_TRIG'        , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'CAM trigger'},
+      { name: 'CAM_INT'         , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'CAM Interrupt'},
       // IOA
       { name: 'IOA0'            , type: 'BidirStd', bank: 'VIOA', connection: 'muxed' , desc: 'Muxed IO pad'},
       { name: 'IOA1'            , type: 'BidirStd', bank: 'VIOA', connection: 'muxed' , desc: 'Muxed IO pad'},
@@ -1348,6 +1359,9 @@
       { instance: 'spi_device',      port: 'sd[1]',          connection: 'direct', pad: 'SPI_DEV_D1'   , desc: ''},
       { instance: 'spi_device',      port: 'sd[2]',          connection: 'direct', pad: 'SPI_DEV_D2'   , desc: ''},
       { instance: 'spi_device',      port: 'sd[3]',          connection: 'direct', pad: 'SPI_DEV_D3'   , desc: ''},
+      // CAM Ctrl
+      { instance: "cam_ctrl",        port: 'cam_trig',       connection: 'direct' , pad: 'CAM_TRIG'    , desc: ''},
+      { instance: "cam_ctrl",        port: 'cam_int',        connection: 'direct' , pad: 'CAM_INT'     , desc: ''},
       // USBDEV
       // TODO: #6043
       { instance: 'usbdev',          port: 'd',              connection: 'manual', pad: ''             , desc: '', attr: 'BidirTol'},
@@ -1391,8 +1405,9 @@
       { instance: "sysrst_ctrl_aon", port: 'pwrb_out',       connection: 'muxed',  pad: ''             , desc: ''},
       { instance: "sysrst_ctrl_aon", port: 'lid_open',       connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "sysrst_ctrl_aon", port: 'z3_wakeup',      connection: 'muxed' , pad: ''             , desc: ''},
-      // Camera Interface
+      // Camera I2C
       { instance: "cam_i2c",         port: '',               connection: 'muxed' , pad: ''             , desc: ''},
+
     ],
 
     num_wkup_detect: 8

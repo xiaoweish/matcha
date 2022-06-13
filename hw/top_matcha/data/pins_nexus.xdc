@@ -100,12 +100,12 @@ set_property -dict { PACKAGE_PIN AW38  IOSTANDARD LVCMOS18 } [get_ports { IOC9 }
 #set_property -dict { PACKAGE_PIN AM32  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D7 }]; #PMOD1_4_FPGA
 #set_property -dict { PACKAGE_PIN AN33  IOSTANDARD LVCMOS18 } [get_ports { PCAM_PCLK}]; #PMOD2_1_FPGA
 #set_property -dict { PACKAGE_PIN AN34  IOSTANDARD LVCMOS18 } [get_ports { PCAM_MCLK }]; #PMOD2_7_FPGA
-#set_property -dict { PACKAGE_PIN AT37  IOSTANDARD LVCMOS18 } [get_ports { PCAM_TRIG }]; #PMOD2_10_FPGA
 #set_property -dict { PACKAGE_PIN AM31  IOSTANDARD LVCMOS18 } [get_ports { PCAM_FVLD }]; #PMOD2_2_FPGA
 #set_property -dict { PACKAGE_PIN AP33  IOSTANDARD LVCMOS18 } [get_ports { PCAM_LVLD }]; #PMOD2_8_FPGA
-set_property -dict { PACKAGE_PIN AR35  IOSTANDARD LVCMOS18 } [get_ports { IOR10 }]; #PCAM_SCL/PMOD2_9_FPGA
-set_property -dict { PACKAGE_PIN AT35  IOSTANDARD LVCMOS18 } [get_ports { IOR7 }]; #PCAM_SDA/PMOD2_3_FPGA
-#set_property -dict { PACKAGE_PIN AT36  IOSTANDARD LVCMOS18 } [get_ports { PCAM_INT }]; #PMOD2_4_FPGA
+set_property -dict { PACKAGE_PIN AR35  IOSTANDARD LVCMOS18 } [get_ports { IOR10 }];    #PCAM_SCL/PMOD2_9_FPGA
+set_property -dict { PACKAGE_PIN AT35  IOSTANDARD LVCMOS18 } [get_ports { IOR7 }];     #PCAM_SDA/PMOD2_3_FPGA
+set_property -dict { PACKAGE_PIN AT36  IOSTANDARD LVCMOS18 } [get_ports { CAM_INT }];  #PMOD2_4_FPGA
+set_property -dict { PACKAGE_PIN AT37  IOSTANDARD LVCMOS18 } [get_ports { CAM_TRIG }]; #PMOD2_10_FPGA
 
 
 ## Nexus PMOD4 Connector (J264) Bank63 LVCMOS18

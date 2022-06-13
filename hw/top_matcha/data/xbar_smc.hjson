@@ -77,6 +77,12 @@
       reset:     "rst_smc_ni",
       pipeline:  "false"
     },
+    { name:      "cam_ctrl",
+      type:      "device",
+      clock:     "clk_smc_i",
+      reset:     "rst_smc_ni",
+      pipeline:  "false"
+    },
     { name:      "vc_top.imem",
       type:      "device",
       clock:     "clk_smc_i",
@@ -100,6 +106,6 @@
     main:  ["ram_smc", "smc_ctrl", "vc_top.imem", "vc_top.dmem", "vc_top.core"],
     rv_core_ibex_smc.corei:  ["ram_smc"],
     rv_core_ibex_smc.cored:  [ "ram_smc", "rv_core_ibex_smc.cfg",
-      "smc_uart", "rv_timer_smc", "rv_plic_smc", "mailbox_smc", "cam_i2c", "vc_top.imem", "vc_top.dmem", "vc_top.core"],
+      "smc_uart", "rv_timer_smc", "rv_plic_smc", "mailbox_smc", "cam_i2c", "cam_ctrl","vc_top.imem", "vc_top.dmem", "vc_top.core"],
   },
 }
