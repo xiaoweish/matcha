@@ -861,6 +861,21 @@ module chip_${top["name"]}_${target["name"]} (
     .scan_reset_no         ( scan_rst_n )
   );
 
+  ///////////////////////////////
+  // Cam I2C Manual connection //
+  ///////////////////////////////
+
+  // Connect the Cam I2C SCL pad
+  assign dio_in[DioCamI2cScl] = manual_in_cam_scl;
+  assign manual_out_cam_scl = dio_out[DioCamI2cScl];
+  assign manual_oe_cam_scl = dio_oe[DioCamI2cScl];
+  assign manual_attr_cam_scl = dio_attr[DioCamI2cScl];
+
+  // Connect the Cam I2C SDA pad
+  assign dio_in[DioCamI2cSda] = manual_in_cam_sda;
+  assign manual_out_cam_sda = dio_out[DioCamI2cSda];
+  assign manual_oe_cam_sda = dio_oe[DioCamI2cSda];
+  assign manual_attr_cam_sda = dio_attr[DioCamI2cSda];
 
 ###################################################################
 ## ASIC                                                          ##

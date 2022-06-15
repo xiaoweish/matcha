@@ -1236,6 +1236,8 @@
       { name: 'FLASH_TEST_MODE0', type: 'InputStd', bank: 'VCC' , connection: 'manual', desc: 'Flash test mode signal'},
       { name: 'FLASH_TEST_MODE1', type: 'InputStd', bank: 'VCC' , connection: 'manual', desc: 'Flash test mode signal'},
       { name: 'OTP_EXT_VOLT'    , type: 'AnalogIn1',bank: 'VCC' , connection: 'manual', desc: 'OTP external voltage input'},
+      { name: 'CAM_SCL'         , type: 'BidirTol', bank: 'VCC' , connection: 'manual', desc: 'CAM I2C Clock'},
+      { name: 'CAM_SDA'         , type: 'BidirTol', bank: 'VCC' , connection: 'manual', desc: 'CAM I2C Data'},
       // Dedicated IOs
       { name: 'SPI_HOST_D0'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
       { name: 'SPI_HOST_D1'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
@@ -1251,6 +1253,7 @@
       { name: 'SPI_DEV_CS_L'    , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device chip select'},
       { name: 'CAM_TRIG'        , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'CAM trigger'},
       { name: 'CAM_INT'         , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'CAM Interrupt'},
+
       // IOA
       { name: 'IOA0'            , type: 'BidirStd', bank: 'VIOA', connection: 'muxed' , desc: 'Muxed IO pad'},
       { name: 'IOA1'            , type: 'BidirStd', bank: 'VIOA', connection: 'muxed' , desc: 'Muxed IO pad'},
@@ -1362,6 +1365,10 @@
       // CAM Ctrl
       { instance: "cam_ctrl",        port: 'cam_trig',       connection: 'direct' , pad: 'CAM_TRIG'    , desc: ''},
       { instance: "cam_ctrl",        port: 'cam_int',        connection: 'direct' , pad: 'CAM_INT'     , desc: ''},
+      // Camera I2C -- TO-DO(pbf):  May swithc to use MIO/Muxed late for cam_i2c as same as other i2c bus.
+      // Currently use DIO/Manual for cam_i2c instead of MIO in order to shift the UART0 pin assignment from original opentitan.
+      { instance: "cam_i2c",         port: '',               connection: 'manual' , pad: ''     ,        desc: ''},
+
       // USBDEV
       // TODO: #6043
       { instance: 'usbdev',          port: 'd',              connection: 'manual', pad: ''             , desc: '', attr: 'BidirTol'},
@@ -1405,8 +1412,6 @@
       { instance: "sysrst_ctrl_aon", port: 'pwrb_out',       connection: 'muxed',  pad: ''             , desc: ''},
       { instance: "sysrst_ctrl_aon", port: 'lid_open',       connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "sysrst_ctrl_aon", port: 'z3_wakeup',      connection: 'muxed' , pad: ''             , desc: ''},
-      // Camera I2C
-      { instance: "cam_i2c",         port: '',               connection: 'muxed' , pad: ''             , desc: ''},
 
     ],
 
@@ -1545,7 +1550,7 @@
           'FLASH_TEST_MODE0', 'FLASH_TEST_MODE1',
           'IOB10', 'IOB11', 'IOB12',
           'IOC0', 'IOC1', 'IOC12',
-          'IOR5', 'IOR6', 'IOR8', 'IOR9', 'IOR11', 'IOR12', 'IOR13'
+          'IOR5', 'IOR6', 'IOR7', 'IOR8', 'IOR9', 'IOR10', 'IOR11', 'IOR12', 'IOR13'
         ],
 
         add_pads: [
@@ -1567,6 +1572,9 @@
           { name: 'IO_UPHY_OE_N',     type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
           { name: 'IO_UPHY_SENSE',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
           { name: 'IO_UPHY_DPPULLUP', type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          // Custom cam_i2C pads
+          //{ name: 'IO_CAM_SCL',          type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual CAM I2C  signal for FPGA target'}
+          //{ name: 'IO_CAM_SDA',          type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual CAM I2C  signal for FPGA target'}
           // ChipWhisperer IO
           { name: 'IO_CLKOUT',        type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual clock output for SCA setup'}
           { name: 'IO_TRIGGER',       type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual trigger output for SCA setup'}

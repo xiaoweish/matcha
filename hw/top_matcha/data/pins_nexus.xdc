@@ -102,8 +102,11 @@ set_property -dict { PACKAGE_PIN AW38  IOSTANDARD LVCMOS18 } [get_ports { IOC9 }
 #set_property -dict { PACKAGE_PIN AN34  IOSTANDARD LVCMOS18 } [get_ports { PCAM_MCLK }]; #PMOD2_7_FPGA
 #set_property -dict { PACKAGE_PIN AM31  IOSTANDARD LVCMOS18 } [get_ports { PCAM_FVLD }]; #PMOD2_2_FPGA
 #set_property -dict { PACKAGE_PIN AP33  IOSTANDARD LVCMOS18 } [get_ports { PCAM_LVLD }]; #PMOD2_8_FPGA
-set_property -dict { PACKAGE_PIN AR35  IOSTANDARD LVCMOS18 } [get_ports { IOR10 }];    #PCAM_SCL/PMOD2_9_FPGA
-set_property -dict { PACKAGE_PIN AT35  IOSTANDARD LVCMOS18 } [get_ports { IOR7 }];     #PCAM_SDA/PMOD2_3_FPGA
+## TO-DO(pbf): Later we may switch CAM_I2C pin to MIO instead of DIO, so IOR10 and IOR7 was reserved for it.
+#set_property -dict { PACKAGE_PIN AR35  IOSTANDARD LVCMOS18 } [get_ports { IOR10 }];   #PCAM_SCL/PMOD2_9_FPGA
+#set_property -dict { PACKAGE_PIN AT35  IOSTANDARD LVCMOS18 } [get_ports { IOR7 }];    #PCAM_SDA/PMOD2_3_FPGA
+set_property -dict { PACKAGE_PIN AR35  IOSTANDARD LVCMOS18 } [get_ports { CAM_SCL }];  #PCAM_SCL/PMOD2_9_FPGA
+set_property -dict { PACKAGE_PIN AT35  IOSTANDARD LVCMOS18 } [get_ports { CAM_SDA }];  #PCAM_SDA/PMOD2_3_FPGA
 set_property -dict { PACKAGE_PIN AT36  IOSTANDARD LVCMOS18 } [get_ports { CAM_INT }];  #PMOD2_4_FPGA
 set_property -dict { PACKAGE_PIN AT37  IOSTANDARD LVCMOS18 } [get_ports { CAM_TRIG }]; #PMOD2_10_FPGA
 
