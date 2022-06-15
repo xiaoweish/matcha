@@ -137,9 +137,9 @@ module top_matcha #(
   output logic [46:0] mio_out_o,
   output logic [46:0] mio_oe_o,
   // Dedicated I/O
-  input        [25:0] dio_in_i,
-  output logic [25:0] dio_out_o,
-  output logic [25:0] dio_oe_o,
+  input        [27:0] dio_in_i,
+  output logic [27:0] dio_out_o,
+  output logic [27:0] dio_oe_o,
 
   // pad attributes to padring
   output prim_pad_wrapper_pkg::pad_attr_t [pinmux_reg_pkg::NMioPads-1:0] mio_attr_o,
@@ -224,12 +224,12 @@ module top_matcha #(
   import top_matcha_rnd_cnst_pkg::*;
 
   // Signals
-  logic [57:0] mio_p2d;
-  logic [76:0] mio_d2p;
-  logic [76:0] mio_en_d2p;
-  logic [25:0] dio_p2d;
-  logic [25:0] dio_d2p;
-  logic [25:0] dio_en_d2p;
+  logic [55:0] mio_p2d;
+  logic [74:0] mio_d2p;
+  logic [74:0] mio_en_d2p;
+  logic [27:0] dio_p2d;
+  logic [27:0] dio_d2p;
+  logic [27:0] dio_en_d2p;
   // uart0
   logic        cio_uart0_rx_p2d;
   logic        cio_uart0_tx_d2p;
@@ -3535,8 +3535,6 @@ module top_matcha #(
   assign cio_spi_host1_sd_p2d[1] = mio_p2d[MioInSpiHost1Sd1];
   assign cio_spi_host1_sd_p2d[2] = mio_p2d[MioInSpiHost1Sd2];
   assign cio_spi_host1_sd_p2d[3] = mio_p2d[MioInSpiHost1Sd3];
-  assign cio_cam_i2c_sda_p2d = mio_p2d[MioInCamI2cSda];
-  assign cio_cam_i2c_scl_p2d = mio_p2d[MioInCamI2cScl];
   assign cio_uart0_rx_p2d = mio_p2d[MioInUart0Rx];
   assign cio_uart1_rx_p2d = mio_p2d[MioInUart1Rx];
   assign cio_uart2_rx_p2d = mio_p2d[MioInUart2Rx];
@@ -3595,8 +3593,6 @@ module top_matcha #(
   assign mio_d2p[MioOutSpiHost1Sd1] = cio_spi_host1_sd_d2p[1];
   assign mio_d2p[MioOutSpiHost1Sd2] = cio_spi_host1_sd_d2p[2];
   assign mio_d2p[MioOutSpiHost1Sd3] = cio_spi_host1_sd_d2p[3];
-  assign mio_d2p[MioOutCamI2cSda] = cio_cam_i2c_sda_d2p;
-  assign mio_d2p[MioOutCamI2cScl] = cio_cam_i2c_scl_d2p;
   assign mio_d2p[MioOutUart0Tx] = cio_uart0_tx_d2p;
   assign mio_d2p[MioOutUart1Tx] = cio_uart1_tx_d2p;
   assign mio_d2p[MioOutUart2Tx] = cio_uart2_tx_d2p;
@@ -3674,8 +3670,6 @@ module top_matcha #(
   assign mio_en_d2p[MioOutSpiHost1Sd1] = cio_spi_host1_sd_en_d2p[1];
   assign mio_en_d2p[MioOutSpiHost1Sd2] = cio_spi_host1_sd_en_d2p[2];
   assign mio_en_d2p[MioOutSpiHost1Sd3] = cio_spi_host1_sd_en_d2p[3];
-  assign mio_en_d2p[MioOutCamI2cSda] = cio_cam_i2c_sda_en_d2p;
-  assign mio_en_d2p[MioOutCamI2cScl] = cio_cam_i2c_scl_en_d2p;
   assign mio_en_d2p[MioOutUart0Tx] = cio_uart0_tx_en_d2p;
   assign mio_en_d2p[MioOutUart1Tx] = cio_uart1_tx_en_d2p;
   assign mio_en_d2p[MioOutUart2Tx] = cio_uart2_tx_en_d2p;
@@ -3711,7 +3705,7 @@ module top_matcha #(
   assign mio_en_d2p[MioOutSysrstCtrlAonZ3Wakeup] = cio_sysrst_ctrl_aon_z3_wakeup_en_d2p;
 
   // All dedicated inputs
-  logic [25:0] unused_dio_p2d;
+  logic [27:0] unused_dio_p2d;
   assign unused_dio_p2d = dio_p2d;
   assign cio_spi_host0_sd_p2d[0] = dio_p2d[DioSpiHost0Sd0];
   assign cio_spi_host0_sd_p2d[1] = dio_p2d[DioSpiHost0Sd1];
@@ -3721,6 +3715,8 @@ module top_matcha #(
   assign cio_spi_device_sd_p2d[1] = dio_p2d[DioSpiDeviceSd1];
   assign cio_spi_device_sd_p2d[2] = dio_p2d[DioSpiDeviceSd2];
   assign cio_spi_device_sd_p2d[3] = dio_p2d[DioSpiDeviceSd3];
+  assign cio_cam_i2c_sda_p2d = dio_p2d[DioCamI2cSda];
+  assign cio_cam_i2c_scl_p2d = dio_p2d[DioCamI2cScl];
   assign cio_usbdev_d_p2d = dio_p2d[DioUsbdevD];
   assign cio_usbdev_dp_p2d = dio_p2d[DioUsbdevDp];
   assign cio_usbdev_dn_p2d = dio_p2d[DioUsbdevDn];
@@ -3739,6 +3735,8 @@ module top_matcha #(
   assign dio_d2p[DioSpiDeviceSd1] = cio_spi_device_sd_d2p[1];
   assign dio_d2p[DioSpiDeviceSd2] = cio_spi_device_sd_d2p[2];
   assign dio_d2p[DioSpiDeviceSd3] = cio_spi_device_sd_d2p[3];
+  assign dio_d2p[DioCamI2cSda] = cio_cam_i2c_sda_d2p;
+  assign dio_d2p[DioCamI2cScl] = cio_cam_i2c_scl_d2p;
   assign dio_d2p[DioUsbdevD] = cio_usbdev_d_d2p;
   assign dio_d2p[DioUsbdevDp] = cio_usbdev_dp_d2p;
   assign dio_d2p[DioUsbdevDn] = cio_usbdev_dn_d2p;
@@ -3767,6 +3765,8 @@ module top_matcha #(
   assign dio_en_d2p[DioSpiDeviceSd1] = cio_spi_device_sd_en_d2p[1];
   assign dio_en_d2p[DioSpiDeviceSd2] = cio_spi_device_sd_en_d2p[2];
   assign dio_en_d2p[DioSpiDeviceSd3] = cio_spi_device_sd_en_d2p[3];
+  assign dio_en_d2p[DioCamI2cSda] = cio_cam_i2c_sda_en_d2p;
+  assign dio_en_d2p[DioCamI2cScl] = cio_cam_i2c_scl_en_d2p;
   assign dio_en_d2p[DioUsbdevD] = cio_usbdev_d_en_d2p;
   assign dio_en_d2p[DioUsbdevDp] = cio_usbdev_dp_en_d2p;
   assign dio_en_d2p[DioUsbdevDn] = cio_usbdev_dn_en_d2p;

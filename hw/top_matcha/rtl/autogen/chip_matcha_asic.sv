@@ -20,6 +20,8 @@ module chip_matcha_asic (
   inout FLASH_TEST_MODE0, // Manual Pad
   inout FLASH_TEST_MODE1, // Manual Pad
   inout OTP_EXT_VOLT, // Manual Pad
+  inout CAM_SCL, // Manual Pad
+  inout CAM_SDA, // Manual Pad
   inout SPI_HOST_D0, // Dedicated Pad for spi_host0_sd
   inout SPI_HOST_D1, // Dedicated Pad for spi_host0_sd
   inout SPI_HOST_D2, // Dedicated Pad for spi_host0_sd
@@ -140,6 +142,8 @@ module chip_matcha_asic (
       BidirTol, // DIO usbdev_dn
       BidirTol, // DIO usbdev_dp
       BidirTol, // DIO usbdev_d
+      BidirStd, // DIO cam_i2c_scl
+      BidirStd, // DIO cam_i2c_sda
       BidirStd, // DIO spi_device_sd
       BidirStd, // DIO spi_device_sd
       BidirStd, // DIO spi_device_sd
@@ -227,6 +231,8 @@ module chip_matcha_asic (
   logic manual_in_flash_test_mode0, manual_out_flash_test_mode0, manual_oe_flash_test_mode0;
   logic manual_in_flash_test_mode1, manual_out_flash_test_mode1, manual_oe_flash_test_mode1;
   logic manual_in_otp_ext_volt, manual_out_otp_ext_volt, manual_oe_otp_ext_volt;
+  logic manual_in_cam_scl, manual_out_cam_scl, manual_oe_cam_scl;
+  logic manual_in_cam_sda, manual_out_cam_sda, manual_oe_cam_sda;
 
   pad_attr_t manual_attr_por_n;
   pad_attr_t manual_attr_usb_p;
@@ -237,6 +243,8 @@ module chip_matcha_asic (
   pad_attr_t manual_attr_flash_test_mode0;
   pad_attr_t manual_attr_flash_test_mode1;
   pad_attr_t manual_attr_otp_ext_volt;
+  pad_attr_t manual_attr_cam_scl;
+  pad_attr_t manual_attr_cam_sda;
 
 
   //////////////////////
@@ -252,7 +260,7 @@ module chip_matcha_asic (
   padring #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
-    .NDioPads(25),
+    .NDioPads(27),
     .NMioPads(47),
     .PhysicalPads(1),
     .NIoBanks(int'(IoBankCount)),
@@ -273,6 +281,8 @@ module chip_matcha_asic (
       scan_role_pkg::DioPadSpiHostD2ScanRole,
       scan_role_pkg::DioPadSpiHostD1ScanRole,
       scan_role_pkg::DioPadSpiHostD0ScanRole,
+      scan_role_pkg::DioPadCamSdaScanRole,
+      scan_role_pkg::DioPadCamSclScanRole,
       scan_role_pkg::DioPadOtpExtVoltScanRole,
       scan_role_pkg::DioPadFlashTestMode1ScanRole,
       scan_role_pkg::DioPadFlashTestMode0ScanRole,
@@ -349,6 +359,8 @@ module chip_matcha_asic (
       IoBankVioa, // SPI_HOST_D2
       IoBankVioa, // SPI_HOST_D1
       IoBankVioa, // SPI_HOST_D0
+      IoBankVcc, // CAM_SDA
+      IoBankVcc, // CAM_SCL
       IoBankVcc, // OTP_EXT_VOLT
       IoBankVcc, // FLASH_TEST_MODE1
       IoBankVcc, // FLASH_TEST_MODE0
@@ -425,6 +437,8 @@ module chip_matcha_asic (
       BidirStd, // SPI_HOST_D2
       BidirStd, // SPI_HOST_D1
       BidirStd, // SPI_HOST_D0
+      BidirTol, // CAM_SDA
+      BidirTol, // CAM_SCL
       AnalogIn1, // OTP_EXT_VOLT
       InputStd, // FLASH_TEST_MODE1
       InputStd, // FLASH_TEST_MODE0
@@ -507,6 +521,8 @@ module chip_matcha_asic (
       SPI_HOST_D2,
       SPI_HOST_D1,
       SPI_HOST_D0,
+      CAM_SDA,
+      CAM_SCL,
       OTP_EXT_VOLT,
       FLASH_TEST_MODE1,
       FLASH_TEST_MODE0,
@@ -586,6 +602,8 @@ module chip_matcha_asic (
         dio_in[DioSpiHost0Sd2],
         dio_in[DioSpiHost0Sd1],
         dio_in[DioSpiHost0Sd0],
+        manual_in_cam_sda,
+        manual_in_cam_scl,
         manual_in_otp_ext_volt,
         manual_in_flash_test_mode1,
         manual_in_flash_test_mode0,
@@ -613,6 +631,8 @@ module chip_matcha_asic (
         dio_out[DioSpiHost0Sd2],
         dio_out[DioSpiHost0Sd1],
         dio_out[DioSpiHost0Sd0],
+        manual_out_cam_sda,
+        manual_out_cam_scl,
         manual_out_otp_ext_volt,
         manual_out_flash_test_mode1,
         manual_out_flash_test_mode0,
@@ -640,6 +660,8 @@ module chip_matcha_asic (
         dio_oe[DioSpiHost0Sd2],
         dio_oe[DioSpiHost0Sd1],
         dio_oe[DioSpiHost0Sd0],
+        manual_oe_cam_sda,
+        manual_oe_cam_scl,
         manual_oe_otp_ext_volt,
         manual_oe_flash_test_mode1,
         manual_oe_flash_test_mode0,
@@ -667,6 +689,8 @@ module chip_matcha_asic (
         dio_attr[DioSpiHost0Sd2],
         dio_attr[DioSpiHost0Sd1],
         dio_attr[DioSpiHost0Sd0],
+        manual_attr_cam_sda,
+        manual_attr_cam_scl,
         manual_attr_otp_ext_volt,
         manual_attr_flash_test_mode1,
         manual_attr_flash_test_mode0,
@@ -970,6 +994,21 @@ module chip_matcha_asic (
     .scan_reset_no         ( scan_rst_n )
   );
 
+  ///////////////////////////////
+  // Cam I2C Manual connection //
+  ///////////////////////////////
+
+  // Connect the Cam I2C SCL pad
+  assign dio_in[DioCamI2cScl] = manual_in_cam_scl;
+  assign manual_out_cam_scl = dio_out[DioCamI2cScl];
+  assign manual_oe_cam_scl = dio_oe[DioCamI2cScl];
+  assign manual_attr_cam_scl = dio_attr[DioCamI2cScl];
+
+  // Connect the Cam I2C SDA pad
+  assign dio_in[DioCamI2cSda] = manual_in_cam_sda;
+  assign manual_out_cam_sda = dio_out[DioCamI2cSda];
+  assign manual_oe_cam_sda = dio_oe[DioCamI2cSda];
+  assign manual_attr_cam_sda = dio_attr[DioCamI2cSda];
 
 
 

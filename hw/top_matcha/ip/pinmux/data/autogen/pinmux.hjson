@@ -165,13 +165,13 @@
     { name: "NMioPeriphIn",
       desc: "Number of muxed peripheral inputs",
       type: "int",
-      default: "58",
+      default: "56",
       local: "true"
     },
     { name: "NMioPeriphOut",
       desc: "Number of muxed peripheral outputs",
       type: "int",
-      default: "77",
+      default: "75",
       local: "true"
     },
     { name: "NMioPads",
@@ -183,7 +183,7 @@
     { name: "NDioPads",
       desc: "Number of dedicated IO pads",
       type: "int",
-      default: "26",
+      default: "28",
       local: "true"
     },
     { name: "NWkupDetect",
