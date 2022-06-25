@@ -1064,8 +1064,10 @@
       'rv_plic_smc.msip' : ['rv_core_ibex_smc.irq_software'],
       'rv_plic_smc.irq'  : ['rv_core_ibex_smc.irq_external'],
 
-      // rv_dm connections  --Comment out and use workaround stead.
-      // 'rv_dm.debug_req': ['rv_core_ibex.debug_req'],
+      // rv_dm connections  TO-DO[pbf]: Currently wire the same debug_req to both cores.
+      // since OT's rv_dm IP doesn't support multiple-harts yet. Decide late to see if
+      // another dedicate rv_dm instantiation needed for SMC core.
+       'rv_dm.debug_req': ['rv_core_ibex_sec.debug_req', 'rv_core_ibex_smc.debug_req'],
 
       // rv_timer connections
 
@@ -1106,10 +1108,6 @@
         // dedicated timer interrupt
         'rv_core_ibex_sec.irq_timer',
         'rv_core_ibex_smc.irq_timer',
-
-        // dedicated debug request
-        'rv_core_ibex_sec.debug_req',
-        'rv_core_ibex_smc.debug_req',
 
         // hardwired connections
         'rv_core_ibex_sec.hart_id', 'rv_core_ibex_sec.boot_addr',

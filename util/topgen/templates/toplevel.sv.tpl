@@ -562,9 +562,6 @@ slice = str(alert_idx+w-1) + ":" + str(alert_idx)
         % endif
       % endfor
     % endif
-    % if m["type"] == "rv_dm":
-      .debug_req_o({rv_core_ibex_smc_debug_req, rv_core_ibex_sec_debug_req}),
-    % endif
     % if m["type"] == "rv_plic":
       .intr_src_i (sec_intr_vector),
     % endif

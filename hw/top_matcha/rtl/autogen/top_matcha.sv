@@ -693,6 +693,7 @@ module top_matcha #(
   logic [1:0] rv_plic_irq;
   logic       rv_plic_smc_msip;
   logic       rv_plic_smc_irq;
+  logic       rv_dm_debug_req;
   logic       rv_core_ibex_sec_rst_cpu_n;
   ibex_pkg::crash_dump_t       rv_core_ibex_sec_crash_dump;
   pwrmgr_pkg::pwr_cpu_t       rv_core_ibex_sec_pwrmgr;
@@ -848,8 +849,6 @@ module top_matcha #(
   rstmgr_pkg::rstmgr_rst_en_t       rstmgr_aon_rst_en;
   logic       rv_core_ibex_sec_irq_timer;
   logic       rv_core_ibex_smc_irq_timer;
-  logic       rv_core_ibex_sec_debug_req;
-  logic       rv_core_ibex_smc_debug_req;
   logic [31:0] rv_core_ibex_sec_hart_id;
   logic [31:0] rv_core_ibex_sec_boot_addr;
   logic [31:0] rv_core_ibex_smc_hart_id;
@@ -2277,13 +2276,13 @@ module top_matcha #(
       .unavailable_i(1'b0),
       .ndmreset_req_o(rv_dm_ndmreset_req),
       .dmactive_o(),
+      .debug_req_o(rv_dm_debug_req),
       .sba_tl_h_o(main_tl_rv_dm__sba_req),
       .sba_tl_h_i(main_tl_rv_dm__sba_rsp),
       .regs_tl_d_i(rv_dm_regs_tl_d_req),
       .regs_tl_d_o(rv_dm_regs_tl_d_rsp),
       .rom_tl_d_i(rv_dm_rom_tl_d_req),
       .rom_tl_d_o(rv_dm_rom_tl_d_rsp),
-      .debug_req_o({rv_core_ibex_smc_debug_req, rv_core_ibex_sec_debug_req}),
       .scanmode_i,
       .scan_rst_ni,
 
@@ -2702,7 +2701,7 @@ module top_matcha #(
       .irq_external_i(rv_plic_irq[0]),
       .esc_tx_i(alert_handler_esc_tx[0]),
       .esc_rx_o(alert_handler_esc_rx[0]),
-      .debug_req_i(rv_core_ibex_sec_debug_req),
+      .debug_req_i(rv_dm_debug_req),
       .crash_dump_o(rv_core_ibex_sec_crash_dump),
       .lc_cpu_en_i(lc_ctrl_lc_cpu_en),
       .pwrmgr_cpu_en_i(pwrmgr_aon_fetch_en),
@@ -2954,7 +2953,7 @@ module top_matcha #(
       .irq_external_i(rv_plic_smc_irq),
       .esc_tx_i(prim_esc_pkg::ESC_TX_DEFAULT),
       .esc_rx_o(),
-      .debug_req_i(rv_core_ibex_smc_debug_req),
+      .debug_req_i(rv_dm_debug_req),
       .crash_dump_o(),
       .lc_cpu_en_i(lc_ctrl_pkg::LC_TX_DEFAULT),
       .pwrmgr_cpu_en_i(rv_core_ibex_smc_pwrmgr_cpu_en),
