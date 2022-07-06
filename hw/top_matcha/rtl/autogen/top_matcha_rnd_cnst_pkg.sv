@@ -306,13 +306,23 @@ package top_matcha_rnd_cnst_pkg;
   // rv_core_ibex_smc
   ////////////////////////////////////////////
   // Default seed of the PRNG used for random instructions.
-  parameter ibex_pkg::lfsr_seed_t RndCnstRvCoreIbexSmcLfsrSeed = {
+  parameter smc_pkg::lfsr_seed_t RndCnstRvCoreIbexSmcLfsrSeed = {
     32'h5314F6E4
   };
 
   // Permutation applied to the LFSR of the PRNG used for random instructions.
-  parameter ibex_pkg::lfsr_perm_t RndCnstRvCoreIbexSmcLfsrPerm = {
+  parameter smc_pkg::lfsr_perm_t RndCnstRvCoreIbexSmcLfsrPerm = {
     160'h06AE32BFB9F6191AAF6244272E588EA7DA70A8C9
+  };
+
+  // Default icache scrambling key
+  parameter logic [smc_pkg::SCRAMBLE_KEY_W-1:0] RndCnstRvCoreIbexSmcIbexKeyDefault = {
+    128'h151AB8F268D1254FEC912A30CACE4109
+  };
+
+  // Default icache scrambling nonce
+  parameter logic [smc_pkg::SCRAMBLE_NONCE_W-1:0] RndCnstRvCoreIbexSmcIbexNonceDefault = {
+    64'h7CC13E5EEDDB99D5
   };
 
 endpackage : top_matcha_rnd_cnst_pkg

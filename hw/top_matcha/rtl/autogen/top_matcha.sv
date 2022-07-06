@@ -110,27 +110,33 @@ module top_matcha #(
   // parameters for vc_top
   parameter bit VcTopvc_test_param = 0,
   // parameters for rv_core_ibex_smc
-  parameter bit RvCoreIbexSmcPMPEnable = 1,
+  parameter bit RvCoreIbexSmcPMPEnable = 0,
   parameter int unsigned RvCoreIbexSmcPMPGranularity = 0,
   parameter int unsigned RvCoreIbexSmcPMPNumRegions = 16,
   parameter int unsigned RvCoreIbexSmcMHPMCounterNum = 10,
   parameter int unsigned RvCoreIbexSmcMHPMCounterWidth = 32,
   parameter bit RvCoreIbexSmcRV32E = 0,
-  parameter ibex_pkg::rv32m_e RvCoreIbexSmcRV32M = ibex_pkg::RV32MSingleCycle,
-  parameter ibex_pkg::rv32b_e RvCoreIbexSmcRV32B = ibex_pkg::RV32BNone,
-  parameter ibex_pkg::regfile_e RvCoreIbexSmcRegFile = ibex_pkg::RegFileFF,
-  parameter bit RvCoreIbexSmcBranchTargetALU = 1,
-  parameter bit RvCoreIbexSmcWritebackStage = 1,
-  parameter bit RvCoreIbexSmcICache = 1,
-  parameter bit RvCoreIbexSmcICacheECC = 1,
+  parameter smc_pkg::rv32m_e RvCoreIbexSmcRV32M = smc_pkg::RV32MSingleCycle,
+  parameter smc_pkg::rv32b_e RvCoreIbexSmcRV32B = smc_pkg::RV32BNone,
+  parameter bit RvCoreIbexSmcRV32A = 1,
+  parameter smc_pkg::regfile_e RvCoreIbexSmcRegFile = smc_pkg::RegFileFF,
+  parameter bit RvCoreIbexSmcBranchTargetALU = 0,
+  parameter bit RvCoreIbexSmcWritebackStage = 0,
+  parameter bit RvCoreIbexSmcICache = 0,
+  parameter bit RvCoreIbexSmcICacheECC = 0,
+  parameter bit RvCoreIbexSmcICacheScramble = 0,
   parameter bit RvCoreIbexSmcBranchPredictor = 0,
   parameter bit RvCoreIbexSmcDbgTriggerEn = 1,
-  parameter bit RvCoreIbexSmcSecureIbex = 1,
+  parameter int RvCoreIbexSmcDbgHwBreakNum = 1,
+  parameter bit RvCoreIbexSmcSecureIbex = 0,
   parameter int unsigned RvCoreIbexSmcDmHaltAddr =
       tl_main_pkg::ADDR_SPACE_RV_DM__ROM + dm::HaltAddress[31:0],
   parameter int unsigned RvCoreIbexSmcDmExceptionAddr =
       tl_main_pkg::ADDR_SPACE_RV_DM__ROM + dm::ExceptionAddress[31:0],
-  parameter bit RvCoreIbexSmcPipeLine = 0
+  parameter bit RvCoreIbexSmcPipeLine = 0,
+  parameter int RvCoreIbexSmcITLBEntries = 4,
+  parameter int RvCoreIbexSmcDTLBEntries = 4,
+  parameter int RvCoreIbexSmcASIDWidth = 8
 ) (
   // Multiplexed I/O
   input        [46:0] mio_in_i,
@@ -2912,10 +2918,12 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_main_infra),
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
-  rv_core_ibex #(
+  rv_core_smc #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[65:62]),
     .RndCnstLfsrSeed(RndCnstRvCoreIbexSmcLfsrSeed),
     .RndCnstLfsrPerm(RndCnstRvCoreIbexSmcLfsrPerm),
+    .RndCnstIbexKeyDefault(RndCnstRvCoreIbexSmcIbexKeyDefault),
+    .RndCnstIbexNonceDefault(RndCnstRvCoreIbexSmcIbexNonceDefault),
     .PMPEnable(RvCoreIbexSmcPMPEnable),
     .PMPGranularity(RvCoreIbexSmcPMPGranularity),
     .PMPNumRegions(RvCoreIbexSmcPMPNumRegions),
@@ -2924,17 +2932,23 @@ module top_matcha #(
     .RV32E(RvCoreIbexSmcRV32E),
     .RV32M(RvCoreIbexSmcRV32M),
     .RV32B(RvCoreIbexSmcRV32B),
+    .RV32A(RvCoreIbexSmcRV32A),
     .RegFile(RvCoreIbexSmcRegFile),
     .BranchTargetALU(RvCoreIbexSmcBranchTargetALU),
     .WritebackStage(RvCoreIbexSmcWritebackStage),
     .ICache(RvCoreIbexSmcICache),
     .ICacheECC(RvCoreIbexSmcICacheECC),
+    .ICacheScramble(RvCoreIbexSmcICacheScramble),
     .BranchPredictor(RvCoreIbexSmcBranchPredictor),
     .DbgTriggerEn(RvCoreIbexSmcDbgTriggerEn),
+    .DbgHwBreakNum(RvCoreIbexSmcDbgHwBreakNum),
     .SecureIbex(RvCoreIbexSmcSecureIbex),
     .DmHaltAddr(RvCoreIbexSmcDmHaltAddr),
     .DmExceptionAddr(RvCoreIbexSmcDmExceptionAddr),
-    .PipeLine(RvCoreIbexSmcPipeLine)
+    .PipeLine(RvCoreIbexSmcPipeLine),
+    .ITLBEntries(RvCoreIbexSmcITLBEntries),
+    .DTLBEntries(RvCoreIbexSmcDTLBEntries),
+    .ASIDWidth(RvCoreIbexSmcASIDWidth)
   ) u_rv_core_ibex_smc (
       // [62]: fatal_sw_err
       // [63]: recov_sw_err
@@ -2959,6 +2973,11 @@ module top_matcha #(
       .pwrmgr_cpu_en_i(rv_core_ibex_smc_pwrmgr_cpu_en),
       .pwrmgr_o(),
       .nmi_wdog_i('0),
+      .edn_o(),
+      .edn_i(edn_pkg::EDN_RSP_DEFAULT),
+      .icache_otp_key_o(),
+      .icache_otp_key_i(otp_ctrl_pkg::SRAM_OTP_KEY_RSP_DEFAULT),
+      .fpga_info_i('0),
       .corei_tl_h_o(smc_tl_rv_core_ibex_smc__corei_req),
       .corei_tl_h_i(smc_tl_rv_core_ibex_smc__corei_rsp),
       .cored_tl_h_o(smc_tl_rv_core_ibex_smc__cored_req),

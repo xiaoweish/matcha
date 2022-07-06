@@ -125,7 +125,7 @@
       clock: clk_smc_i
       reset: rst_smc_ni
       pipeline_byp: "false"
-      inst_type: rv_core_ibex
+      inst_type: rv_core_smc
       addr_range:
       [
         {
