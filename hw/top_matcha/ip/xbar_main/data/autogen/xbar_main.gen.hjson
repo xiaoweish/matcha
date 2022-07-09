@@ -12,6 +12,9 @@
   {
     clk_main_i: main
     clk_fixed_i: io_div4
+    clk_usb_i: usb
+    clk_spi_host0_i: io
+    clk_spi_host1_i: io_div2
   }
   clock_group: infra
   reset: rst_main_ni
@@ -27,11 +30,29 @@
       name: sys_io_div4
       domain: "0"
     }
+    rst_usb_ni:
+    {
+      name: sys_usb
+      domain: "0"
+    }
+    rst_spi_host0_ni:
+    {
+      name: sys_io
+      domain: "0"
+    }
+    rst_spi_host1_ni:
+    {
+      name: sys_io_div2
+      domain: "0"
+    }
   }
   clock_connections:
   {
     clk_main_i: clkmgr_aon_clocks.clk_main_infra
     clk_fixed_i: clkmgr_aon_clocks.clk_io_div4_infra
+    clk_usb_i: clkmgr_aon_clocks.clk_usb_infra
+    clk_spi_host0_i: clkmgr_aon_clocks.clk_io_infra
+    clk_spi_host1_i: clkmgr_aon_clocks.clk_io_div2_infra
   }
   domain:
   [
@@ -54,6 +75,9 @@
       rv_dm.regs
       sram_ctrl_main.ram
       peri
+      spi_host0
+      spi_host1
+      usbdev
       flash_ctrl.core
       flash_ctrl.prim
       flash_ctrl.mem
@@ -74,26 +98,29 @@
     ]
     rv_dm.sba:
     [
+      rv_dm.regs
       rom_ctrl.rom
       rom_ctrl.regs
-      rv_dm.regs
-      sram_ctrl_main.ram
       peri
+      spi_host0
+      spi_host1
+      usbdev
       flash_ctrl.core
       flash_ctrl.prim
       flash_ctrl.mem
+      hmac
+      kmac
       aes
       entropy_src
       csrng
       edn0
       edn1
-      hmac
       rv_plic
       otbn
       keymgr
-      kmac
-      sram_ctrl_main.regs
       rv_core_ibex_sec.cfg
+      sram_ctrl_main.regs
+      sram_ctrl_main.ram
       smc
       mailbox_sec
     ]
@@ -105,40 +132,44 @@
       type: host
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline: "false"
+      pipeline: false
       xbar: false
       stub: false
       inst_type: ""
-      pipeline_byp: "true"
+      req_fifo_pass: true
+      rsp_fifo_pass: true
     }
     {
       name: rv_core_ibex_sec.cored
       type: host
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline: "false"
+      pipeline: false
       xbar: false
       stub: false
       inst_type: ""
-      pipeline_byp: "true"
+      req_fifo_pass: true
+      rsp_fifo_pass: true
     }
     {
       name: rv_dm.sba
       type: host
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       xbar: false
       stub: false
       inst_type: ""
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: rv_dm.regs
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: rv_dm
       addr_range:
       [
@@ -149,14 +180,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: rv_dm.rom
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: rv_dm
       addr_range:
       [
@@ -167,14 +199,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: rom_ctrl.rom
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline: "false"
+      req_fifo_pass: true
+      rsp_fifo_pass: false
       inst_type: rom_ctrl
       addr_range:
       [
@@ -185,14 +218,14 @@
       ]
       xbar: false
       stub: false
-      pipeline_byp: "true"
+      pipeline: true
     }
     {
       name: rom_ctrl.regs
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline: "false"
+      pipeline: false
       inst_type: rom_ctrl
       addr_range:
       [
@@ -203,31 +236,91 @@
       ]
       xbar: false
       stub: false
-      pipeline_byp: "true"
+      req_fifo_pass: true
     }
     {
       name: peri
       type: device
       clock: clk_fixed_i
       reset: rst_fixed_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       xbar: true
       stub: false
-      pipeline: "true"
+      pipeline: true
       addr_range:
       [
         {
           base_addr: 0x40000000
-          size_byte: 0x800000
+          size_byte: 0x200000
+        }
+        {
+          base_addr: 0x40400000
+          size_byte: 0x400000
         }
       ]
+    }
+    {
+      name: spi_host0
+      type: device
+      clock: clk_spi_host0_i
+      reset: rst_spi_host0_ni
+      pipeline: false
+      inst_type: spi_host
+      addr_range:
+      [
+        {
+          base_addr: 0x40300000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      req_fifo_pass: true
+    }
+    {
+      name: spi_host1
+      type: device
+      clock: clk_spi_host1_i
+      reset: rst_spi_host1_ni
+      pipeline: false
+      inst_type: spi_host
+      addr_range:
+      [
+        {
+          base_addr: 0x40310000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      req_fifo_pass: true
+    }
+    {
+      name: usbdev
+      type: device
+      clock: clk_usb_i
+      reset: rst_usb_ni
+      pipeline: false
+      inst_type: usbdev
+      addr_range:
+      [
+        {
+          base_addr: 0x40320000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      req_fifo_pass: true
     }
     {
       name: flash_ctrl.core
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: flash_ctrl
       addr_range:
       [
@@ -238,14 +331,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: flash_ctrl.prim
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: flash_ctrl
       addr_range:
       [
@@ -256,14 +350,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: flash_ctrl.mem
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: flash_ctrl
       addr_range:
       [
@@ -274,14 +369,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: hmac
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: hmac
       addr_range:
       [
@@ -292,14 +388,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: kmac
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: kmac
       addr_range:
       [
@@ -310,14 +407,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: aes
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: aes
       addr_range:
       [
@@ -328,14 +426,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: entropy_src
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: entropy_src
       addr_range:
       [
@@ -346,14 +445,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: csrng
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: csrng
       addr_range:
       [
@@ -364,14 +464,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: edn0
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: edn
       addr_range:
       [
@@ -382,14 +483,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: edn1
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: edn
       addr_range:
       [
@@ -400,7 +502,7 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: rv_plic
@@ -408,7 +510,8 @@
       clock: clk_main_i
       reset: rst_main_ni
       inst_type: rv_plic
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       addr_range:
       [
         {
@@ -418,14 +521,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: otbn
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: otbn
       addr_range:
       [
@@ -436,14 +540,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: keymgr
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: keymgr
       addr_range:
       [
@@ -454,14 +559,15 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: rv_core_ibex_sec.cfg
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: rv_core_ibex
       addr_range:
       [
@@ -472,14 +578,14 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
     }
     {
       name: sram_ctrl_main.regs
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline: "false"
+      pipeline: false
       inst_type: sram_ctrl
       addr_range:
       [
@@ -490,14 +596,14 @@
       ]
       xbar: false
       stub: false
-      pipeline_byp: "true"
+      req_fifo_pass: true
     }
     {
       name: sram_ctrl_main.ram
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline: "false"
+      pipeline: false
       inst_type: sram_ctrl
       addr_range:
       [
@@ -508,14 +614,14 @@
       ]
       xbar: false
       stub: false
-      pipeline_byp: "true"
+      req_fifo_pass: true
     }
     {
       name: mailbox_sec
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      pipeline_byp: false
       inst_type: mailbox
       addr_range:
       [
@@ -526,17 +632,19 @@
       ]
       xbar: false
       stub: false
-      pipeline: "true"
+      pipeline: true
+      req_fifo_pass: true
     }
     {
       name: smc
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      pipeline_byp: "false"
+      pipeline_byp: false
       xbar: true
       stub: false
-      pipeline: "true"
+      pipeline: true
+      req_fifo_pass: true
       addr_range:
       [
         {

@@ -17,10 +17,7 @@ package tl_peri_pkg;
   localparam logic [31:0] ADDR_SPACE_PWM_AON                 = 32'h 40450000;
   localparam logic [31:0] ADDR_SPACE_GPIO                    = 32'h 40040000;
   localparam logic [31:0] ADDR_SPACE_SPI_DEVICE              = 32'h 40050000;
-  localparam logic [31:0] ADDR_SPACE_SPI_HOST0               = 32'h 40060000;
-  localparam logic [31:0] ADDR_SPACE_SPI_HOST1               = 32'h 40070000;
   localparam logic [31:0] ADDR_SPACE_RV_TIMER                = 32'h 40100000;
-  localparam logic [31:0] ADDR_SPACE_USBDEV                  = 32'h 40110000;
   localparam logic [31:0] ADDR_SPACE_PWRMGR_AON              = 32'h 40400000;
   localparam logic [31:0] ADDR_SPACE_RSTMGR_AON              = 32'h 40410000;
   localparam logic [31:0] ADDR_SPACE_CLKMGR_AON              = 32'h 40420000;
@@ -48,10 +45,7 @@ package tl_peri_pkg;
   localparam logic [31:0] ADDR_MASK_PWM_AON                 = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_GPIO                    = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_SPI_DEVICE              = 32'h 00001fff;
-  localparam logic [31:0] ADDR_MASK_SPI_HOST0               = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_SPI_HOST1               = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_RV_TIMER                = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_USBDEV                  = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_PWRMGR_AON              = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_RSTMGR_AON              = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_CLKMGR_AON              = 32'h 00000fff;
@@ -69,7 +63,7 @@ package tl_peri_pkg;
   localparam logic [31:0] ADDR_MASK_AST                     = 32'h 00000fff;
 
   localparam int N_HOST   = 1;
-  localparam int N_DEVICE = 30;
+  localparam int N_DEVICE = 27;
 
   typedef enum int {
     TlUart0 = 0,
@@ -83,25 +77,22 @@ package tl_peri_pkg;
     TlPwmAon = 8,
     TlGpio = 9,
     TlSpiDevice = 10,
-    TlSpiHost0 = 11,
-    TlSpiHost1 = 12,
-    TlRvTimer = 13,
-    TlUsbdev = 14,
-    TlPwrmgrAon = 15,
-    TlRstmgrAon = 16,
-    TlClkmgrAon = 17,
-    TlPinmuxAon = 18,
-    TlOtpCtrlCore = 19,
-    TlOtpCtrlPrim = 20,
-    TlLcCtrl = 21,
-    TlSensorCtrl = 22,
-    TlAlertHandler = 23,
-    TlSramCtrlRetAonRegs = 24,
-    TlSramCtrlRetAonRam = 25,
-    TlAonTimerAon = 26,
-    TlSysrstCtrlAon = 27,
-    TlAdcCtrlAon = 28,
-    TlAst = 29
+    TlRvTimer = 11,
+    TlPwrmgrAon = 12,
+    TlRstmgrAon = 13,
+    TlClkmgrAon = 14,
+    TlPinmuxAon = 15,
+    TlOtpCtrlCore = 16,
+    TlOtpCtrlPrim = 17,
+    TlLcCtrl = 18,
+    TlSensorCtrl = 19,
+    TlAlertHandler = 20,
+    TlSramCtrlRetAonRegs = 21,
+    TlSramCtrlRetAonRam = 22,
+    TlAonTimerAon = 23,
+    TlSysrstCtrlAon = 24,
+    TlAdcCtrlAon = 25,
+    TlAst = 26
   } tl_device_e;
 
   typedef enum int {

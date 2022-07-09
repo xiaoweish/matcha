@@ -53,18 +53,31 @@ module smc_ctrl_reg_top (
     .err_o(intg_err)
   );
 
-  logic intg_err_q;
+  // also check for spurious write enables
+  logic reg_we_err;
+  logic [1:0] reg_we_check;
+  prim_reg_we_check #(
+    .OneHotWidth(2)
+  ) u_prim_reg_we_check (
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
+    .oh_i  (reg_we_check),
+    .en_i  (reg_we && !addrmiss),
+    .err_o (reg_we_err)
+  );
+
+  logic err_q;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
-      intg_err_q <= '0;
-    end else if (intg_err) begin
-      intg_err_q <= 1'b1;
+      err_q <= '0;
+    end else if (intg_err || reg_we_err) begin
+      err_q <= 1'b1;
     end
   end
 
   // integrity error output is permanent and should be used for alert generation
   // register errors are transactional
-  assign intg_err_o = intg_err_q | intg_err;
+  assign intg_err_o = err_q | intg_err | reg_we_err;
 
   // outgoing integrity generation
   tlul_pkg::tl_d2h_t tl_o_pre;
@@ -138,6 +151,7 @@ module smc_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.smc_boot_en_regwen[0].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (smc_boot_en_regwen_qs)
@@ -146,6 +160,9 @@ module smc_ctrl_reg_top (
 
   // Subregister 0 of Multireg smc_boot_en_ctrl
   // R[smc_boot_en_ctrl]: V(True)
+  logic smc_boot_en_ctrl_qe;
+  logic [0:0] smc_boot_en_ctrl_flds_we;
+  assign smc_boot_en_ctrl_qe = &smc_boot_en_ctrl_flds_we;
   prim_subreg_ext #(
     .DW    (1)
   ) u_smc_boot_en_ctrl (
@@ -154,10 +171,12 @@ module smc_ctrl_reg_top (
     .wd     (smc_boot_en_ctrl_wd),
     .d      (hw2reg.smc_boot_en_ctrl[0].d),
     .qre    (),
-    .qe     (reg2hw.smc_boot_en_ctrl[0].qe),
+    .qe     (smc_boot_en_ctrl_flds_we[0]),
     .q      (reg2hw.smc_boot_en_ctrl[0].q),
+    .ds     (),
     .qs     (smc_boot_en_ctrl_qs)
   );
+  assign reg2hw.smc_boot_en_ctrl[0].qe = smc_boot_en_ctrl_qe;
 
 
 
@@ -176,6 +195,8 @@ module smc_ctrl_reg_top (
               ((addr_hit[0] & (|(SMC_CTRL_PERMIT[0] & ~reg_be))) |
                (addr_hit[1] & (|(SMC_CTRL_PERMIT[1] & ~reg_be)))));
   end
+
+  // Generate write-enables
   assign smc_boot_en_regwen_we = addr_hit[0] & reg_we & !reg_error;
 
   assign smc_boot_en_regwen_wd = reg_wdata[0];
@@ -183,6 +204,13 @@ module smc_ctrl_reg_top (
   assign smc_boot_en_ctrl_we = addr_hit[1] & reg_we & !reg_error;
 
   assign smc_boot_en_ctrl_wd = reg_wdata[0];
+
+  // Assign write-enables to checker logic vector.
+  always_comb begin
+    reg_we_check = '0;
+    reg_we_check[0] = smc_boot_en_regwen_we;
+    reg_we_check[1] = smc_boot_en_ctrl_we;
+  end
 
   // Read data return
   always_comb begin
@@ -207,17 +235,7 @@ module smc_ctrl_reg_top (
   assign shadow_busy = 1'b0;
 
   // register busy
-  logic reg_busy_sel;
-  assign reg_busy = reg_busy_sel | shadow_busy;
-  always_comb begin
-    reg_busy_sel = '0;
-    unique case (1'b1)
-      default: begin
-        reg_busy_sel  = '0;
-      end
-    endcase
-  end
-
+  assign reg_busy = shadow_busy;
 
   // Unused signal tieoff
 

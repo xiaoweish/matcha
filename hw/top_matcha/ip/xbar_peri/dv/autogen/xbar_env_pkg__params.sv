@@ -40,17 +40,8 @@ tl_device_t xbar_devices[$] = '{
     '{"spi_device", '{
         '{32'h40050000, 32'h40051fff}
     }},
-    '{"spi_host0", '{
-        '{32'h40060000, 32'h40060fff}
-    }},
-    '{"spi_host1", '{
-        '{32'h40070000, 32'h40070fff}
-    }},
     '{"rv_timer", '{
         '{32'h40100000, 32'h40100fff}
-    }},
-    '{"usbdev", '{
-        '{32'h40110000, 32'h40110fff}
     }},
     '{"pwrmgr_aon", '{
         '{32'h40400000, 32'h40400fff}
@@ -111,10 +102,7 @@ tl_host_t xbar_hosts[$] = '{
         "pattgen",
         "gpio",
         "spi_device",
-        "spi_host0",
-        "spi_host1",
         "rv_timer",
-        "usbdev",
         "pwrmgr_aon",
         "rstmgr_aon",
         "clkmgr_aon",

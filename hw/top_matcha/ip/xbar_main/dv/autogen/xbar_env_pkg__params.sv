@@ -20,7 +20,17 @@ tl_device_t xbar_devices[$] = '{
         '{32'h411e0000, 32'h411e0fff}
     }},
     '{"peri", '{
-        '{32'h40000000, 32'h407fffff}
+        '{32'h40000000, 32'h401fffff},
+        '{32'h40400000, 32'h407fffff}
+    }},
+    '{"spi_host0", '{
+        '{32'h40300000, 32'h40300fff}
+    }},
+    '{"spi_host1", '{
+        '{32'h40310000, 32'h40310fff}
+    }},
+    '{"usbdev", '{
+        '{32'h40320000, 32'h40320fff}
     }},
     '{"flash_ctrl__core", '{
         '{32'h41000000, 32'h41000fff}
@@ -92,6 +102,9 @@ tl_host_t xbar_hosts[$] = '{
         "rv_dm__regs",
         "sram_ctrl_main__ram",
         "peri",
+        "spi_host0",
+        "spi_host1",
+        "usbdev",
         "flash_ctrl__core",
         "flash_ctrl__prim",
         "flash_ctrl__mem",
@@ -111,26 +124,29 @@ tl_host_t xbar_hosts[$] = '{
         "mailbox_sec"}}
     ,
     '{"rv_dm__sba", 2, '{
+        "rv_dm__regs",
         "rom_ctrl__rom",
         "rom_ctrl__regs",
-        "rv_dm__regs",
-        "sram_ctrl_main__ram",
         "peri",
+        "spi_host0",
+        "spi_host1",
+        "usbdev",
         "flash_ctrl__core",
         "flash_ctrl__prim",
         "flash_ctrl__mem",
+        "hmac",
+        "kmac",
         "aes",
         "entropy_src",
         "csrng",
         "edn0",
         "edn1",
-        "hmac",
         "rv_plic",
         "otbn",
         "keymgr",
-        "kmac",
-        "sram_ctrl_main__regs",
         "rv_core_ibex_sec__cfg",
+        "sram_ctrl_main__regs",
+        "sram_ctrl_main__ram",
         "smc",
         "mailbox_sec"}}
 };

@@ -58,18 +58,31 @@ module rv_core_smc_cfg_reg_top (
     .err_o(intg_err)
   );
 
-  logic intg_err_q;
+  // also check for spurious write enables
+  logic reg_we_err;
+  logic [24:0] reg_we_check;
+  prim_reg_we_check #(
+    .OneHotWidth(25)
+  ) u_prim_reg_we_check (
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
+    .oh_i  (reg_we_check),
+    .en_i  (reg_we && !addrmiss),
+    .err_o (reg_we_err)
+  );
+
+  logic err_q;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
-      intg_err_q <= '0;
-    end else if (intg_err) begin
-      intg_err_q <= 1'b1;
+      err_q <= '0;
+    end else if (intg_err || reg_we_err) begin
+      err_q <= 1'b1;
     end
   end
 
   // integrity error output is permanent and should be used for alert generation
   // register errors are transactional
-  assign intg_err_o = intg_err_q | intg_err;
+  assign intg_err_o = err_q | intg_err | reg_we_err;
 
   // outgoing integrity generation
   tlul_pkg::tl_d2h_t tl_o_pre;
@@ -84,7 +97,7 @@ module rv_core_smc_cfg_reg_top (
   tlul_pkg::tl_h2d_t tl_socket_h2d [2];
   tlul_pkg::tl_d2h_t tl_socket_d2h [2];
 
-  logic [1:0] reg_steer;
+  logic [0:0] reg_steer;
 
   // socket_1n connection
   assign tl_reg_h2d = tl_socket_h2d[1];
@@ -95,15 +108,16 @@ module rv_core_smc_cfg_reg_top (
 
   // Create Socket_1n
   tlul_socket_1n #(
-    .N          (2),
-    .HReqPass   (1'b1),
-    .HRspPass   (1'b1),
-    .DReqPass   ({2{1'b1}}),
-    .DRspPass   ({2{1'b1}}),
-    .HReqDepth  (4'h0),
-    .HRspDepth  (4'h0),
-    .DReqDepth  ({2{4'h0}}),
-    .DRspDepth  ({2{4'h0}})
+    .N            (2),
+    .HReqPass     (1'b1),
+    .HRspPass     (1'b1),
+    .DReqPass     ({2{1'b1}}),
+    .DRspPass     ({2{1'b1}}),
+    .HReqDepth    (4'h0),
+    .HRspDepth    (4'h0),
+    .DReqDepth    ({2{4'h0}}),
+    .DRspDepth    ({2{4'h0}}),
+    .ExplicitErrs (1'b0)
   ) u_socket (
     .clk_i  (clk_i),
     .rst_ni (rst_ni),
@@ -116,12 +130,17 @@ module rv_core_smc_cfg_reg_top (
 
   // Create steering logic
   always_comb begin
-    reg_steer = 1;       // Default set to register
+    unique case (tl_i.a_address[AW-1:0]) inside
+      [128:159]: begin
+        reg_steer = 0;
+      end
+      default: begin
+        // Default set to register
+        reg_steer = 1;
+      end
+    endcase
 
-    // TODO: Can below codes be unique case () inside ?
-    if (tl_i.a_address[AW-1:0] >= 128 && tl_i.a_address[AW-1:0] < 160) begin
-      reg_steer = 0;
-    end
+    // Override this in case of an integrity error
     if (intg_err) begin
       reg_steer = 1;
     end
@@ -244,6 +263,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Register instances
   // R[alert_test]: V(True)
+  logic alert_test_qe;
+  logic [3:0] alert_test_flds_we;
+  assign alert_test_qe = &alert_test_flds_we;
   //   F[fatal_sw_err]: 0:0
   prim_subreg_ext #(
     .DW    (1)
@@ -253,10 +275,12 @@ module rv_core_smc_cfg_reg_top (
     .wd     (alert_test_fatal_sw_err_wd),
     .d      ('0),
     .qre    (),
-    .qe     (reg2hw.alert_test.fatal_sw_err.qe),
+    .qe     (alert_test_flds_we[0]),
     .q      (reg2hw.alert_test.fatal_sw_err.q),
+    .ds     (),
     .qs     ()
   );
+  assign reg2hw.alert_test.fatal_sw_err.qe = alert_test_qe;
 
   //   F[recov_sw_err]: 1:1
   prim_subreg_ext #(
@@ -267,10 +291,12 @@ module rv_core_smc_cfg_reg_top (
     .wd     (alert_test_recov_sw_err_wd),
     .d      ('0),
     .qre    (),
-    .qe     (reg2hw.alert_test.recov_sw_err.qe),
+    .qe     (alert_test_flds_we[1]),
     .q      (reg2hw.alert_test.recov_sw_err.q),
+    .ds     (),
     .qs     ()
   );
+  assign reg2hw.alert_test.recov_sw_err.qe = alert_test_qe;
 
   //   F[fatal_hw_err]: 2:2
   prim_subreg_ext #(
@@ -281,10 +307,12 @@ module rv_core_smc_cfg_reg_top (
     .wd     (alert_test_fatal_hw_err_wd),
     .d      ('0),
     .qre    (),
-    .qe     (reg2hw.alert_test.fatal_hw_err.qe),
+    .qe     (alert_test_flds_we[2]),
     .q      (reg2hw.alert_test.fatal_hw_err.q),
+    .ds     (),
     .qs     ()
   );
+  assign reg2hw.alert_test.fatal_hw_err.qe = alert_test_qe;
 
   //   F[recov_hw_err]: 3:3
   prim_subreg_ext #(
@@ -295,17 +323,19 @@ module rv_core_smc_cfg_reg_top (
     .wd     (alert_test_recov_hw_err_wd),
     .d      ('0),
     .qre    (),
-    .qe     (reg2hw.alert_test.recov_hw_err.qe),
+    .qe     (alert_test_flds_we[3]),
     .q      (reg2hw.alert_test.recov_hw_err.q),
+    .ds     (),
     .qs     ()
   );
+  assign reg2hw.alert_test.recov_hw_err.qe = alert_test_qe;
 
 
   // R[sw_recov_err]: V(False)
   prim_subreg #(
     .DW      (4),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (4'h5)
+    .RESVAL  (4'h9)
   ) u_sw_recov_err (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -321,6 +351,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.sw_recov_err.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (sw_recov_err_qs)
@@ -331,7 +362,7 @@ module rv_core_smc_cfg_reg_top (
   prim_subreg #(
     .DW      (4),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
-    .RESVAL  (4'h5)
+    .RESVAL  (4'h9)
   ) u_sw_fatal_err (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -347,6 +378,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.sw_fatal_err.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (sw_fatal_err_qs)
@@ -374,6 +406,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ibus_regwen_0_qs)
@@ -401,6 +434,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ibus_regwen_1_qs)
@@ -409,6 +443,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Subregister 0 of Multireg ibus_addr_en
   // R[ibus_addr_en_0]: V(False)
+  // Create REGWEN-gated WE signal
+  logic ibus_addr_en_0_gated_we;
+  assign ibus_addr_en_0_gated_we = ibus_addr_en_0_we & ibus_regwen_0_qs;
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -418,7 +455,7 @@ module rv_core_smc_cfg_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ibus_addr_en_0_we & ibus_regwen_0_qs),
+    .we     (ibus_addr_en_0_gated_we),
     .wd     (ibus_addr_en_0_wd),
 
     // from internal hardware
@@ -428,6 +465,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ibus_addr_en[0].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ibus_addr_en_0_qs)
@@ -436,6 +474,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Subregister 1 of Multireg ibus_addr_en
   // R[ibus_addr_en_1]: V(False)
+  // Create REGWEN-gated WE signal
+  logic ibus_addr_en_1_gated_we;
+  assign ibus_addr_en_1_gated_we = ibus_addr_en_1_we & ibus_regwen_1_qs;
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -445,7 +486,7 @@ module rv_core_smc_cfg_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ibus_addr_en_1_we & ibus_regwen_1_qs),
+    .we     (ibus_addr_en_1_gated_we),
     .wd     (ibus_addr_en_1_wd),
 
     // from internal hardware
@@ -455,6 +496,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ibus_addr_en[1].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ibus_addr_en_1_qs)
@@ -463,6 +505,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Subregister 0 of Multireg ibus_addr_matching
   // R[ibus_addr_matching_0]: V(False)
+  // Create REGWEN-gated WE signal
+  logic ibus_addr_matching_0_gated_we;
+  assign ibus_addr_matching_0_gated_we = ibus_addr_matching_0_we & ibus_regwen_0_qs;
   prim_subreg #(
     .DW      (32),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -472,7 +517,7 @@ module rv_core_smc_cfg_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ibus_addr_matching_0_we & ibus_regwen_0_qs),
+    .we     (ibus_addr_matching_0_gated_we),
     .wd     (ibus_addr_matching_0_wd),
 
     // from internal hardware
@@ -482,6 +527,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ibus_addr_matching[0].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ibus_addr_matching_0_qs)
@@ -490,6 +536,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Subregister 1 of Multireg ibus_addr_matching
   // R[ibus_addr_matching_1]: V(False)
+  // Create REGWEN-gated WE signal
+  logic ibus_addr_matching_1_gated_we;
+  assign ibus_addr_matching_1_gated_we = ibus_addr_matching_1_we & ibus_regwen_1_qs;
   prim_subreg #(
     .DW      (32),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -499,7 +548,7 @@ module rv_core_smc_cfg_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ibus_addr_matching_1_we & ibus_regwen_1_qs),
+    .we     (ibus_addr_matching_1_gated_we),
     .wd     (ibus_addr_matching_1_wd),
 
     // from internal hardware
@@ -509,6 +558,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ibus_addr_matching[1].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ibus_addr_matching_1_qs)
@@ -517,6 +567,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Subregister 0 of Multireg ibus_remap_addr
   // R[ibus_remap_addr_0]: V(False)
+  // Create REGWEN-gated WE signal
+  logic ibus_remap_addr_0_gated_we;
+  assign ibus_remap_addr_0_gated_we = ibus_remap_addr_0_we & ibus_regwen_0_qs;
   prim_subreg #(
     .DW      (32),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -526,7 +579,7 @@ module rv_core_smc_cfg_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ibus_remap_addr_0_we & ibus_regwen_0_qs),
+    .we     (ibus_remap_addr_0_gated_we),
     .wd     (ibus_remap_addr_0_wd),
 
     // from internal hardware
@@ -536,6 +589,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ibus_remap_addr[0].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ibus_remap_addr_0_qs)
@@ -544,6 +598,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Subregister 1 of Multireg ibus_remap_addr
   // R[ibus_remap_addr_1]: V(False)
+  // Create REGWEN-gated WE signal
+  logic ibus_remap_addr_1_gated_we;
+  assign ibus_remap_addr_1_gated_we = ibus_remap_addr_1_we & ibus_regwen_1_qs;
   prim_subreg #(
     .DW      (32),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -553,7 +610,7 @@ module rv_core_smc_cfg_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (ibus_remap_addr_1_we & ibus_regwen_1_qs),
+    .we     (ibus_remap_addr_1_gated_we),
     .wd     (ibus_remap_addr_1_wd),
 
     // from internal hardware
@@ -563,6 +620,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ibus_remap_addr[1].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ibus_remap_addr_1_qs)
@@ -590,6 +648,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (dbus_regwen_0_qs)
@@ -617,6 +676,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (dbus_regwen_1_qs)
@@ -625,6 +685,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Subregister 0 of Multireg dbus_addr_en
   // R[dbus_addr_en_0]: V(False)
+  // Create REGWEN-gated WE signal
+  logic dbus_addr_en_0_gated_we;
+  assign dbus_addr_en_0_gated_we = dbus_addr_en_0_we & dbus_regwen_0_qs;
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -634,7 +697,7 @@ module rv_core_smc_cfg_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (dbus_addr_en_0_we & dbus_regwen_0_qs),
+    .we     (dbus_addr_en_0_gated_we),
     .wd     (dbus_addr_en_0_wd),
 
     // from internal hardware
@@ -644,6 +707,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.dbus_addr_en[0].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (dbus_addr_en_0_qs)
@@ -652,6 +716,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Subregister 1 of Multireg dbus_addr_en
   // R[dbus_addr_en_1]: V(False)
+  // Create REGWEN-gated WE signal
+  logic dbus_addr_en_1_gated_we;
+  assign dbus_addr_en_1_gated_we = dbus_addr_en_1_we & dbus_regwen_1_qs;
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -661,7 +728,7 @@ module rv_core_smc_cfg_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (dbus_addr_en_1_we & dbus_regwen_1_qs),
+    .we     (dbus_addr_en_1_gated_we),
     .wd     (dbus_addr_en_1_wd),
 
     // from internal hardware
@@ -671,6 +738,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.dbus_addr_en[1].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (dbus_addr_en_1_qs)
@@ -679,6 +747,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Subregister 0 of Multireg dbus_addr_matching
   // R[dbus_addr_matching_0]: V(False)
+  // Create REGWEN-gated WE signal
+  logic dbus_addr_matching_0_gated_we;
+  assign dbus_addr_matching_0_gated_we = dbus_addr_matching_0_we & dbus_regwen_0_qs;
   prim_subreg #(
     .DW      (32),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -688,7 +759,7 @@ module rv_core_smc_cfg_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (dbus_addr_matching_0_we & dbus_regwen_0_qs),
+    .we     (dbus_addr_matching_0_gated_we),
     .wd     (dbus_addr_matching_0_wd),
 
     // from internal hardware
@@ -698,6 +769,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.dbus_addr_matching[0].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (dbus_addr_matching_0_qs)
@@ -706,6 +778,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Subregister 1 of Multireg dbus_addr_matching
   // R[dbus_addr_matching_1]: V(False)
+  // Create REGWEN-gated WE signal
+  logic dbus_addr_matching_1_gated_we;
+  assign dbus_addr_matching_1_gated_we = dbus_addr_matching_1_we & dbus_regwen_1_qs;
   prim_subreg #(
     .DW      (32),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -715,7 +790,7 @@ module rv_core_smc_cfg_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (dbus_addr_matching_1_we & dbus_regwen_1_qs),
+    .we     (dbus_addr_matching_1_gated_we),
     .wd     (dbus_addr_matching_1_wd),
 
     // from internal hardware
@@ -725,6 +800,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.dbus_addr_matching[1].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (dbus_addr_matching_1_qs)
@@ -733,6 +809,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Subregister 0 of Multireg dbus_remap_addr
   // R[dbus_remap_addr_0]: V(False)
+  // Create REGWEN-gated WE signal
+  logic dbus_remap_addr_0_gated_we;
+  assign dbus_remap_addr_0_gated_we = dbus_remap_addr_0_we & dbus_regwen_0_qs;
   prim_subreg #(
     .DW      (32),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -742,7 +821,7 @@ module rv_core_smc_cfg_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (dbus_remap_addr_0_we & dbus_regwen_0_qs),
+    .we     (dbus_remap_addr_0_gated_we),
     .wd     (dbus_remap_addr_0_wd),
 
     // from internal hardware
@@ -752,6 +831,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.dbus_remap_addr[0].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (dbus_remap_addr_0_qs)
@@ -760,6 +840,9 @@ module rv_core_smc_cfg_reg_top (
 
   // Subregister 1 of Multireg dbus_remap_addr
   // R[dbus_remap_addr_1]: V(False)
+  // Create REGWEN-gated WE signal
+  logic dbus_remap_addr_1_gated_we;
+  assign dbus_remap_addr_1_gated_we = dbus_remap_addr_1_we & dbus_regwen_1_qs;
   prim_subreg #(
     .DW      (32),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -769,7 +852,7 @@ module rv_core_smc_cfg_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (dbus_remap_addr_1_we & dbus_regwen_1_qs),
+    .we     (dbus_remap_addr_1_gated_we),
     .wd     (dbus_remap_addr_1_wd),
 
     // from internal hardware
@@ -779,6 +862,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.dbus_remap_addr[1].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (dbus_remap_addr_1_qs)
@@ -806,6 +890,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.nmi_enable.alert_en.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (nmi_enable_alert_en_qs)
@@ -831,6 +916,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.nmi_enable.wdog_en.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (nmi_enable_wdog_en_qs)
@@ -858,6 +944,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.nmi_state.alert.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (nmi_state_alert_qs)
@@ -883,6 +970,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.nmi_state.wdog.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (nmi_state_wdog_qs)
@@ -910,6 +998,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (err_status_reg_intg_err_qs)
@@ -935,6 +1024,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (err_status_fatal_intg_err_qs)
@@ -960,6 +1050,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (err_status_fatal_core_err_qs)
@@ -985,6 +1076,7 @@ module rv_core_smc_cfg_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (err_status_recov_core_err_qs)
@@ -1002,6 +1094,7 @@ module rv_core_smc_cfg_reg_top (
     .qre    (reg2hw.rnd_data.re),
     .qe     (),
     .q      (reg2hw.rnd_data.q),
+    .ds     (),
     .qs     (rnd_data_qs)
   );
 
@@ -1018,6 +1111,7 @@ module rv_core_smc_cfg_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
+    .ds     (),
     .qs     (rnd_status_rnd_data_valid_qs)
   );
 
@@ -1032,6 +1126,7 @@ module rv_core_smc_cfg_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
+    .ds     (),
     .qs     (rnd_status_rnd_data_fips_qs)
   );
 
@@ -1047,6 +1142,7 @@ module rv_core_smc_cfg_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
+    .ds     (),
     .qs     (fpga_info_qs)
   );
 
@@ -1113,6 +1209,8 @@ module rv_core_smc_cfg_reg_top (
                (addr_hit[23] & (|(RV_CORE_SMC_CFG_PERMIT[23] & ~reg_be))) |
                (addr_hit[24] & (|(RV_CORE_SMC_CFG_PERMIT[24] & ~reg_be)))));
   end
+
+  // Generate write-enables
   assign alert_test_we = addr_hit[0] & reg_we & !reg_error;
 
   assign alert_test_fatal_sw_err_wd = reg_wdata[0];
@@ -1198,6 +1296,36 @@ module rv_core_smc_cfg_reg_top (
   assign rnd_data_re = addr_hit[22] & reg_re & !reg_error;
   assign rnd_status_re = addr_hit[23] & reg_re & !reg_error;
   assign fpga_info_re = addr_hit[24] & reg_re & !reg_error;
+
+  // Assign write-enables to checker logic vector.
+  always_comb begin
+    reg_we_check = '0;
+    reg_we_check[0] = alert_test_we;
+    reg_we_check[1] = sw_recov_err_we;
+    reg_we_check[2] = sw_fatal_err_we;
+    reg_we_check[3] = ibus_regwen_0_we;
+    reg_we_check[4] = ibus_regwen_1_we;
+    reg_we_check[5] = ibus_addr_en_0_gated_we;
+    reg_we_check[6] = ibus_addr_en_1_gated_we;
+    reg_we_check[7] = ibus_addr_matching_0_gated_we;
+    reg_we_check[8] = ibus_addr_matching_1_gated_we;
+    reg_we_check[9] = ibus_remap_addr_0_gated_we;
+    reg_we_check[10] = ibus_remap_addr_1_gated_we;
+    reg_we_check[11] = dbus_regwen_0_we;
+    reg_we_check[12] = dbus_regwen_1_we;
+    reg_we_check[13] = dbus_addr_en_0_gated_we;
+    reg_we_check[14] = dbus_addr_en_1_gated_we;
+    reg_we_check[15] = dbus_addr_matching_0_gated_we;
+    reg_we_check[16] = dbus_addr_matching_1_gated_we;
+    reg_we_check[17] = dbus_remap_addr_0_gated_we;
+    reg_we_check[18] = dbus_remap_addr_1_gated_we;
+    reg_we_check[19] = nmi_enable_we;
+    reg_we_check[20] = nmi_state_we;
+    reg_we_check[21] = err_status_we;
+    reg_we_check[22] = 1'b0;
+    reg_we_check[23] = 1'b0;
+    reg_we_check[24] = 1'b0;
+  end
 
   // Read data return
   always_comb begin
@@ -1323,17 +1451,7 @@ module rv_core_smc_cfg_reg_top (
   assign shadow_busy = 1'b0;
 
   // register busy
-  logic reg_busy_sel;
-  assign reg_busy = reg_busy_sel | shadow_busy;
-  always_comb begin
-    reg_busy_sel = '0;
-    unique case (1'b1)
-      default: begin
-        reg_busy_sel  = '0;
-      end
-    endcase
-  end
-
+  assign reg_busy = shadow_busy;
 
   // Unused signal tieoff
 

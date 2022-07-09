@@ -83,7 +83,7 @@ module xbar_smc (
   output tlul_pkg::tl_h2d_t tl_vc_top__core_o,
   input  tlul_pkg::tl_d2h_t tl_vc_top__core_i,
 
-  input lc_ctrl_pkg::lc_tx_t scanmode_i
+  input prim_mubi_pkg::mubi4_t scanmode_i
 );
 
   import tlul_pkg::*;
@@ -91,8 +91,8 @@ module xbar_smc (
 
   // scanmode_i is currently not used, but provisioned for future use
   // this assignment prevents lint warnings
-  lc_ctrl_pkg::lc_tx_t unused_scanmode;
-  assign unused_scanmode = scanmode_i;
+  logic unused_scanmode;
+  assign unused_scanmode = ^scanmode_i;
 
   tl_h2d_t tl_s1n_15_us_h2d ;
   tl_d2h_t tl_s1n_15_us_d2h ;
@@ -322,10 +322,9 @@ end
 
   // Instantiation phase
   tlul_socket_1n #(
-    .HReqDepth (4'h0),
-    .HRspDepth (4'h0),
-    .DReqDepth (20'h0),
-    .DRspDepth (20'h0),
+    .DRspPass  (5'h1d),
+    .DReqDepth (20'h20),
+    .DRspDepth (20'h20),
     .N         (5)
   ) u_s1n_15 (
     .clk_i        (clk_smc_i),
@@ -337,10 +336,9 @@ end
     .dev_select_i (dev_sel_s1n_15)
   );
   tlul_socket_m1 #(
-    .HReqDepth (12'h0),
-    .HRspDepth (12'h0),
-    .DReqDepth (4'h0),
-    .DRspDepth (4'h0),
+    .HReqDepth (12'h20),
+    .HRspDepth (12'h20),
+    .DRspPass  (1'b0),
     .M         (3)
   ) u_sm1_16 (
     .clk_i        (clk_smc_i),
@@ -353,8 +351,7 @@ end
   tlul_socket_m1 #(
     .HReqDepth (8'h0),
     .HRspDepth (8'h0),
-    .DReqDepth (4'h0),
-    .DRspDepth (4'h0),
+    .DRspPass  (1'b0),
     .M         (2)
   ) u_sm1_17 (
     .clk_i        (clk_smc_i),
@@ -367,8 +364,7 @@ end
   tlul_socket_m1 #(
     .HReqDepth (8'h0),
     .HRspDepth (8'h0),
-    .DReqDepth (4'h0),
-    .DRspDepth (4'h0),
+    .DRspPass  (1'b0),
     .M         (2)
   ) u_sm1_18 (
     .clk_i        (clk_smc_i),
@@ -406,12 +402,9 @@ end
     .tl_d_i       (tl_sm1_20_ds_d2h)
   );
   tlul_socket_1n #(
-    .HReqDepth (4'h0),
-    .HRspDepth (4'h0),
-    .DReqPass  (11'h7ed),
-    .DRspPass  (11'h7ed),
-    .DReqDepth (44'h20020),
-    .DRspDepth (44'h20020),
+    .DRspPass  (11'h72d),
+    .DReqDepth (44'h22020020),
+    .DRspDepth (44'h22020020),
     .N         (11)
   ) u_s1n_21 (
     .clk_i        (clk_smc_i),

@@ -71,26 +71,6 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_SPI_DEVICE_SIZE_BYTES = 32'h2000;
 
   /**
-   * Peripheral base address for spi_host0 in top matcha.
-   */
-  parameter int unsigned TOP_MATCHA_SPI_HOST0_BASE_ADDR = 32'h40060000;
-
-  /**
-   * Peripheral size in bytes for spi_host0 in top matcha.
-   */
-  parameter int unsigned TOP_MATCHA_SPI_HOST0_SIZE_BYTES = 32'h1000;
-
-  /**
-   * Peripheral base address for spi_host1 in top matcha.
-   */
-  parameter int unsigned TOP_MATCHA_SPI_HOST1_BASE_ADDR = 32'h40070000;
-
-  /**
-   * Peripheral size in bytes for spi_host1 in top matcha.
-   */
-  parameter int unsigned TOP_MATCHA_SPI_HOST1_SIZE_BYTES = 32'h1000;
-
-  /**
    * Peripheral base address for i2c0 in top matcha.
    */
   parameter int unsigned TOP_MATCHA_I2C0_BASE_ADDR = 32'h40080000;
@@ -141,16 +121,6 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_RV_TIMER_SIZE_BYTES = 32'h1000;
 
   /**
-   * Peripheral base address for usbdev in top matcha.
-   */
-  parameter int unsigned TOP_MATCHA_USBDEV_BASE_ADDR = 32'h40110000;
-
-  /**
-   * Peripheral size in bytes for usbdev in top matcha.
-   */
-  parameter int unsigned TOP_MATCHA_USBDEV_SIZE_BYTES = 32'h1000;
-
-  /**
    * Peripheral base address for core device on otp_ctrl in top matcha.
    */
   parameter int unsigned TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR = 32'h40130000;
@@ -189,6 +159,36 @@ package top_matcha_pkg;
    * Peripheral size in bytes for alert_handler in top matcha.
    */
   parameter int unsigned TOP_MATCHA_ALERT_HANDLER_SIZE_BYTES = 32'h1000;
+
+  /**
+   * Peripheral base address for spi_host0 in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_SPI_HOST0_BASE_ADDR = 32'h40300000;
+
+  /**
+   * Peripheral size in bytes for spi_host0 in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_SPI_HOST0_SIZE_BYTES = 32'h1000;
+
+  /**
+   * Peripheral base address for spi_host1 in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_SPI_HOST1_BASE_ADDR = 32'h40310000;
+
+  /**
+   * Peripheral size in bytes for spi_host1 in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_SPI_HOST1_SIZE_BYTES = 32'h1000;
+
+  /**
+   * Peripheral base address for usbdev in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_USBDEV_BASE_ADDR = 32'h40320000;
+
+  /**
+   * Peripheral size in bytes for usbdev in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_USBDEV_SIZE_BYTES = 32'h1000;
 
   /**
    * Peripheral base address for pwrmgr_aon in top matcha.
@@ -769,7 +769,8 @@ package top_matcha_pkg;
     MioInSysrstCtrlAonKey2In = 53,
     MioInSysrstCtrlAonPwrbIn = 54,
     MioInSysrstCtrlAonLidOpen = 55,
-    MioInCount = 56
+    MioInUsbdevSense = 56,
+    MioInCount = 57
   } mio_in_e;
 
   typedef enum {
@@ -853,35 +854,27 @@ package top_matcha_pkg;
 
   // Enumeration for DIO signals, used on both the top and chip-levels.
   typedef enum int unsigned {
-    DioSpiHost0Sd0 = 0,
-    DioSpiHost0Sd1 = 1,
-    DioSpiHost0Sd2 = 2,
-    DioSpiHost0Sd3 = 3,
-    DioSpiDeviceSd0 = 4,
-    DioSpiDeviceSd1 = 5,
-    DioSpiDeviceSd2 = 6,
-    DioSpiDeviceSd3 = 7,
-    DioCamI2cSda = 8,
-    DioCamI2cScl = 9,
-    DioUsbdevD = 10,
-    DioUsbdevDp = 11,
-    DioUsbdevDn = 12,
-    DioSysrstCtrlAonEcRstL = 13,
+    DioUsbdevUsbDp = 0,
+    DioUsbdevUsbDn = 1,
+    DioSpiHost0Sd0 = 2,
+    DioSpiHost0Sd1 = 3,
+    DioSpiHost0Sd2 = 4,
+    DioSpiHost0Sd3 = 5,
+    DioSpiDeviceSd0 = 6,
+    DioSpiDeviceSd1 = 7,
+    DioSpiDeviceSd2 = 8,
+    DioSpiDeviceSd3 = 9,
+    DioCamI2cSda = 10,
+    DioCamI2cScl = 11,
+    DioSysrstCtrlAonEcRstL = 12,
+    DioSysrstCtrlAonFlashWpL = 13,
     DioSpiDeviceSck = 14,
     DioSpiDeviceCsb = 15,
     DioCamCtrlCamInt = 16,
-    DioUsbdevSense = 17,
-    DioSpiHost0Sck = 18,
-    DioSpiHost0Csb = 19,
-    DioCamCtrlCamTrig = 20,
-    DioUsbdevSe0 = 21,
-    DioUsbdevDpPullup = 22,
-    DioUsbdevDnPullup = 23,
-    DioUsbdevTxModeSe = 24,
-    DioUsbdevSuspend = 25,
-    DioUsbdevRxEnable = 26,
-    DioSysrstCtrlAonFlashWpL = 27,
-    DioCount = 28
+    DioSpiHost0Sck = 17,
+    DioSpiHost0Csb = 18,
+    DioCamCtrlCamTrig = 19,
+    DioCount = 20
   } dio_e;
 
   // Raw MIO/DIO input array indices on chip-level.

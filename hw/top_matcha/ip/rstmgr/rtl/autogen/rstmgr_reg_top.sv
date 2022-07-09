@@ -24,7 +24,7 @@ module rstmgr_reg_top (
 
   import rstmgr_reg_pkg::* ;
 
-  localparam int AW = 6;
+  localparam int AW = 8;
   localparam int DW = 32;
   localparam int DBW = DW/8;                    // Byte Width
 
@@ -53,18 +53,31 @@ module rstmgr_reg_top (
     .err_o(intg_err)
   );
 
-  logic intg_err_q;
+  // also check for spurious write enables
+  logic reg_we_err;
+  logic [35:0] reg_we_check;
+  prim_reg_we_check #(
+    .OneHotWidth(36)
+  ) u_prim_reg_we_check (
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
+    .oh_i  (reg_we_check),
+    .en_i  (reg_we && !addrmiss),
+    .err_o (reg_we_err)
+  );
+
+  logic err_q;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
-      intg_err_q <= '0;
-    end else if (intg_err) begin
-      intg_err_q <= 1'b1;
+      err_q <= '0;
+    end else if (intg_err || reg_we_err) begin
+      err_q <= 1'b1;
     end
   end
 
   // integrity error output is permanent and should be used for alert generation
   // register errors are transactional
-  assign intg_err_o = intg_err_q | intg_err;
+  assign intg_err_o = err_q | intg_err | reg_we_err;
 
   // outgoing integrity generation
   tlul_pkg::tl_d2h_t tl_o_pre;
@@ -109,7 +122,8 @@ module rstmgr_reg_top (
   // Format: <reg>_<field>_{wd|we|qs}
   //        or <reg>_{wd|we|qs} if field == 1 or 0
   logic alert_test_we;
-  logic alert_test_wd;
+  logic alert_test_fatal_fault_wd;
+  logic alert_test_fatal_cnsty_fault_wd;
   logic reset_req_we;
   logic [3:0] reset_req_qs;
   logic [3:0] reset_req_wd;
@@ -148,57 +162,78 @@ module rstmgr_reg_top (
   logic [3:0] cpu_info_attr_qs;
   logic cpu_info_re;
   logic [31:0] cpu_info_qs;
-  logic sw_rst_regwen_we;
-  logic sw_rst_regwen_en_0_qs;
-  logic sw_rst_regwen_en_0_wd;
-  logic sw_rst_regwen_en_1_qs;
-  logic sw_rst_regwen_en_1_wd;
-  logic sw_rst_regwen_en_2_qs;
-  logic sw_rst_regwen_en_2_wd;
-  logic sw_rst_regwen_en_3_qs;
-  logic sw_rst_regwen_en_3_wd;
-  logic sw_rst_regwen_en_4_qs;
-  logic sw_rst_regwen_en_4_wd;
-  logic sw_rst_regwen_en_5_qs;
-  logic sw_rst_regwen_en_5_wd;
-  logic sw_rst_regwen_en_6_qs;
-  logic sw_rst_regwen_en_6_wd;
-  logic sw_rst_regwen_en_7_qs;
-  logic sw_rst_regwen_en_7_wd;
-  logic sw_rst_regwen_en_8_qs;
-  logic sw_rst_regwen_en_8_wd;
-  logic sw_rst_regwen_en_9_qs;
-  logic sw_rst_regwen_en_9_wd;
-  logic sw_rst_regwen_en_10_qs;
-  logic sw_rst_regwen_en_10_wd;
-  logic sw_rst_regwen_en_11_qs;
-  logic sw_rst_regwen_en_11_wd;
-  logic sw_rst_ctrl_n_re;
-  logic sw_rst_ctrl_n_we;
-  logic sw_rst_ctrl_n_val_0_qs;
-  logic sw_rst_ctrl_n_val_0_wd;
-  logic sw_rst_ctrl_n_val_1_qs;
-  logic sw_rst_ctrl_n_val_1_wd;
-  logic sw_rst_ctrl_n_val_2_qs;
-  logic sw_rst_ctrl_n_val_2_wd;
-  logic sw_rst_ctrl_n_val_3_qs;
-  logic sw_rst_ctrl_n_val_3_wd;
-  logic sw_rst_ctrl_n_val_4_qs;
-  logic sw_rst_ctrl_n_val_4_wd;
-  logic sw_rst_ctrl_n_val_5_qs;
-  logic sw_rst_ctrl_n_val_5_wd;
-  logic sw_rst_ctrl_n_val_6_qs;
-  logic sw_rst_ctrl_n_val_6_wd;
-  logic sw_rst_ctrl_n_val_7_qs;
-  logic sw_rst_ctrl_n_val_7_wd;
-  logic sw_rst_ctrl_n_val_8_qs;
-  logic sw_rst_ctrl_n_val_8_wd;
-  logic sw_rst_ctrl_n_val_9_qs;
-  logic sw_rst_ctrl_n_val_9_wd;
-  logic sw_rst_ctrl_n_val_10_qs;
-  logic sw_rst_ctrl_n_val_10_wd;
-  logic sw_rst_ctrl_n_val_11_qs;
-  logic sw_rst_ctrl_n_val_11_wd;
+  logic sw_rst_regwen_0_we;
+  logic sw_rst_regwen_0_qs;
+  logic sw_rst_regwen_0_wd;
+  logic sw_rst_regwen_1_we;
+  logic sw_rst_regwen_1_qs;
+  logic sw_rst_regwen_1_wd;
+  logic sw_rst_regwen_2_we;
+  logic sw_rst_regwen_2_qs;
+  logic sw_rst_regwen_2_wd;
+  logic sw_rst_regwen_3_we;
+  logic sw_rst_regwen_3_qs;
+  logic sw_rst_regwen_3_wd;
+  logic sw_rst_regwen_4_we;
+  logic sw_rst_regwen_4_qs;
+  logic sw_rst_regwen_4_wd;
+  logic sw_rst_regwen_5_we;
+  logic sw_rst_regwen_5_qs;
+  logic sw_rst_regwen_5_wd;
+  logic sw_rst_regwen_6_we;
+  logic sw_rst_regwen_6_qs;
+  logic sw_rst_regwen_6_wd;
+  logic sw_rst_regwen_7_we;
+  logic sw_rst_regwen_7_qs;
+  logic sw_rst_regwen_7_wd;
+  logic sw_rst_regwen_8_we;
+  logic sw_rst_regwen_8_qs;
+  logic sw_rst_regwen_8_wd;
+  logic sw_rst_regwen_9_we;
+  logic sw_rst_regwen_9_qs;
+  logic sw_rst_regwen_9_wd;
+  logic sw_rst_regwen_10_we;
+  logic sw_rst_regwen_10_qs;
+  logic sw_rst_regwen_10_wd;
+  logic sw_rst_regwen_11_we;
+  logic sw_rst_regwen_11_qs;
+  logic sw_rst_regwen_11_wd;
+  logic sw_rst_ctrl_n_0_we;
+  logic sw_rst_ctrl_n_0_qs;
+  logic sw_rst_ctrl_n_0_wd;
+  logic sw_rst_ctrl_n_1_we;
+  logic sw_rst_ctrl_n_1_qs;
+  logic sw_rst_ctrl_n_1_wd;
+  logic sw_rst_ctrl_n_2_we;
+  logic sw_rst_ctrl_n_2_qs;
+  logic sw_rst_ctrl_n_2_wd;
+  logic sw_rst_ctrl_n_3_we;
+  logic sw_rst_ctrl_n_3_qs;
+  logic sw_rst_ctrl_n_3_wd;
+  logic sw_rst_ctrl_n_4_we;
+  logic sw_rst_ctrl_n_4_qs;
+  logic sw_rst_ctrl_n_4_wd;
+  logic sw_rst_ctrl_n_5_we;
+  logic sw_rst_ctrl_n_5_qs;
+  logic sw_rst_ctrl_n_5_wd;
+  logic sw_rst_ctrl_n_6_we;
+  logic sw_rst_ctrl_n_6_qs;
+  logic sw_rst_ctrl_n_6_wd;
+  logic sw_rst_ctrl_n_7_we;
+  logic sw_rst_ctrl_n_7_qs;
+  logic sw_rst_ctrl_n_7_wd;
+  logic sw_rst_ctrl_n_8_we;
+  logic sw_rst_ctrl_n_8_qs;
+  logic sw_rst_ctrl_n_8_wd;
+  logic sw_rst_ctrl_n_9_we;
+  logic sw_rst_ctrl_n_9_qs;
+  logic sw_rst_ctrl_n_9_wd;
+  logic sw_rst_ctrl_n_10_we;
+  logic sw_rst_ctrl_n_10_qs;
+  logic sw_rst_ctrl_n_10_wd;
+  logic sw_rst_ctrl_n_11_we;
+  logic sw_rst_ctrl_n_11_qs;
+  logic sw_rst_ctrl_n_11_wd;
   logic err_code_we;
   logic err_code_reg_intg_err_qs;
   logic err_code_reg_intg_err_wd;
@@ -207,25 +242,47 @@ module rstmgr_reg_top (
 
   // Register instances
   // R[alert_test]: V(True)
+  logic alert_test_qe;
+  logic [1:0] alert_test_flds_we;
+  assign alert_test_qe = &alert_test_flds_we;
+  //   F[fatal_fault]: 0:0
   prim_subreg_ext #(
     .DW    (1)
-  ) u_alert_test (
+  ) u_alert_test_fatal_fault (
     .re     (1'b0),
     .we     (alert_test_we),
-    .wd     (alert_test_wd),
+    .wd     (alert_test_fatal_fault_wd),
     .d      ('0),
     .qre    (),
-    .qe     (reg2hw.alert_test.qe),
-    .q      (reg2hw.alert_test.q),
+    .qe     (alert_test_flds_we[0]),
+    .q      (reg2hw.alert_test.fatal_fault.q),
+    .ds     (),
     .qs     ()
   );
+  assign reg2hw.alert_test.fatal_fault.qe = alert_test_qe;
+
+  //   F[fatal_cnsty_fault]: 1:1
+  prim_subreg_ext #(
+    .DW    (1)
+  ) u_alert_test_fatal_cnsty_fault (
+    .re     (1'b0),
+    .we     (alert_test_we),
+    .wd     (alert_test_fatal_cnsty_fault_wd),
+    .d      ('0),
+    .qre    (),
+    .qe     (alert_test_flds_we[1]),
+    .q      (reg2hw.alert_test.fatal_cnsty_fault.q),
+    .ds     (),
+    .qs     ()
+  );
+  assign reg2hw.alert_test.fatal_cnsty_fault.qe = alert_test_qe;
 
 
   // R[reset_req]: V(False)
   prim_subreg #(
     .DW      (4),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (4'h5)
+    .RESVAL  (4'h9)
   ) u_reset_req (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -241,6 +298,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.reset_req.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (reset_req_qs)
@@ -268,6 +326,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (reset_info_por_qs)
@@ -293,6 +352,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (reset_info_low_power_exit_qs)
@@ -318,6 +378,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (reset_info_ndm_reset_qs)
@@ -343,6 +404,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.reset_info.sw_reset.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (reset_info_sw_reset_qs)
@@ -368,6 +430,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.reset_info.hw_req.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (reset_info_hw_req_qs)
@@ -394,6 +457,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (alert_regwen_qs)
@@ -401,6 +465,9 @@ module rstmgr_reg_top (
 
 
   // R[alert_info_ctrl]: V(False)
+  // Create REGWEN-gated WE signal
+  logic alert_info_ctrl_gated_we;
+  assign alert_info_ctrl_gated_we = alert_info_ctrl_we & alert_regwen_qs;
   //   F[en]: 0:0
   prim_subreg #(
     .DW      (1),
@@ -411,7 +478,7 @@ module rstmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (alert_info_ctrl_we & alert_regwen_qs),
+    .we     (alert_info_ctrl_gated_we),
     .wd     (alert_info_ctrl_en_wd),
 
     // from internal hardware
@@ -421,6 +488,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_info_ctrl.en.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (alert_info_ctrl_en_qs)
@@ -436,7 +504,7 @@ module rstmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (alert_info_ctrl_we & alert_regwen_qs),
+    .we     (alert_info_ctrl_gated_we),
     .wd     (alert_info_ctrl_index_wd),
 
     // from internal hardware
@@ -446,6 +514,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_info_ctrl.index.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (alert_info_ctrl_index_qs)
@@ -463,6 +532,7 @@ module rstmgr_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
+    .ds     (),
     .qs     (alert_info_attr_qs)
   );
 
@@ -478,6 +548,7 @@ module rstmgr_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
+    .ds     (),
     .qs     (alert_info_qs)
   );
 
@@ -502,6 +573,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (cpu_regwen_qs)
@@ -509,6 +581,9 @@ module rstmgr_reg_top (
 
 
   // R[cpu_info_ctrl]: V(False)
+  // Create REGWEN-gated WE signal
+  logic cpu_info_ctrl_gated_we;
+  assign cpu_info_ctrl_gated_we = cpu_info_ctrl_we & cpu_regwen_qs;
   //   F[en]: 0:0
   prim_subreg #(
     .DW      (1),
@@ -519,7 +594,7 @@ module rstmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (cpu_info_ctrl_we & cpu_regwen_qs),
+    .we     (cpu_info_ctrl_gated_we),
     .wd     (cpu_info_ctrl_en_wd),
 
     // from internal hardware
@@ -529,6 +604,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.cpu_info_ctrl.en.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (cpu_info_ctrl_en_qs)
@@ -544,7 +620,7 @@ module rstmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (cpu_info_ctrl_we & cpu_regwen_qs),
+    .we     (cpu_info_ctrl_gated_we),
     .wd     (cpu_info_ctrl_index_wd),
 
     // from internal hardware
@@ -554,6 +630,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.cpu_info_ctrl.index.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (cpu_info_ctrl_index_qs)
@@ -571,6 +648,7 @@ module rstmgr_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
+    .ds     (),
     .qs     (cpu_info_attr_qs)
   );
 
@@ -586,24 +664,24 @@ module rstmgr_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
+    .ds     (),
     .qs     (cpu_info_qs)
   );
 
 
   // Subregister 0 of Multireg sw_rst_regwen
-  // R[sw_rst_regwen]: V(False)
-  //   F[en_0]: 0:0
+  // R[sw_rst_regwen_0]: V(False)
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
     .RESVAL  (1'h1)
-  ) u_sw_rst_regwen_en_0 (
+  ) u_sw_rst_regwen_0 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (sw_rst_regwen_we),
-    .wd     (sw_rst_regwen_en_0_wd),
+    .we     (sw_rst_regwen_0_we),
+    .wd     (sw_rst_regwen_0_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -611,24 +689,27 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.sw_rst_regwen[0].q),
+    .q      (),
+    .ds     (),
 
     // to register interface (read)
-    .qs     (sw_rst_regwen_en_0_qs)
+    .qs     (sw_rst_regwen_0_qs)
   );
 
-  //   F[en_1]: 1:1
+
+  // Subregister 1 of Multireg sw_rst_regwen
+  // R[sw_rst_regwen_1]: V(False)
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
     .RESVAL  (1'h1)
-  ) u_sw_rst_regwen_en_1 (
+  ) u_sw_rst_regwen_1 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (sw_rst_regwen_we),
-    .wd     (sw_rst_regwen_en_1_wd),
+    .we     (sw_rst_regwen_1_we),
+    .wd     (sw_rst_regwen_1_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -636,24 +717,27 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.sw_rst_regwen[1].q),
+    .q      (),
+    .ds     (),
 
     // to register interface (read)
-    .qs     (sw_rst_regwen_en_1_qs)
+    .qs     (sw_rst_regwen_1_qs)
   );
 
-  //   F[en_2]: 2:2
+
+  // Subregister 2 of Multireg sw_rst_regwen
+  // R[sw_rst_regwen_2]: V(False)
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
     .RESVAL  (1'h1)
-  ) u_sw_rst_regwen_en_2 (
+  ) u_sw_rst_regwen_2 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (sw_rst_regwen_we),
-    .wd     (sw_rst_regwen_en_2_wd),
+    .we     (sw_rst_regwen_2_we),
+    .wd     (sw_rst_regwen_2_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -661,24 +745,27 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.sw_rst_regwen[2].q),
+    .q      (),
+    .ds     (),
 
     // to register interface (read)
-    .qs     (sw_rst_regwen_en_2_qs)
+    .qs     (sw_rst_regwen_2_qs)
   );
 
-  //   F[en_3]: 3:3
+
+  // Subregister 3 of Multireg sw_rst_regwen
+  // R[sw_rst_regwen_3]: V(False)
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
     .RESVAL  (1'h1)
-  ) u_sw_rst_regwen_en_3 (
+  ) u_sw_rst_regwen_3 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (sw_rst_regwen_we),
-    .wd     (sw_rst_regwen_en_3_wd),
+    .we     (sw_rst_regwen_3_we),
+    .wd     (sw_rst_regwen_3_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -686,24 +773,27 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.sw_rst_regwen[3].q),
+    .q      (),
+    .ds     (),
 
     // to register interface (read)
-    .qs     (sw_rst_regwen_en_3_qs)
+    .qs     (sw_rst_regwen_3_qs)
   );
 
-  //   F[en_4]: 4:4
+
+  // Subregister 4 of Multireg sw_rst_regwen
+  // R[sw_rst_regwen_4]: V(False)
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
     .RESVAL  (1'h1)
-  ) u_sw_rst_regwen_en_4 (
+  ) u_sw_rst_regwen_4 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (sw_rst_regwen_we),
-    .wd     (sw_rst_regwen_en_4_wd),
+    .we     (sw_rst_regwen_4_we),
+    .wd     (sw_rst_regwen_4_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -711,24 +801,27 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.sw_rst_regwen[4].q),
+    .q      (),
+    .ds     (),
 
     // to register interface (read)
-    .qs     (sw_rst_regwen_en_4_qs)
+    .qs     (sw_rst_regwen_4_qs)
   );
 
-  //   F[en_5]: 5:5
+
+  // Subregister 5 of Multireg sw_rst_regwen
+  // R[sw_rst_regwen_5]: V(False)
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
     .RESVAL  (1'h1)
-  ) u_sw_rst_regwen_en_5 (
+  ) u_sw_rst_regwen_5 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (sw_rst_regwen_we),
-    .wd     (sw_rst_regwen_en_5_wd),
+    .we     (sw_rst_regwen_5_we),
+    .wd     (sw_rst_regwen_5_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -736,24 +829,27 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.sw_rst_regwen[5].q),
+    .q      (),
+    .ds     (),
 
     // to register interface (read)
-    .qs     (sw_rst_regwen_en_5_qs)
+    .qs     (sw_rst_regwen_5_qs)
   );
 
-  //   F[en_6]: 6:6
+
+  // Subregister 6 of Multireg sw_rst_regwen
+  // R[sw_rst_regwen_6]: V(False)
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
     .RESVAL  (1'h1)
-  ) u_sw_rst_regwen_en_6 (
+  ) u_sw_rst_regwen_6 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (sw_rst_regwen_we),
-    .wd     (sw_rst_regwen_en_6_wd),
+    .we     (sw_rst_regwen_6_we),
+    .wd     (sw_rst_regwen_6_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -761,24 +857,27 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.sw_rst_regwen[6].q),
+    .q      (),
+    .ds     (),
 
     // to register interface (read)
-    .qs     (sw_rst_regwen_en_6_qs)
+    .qs     (sw_rst_regwen_6_qs)
   );
 
-  //   F[en_7]: 7:7
+
+  // Subregister 7 of Multireg sw_rst_regwen
+  // R[sw_rst_regwen_7]: V(False)
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
     .RESVAL  (1'h1)
-  ) u_sw_rst_regwen_en_7 (
+  ) u_sw_rst_regwen_7 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (sw_rst_regwen_we),
-    .wd     (sw_rst_regwen_en_7_wd),
+    .we     (sw_rst_regwen_7_we),
+    .wd     (sw_rst_regwen_7_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -786,24 +885,27 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.sw_rst_regwen[7].q),
+    .q      (),
+    .ds     (),
 
     // to register interface (read)
-    .qs     (sw_rst_regwen_en_7_qs)
+    .qs     (sw_rst_regwen_7_qs)
   );
 
-  //   F[en_8]: 8:8
+
+  // Subregister 8 of Multireg sw_rst_regwen
+  // R[sw_rst_regwen_8]: V(False)
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
     .RESVAL  (1'h1)
-  ) u_sw_rst_regwen_en_8 (
+  ) u_sw_rst_regwen_8 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (sw_rst_regwen_we),
-    .wd     (sw_rst_regwen_en_8_wd),
+    .we     (sw_rst_regwen_8_we),
+    .wd     (sw_rst_regwen_8_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -811,24 +913,27 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.sw_rst_regwen[8].q),
+    .q      (),
+    .ds     (),
 
     // to register interface (read)
-    .qs     (sw_rst_regwen_en_8_qs)
+    .qs     (sw_rst_regwen_8_qs)
   );
 
-  //   F[en_9]: 9:9
+
+  // Subregister 9 of Multireg sw_rst_regwen
+  // R[sw_rst_regwen_9]: V(False)
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
     .RESVAL  (1'h1)
-  ) u_sw_rst_regwen_en_9 (
+  ) u_sw_rst_regwen_9 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (sw_rst_regwen_we),
-    .wd     (sw_rst_regwen_en_9_wd),
+    .we     (sw_rst_regwen_9_we),
+    .wd     (sw_rst_regwen_9_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -836,24 +941,27 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.sw_rst_regwen[9].q),
+    .q      (),
+    .ds     (),
 
     // to register interface (read)
-    .qs     (sw_rst_regwen_en_9_qs)
+    .qs     (sw_rst_regwen_9_qs)
   );
 
-  //   F[en_10]: 10:10
+
+  // Subregister 10 of Multireg sw_rst_regwen
+  // R[sw_rst_regwen_10]: V(False)
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
     .RESVAL  (1'h1)
-  ) u_sw_rst_regwen_en_10 (
+  ) u_sw_rst_regwen_10 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (sw_rst_regwen_we),
-    .wd     (sw_rst_regwen_en_10_wd),
+    .we     (sw_rst_regwen_10_we),
+    .wd     (sw_rst_regwen_10_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -861,24 +969,27 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.sw_rst_regwen[10].q),
+    .q      (),
+    .ds     (),
 
     // to register interface (read)
-    .qs     (sw_rst_regwen_en_10_qs)
+    .qs     (sw_rst_regwen_10_qs)
   );
 
-  //   F[en_11]: 11:11
+
+  // Subregister 11 of Multireg sw_rst_regwen
+  // R[sw_rst_regwen_11]: V(False)
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW0C),
     .RESVAL  (1'h1)
-  ) u_sw_rst_regwen_en_11 (
+  ) u_sw_rst_regwen_11 (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (sw_rst_regwen_we),
-    .wd     (sw_rst_regwen_en_11_wd),
+    .we     (sw_rst_regwen_11_we),
+    .wd     (sw_rst_regwen_11_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -886,181 +997,383 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.sw_rst_regwen[11].q),
+    .q      (),
+    .ds     (),
 
     // to register interface (read)
-    .qs     (sw_rst_regwen_en_11_qs)
+    .qs     (sw_rst_regwen_11_qs)
   );
 
 
   // Subregister 0 of Multireg sw_rst_ctrl_n
-  // R[sw_rst_ctrl_n]: V(True)
-  //   F[val_0]: 0:0
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_sw_rst_ctrl_n_val_0 (
-    .re     (sw_rst_ctrl_n_re),
-    .we     (sw_rst_ctrl_n_we),
-    .wd     (sw_rst_ctrl_n_val_0_wd),
-    .d      (hw2reg.sw_rst_ctrl_n[0].d),
-    .qre    (),
-    .qe     (reg2hw.sw_rst_ctrl_n[0].qe),
+  // R[sw_rst_ctrl_n_0]: V(False)
+  // Create REGWEN-gated WE signal
+  logic sw_rst_ctrl_n_0_gated_we;
+  assign sw_rst_ctrl_n_0_gated_we = sw_rst_ctrl_n_0_we & sw_rst_regwen_0_qs;
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_sw_rst_ctrl_n_0 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (sw_rst_ctrl_n_0_gated_we),
+    .wd     (sw_rst_ctrl_n_0_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.sw_rst_ctrl_n[0].q),
-    .qs     (sw_rst_ctrl_n_val_0_qs)
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (sw_rst_ctrl_n_0_qs)
   );
 
-  //   F[val_1]: 1:1
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_sw_rst_ctrl_n_val_1 (
-    .re     (sw_rst_ctrl_n_re),
-    .we     (sw_rst_ctrl_n_we),
-    .wd     (sw_rst_ctrl_n_val_1_wd),
-    .d      (hw2reg.sw_rst_ctrl_n[1].d),
-    .qre    (),
-    .qe     (reg2hw.sw_rst_ctrl_n[1].qe),
+
+  // Subregister 1 of Multireg sw_rst_ctrl_n
+  // R[sw_rst_ctrl_n_1]: V(False)
+  // Create REGWEN-gated WE signal
+  logic sw_rst_ctrl_n_1_gated_we;
+  assign sw_rst_ctrl_n_1_gated_we = sw_rst_ctrl_n_1_we & sw_rst_regwen_1_qs;
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_sw_rst_ctrl_n_1 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (sw_rst_ctrl_n_1_gated_we),
+    .wd     (sw_rst_ctrl_n_1_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.sw_rst_ctrl_n[1].q),
-    .qs     (sw_rst_ctrl_n_val_1_qs)
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (sw_rst_ctrl_n_1_qs)
   );
 
-  //   F[val_2]: 2:2
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_sw_rst_ctrl_n_val_2 (
-    .re     (sw_rst_ctrl_n_re),
-    .we     (sw_rst_ctrl_n_we),
-    .wd     (sw_rst_ctrl_n_val_2_wd),
-    .d      (hw2reg.sw_rst_ctrl_n[2].d),
-    .qre    (),
-    .qe     (reg2hw.sw_rst_ctrl_n[2].qe),
+
+  // Subregister 2 of Multireg sw_rst_ctrl_n
+  // R[sw_rst_ctrl_n_2]: V(False)
+  // Create REGWEN-gated WE signal
+  logic sw_rst_ctrl_n_2_gated_we;
+  assign sw_rst_ctrl_n_2_gated_we = sw_rst_ctrl_n_2_we & sw_rst_regwen_2_qs;
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_sw_rst_ctrl_n_2 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (sw_rst_ctrl_n_2_gated_we),
+    .wd     (sw_rst_ctrl_n_2_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.sw_rst_ctrl_n[2].q),
-    .qs     (sw_rst_ctrl_n_val_2_qs)
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (sw_rst_ctrl_n_2_qs)
   );
 
-  //   F[val_3]: 3:3
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_sw_rst_ctrl_n_val_3 (
-    .re     (sw_rst_ctrl_n_re),
-    .we     (sw_rst_ctrl_n_we),
-    .wd     (sw_rst_ctrl_n_val_3_wd),
-    .d      (hw2reg.sw_rst_ctrl_n[3].d),
-    .qre    (),
-    .qe     (reg2hw.sw_rst_ctrl_n[3].qe),
+
+  // Subregister 3 of Multireg sw_rst_ctrl_n
+  // R[sw_rst_ctrl_n_3]: V(False)
+  // Create REGWEN-gated WE signal
+  logic sw_rst_ctrl_n_3_gated_we;
+  assign sw_rst_ctrl_n_3_gated_we = sw_rst_ctrl_n_3_we & sw_rst_regwen_3_qs;
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_sw_rst_ctrl_n_3 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (sw_rst_ctrl_n_3_gated_we),
+    .wd     (sw_rst_ctrl_n_3_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.sw_rst_ctrl_n[3].q),
-    .qs     (sw_rst_ctrl_n_val_3_qs)
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (sw_rst_ctrl_n_3_qs)
   );
 
-  //   F[val_4]: 4:4
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_sw_rst_ctrl_n_val_4 (
-    .re     (sw_rst_ctrl_n_re),
-    .we     (sw_rst_ctrl_n_we),
-    .wd     (sw_rst_ctrl_n_val_4_wd),
-    .d      (hw2reg.sw_rst_ctrl_n[4].d),
-    .qre    (),
-    .qe     (reg2hw.sw_rst_ctrl_n[4].qe),
+
+  // Subregister 4 of Multireg sw_rst_ctrl_n
+  // R[sw_rst_ctrl_n_4]: V(False)
+  // Create REGWEN-gated WE signal
+  logic sw_rst_ctrl_n_4_gated_we;
+  assign sw_rst_ctrl_n_4_gated_we = sw_rst_ctrl_n_4_we & sw_rst_regwen_4_qs;
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_sw_rst_ctrl_n_4 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (sw_rst_ctrl_n_4_gated_we),
+    .wd     (sw_rst_ctrl_n_4_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.sw_rst_ctrl_n[4].q),
-    .qs     (sw_rst_ctrl_n_val_4_qs)
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (sw_rst_ctrl_n_4_qs)
   );
 
-  //   F[val_5]: 5:5
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_sw_rst_ctrl_n_val_5 (
-    .re     (sw_rst_ctrl_n_re),
-    .we     (sw_rst_ctrl_n_we),
-    .wd     (sw_rst_ctrl_n_val_5_wd),
-    .d      (hw2reg.sw_rst_ctrl_n[5].d),
-    .qre    (),
-    .qe     (reg2hw.sw_rst_ctrl_n[5].qe),
+
+  // Subregister 5 of Multireg sw_rst_ctrl_n
+  // R[sw_rst_ctrl_n_5]: V(False)
+  // Create REGWEN-gated WE signal
+  logic sw_rst_ctrl_n_5_gated_we;
+  assign sw_rst_ctrl_n_5_gated_we = sw_rst_ctrl_n_5_we & sw_rst_regwen_5_qs;
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_sw_rst_ctrl_n_5 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (sw_rst_ctrl_n_5_gated_we),
+    .wd     (sw_rst_ctrl_n_5_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.sw_rst_ctrl_n[5].q),
-    .qs     (sw_rst_ctrl_n_val_5_qs)
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (sw_rst_ctrl_n_5_qs)
   );
 
-  //   F[val_6]: 6:6
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_sw_rst_ctrl_n_val_6 (
-    .re     (sw_rst_ctrl_n_re),
-    .we     (sw_rst_ctrl_n_we),
-    .wd     (sw_rst_ctrl_n_val_6_wd),
-    .d      (hw2reg.sw_rst_ctrl_n[6].d),
-    .qre    (),
-    .qe     (reg2hw.sw_rst_ctrl_n[6].qe),
+
+  // Subregister 6 of Multireg sw_rst_ctrl_n
+  // R[sw_rst_ctrl_n_6]: V(False)
+  // Create REGWEN-gated WE signal
+  logic sw_rst_ctrl_n_6_gated_we;
+  assign sw_rst_ctrl_n_6_gated_we = sw_rst_ctrl_n_6_we & sw_rst_regwen_6_qs;
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_sw_rst_ctrl_n_6 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (sw_rst_ctrl_n_6_gated_we),
+    .wd     (sw_rst_ctrl_n_6_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.sw_rst_ctrl_n[6].q),
-    .qs     (sw_rst_ctrl_n_val_6_qs)
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (sw_rst_ctrl_n_6_qs)
   );
 
-  //   F[val_7]: 7:7
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_sw_rst_ctrl_n_val_7 (
-    .re     (sw_rst_ctrl_n_re),
-    .we     (sw_rst_ctrl_n_we),
-    .wd     (sw_rst_ctrl_n_val_7_wd),
-    .d      (hw2reg.sw_rst_ctrl_n[7].d),
-    .qre    (),
-    .qe     (reg2hw.sw_rst_ctrl_n[7].qe),
+
+  // Subregister 7 of Multireg sw_rst_ctrl_n
+  // R[sw_rst_ctrl_n_7]: V(False)
+  // Create REGWEN-gated WE signal
+  logic sw_rst_ctrl_n_7_gated_we;
+  assign sw_rst_ctrl_n_7_gated_we = sw_rst_ctrl_n_7_we & sw_rst_regwen_7_qs;
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_sw_rst_ctrl_n_7 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (sw_rst_ctrl_n_7_gated_we),
+    .wd     (sw_rst_ctrl_n_7_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.sw_rst_ctrl_n[7].q),
-    .qs     (sw_rst_ctrl_n_val_7_qs)
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (sw_rst_ctrl_n_7_qs)
   );
 
-  //   F[val_8]: 8:8
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_sw_rst_ctrl_n_val_8 (
-    .re     (sw_rst_ctrl_n_re),
-    .we     (sw_rst_ctrl_n_we),
-    .wd     (sw_rst_ctrl_n_val_8_wd),
-    .d      (hw2reg.sw_rst_ctrl_n[8].d),
-    .qre    (),
-    .qe     (reg2hw.sw_rst_ctrl_n[8].qe),
+
+  // Subregister 8 of Multireg sw_rst_ctrl_n
+  // R[sw_rst_ctrl_n_8]: V(False)
+  // Create REGWEN-gated WE signal
+  logic sw_rst_ctrl_n_8_gated_we;
+  assign sw_rst_ctrl_n_8_gated_we = sw_rst_ctrl_n_8_we & sw_rst_regwen_8_qs;
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_sw_rst_ctrl_n_8 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (sw_rst_ctrl_n_8_gated_we),
+    .wd     (sw_rst_ctrl_n_8_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.sw_rst_ctrl_n[8].q),
-    .qs     (sw_rst_ctrl_n_val_8_qs)
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (sw_rst_ctrl_n_8_qs)
   );
 
-  //   F[val_9]: 9:9
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_sw_rst_ctrl_n_val_9 (
-    .re     (sw_rst_ctrl_n_re),
-    .we     (sw_rst_ctrl_n_we),
-    .wd     (sw_rst_ctrl_n_val_9_wd),
-    .d      (hw2reg.sw_rst_ctrl_n[9].d),
-    .qre    (),
-    .qe     (reg2hw.sw_rst_ctrl_n[9].qe),
+
+  // Subregister 9 of Multireg sw_rst_ctrl_n
+  // R[sw_rst_ctrl_n_9]: V(False)
+  // Create REGWEN-gated WE signal
+  logic sw_rst_ctrl_n_9_gated_we;
+  assign sw_rst_ctrl_n_9_gated_we = sw_rst_ctrl_n_9_we & sw_rst_regwen_9_qs;
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_sw_rst_ctrl_n_9 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (sw_rst_ctrl_n_9_gated_we),
+    .wd     (sw_rst_ctrl_n_9_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.sw_rst_ctrl_n[9].q),
-    .qs     (sw_rst_ctrl_n_val_9_qs)
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (sw_rst_ctrl_n_9_qs)
   );
 
-  //   F[val_10]: 10:10
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_sw_rst_ctrl_n_val_10 (
-    .re     (sw_rst_ctrl_n_re),
-    .we     (sw_rst_ctrl_n_we),
-    .wd     (sw_rst_ctrl_n_val_10_wd),
-    .d      (hw2reg.sw_rst_ctrl_n[10].d),
-    .qre    (),
-    .qe     (reg2hw.sw_rst_ctrl_n[10].qe),
+
+  // Subregister 10 of Multireg sw_rst_ctrl_n
+  // R[sw_rst_ctrl_n_10]: V(False)
+  // Create REGWEN-gated WE signal
+  logic sw_rst_ctrl_n_10_gated_we;
+  assign sw_rst_ctrl_n_10_gated_we = sw_rst_ctrl_n_10_we & sw_rst_regwen_10_qs;
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_sw_rst_ctrl_n_10 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (sw_rst_ctrl_n_10_gated_we),
+    .wd     (sw_rst_ctrl_n_10_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.sw_rst_ctrl_n[10].q),
-    .qs     (sw_rst_ctrl_n_val_10_qs)
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (sw_rst_ctrl_n_10_qs)
   );
 
-  //   F[val_11]: 11:11
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_sw_rst_ctrl_n_val_11 (
-    .re     (sw_rst_ctrl_n_re),
-    .we     (sw_rst_ctrl_n_we),
-    .wd     (sw_rst_ctrl_n_val_11_wd),
-    .d      (hw2reg.sw_rst_ctrl_n[11].d),
-    .qre    (),
-    .qe     (reg2hw.sw_rst_ctrl_n[11].qe),
+
+  // Subregister 11 of Multireg sw_rst_ctrl_n
+  // R[sw_rst_ctrl_n_11]: V(False)
+  // Create REGWEN-gated WE signal
+  logic sw_rst_ctrl_n_11_gated_we;
+  assign sw_rst_ctrl_n_11_gated_we = sw_rst_ctrl_n_11_we & sw_rst_regwen_11_qs;
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_sw_rst_ctrl_n_11 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (sw_rst_ctrl_n_11_gated_we),
+    .wd     (sw_rst_ctrl_n_11_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.sw_rst_ctrl_n[11].q),
-    .qs     (sw_rst_ctrl_n_val_11_qs)
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (sw_rst_ctrl_n_11_qs)
   );
 
 
@@ -1085,6 +1398,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (err_code_reg_intg_err_qs)
@@ -1110,6 +1424,7 @@ module rstmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (err_code_reset_consistency_err_qs)
@@ -1117,7 +1432,7 @@ module rstmgr_reg_top (
 
 
 
-  logic [13:0] addr_hit;
+  logic [35:0] addr_hit;
   always_comb begin
     addr_hit = '0;
     addr_hit[ 0] = (reg_addr == RSTMGR_ALERT_TEST_OFFSET);
@@ -1131,9 +1446,31 @@ module rstmgr_reg_top (
     addr_hit[ 8] = (reg_addr == RSTMGR_CPU_INFO_CTRL_OFFSET);
     addr_hit[ 9] = (reg_addr == RSTMGR_CPU_INFO_ATTR_OFFSET);
     addr_hit[10] = (reg_addr == RSTMGR_CPU_INFO_OFFSET);
-    addr_hit[11] = (reg_addr == RSTMGR_SW_RST_REGWEN_OFFSET);
-    addr_hit[12] = (reg_addr == RSTMGR_SW_RST_CTRL_N_OFFSET);
-    addr_hit[13] = (reg_addr == RSTMGR_ERR_CODE_OFFSET);
+    addr_hit[11] = (reg_addr == RSTMGR_SW_RST_REGWEN_0_OFFSET);
+    addr_hit[12] = (reg_addr == RSTMGR_SW_RST_REGWEN_1_OFFSET);
+    addr_hit[13] = (reg_addr == RSTMGR_SW_RST_REGWEN_2_OFFSET);
+    addr_hit[14] = (reg_addr == RSTMGR_SW_RST_REGWEN_3_OFFSET);
+    addr_hit[15] = (reg_addr == RSTMGR_SW_RST_REGWEN_4_OFFSET);
+    addr_hit[16] = (reg_addr == RSTMGR_SW_RST_REGWEN_5_OFFSET);
+    addr_hit[17] = (reg_addr == RSTMGR_SW_RST_REGWEN_6_OFFSET);
+    addr_hit[18] = (reg_addr == RSTMGR_SW_RST_REGWEN_7_OFFSET);
+    addr_hit[19] = (reg_addr == RSTMGR_SW_RST_REGWEN_8_OFFSET);
+    addr_hit[20] = (reg_addr == RSTMGR_SW_RST_REGWEN_9_OFFSET);
+    addr_hit[21] = (reg_addr == RSTMGR_SW_RST_REGWEN_10_OFFSET);
+    addr_hit[22] = (reg_addr == RSTMGR_SW_RST_REGWEN_11_OFFSET);
+    addr_hit[23] = (reg_addr == RSTMGR_SW_RST_CTRL_N_0_OFFSET);
+    addr_hit[24] = (reg_addr == RSTMGR_SW_RST_CTRL_N_1_OFFSET);
+    addr_hit[25] = (reg_addr == RSTMGR_SW_RST_CTRL_N_2_OFFSET);
+    addr_hit[26] = (reg_addr == RSTMGR_SW_RST_CTRL_N_3_OFFSET);
+    addr_hit[27] = (reg_addr == RSTMGR_SW_RST_CTRL_N_4_OFFSET);
+    addr_hit[28] = (reg_addr == RSTMGR_SW_RST_CTRL_N_5_OFFSET);
+    addr_hit[29] = (reg_addr == RSTMGR_SW_RST_CTRL_N_6_OFFSET);
+    addr_hit[30] = (reg_addr == RSTMGR_SW_RST_CTRL_N_7_OFFSET);
+    addr_hit[31] = (reg_addr == RSTMGR_SW_RST_CTRL_N_8_OFFSET);
+    addr_hit[32] = (reg_addr == RSTMGR_SW_RST_CTRL_N_9_OFFSET);
+    addr_hit[33] = (reg_addr == RSTMGR_SW_RST_CTRL_N_10_OFFSET);
+    addr_hit[34] = (reg_addr == RSTMGR_SW_RST_CTRL_N_11_OFFSET);
+    addr_hit[35] = (reg_addr == RSTMGR_ERR_CODE_OFFSET);
   end
 
   assign addrmiss = (reg_re || reg_we) ? ~|addr_hit : 1'b0 ;
@@ -1154,11 +1491,37 @@ module rstmgr_reg_top (
                (addr_hit[10] & (|(RSTMGR_PERMIT[10] & ~reg_be))) |
                (addr_hit[11] & (|(RSTMGR_PERMIT[11] & ~reg_be))) |
                (addr_hit[12] & (|(RSTMGR_PERMIT[12] & ~reg_be))) |
-               (addr_hit[13] & (|(RSTMGR_PERMIT[13] & ~reg_be)))));
+               (addr_hit[13] & (|(RSTMGR_PERMIT[13] & ~reg_be))) |
+               (addr_hit[14] & (|(RSTMGR_PERMIT[14] & ~reg_be))) |
+               (addr_hit[15] & (|(RSTMGR_PERMIT[15] & ~reg_be))) |
+               (addr_hit[16] & (|(RSTMGR_PERMIT[16] & ~reg_be))) |
+               (addr_hit[17] & (|(RSTMGR_PERMIT[17] & ~reg_be))) |
+               (addr_hit[18] & (|(RSTMGR_PERMIT[18] & ~reg_be))) |
+               (addr_hit[19] & (|(RSTMGR_PERMIT[19] & ~reg_be))) |
+               (addr_hit[20] & (|(RSTMGR_PERMIT[20] & ~reg_be))) |
+               (addr_hit[21] & (|(RSTMGR_PERMIT[21] & ~reg_be))) |
+               (addr_hit[22] & (|(RSTMGR_PERMIT[22] & ~reg_be))) |
+               (addr_hit[23] & (|(RSTMGR_PERMIT[23] & ~reg_be))) |
+               (addr_hit[24] & (|(RSTMGR_PERMIT[24] & ~reg_be))) |
+               (addr_hit[25] & (|(RSTMGR_PERMIT[25] & ~reg_be))) |
+               (addr_hit[26] & (|(RSTMGR_PERMIT[26] & ~reg_be))) |
+               (addr_hit[27] & (|(RSTMGR_PERMIT[27] & ~reg_be))) |
+               (addr_hit[28] & (|(RSTMGR_PERMIT[28] & ~reg_be))) |
+               (addr_hit[29] & (|(RSTMGR_PERMIT[29] & ~reg_be))) |
+               (addr_hit[30] & (|(RSTMGR_PERMIT[30] & ~reg_be))) |
+               (addr_hit[31] & (|(RSTMGR_PERMIT[31] & ~reg_be))) |
+               (addr_hit[32] & (|(RSTMGR_PERMIT[32] & ~reg_be))) |
+               (addr_hit[33] & (|(RSTMGR_PERMIT[33] & ~reg_be))) |
+               (addr_hit[34] & (|(RSTMGR_PERMIT[34] & ~reg_be))) |
+               (addr_hit[35] & (|(RSTMGR_PERMIT[35] & ~reg_be)))));
   end
+
+  // Generate write-enables
   assign alert_test_we = addr_hit[0] & reg_we & !reg_error;
 
-  assign alert_test_wd = reg_wdata[0];
+  assign alert_test_fatal_fault_wd = reg_wdata[0];
+
+  assign alert_test_fatal_cnsty_fault_wd = reg_wdata[1];
   assign reset_req_we = addr_hit[1] & reg_we & !reg_error;
 
   assign reset_req_wd = reg_wdata[3:0];
@@ -1193,62 +1556,124 @@ module rstmgr_reg_top (
   assign cpu_info_ctrl_index_wd = reg_wdata[7:4];
   assign cpu_info_attr_re = addr_hit[9] & reg_re & !reg_error;
   assign cpu_info_re = addr_hit[10] & reg_re & !reg_error;
-  assign sw_rst_regwen_we = addr_hit[11] & reg_we & !reg_error;
+  assign sw_rst_regwen_0_we = addr_hit[11] & reg_we & !reg_error;
 
-  assign sw_rst_regwen_en_0_wd = reg_wdata[0];
+  assign sw_rst_regwen_0_wd = reg_wdata[0];
+  assign sw_rst_regwen_1_we = addr_hit[12] & reg_we & !reg_error;
 
-  assign sw_rst_regwen_en_1_wd = reg_wdata[1];
+  assign sw_rst_regwen_1_wd = reg_wdata[0];
+  assign sw_rst_regwen_2_we = addr_hit[13] & reg_we & !reg_error;
 
-  assign sw_rst_regwen_en_2_wd = reg_wdata[2];
+  assign sw_rst_regwen_2_wd = reg_wdata[0];
+  assign sw_rst_regwen_3_we = addr_hit[14] & reg_we & !reg_error;
 
-  assign sw_rst_regwen_en_3_wd = reg_wdata[3];
+  assign sw_rst_regwen_3_wd = reg_wdata[0];
+  assign sw_rst_regwen_4_we = addr_hit[15] & reg_we & !reg_error;
 
-  assign sw_rst_regwen_en_4_wd = reg_wdata[4];
+  assign sw_rst_regwen_4_wd = reg_wdata[0];
+  assign sw_rst_regwen_5_we = addr_hit[16] & reg_we & !reg_error;
 
-  assign sw_rst_regwen_en_5_wd = reg_wdata[5];
+  assign sw_rst_regwen_5_wd = reg_wdata[0];
+  assign sw_rst_regwen_6_we = addr_hit[17] & reg_we & !reg_error;
 
-  assign sw_rst_regwen_en_6_wd = reg_wdata[6];
+  assign sw_rst_regwen_6_wd = reg_wdata[0];
+  assign sw_rst_regwen_7_we = addr_hit[18] & reg_we & !reg_error;
 
-  assign sw_rst_regwen_en_7_wd = reg_wdata[7];
+  assign sw_rst_regwen_7_wd = reg_wdata[0];
+  assign sw_rst_regwen_8_we = addr_hit[19] & reg_we & !reg_error;
 
-  assign sw_rst_regwen_en_8_wd = reg_wdata[8];
+  assign sw_rst_regwen_8_wd = reg_wdata[0];
+  assign sw_rst_regwen_9_we = addr_hit[20] & reg_we & !reg_error;
 
-  assign sw_rst_regwen_en_9_wd = reg_wdata[9];
+  assign sw_rst_regwen_9_wd = reg_wdata[0];
+  assign sw_rst_regwen_10_we = addr_hit[21] & reg_we & !reg_error;
 
-  assign sw_rst_regwen_en_10_wd = reg_wdata[10];
+  assign sw_rst_regwen_10_wd = reg_wdata[0];
+  assign sw_rst_regwen_11_we = addr_hit[22] & reg_we & !reg_error;
 
-  assign sw_rst_regwen_en_11_wd = reg_wdata[11];
-  assign sw_rst_ctrl_n_re = addr_hit[12] & reg_re & !reg_error;
-  assign sw_rst_ctrl_n_we = addr_hit[12] & reg_we & !reg_error;
+  assign sw_rst_regwen_11_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_0_we = addr_hit[23] & reg_we & !reg_error;
 
-  assign sw_rst_ctrl_n_val_0_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_0_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_1_we = addr_hit[24] & reg_we & !reg_error;
 
-  assign sw_rst_ctrl_n_val_1_wd = reg_wdata[1];
+  assign sw_rst_ctrl_n_1_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_2_we = addr_hit[25] & reg_we & !reg_error;
 
-  assign sw_rst_ctrl_n_val_2_wd = reg_wdata[2];
+  assign sw_rst_ctrl_n_2_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_3_we = addr_hit[26] & reg_we & !reg_error;
 
-  assign sw_rst_ctrl_n_val_3_wd = reg_wdata[3];
+  assign sw_rst_ctrl_n_3_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_4_we = addr_hit[27] & reg_we & !reg_error;
 
-  assign sw_rst_ctrl_n_val_4_wd = reg_wdata[4];
+  assign sw_rst_ctrl_n_4_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_5_we = addr_hit[28] & reg_we & !reg_error;
 
-  assign sw_rst_ctrl_n_val_5_wd = reg_wdata[5];
+  assign sw_rst_ctrl_n_5_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_6_we = addr_hit[29] & reg_we & !reg_error;
 
-  assign sw_rst_ctrl_n_val_6_wd = reg_wdata[6];
+  assign sw_rst_ctrl_n_6_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_7_we = addr_hit[30] & reg_we & !reg_error;
 
-  assign sw_rst_ctrl_n_val_7_wd = reg_wdata[7];
+  assign sw_rst_ctrl_n_7_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_8_we = addr_hit[31] & reg_we & !reg_error;
 
-  assign sw_rst_ctrl_n_val_8_wd = reg_wdata[8];
+  assign sw_rst_ctrl_n_8_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_9_we = addr_hit[32] & reg_we & !reg_error;
 
-  assign sw_rst_ctrl_n_val_9_wd = reg_wdata[9];
+  assign sw_rst_ctrl_n_9_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_10_we = addr_hit[33] & reg_we & !reg_error;
 
-  assign sw_rst_ctrl_n_val_10_wd = reg_wdata[10];
+  assign sw_rst_ctrl_n_10_wd = reg_wdata[0];
+  assign sw_rst_ctrl_n_11_we = addr_hit[34] & reg_we & !reg_error;
 
-  assign sw_rst_ctrl_n_val_11_wd = reg_wdata[11];
-  assign err_code_we = addr_hit[13] & reg_we & !reg_error;
+  assign sw_rst_ctrl_n_11_wd = reg_wdata[0];
+  assign err_code_we = addr_hit[35] & reg_we & !reg_error;
 
   assign err_code_reg_intg_err_wd = reg_wdata[0];
 
   assign err_code_reset_consistency_err_wd = reg_wdata[1];
+
+  // Assign write-enables to checker logic vector.
+  always_comb begin
+    reg_we_check = '0;
+    reg_we_check[0] = alert_test_we;
+    reg_we_check[1] = reset_req_we;
+    reg_we_check[2] = reset_info_we;
+    reg_we_check[3] = alert_regwen_we;
+    reg_we_check[4] = alert_info_ctrl_gated_we;
+    reg_we_check[5] = 1'b0;
+    reg_we_check[6] = 1'b0;
+    reg_we_check[7] = cpu_regwen_we;
+    reg_we_check[8] = cpu_info_ctrl_gated_we;
+    reg_we_check[9] = 1'b0;
+    reg_we_check[10] = 1'b0;
+    reg_we_check[11] = sw_rst_regwen_0_we;
+    reg_we_check[12] = sw_rst_regwen_1_we;
+    reg_we_check[13] = sw_rst_regwen_2_we;
+    reg_we_check[14] = sw_rst_regwen_3_we;
+    reg_we_check[15] = sw_rst_regwen_4_we;
+    reg_we_check[16] = sw_rst_regwen_5_we;
+    reg_we_check[17] = sw_rst_regwen_6_we;
+    reg_we_check[18] = sw_rst_regwen_7_we;
+    reg_we_check[19] = sw_rst_regwen_8_we;
+    reg_we_check[20] = sw_rst_regwen_9_we;
+    reg_we_check[21] = sw_rst_regwen_10_we;
+    reg_we_check[22] = sw_rst_regwen_11_we;
+    reg_we_check[23] = sw_rst_ctrl_n_0_gated_we;
+    reg_we_check[24] = sw_rst_ctrl_n_1_gated_we;
+    reg_we_check[25] = sw_rst_ctrl_n_2_gated_we;
+    reg_we_check[26] = sw_rst_ctrl_n_3_gated_we;
+    reg_we_check[27] = sw_rst_ctrl_n_4_gated_we;
+    reg_we_check[28] = sw_rst_ctrl_n_5_gated_we;
+    reg_we_check[29] = sw_rst_ctrl_n_6_gated_we;
+    reg_we_check[30] = sw_rst_ctrl_n_7_gated_we;
+    reg_we_check[31] = sw_rst_ctrl_n_8_gated_we;
+    reg_we_check[32] = sw_rst_ctrl_n_9_gated_we;
+    reg_we_check[33] = sw_rst_ctrl_n_10_gated_we;
+    reg_we_check[34] = sw_rst_ctrl_n_11_gated_we;
+    reg_we_check[35] = err_code_we;
+  end
 
   // Read data return
   always_comb begin
@@ -1256,6 +1681,7 @@ module rstmgr_reg_top (
     unique case (1'b1)
       addr_hit[0]: begin
         reg_rdata_next[0] = '0;
+        reg_rdata_next[1] = '0;
       end
 
       addr_hit[1]: begin
@@ -1305,36 +1731,102 @@ module rstmgr_reg_top (
       end
 
       addr_hit[11]: begin
-        reg_rdata_next[0] = sw_rst_regwen_en_0_qs;
-        reg_rdata_next[1] = sw_rst_regwen_en_1_qs;
-        reg_rdata_next[2] = sw_rst_regwen_en_2_qs;
-        reg_rdata_next[3] = sw_rst_regwen_en_3_qs;
-        reg_rdata_next[4] = sw_rst_regwen_en_4_qs;
-        reg_rdata_next[5] = sw_rst_regwen_en_5_qs;
-        reg_rdata_next[6] = sw_rst_regwen_en_6_qs;
-        reg_rdata_next[7] = sw_rst_regwen_en_7_qs;
-        reg_rdata_next[8] = sw_rst_regwen_en_8_qs;
-        reg_rdata_next[9] = sw_rst_regwen_en_9_qs;
-        reg_rdata_next[10] = sw_rst_regwen_en_10_qs;
-        reg_rdata_next[11] = sw_rst_regwen_en_11_qs;
+        reg_rdata_next[0] = sw_rst_regwen_0_qs;
       end
 
       addr_hit[12]: begin
-        reg_rdata_next[0] = sw_rst_ctrl_n_val_0_qs;
-        reg_rdata_next[1] = sw_rst_ctrl_n_val_1_qs;
-        reg_rdata_next[2] = sw_rst_ctrl_n_val_2_qs;
-        reg_rdata_next[3] = sw_rst_ctrl_n_val_3_qs;
-        reg_rdata_next[4] = sw_rst_ctrl_n_val_4_qs;
-        reg_rdata_next[5] = sw_rst_ctrl_n_val_5_qs;
-        reg_rdata_next[6] = sw_rst_ctrl_n_val_6_qs;
-        reg_rdata_next[7] = sw_rst_ctrl_n_val_7_qs;
-        reg_rdata_next[8] = sw_rst_ctrl_n_val_8_qs;
-        reg_rdata_next[9] = sw_rst_ctrl_n_val_9_qs;
-        reg_rdata_next[10] = sw_rst_ctrl_n_val_10_qs;
-        reg_rdata_next[11] = sw_rst_ctrl_n_val_11_qs;
+        reg_rdata_next[0] = sw_rst_regwen_1_qs;
       end
 
       addr_hit[13]: begin
+        reg_rdata_next[0] = sw_rst_regwen_2_qs;
+      end
+
+      addr_hit[14]: begin
+        reg_rdata_next[0] = sw_rst_regwen_3_qs;
+      end
+
+      addr_hit[15]: begin
+        reg_rdata_next[0] = sw_rst_regwen_4_qs;
+      end
+
+      addr_hit[16]: begin
+        reg_rdata_next[0] = sw_rst_regwen_5_qs;
+      end
+
+      addr_hit[17]: begin
+        reg_rdata_next[0] = sw_rst_regwen_6_qs;
+      end
+
+      addr_hit[18]: begin
+        reg_rdata_next[0] = sw_rst_regwen_7_qs;
+      end
+
+      addr_hit[19]: begin
+        reg_rdata_next[0] = sw_rst_regwen_8_qs;
+      end
+
+      addr_hit[20]: begin
+        reg_rdata_next[0] = sw_rst_regwen_9_qs;
+      end
+
+      addr_hit[21]: begin
+        reg_rdata_next[0] = sw_rst_regwen_10_qs;
+      end
+
+      addr_hit[22]: begin
+        reg_rdata_next[0] = sw_rst_regwen_11_qs;
+      end
+
+      addr_hit[23]: begin
+        reg_rdata_next[0] = sw_rst_ctrl_n_0_qs;
+      end
+
+      addr_hit[24]: begin
+        reg_rdata_next[0] = sw_rst_ctrl_n_1_qs;
+      end
+
+      addr_hit[25]: begin
+        reg_rdata_next[0] = sw_rst_ctrl_n_2_qs;
+      end
+
+      addr_hit[26]: begin
+        reg_rdata_next[0] = sw_rst_ctrl_n_3_qs;
+      end
+
+      addr_hit[27]: begin
+        reg_rdata_next[0] = sw_rst_ctrl_n_4_qs;
+      end
+
+      addr_hit[28]: begin
+        reg_rdata_next[0] = sw_rst_ctrl_n_5_qs;
+      end
+
+      addr_hit[29]: begin
+        reg_rdata_next[0] = sw_rst_ctrl_n_6_qs;
+      end
+
+      addr_hit[30]: begin
+        reg_rdata_next[0] = sw_rst_ctrl_n_7_qs;
+      end
+
+      addr_hit[31]: begin
+        reg_rdata_next[0] = sw_rst_ctrl_n_8_qs;
+      end
+
+      addr_hit[32]: begin
+        reg_rdata_next[0] = sw_rst_ctrl_n_9_qs;
+      end
+
+      addr_hit[33]: begin
+        reg_rdata_next[0] = sw_rst_ctrl_n_10_qs;
+      end
+
+      addr_hit[34]: begin
+        reg_rdata_next[0] = sw_rst_ctrl_n_11_qs;
+      end
+
+      addr_hit[35]: begin
         reg_rdata_next[0] = err_code_reg_intg_err_qs;
         reg_rdata_next[1] = err_code_reset_consistency_err_qs;
       end
@@ -1350,17 +1842,7 @@ module rstmgr_reg_top (
   assign shadow_busy = 1'b0;
 
   // register busy
-  logic reg_busy_sel;
-  assign reg_busy = reg_busy_sel | shadow_busy;
-  always_comb begin
-    reg_busy_sel = '0;
-    unique case (1'b1)
-      default: begin
-        reg_busy_sel  = '0;
-      end
-    endcase
-  end
-
+  assign reg_busy = shadow_busy;
 
   // Unused signal tieoff
 
