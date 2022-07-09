@@ -8,6 +8,7 @@ package chip_env_pkg;
   import uvm_pkg::*;
   import top_pkg::*;
 
+  import ast_pkg::AstRegsNum, ast_pkg::AstLastRegOffset;
   import bus_params_pkg::*;
   import chip_ral_pkg::*;
   import cip_base_pkg::*;
@@ -17,8 +18,16 @@ package chip_env_pkg;
   import dv_lib_pkg::*;
   import dv_utils_pkg::*;
   import flash_ctrl_pkg::*;
+  import jtag_pkg::*;
+  import jtag_agent_pkg::*;
   import jtag_riscv_agent_pkg::*;
+  import jtag_dmi_agent_pkg::*;
+  import rv_dm_regs_ral_pkg::*;
+  import rv_dm_debug_mem_ral_pkg::*;
+  import rv_dm_reg_pkg::NrHarts;
+  import rv_dm_reg_pkg::NumAlerts;
   import kmac_pkg::*;
+  import lc_ctrl_state_pkg::*;
   import mem_bkdr_util_pkg::*;
   import otp_ctrl_pkg::*;
   import spi_agent_pkg::*;
@@ -28,10 +37,16 @@ package chip_env_pkg;
   import tl_agent_pkg::*;
   import uart_agent_pkg::*;
   import xbar_env_pkg::*;
+  import top_matcha_rnd_cnst_pkg::*;
+  import pwm_monitor_pkg::*;
+  import pwm_reg_pkg::NOutputs;
+  import tl_main_pkg::ADDR_SPACE_RV_CORE_IBEX__CFG;
+  import rv_core_ibex_reg_pkg::RV_CORE_IBEX_DV_SIM_WINDOW_OFFSET;
 
   // macro includes
   `include "uvm_macros.svh"
   `include "dv_macros.svh"
+  `include "chip_hier_macros.svh"
 
   // include auto-generated alert related parameters
   `include "autogen/chip_env_pkg__params.sv"
@@ -39,28 +54,50 @@ package chip_env_pkg;
   // local parameters and types
   parameter uint NUM_GPIOS = 16;
   parameter uint NUM_UARTS = 4;
+  parameter uint NUM_PWM_CHANNELS = pwm_reg_pkg::NOutputs;
+
   // Buffer is half of SPI_DEVICE Dual Port SRAM
   parameter uint SPI_FRAME_BYTE_SIZE = spi_device_reg_pkg::SPI_DEVICE_BUFFER_SIZE/2;
 
   // SW constants - use unmapped address space with at least 32 bytes.
-  parameter bit [TL_AW-1:0] SW_DV_START_ADDR        = 32'h3000_0000;
+
+  parameter bit [TL_AW-1:0] SW_DV_START_ADDR        = ADDR_SPACE_RV_CORE_IBEX__CFG +
+                                                      RV_CORE_IBEX_DV_SIM_WINDOW_OFFSET;
   parameter bit [TL_AW-1:0] SW_DV_TEST_STATUS_ADDR  = SW_DV_START_ADDR + 0;
   parameter bit [TL_AW-1:0] SW_DV_LOG_ADDR          = SW_DV_START_ADDR + 4;
 
-  typedef virtual pins_if #(NUM_GPIOS)  gpio_vif;
-  typedef virtual sw_logger_if          sw_logger_vif;
-  typedef virtual sw_test_status_if     sw_test_status_vif;
-  typedef virtual ast_supply_if         ast_supply_vif;
+  // LC token paramters
+  // LC sends two 64-bit msg as input token.
+  localparam uint TokenWidthBit  = kmac_pkg::MsgWidth * 2;
+  localparam uint TokenWidthByte = TokenWidthBit / 8;
+
+  typedef virtual pins_if #(NUM_GPIOS) gpio_vif;
+  typedef virtual sw_logger_if         sw_logger_vif;
+  typedef virtual sw_test_status_if    sw_test_status_vif;
+  typedef virtual ast_supply_if        ast_supply_vif;
+  typedef virtual ast_ext_clk_if       ast_ext_clk_vif;
 
   // Types of memories in the chip.
+  //
+  typedef enum {
+    // external clock is still on, but the source of all IP clocks is the internal clock
+    UseInternalClk,
+    // 48Mhz, same for Life cycle transition mode
+    ExtClkLowSpeed,
+    // 96Mhz
+    ExtClkHighSpeed
+  } ext_clk_type_e;
+
+  // RAM instances have support for up to 16 tiles. Actual number of tiles in use in the design is a
+  // runtime setting in chip_env_cfg.
   typedef enum {
     FlashBank0Data,
     FlashBank1Data,
     FlashBank0Info,
     FlashBank1Info,
     Otp,
-    RamMain,
-    RamRet,
+    RamMain[16],
+    RamRet[16],
     Rom
   } chip_mem_e;
 
@@ -69,14 +106,14 @@ package chip_env_pkg;
   typedef enum {
     SwTypeRom,  // Ibex SW - first stage boot ROM.
     SwTypeTest, // Ibex SW - actual test SW.
-    SwTypeOtbn, // Otbn SW.
-    SwTypeOtp   // OTP image.
+    SwTypeOtbn  // Otbn SW.
   } sw_type_e;
 
   typedef enum bit [1:0] {
     DeselectJtagTap = 2'b00,
     SelectLCJtagTap = 2'b01,
-    SelectRVJtagTap = 2'b10
+    SelectRVJtagTap = 2'b10,
+    SelectDftJtagTap = 2'b11
   } chip_tap_type_e;
 
   // Two status for LC JTAG to identify if LC state transition is successful.

@@ -645,7 +645,7 @@ module smc_alu #(
     logic crc_bmode;
     logic [31:0] clmul_result_rev;
 
-    if (RV32B == RV32BOTEarlGrey || RV32B == RV32BFull) begin : gen_alu_rvb_otearlgrey_full
+    if (RV32B == RV32BOTEarlGrey || RV32B == RV32BFull) begin : gen_alu_rvb_otmatcha_full
 
       /////////////////////////
       // Shuffle / Unshuffle //
@@ -983,7 +983,7 @@ module smc_alu #(
           default:     clmul_result = clmul_result_raw;
         endcase
       end
-    end else begin : gen_alu_rvb_not_otearlgrey_full
+    end else begin : gen_alu_rvb_not_otmatcha_full
       assign shuffle_result       = '0;
       assign xperm_result         = '0;
       assign clmul_result         = '0;

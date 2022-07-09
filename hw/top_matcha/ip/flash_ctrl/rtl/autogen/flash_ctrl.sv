@@ -15,14 +15,19 @@
 `include "prim_assert.sv"
 
 module flash_ctrl
-  import flash_ctrl_pkg::*;
-  import flash_ctrl_reg_pkg::*;
+  import flash_ctrl_pkg::*;  import flash_ctrl_reg_pkg::*;
 #(
   parameter logic [NumAlerts-1:0] AlertAsyncOn    = {NumAlerts{1'b1}},
   parameter flash_key_t           RndCnstAddrKey  = RndCnstAddrKeyDefault,
   parameter flash_key_t           RndCnstDataKey  = RndCnstDataKeyDefault,
   parameter lfsr_seed_t           RndCnstLfsrSeed = RndCnstLfsrSeedDefault,
-  parameter lfsr_perm_t           RndCnstLfsrPerm = RndCnstLfsrPermDefault
+  parameter lfsr_perm_t           RndCnstLfsrPerm = RndCnstLfsrPermDefault,
+  parameter int                   ProgFifoDepth   = MaxFifoDepth,
+  parameter int                   RdFifoDepth     = MaxFifoDepth,
+  parameter bit                   SecScrambleEn   = 1'b1,
+  parameter int                   ModelOnlyReadLatency   = 1,  // generic model read latency
+  parameter int                   ModelOnlyProgLatency   = 50, // generic model program latency
+  parameter int                   ModelOnlyEraseLatency  = 200 // generic model program latency
 ) (
   input        clk_i,
   input        rst_ni,
@@ -32,6 +37,7 @@ module flash_ctrl
   input        rst_otp_ni,
 
   // life cycle interface
+  // SEC_CM: LC_CTRL.INTERSIG.MUBI
   input lc_ctrl_pkg::lc_tx_t lc_creator_seed_sw_rw_en_i,
   input lc_ctrl_pkg::lc_tx_t lc_owner_seed_sw_rw_en_i,
   input lc_ctrl_pkg::lc_tx_t lc_iso_part_sw_rd_en_i,
@@ -49,6 +55,7 @@ module flash_ctrl
   output       tlul_pkg::tl_d2h_t mem_tl_o,
 
   // otp/lc/pwrmgr/keymgr Interface
+  // SEC_CM: SCRAMBLE.KEY.SIDELOAD
   output       otp_ctrl_pkg::flash_otp_key_req_t otp_o,
   input        otp_ctrl_pkg::flash_otp_key_rsp_t otp_i,
   input        lc_ctrl_pkg::lc_tx_t rma_req_i,
@@ -76,11 +83,15 @@ module flash_ctrl
   input  prim_alert_pkg::alert_rx_t [flash_ctrl_reg_pkg::NumAlerts-1:0] alert_rx_i,
   output prim_alert_pkg::alert_tx_t [flash_ctrl_reg_pkg::NumAlerts-1:0] alert_tx_o,
 
+  // Observability
+  input ast_pkg::ast_obs_ctrl_t obs_ctrl_i,
+  output logic [7:0] fla_obs_o,
+
   // Flash test interface
   input scan_en_i,
-  input lc_ctrl_pkg::lc_tx_t scanmode_i,
+  input prim_mubi_pkg::mubi4_t scanmode_i,
   input scan_rst_ni,
-  input lc_ctrl_pkg::lc_tx_t flash_bist_enable_i,
+  input prim_mubi_pkg::mubi4_t flash_bist_enable_i,
   input flash_power_down_h_i,
   input flash_power_ready_h_i,
   inout [1:0] flash_test_mode_a_io,
@@ -88,8 +99,15 @@ module flash_ctrl
   output ast_pkg::ast_dif_t flash_alert_o
 );
 
+  //////////////////////////////////////////////////////////
+  // Double check supplied param is not bigger than allowed
+  //////////////////////////////////////////////////////////
+  `ASSERT_INIT(FifoDepthCheck_A, (ProgFifoDepth <= MaxFifoDepth) &
+                                 (RdFifoDepth <= MaxFifoDepth))
+
+
   import flash_ctrl_reg_pkg::*;
-  import prim_mubi_pkg::mubi4_e;
+  import prim_mubi_pkg::mubi4_t;
 
   flash_ctrl_core_reg2hw_t reg2hw;
   flash_ctrl_core_hw2reg_t hw2reg;
@@ -98,10 +116,17 @@ module flash_ctrl
   tlul_pkg::tl_d2h_t tl_win_d2h [2];
 
   // Register module
-  logic intg_err;
-  logic update_err;
   logic storage_err;
+  logic update_err;
+  logic intg_err;
+  logic eflash_cmd_intg_err;
+  logic tl_gate_intg_err;
 
+  // SEC_CM: REG.BUS.INTEGRITY
+  // SEC_CM: CTRL.CONFIG.REGWEN
+  // SEC_CM: DATA_REGIONS.CONFIG.REGWEN, DATA_REGIONS.CONFIG.SHADOW
+  // SEC_CM: INFO_REGIONS.CONFIG.REGWEN, INFO_REGIONS.CONFIG.SHADOW
+  // SEC_CM: BANK.CONFIG.REGWEN, BANK.CONFIG.SHADOW
   flash_ctrl_core_reg_top u_reg_core (
     .clk_i,
     .rst_ni,
@@ -116,8 +141,11 @@ module flash_ctrl
     .reg2hw,
     .hw2reg,
 
-    .intg_err_o (intg_err),
-    .devmode_i  (1'b1)
+    .shadowed_storage_err_o (storage_err),
+    .shadowed_update_err_o  (update_err),
+    .intg_err_o             (intg_err),
+
+    .devmode_i (1'b1)
   );
 
   bank_cfg_t [NumBanks-1:0] bank_cfgs;
@@ -132,38 +160,40 @@ module flash_ctrl
     .lc_iso_part_sw_wr_en_i,
     .lc_iso_part_sw_rd_en_i,
     .bank_cfg_i(reg2hw.mp_bank_cfg_shadowed),
-    .region_cfg_i(reg2hw.mp_region_cfg_shadowed),
-    .default_cfg_i(reg2hw.default_region_shadowed),
-    .bank0_info0_cfg_i(reg2hw.bank0_info0_page_cfg_shadowed),
-    .bank0_info1_cfg_i(reg2hw.bank0_info1_page_cfg_shadowed),
-    .bank0_info2_cfg_i(reg2hw.bank0_info2_page_cfg_shadowed),
-    .bank1_info0_cfg_i(reg2hw.bank1_info0_page_cfg_shadowed),
-    .bank1_info1_cfg_i(reg2hw.bank1_info1_page_cfg_shadowed),
-    .bank1_info2_cfg_i(reg2hw.bank1_info2_page_cfg_shadowed),
+    .region_i(reg2hw.mp_region),
+    .region_cfg_i(reg2hw.mp_region_cfg),
+    .default_cfg_i(reg2hw.default_region),
+    .bank0_info0_cfg_i(reg2hw.bank0_info0_page_cfg),
+    .bank0_info1_cfg_i(reg2hw.bank0_info1_page_cfg),
+    .bank0_info2_cfg_i(reg2hw.bank0_info2_page_cfg),
+    .bank1_info0_cfg_i(reg2hw.bank1_info0_page_cfg),
+    .bank1_info1_cfg_i(reg2hw.bank1_info1_page_cfg),
+    .bank1_info2_cfg_i(reg2hw.bank1_info2_page_cfg),
     .bank_cfg_o(bank_cfgs),
     .region_cfgs_o(region_cfgs),
-    .info_page_cfgs_o(info_page_cfgs),
-    .update_err_o(update_err),
-    .storage_err_o(storage_err)
+    .info_page_cfgs_o(info_page_cfgs)
   );
 
   // FIFO Connections
-  logic                 prog_fifo_wvalid;
-  logic                 prog_fifo_wready;
-  logic                 prog_fifo_rvalid;
-  logic                 prog_fifo_ren;
-  logic [BusWidth-1:0]  prog_fifo_wdata;
-  logic [BusWidth-1:0]  prog_fifo_rdata;
-  logic [FifoDepthW-1:0] prog_fifo_depth;
-  logic                 rd_fifo_wready;
-  logic                 rd_fifo_rvalid;
-  logic                 rd_fifo_rready;
-  logic                 rd_fifo_wen;
-  logic                 rd_fifo_ren;
-  logic [BusWidth-1:0]  rd_fifo_wdata;
-  logic [BusWidth-1:0]  rd_fifo_rdata;
-  logic [FifoDepthW-1:0] rd_fifo_depth;
-  logic                 rd_fifo_full;
+  localparam int ProgDepthW = prim_util_pkg::vbits(ProgFifoDepth+1);
+  localparam int RdDepthW   = prim_util_pkg::vbits(RdFifoDepth+1);
+
+  logic                    prog_fifo_wvalid;
+  logic                    prog_fifo_wready;
+  logic                    prog_fifo_rvalid;
+  logic                    prog_fifo_ren;
+  logic [BusFullWidth-1:0] prog_fifo_wdata;
+  logic [BusFullWidth-1:0] prog_fifo_rdata;
+  logic [ProgDepthW-1:0]   prog_fifo_depth;
+  logic                    rd_fifo_wready;
+  logic                    rd_fifo_rvalid;
+  logic                    rd_fifo_rready;
+  logic                    rd_fifo_wen;
+  logic                    rd_fifo_ren;
+  logic [BusFullWidth-1:0] rd_fifo_wdata;
+  logic [BusFullWidth-1:0] rd_fifo_rdata;
+  logic [RdDepthW-1:0]     rd_fifo_depth;
+  logic                    rd_fifo_full;
 
   // Program Control Connections
   logic prog_flash_req;
@@ -193,10 +223,10 @@ module flash_ctrl
   logic flash_req;
   logic flash_rd_done, flash_prog_done, flash_erase_done;
   logic flash_mp_err;
-  logic [BusWidth-1:0] flash_prog_data;
+  logic [BusFullWidth-1:0] flash_prog_data;
   logic flash_prog_last;
   flash_prog_e flash_prog_type;
-  logic [BusWidth-1:0] flash_rd_data;
+  logic [BusFullWidth-1:0] flash_rd_data;
   logic flash_rd_err;
   logic flash_phy_busy;
   logic rd_op;
@@ -211,18 +241,21 @@ module flash_ctrl
   flash_key_t rand_data_key;
   flash_ctrl_reg2hw_control_reg_t hw_ctrl;
   logic hw_req;
-  logic [top_pkg::TL_AW-1:0] hw_addr;
+  logic [BusAddrByteW-1:0] hw_addr;
   logic hw_done;
   flash_ctrl_err_t hw_err;
   logic hw_rvalid;
   logic hw_rready;
   logic hw_wvalid;
-  logic [BusWidth-1:0] hw_wdata;
+  logic [BusFullWidth-1:0] hw_wdata;
   logic hw_wready;
   flash_sel_e if_sel;
   logic sw_sel;
   flash_lcmgr_phase_e hw_phase;
   logic lcmgr_err;
+  logic lcmgr_intg_err;
+  logic arb_fsm_err;
+  logic seed_err;
 
   // Flash control arbitration connections to software interface
   logic sw_ctrl_done;
@@ -230,13 +263,11 @@ module flash_ctrl
 
   // Flash control muxed connections
   flash_ctrl_reg2hw_control_reg_t muxed_ctrl;
-  logic [top_pkg::TL_AW-1:0] muxed_addr;
+  logic [BusAddrByteW-1:0] muxed_addr;
   logic op_start;
   logic [11:0] op_num_words;
   logic [BusAddrW-1:0] op_addr;
   logic [BusAddrW-1:0] ctrl_err_addr;
-  // SW or HW supplied address is out of bounds
-  logic op_addr_oob;
   flash_op_e op_type;
   flash_part_e op_part;
   logic [InfoTypesWidth-1:0] op_info_sel;
@@ -250,8 +281,7 @@ module flash_ctrl
   logic sw_rvalid;
   logic adapter_rvalid;
   logic sw_wvalid;
-  logic [BusWidth-1:0] sw_wdata;
-  logic sw_wen;
+  logic [BusFullWidth-1:0] sw_wdata;
   logic sw_wready;
 
   // lfsr for local entropy usage
@@ -263,8 +293,13 @@ module flash_ctrl
   flash_rsp_t flash_phy_rsp;
   flash_req_t flash_phy_req;
 
+  // import commonly used routines
+  import lc_ctrl_pkg::lc_tx_test_true_strict;
+
   // life cycle connections
   lc_ctrl_pkg::lc_tx_t lc_seed_hw_rd_en;
+
+  lc_ctrl_pkg::lc_tx_t dis_access;
 
   prim_lc_sync #(
     .NumCopies(1)
@@ -272,7 +307,7 @@ module flash_ctrl
     .clk_i,
     .rst_ni,
     .lc_en_i(lc_seed_hw_rd_en_i),
-    .lc_en_o(lc_seed_hw_rd_en)
+    .lc_en_o({lc_seed_hw_rd_en})
   );
 
   prim_lfsr #(
@@ -292,10 +327,16 @@ module flash_ctrl
     .state_o(rand_val)
   );
 
+  // flash disable declaration
+  mubi4_t [FlashDisableLast-1:0] flash_disable;
+
   // flash control arbitration between softawre / harware interfaces
   flash_ctrl_arb u_ctrl_arb (
     .clk_i,
     .rst_ni,
+
+    // combined disable
+    .disable_i(flash_disable[ArbFsmDisableIdx]),
 
     // error output shared by both interfaces
     .ctrl_err_addr_o(ctrl_err_addr),
@@ -311,7 +352,9 @@ module flash_ctrl
     .sw_rready_i(adapter_rvalid),
 
     // software interface to prog_fifo
-    .sw_wvalid_i(sw_wvalid & sw_wen),
+    // if prog operation not selected, software interface
+    // writes have no meaning
+    .sw_wvalid_i(sw_wvalid & prog_op_valid),
     .sw_wdata_i(sw_wdata),
     .sw_wready_o(sw_wready),
 
@@ -368,7 +411,8 @@ module flash_ctrl
     .phase_o(phase),
 
     // indication that sw has been selected
-    .sel_o(if_sel)
+    .sel_o(if_sel),
+    .fsm_err_o(arb_fsm_err)
   );
 
   assign op_start      = muxed_ctrl.start.q;
@@ -376,9 +420,6 @@ module flash_ctrl
   assign op_erase_type = flash_erase_e'(muxed_ctrl.erase_sel.q);
   assign op_prog_type  = flash_prog_e'(muxed_ctrl.prog_sel.q);
   assign op_addr       = muxed_addr[BusByteWidth +: BusAddrW];
-  // The supplied address by software is completely beyond the flash
-  // and will wrap.  Instead of allowing this, explicitly error back.
-  assign op_addr_oob   = muxed_addr >= EndAddr;
   assign op_type       = flash_op_e'(muxed_ctrl.op.q);
   assign op_part       = flash_part_e'(muxed_ctrl.partition_sel.q);
   assign op_info_sel   = muxed_ctrl.info_sel.q;
@@ -398,7 +439,10 @@ module flash_ctrl
     .rst_otp_ni,
 
     .init_i(reg2hw.init),
-    .provision_en_i(lc_seed_hw_rd_en == lc_ctrl_pkg::On),
+    .provision_en_i(lc_tx_test_true_strict(lc_seed_hw_rd_en)),
+
+    // combined disable
+    .disable_i(flash_disable[LcMgrDisableIdx]),
 
     // interface to ctrl arb control ports
     .ctrl_o(hw_ctrl),
@@ -423,7 +467,7 @@ module flash_ctrl
 
     // outgoing seeds
     .seeds_o(keymgr_o.seeds),
-    .seed_err_o(), // TBD hook-up to Err code register
+    .seed_err_o(seed_err),
 
     // phase indication
     .phase_o(hw_phase),
@@ -447,9 +491,15 @@ module flash_ctrl
 
     // error indication
     .fatal_err_o(lcmgr_err),
+    .intg_err_o(lcmgr_intg_err),
+
+    // disable access to flash storage after rma process
+    .dis_access_o(dis_access),
 
     // init ongoing
-    .init_busy_o(ctrl_init_busy)
+    .init_busy_o(ctrl_init_busy),
+
+    .debug_state_o(hw2reg.debug_state.d)
   );
 
   // Program FIFO
@@ -459,10 +509,11 @@ module flash_ctrl
   assign prog_op_valid = op_start & prog_op;
 
   tlul_adapter_sram #(
-    .SramAw(1),         //address unused
+    .SramAw(1),          //address unused
     .SramDw(BusWidth),
-    .ByteAccess(0),     //flash may not support byte access
-    .ErrOnRead(1)       //reads not supported
+    .ByteAccess(0),      //flash may not support byte access
+    .ErrOnRead(1),       //reads not supported
+    .EnableDataIntgPt(1) //passthrough data integrity
   ) u_to_prog_fifo (
     .clk_i,
     .rst_ni,
@@ -472,32 +523,34 @@ module flash_ctrl
     .req_o       (sw_wvalid),
     .req_type_o  (),
     .gnt_i       (sw_wready),
-    .we_o        (sw_wen),
+    .we_o        (),
     .addr_o      (),
     .wmask_o     (),
     .intg_error_o(),
     .wdata_o     (sw_wdata),
-    .rdata_i     (BusWidth'(0)),
+    .rdata_i     ('0),
     .rvalid_i    (1'b0),
     .rerror_i    (2'b0)
   );
 
   prim_fifo_sync #(
-    .Width(BusWidth),
-    .Depth(FifoDepth)
+    .Width(BusFullWidth),
+    .Depth(ProgFifoDepth)
   ) u_prog_fifo (
     .clk_i,
     .rst_ni,
-    .clr_i   (reg2hw.fifo_rst.q | fifo_clr),
-    .wvalid_i(prog_fifo_wvalid & prog_op_valid),
+    .clr_i   (reg2hw.fifo_rst.q | fifo_clr | sw_ctrl_done),
+    .wvalid_i(prog_fifo_wvalid),
     .wready_o(prog_fifo_wready),
     .wdata_i (prog_fifo_wdata),
     .depth_o (prog_fifo_depth),
     .full_o  (),
     .rvalid_o(prog_fifo_rvalid),
     .rready_i(prog_fifo_ren),
-    .rdata_o (prog_fifo_rdata)
+    .rdata_o (prog_fifo_rdata),
+    .err_o   ()
   );
+  assign hw2reg.curr_fifo_lvl.prog.d = MaxFifoWidth'(prog_fifo_depth);
 
   // Program handler is consumer of prog_fifo
   logic [1:0] prog_type_en;
@@ -505,6 +558,8 @@ module flash_ctrl
                                          reg2hw.prog_type_en.normal.q;
   assign prog_type_en[FlashProgRepair] = flash_phy_rsp.prog_type_avail[FlashProgRepair] &
                                          reg2hw.prog_type_en.repair.q;
+
+  logic prog_cnt_err;
   flash_ctrl_prog u_flash_ctrl_prog (
     .clk_i,
     .rst_ni,
@@ -515,10 +570,11 @@ module flash_ctrl
     .op_done_o      (prog_done),
     .op_err_o       (prog_err),
     .op_addr_i      (op_addr),
-    .op_addr_oob_i  (op_addr_oob),
+    .op_addr_oob_i  ('0),
     .op_type_i      (op_prog_type),
     .type_avail_i   (prog_type_en),
     .op_err_addr_o  (prog_err_addr),
+    .cnt_err_o      (prog_cnt_err),
 
     // FIFO Interface
     .data_i         (prog_fifo_rdata),
@@ -533,25 +589,37 @@ module flash_ctrl
     .flash_last_o   (flash_prog_last),
     .flash_type_o   (flash_prog_type),
     .flash_done_i   (flash_prog_done),
-    // TODO, pending feedback
-    .flash_phy_err_i(flash_phy_rsp.flash_err),
+    .flash_prog_intg_err_i (flash_phy_rsp.prog_intg_err),
+    .flash_macro_err_i(flash_phy_rsp.macro_err),
     .flash_mp_err_i (flash_mp_err)
   );
+
+  // a read request is seen from software but a read operation is not enabled
+  // AND there are no pending entries to read from the fifo.
+  // This indicates software has issued a read when it should not have.
+  //
+  // sw_sel qualification is used here to ensure the no_op condition is ignored
+  // when software is not selected through arbitration.
+  logic rd_no_op_d, rd_no_op_q;
+  assign rd_no_op_d = rd_fifo_ren & ~rd_op_valid & ~sw_rvalid & sw_sel;
 
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
       adapter_rvalid <= 1'b0;
+      rd_no_op_q <= 1'b0;
     end else begin
-      adapter_rvalid <= rd_fifo_ren && sw_rvalid;
+      adapter_rvalid <= rd_fifo_ren & sw_rvalid;
+      rd_no_op_q <= rd_no_op_d;
     end
   end
 
   // tlul adapter represents software's access interface to flash
   tlul_adapter_sram #(
-    .SramAw(1),         //address unused
+    .SramAw(1),           //address unused
     .SramDw(BusWidth),
-    .ByteAccess(0),     //flash may not support byte access
-    .ErrOnWrite(1)      //writes not supported
+    .ByteAccess(0),       //flash may not support byte access
+    .ErrOnWrite(1),       //writes not supported
+    .EnableDataIntgPt(1)
   ) u_to_rd_fifo (
     .clk_i,
     .rst_ni,
@@ -560,20 +628,22 @@ module flash_ctrl
     .en_ifetch_i (prim_mubi_pkg::MuBi4False),
     .req_o       (rd_fifo_ren),
     .req_type_o  (),
-    .gnt_i       (rd_fifo_rvalid),
+    // if there is no valid read operation, don't hang the
+    // bus, just let things normally return
+    .gnt_i       (sw_rvalid | rd_no_op_d),
     .we_o        (),
     .addr_o      (),
     .wmask_o     (),
     .wdata_o     (),
     .intg_error_o(),
     .rdata_i     (rd_fifo_rdata),
-    .rvalid_i    (adapter_rvalid),
-    .rerror_i    (2'b0)
+    .rvalid_i    (adapter_rvalid | rd_no_op_q),
+    .rerror_i    ({rd_no_op_q, 1'b0})
   );
 
   prim_fifo_sync #(
-    .Width(BusWidth),
-    .Depth(FifoDepth)
+    .Width(BusFullWidth),
+    .Depth(RdFifoDepth)
   ) u_rd_fifo (
     .clk_i,
     .rst_ni,
@@ -585,9 +655,12 @@ module flash_ctrl
     .depth_o (rd_fifo_depth),
     .rvalid_o(rd_fifo_rvalid),
     .rready_i(rd_fifo_rready),
-    .rdata_o (rd_fifo_rdata)
+    .rdata_o (rd_fifo_rdata),
+    .err_o   ()
   );
+  assign hw2reg.curr_fifo_lvl.rd.d = rd_fifo_depth;
 
+  logic rd_cnt_err;
   // Read handler is consumer of rd_fifo
   assign rd_op_valid = op_start & rd_op;
   flash_ctrl_rd  u_flash_ctrl_rd (
@@ -601,7 +674,8 @@ module flash_ctrl
     .op_err_o       (rd_err),
     .op_err_addr_o  (rd_err_addr),
     .op_addr_i      (op_addr),
-    .op_addr_oob_i  (op_addr_oob),
+    .op_addr_oob_i  ('0),
+    .cnt_err_o      (rd_cnt_err),
 
     // FIFO Interface
     .data_rdy_i     (rd_fifo_wready),
@@ -616,7 +690,7 @@ module flash_ctrl
     .flash_done_i   (flash_rd_done),
     .flash_mp_err_i (flash_mp_err),
     .flash_rd_err_i (flash_rd_err),
-    .flash_phy_err_i(flash_phy_rsp.flash_err)
+    .flash_macro_err_i(flash_phy_rsp.macro_err)
   );
 
   // Erase handler does not consume fifo
@@ -628,7 +702,7 @@ module flash_ctrl
     .op_done_o      (erase_done),
     .op_err_o       (erase_err),
     .op_addr_i      (op_addr),
-    .op_addr_oob_i  (op_addr_oob),
+    .op_addr_oob_i  ('0),
     .op_err_addr_o  (erase_err_addr),
 
     // Flash Macro Interface
@@ -637,7 +711,7 @@ module flash_ctrl
     .flash_op_o     (erase_flash_type),
     .flash_done_i   (flash_erase_done),
     .flash_mp_err_i (flash_mp_err),
-    .flash_phy_err_i(flash_phy_rsp.flash_err)
+    .flash_macro_err_i(flash_phy_rsp.macro_err)
   );
 
   // Final muxing to flash macro module
@@ -687,6 +761,9 @@ module flash_ctrl
   flash_mp u_flash_mp (
     .clk_i,
     .rst_ni,
+
+    // disable flash through memory protection
+    .flash_disable_i(flash_disable[MpDisableIdx]),
 
     // arbiter interface selection
     .if_sel_i(if_sel),
@@ -781,8 +858,6 @@ module flash_ctrl
   assign flash_phy_req.jtag_req.tms = cio_tms_i;
   assign flash_phy_req.jtag_req.tdi = cio_tdi_i;
   assign flash_phy_req.jtag_req.trst_n = '0;
-  assign flash_phy_req.ecc_multi_err_en = reg2hw.phy_err_cfg.q;
-  assign flash_phy_req.intg_err = intg_err;
   assign cio_tdo_o = flash_phy_rsp.jtag_rsp.tdo;
   assign cio_tdo_en_o = flash_phy_rsp.jtag_rsp.tdo_oe;
   assign flash_rd_err = flash_phy_rsp.rd_err;
@@ -822,16 +897,23 @@ module flash_ctrl
   logic fatal_err;
   assign fatal_err = |reg2hw.fault_status;
 
+  logic fatal_std_err;
+  assign fatal_std_err = |reg2hw.std_fault_status;
+
+  lc_ctrl_pkg::lc_tx_t local_esc;
+  assign local_esc = lc_ctrl_pkg::lc_tx_bool_to_lc_tx(fatal_std_err);
 
   assign alert_srcs = { fatal_err,
+                        fatal_std_err,
                         recov_err
                       };
 
   assign alert_tests = { reg2hw.alert_test.fatal_err.q & reg2hw.alert_test.fatal_err.qe,
+                         reg2hw.alert_test.fatal_std_err.q & reg2hw.alert_test.fatal_std_err.qe,
                          reg2hw.alert_test.recov_err.q & reg2hw.alert_test.recov_err.qe
                        };
 
-  localparam logic [NumAlerts-1:0] IsFatal = {1'b1, 1'b0};
+  localparam logic [NumAlerts-1:0] IsFatal = {1'b1, 1'b1, 1'b0};
   for (genvar i = 0; i < NumAlerts; i++) begin : gen_alert_senders
     prim_alert_sender #(
       .AsyncOn(AlertAsyncOn[i]),
@@ -859,67 +941,140 @@ module flash_ctrl
     .clk_i,
     .rst_ni,
     .lc_en_i(lc_escalate_en_i),
-    .lc_en_o(lc_escalate_en)
+    .lc_en_o({lc_escalate_en})
   );
 
+  lc_ctrl_pkg::lc_tx_t escalate_en;
+  // SEC_CM: MEM.CTRL.LOCAL_ESC
+  assign escalate_en = lc_ctrl_pkg::lc_tx_or_hi(dis_access, local_esc);
+
   // flash functional disable
-  prim_mubi_pkg::mubi4_t flash_disable;
-  assign flash_disable = lc_escalate_en == lc_ctrl_pkg::On ?
-                         prim_mubi_pkg::MuBi4True :
-                         prim_mubi_pkg::mubi4_e'(reg2hw.dis.q);
+  lc_ctrl_pkg::lc_tx_t lc_disable;
+  assign lc_disable = lc_ctrl_pkg::lc_tx_or_hi(lc_escalate_en, escalate_en);
 
-  assign flash_phy_req.flash_disable = flash_disable;
+  // Normally, faults (those registered in fault_status) should also cause flash access
+  // to disable.  However, most errors encountered by hardware during flash access
+  // are registered as faults (since they functionally never happen).  Out of an abundance
+  // of caution for the first iteration, we will not kill flash access based on those
+  // faults immediately just in case there are unexpected corner conditions.
+  // In other words...cowardice.
+  // SEC_CM: MEM.CTRL.GLOBAL_ESC
+  // SEC_CM: MEM_DISABLE.CONFIG.MUBI
+  mubi4_t lc_conv_disable;
+  mubi4_t flash_disable_pre_buf;
+  assign lc_conv_disable = lc_ctrl_pkg::lc_to_mubi4(lc_disable);
+  assign flash_disable_pre_buf = prim_mubi_pkg::mubi4_or_hi(
+      lc_conv_disable,
+      mubi4_t'(reg2hw.dis.q));
 
-  prim_mubi_pkg::mubi4_t flash_exec_en;
-  assign flash_exec_en = lc_escalate_en == lc_ctrl_pkg::On ?
-                         prim_mubi_pkg::MuBi4False :
-                         prim_mubi_pkg::mubi4_e'(reg2hw.exec.q);
+  prim_mubi4_sync #(
+    .NumCopies(int'(FlashDisableLast)),
+    .AsyncOn(0)
+  ) u_disable_buf (
+    .clk_i,
+    .rst_ni,
+    .mubi_i(flash_disable_pre_buf),
+    .mubi_o(flash_disable)
+  );
+
+  assign flash_phy_req.flash_disable = flash_disable[PhyDisableIdx];
+
+  logic [prim_mubi_pkg::MuBi4Width-1:0] sw_flash_exec_en;
+  mubi4_t flash_exec_en;
+
+  // SEC_CM: EXEC.CONFIG.REDUN
+  prim_sec_anchor_buf #(
+    .Width(prim_mubi_pkg::MuBi4Width)
+  ) u_exec_en_buf (
+    .in_i(prim_mubi_pkg::mubi4_bool_to_mubi(reg2hw.exec.q == unsigned'(ExecEn))),
+    .out_o(sw_flash_exec_en)
+  );
+
+  mubi4_t disable_exec;
+  assign disable_exec = mubi4_t'(~flash_disable[IFetchDisableIdx]);
+  assign flash_exec_en = prim_mubi_pkg::mubi4_and_hi(
+                           disable_exec,
+                           mubi4_t'(sw_flash_exec_en)
+                         );
 
   //////////////////////////////////////
   // Errors and Interrupts
   //////////////////////////////////////
 
   // all software interface errors are treated as synchronous errors
-  assign hw2reg.err_code.oob_err.d        = 1'b1;
-  assign hw2reg.err_code.mp_err.d         = 1'b1;
-  assign hw2reg.err_code.rd_err.d         = 1'b1;
-  assign hw2reg.err_code.prog_win_err.d   = 1'b1;
-  assign hw2reg.err_code.prog_type_err.d  = 1'b1;
-  assign hw2reg.err_code.flash_phy_err.d  = 1'b1;
-  assign hw2reg.err_code.update_err.d     = 1'b1;
-  assign hw2reg.err_code.oob_err.de       = sw_ctrl_err.oob_err;
-  assign hw2reg.err_code.mp_err.de        = sw_ctrl_err.mp_err;
-  assign hw2reg.err_code.rd_err.de        = sw_ctrl_err.rd_err;
-  assign hw2reg.err_code.prog_win_err.de  = sw_ctrl_err.prog_win_err;
-  assign hw2reg.err_code.prog_type_err.de = sw_ctrl_err.prog_type_err;
-  assign hw2reg.err_code.flash_phy_err.de = sw_ctrl_err.phy_err;
-  assign hw2reg.err_code.update_err.de    = update_err;
-  assign hw2reg.err_addr.d                = {reg2hw.addr.q[31:BusAddrW],ctrl_err_addr};
-  assign hw2reg.err_addr.de               = sw_ctrl_err.mp_err |
-                                            sw_ctrl_err.rd_err |
-                                            sw_ctrl_err.phy_err;
+  assign hw2reg.err_code.op_err.d           = 1'b1;
+  assign hw2reg.err_code.mp_err.d           = 1'b1;
+  assign hw2reg.err_code.rd_err.d           = 1'b1;
+  assign hw2reg.err_code.prog_err.d         = 1'b1;
+  assign hw2reg.err_code.prog_win_err.d     = 1'b1;
+  assign hw2reg.err_code.prog_type_err.d    = 1'b1;
+  assign hw2reg.err_code.flash_macro_err.d  = 1'b1;
+  assign hw2reg.err_code.update_err.d       = 1'b1;
+  assign hw2reg.err_code.op_err.de          = sw_ctrl_err.invalid_op_err;
+  assign hw2reg.err_code.mp_err.de          = sw_ctrl_err.mp_err;
+  assign hw2reg.err_code.rd_err.de          = sw_ctrl_err.rd_err;
+  assign hw2reg.err_code.prog_err.de        = sw_ctrl_err.prog_err;
+  assign hw2reg.err_code.prog_win_err.de    = sw_ctrl_err.prog_win_err;
+  assign hw2reg.err_code.prog_type_err.de   = sw_ctrl_err.prog_type_err;
+  assign hw2reg.err_code.flash_macro_err.de = sw_ctrl_err.macro_err;
+  assign hw2reg.err_code.update_err.de      = update_err;
+  assign hw2reg.err_addr.d                  = {ctrl_err_addr, {BusByteWidth{1'h0}}};
+  assign hw2reg.err_addr.de                 = sw_ctrl_err.mp_err |
+                                              sw_ctrl_err.rd_err |
+                                              sw_ctrl_err.prog_err |
+                                              sw_ctrl_err.macro_err;
 
   // all hardware interface errors are considered faults
-  assign hw2reg.fault_status.oob_err.d        = 1'b1;
-  assign hw2reg.fault_status.mp_err.d         = 1'b1;
-  assign hw2reg.fault_status.rd_err.d         = 1'b1;
-  assign hw2reg.fault_status.prog_win_err.d   = 1'b1;
-  assign hw2reg.fault_status.prog_type_err.d  = 1'b1;
-  assign hw2reg.fault_status.flash_phy_err.d  = 1'b1;
-  assign hw2reg.fault_status.reg_intg_err.d   = 1'b1;
-  assign hw2reg.fault_status.phy_intg_err.d   = 1'b1;
-  assign hw2reg.fault_status.lcmgr_err.d      = 1'b1;
-  assign hw2reg.fault_status.storage_err.d    = 1'b1;
-  assign hw2reg.fault_status.oob_err.de       = hw_err.oob_err;
-  assign hw2reg.fault_status.mp_err.de        = hw_err.mp_err;
-  assign hw2reg.fault_status.rd_err.de        = hw_err.rd_err;
-  assign hw2reg.fault_status.prog_win_err.de  = hw_err.prog_win_err;
-  assign hw2reg.fault_status.prog_type_err.de = hw_err.prog_type_err;
-  assign hw2reg.fault_status.flash_phy_err.de = hw_err.phy_err;
-  assign hw2reg.fault_status.reg_intg_err.de  = intg_err;
-  assign hw2reg.fault_status.phy_intg_err.de  = flash_phy_rsp.intg_err;
-  assign hw2reg.fault_status.lcmgr_err.de     = lcmgr_err;
-  assign hw2reg.fault_status.storage_err.de   = storage_err;
+  // There are two types of faults
+  // standard faults - things like fsm / counter / tlul integrity
+  // custom faults - things like hardware interface not working correctly
+  assign hw2reg.fault_status.op_err.d           = 1'b1;
+  assign hw2reg.fault_status.mp_err.d           = 1'b1;
+  assign hw2reg.fault_status.rd_err.d           = 1'b1;
+  assign hw2reg.fault_status.prog_err.d         = 1'b1;
+  assign hw2reg.fault_status.prog_win_err.d     = 1'b1;
+  assign hw2reg.fault_status.prog_type_err.d    = 1'b1;
+  assign hw2reg.fault_status.flash_macro_err.d  = 1'b1;
+  assign hw2reg.fault_status.seed_err.d         = 1'b1;
+  assign hw2reg.fault_status.phy_relbl_err.d    = 1'b1;
+  assign hw2reg.fault_status.phy_storage_err.d  = 1'b1;
+  assign hw2reg.fault_status.spurious_ack.d     = 1'b1;
+  assign hw2reg.fault_status.arb_err.d          = 1'b1;
+  assign hw2reg.fault_status.host_gnt_err.d     = 1'b1;
+  assign hw2reg.fault_status.op_err.de          = hw_err.invalid_op_err;
+  assign hw2reg.fault_status.mp_err.de          = hw_err.mp_err;
+  assign hw2reg.fault_status.rd_err.de          = hw_err.rd_err;
+  assign hw2reg.fault_status.prog_err.de        = hw_err.prog_err;
+  assign hw2reg.fault_status.prog_win_err.de    = hw_err.prog_win_err;
+  assign hw2reg.fault_status.prog_type_err.de   = hw_err.prog_type_err;
+  assign hw2reg.fault_status.flash_macro_err.de = hw_err.macro_err;
+  assign hw2reg.fault_status.seed_err.de        = seed_err;
+  assign hw2reg.fault_status.phy_relbl_err.de   = flash_phy_rsp.storage_relbl_err;
+  assign hw2reg.fault_status.phy_storage_err.de = flash_phy_rsp.storage_intg_err;
+  assign hw2reg.fault_status.spurious_ack.de    = flash_phy_rsp.spurious_ack;
+  assign hw2reg.fault_status.arb_err.de         = flash_phy_rsp.arb_err;
+  assign hw2reg.fault_status.host_gnt_err.de    = flash_phy_rsp.host_gnt_err;
+
+  // standard faults
+  assign hw2reg.std_fault_status.reg_intg_err.d    = 1'b1;
+  assign hw2reg.std_fault_status.prog_intg_err.d   = 1'b1;
+  assign hw2reg.std_fault_status.lcmgr_err.d       = 1'b1;
+  assign hw2reg.std_fault_status.lcmgr_intg_err.d  = 1'b1;
+  assign hw2reg.std_fault_status.arb_fsm_err.d     = 1'b1;
+  assign hw2reg.std_fault_status.storage_err.d     = 1'b1;
+  assign hw2reg.std_fault_status.phy_fsm_err.d     = 1'b1;
+  assign hw2reg.std_fault_status.ctrl_cnt_err.d    = 1'b1;
+  assign hw2reg.std_fault_status.fifo_err.d        = 1'b1;
+  assign hw2reg.std_fault_status.reg_intg_err.de   = intg_err | eflash_cmd_intg_err |
+                                                     tl_gate_intg_err;
+  assign hw2reg.std_fault_status.prog_intg_err.de  = flash_phy_rsp.prog_intg_err;
+  assign hw2reg.std_fault_status.lcmgr_err.de      = lcmgr_err;
+  assign hw2reg.std_fault_status.lcmgr_intg_err.de = lcmgr_intg_err;
+  assign hw2reg.std_fault_status.arb_fsm_err.de    = arb_fsm_err;
+  assign hw2reg.std_fault_status.storage_err.de    = storage_err;
+  assign hw2reg.std_fault_status.phy_fsm_err.de    = flash_phy_rsp.fsm_err;
+  assign hw2reg.std_fault_status.ctrl_cnt_err.de   = rd_cnt_err | prog_cnt_err;
+  assign hw2reg.std_fault_status.fifo_err.de       = flash_phy_rsp.fifo_err;
 
   // Correctable ECC count / address
   for (genvar i = 0; i < NumBanks; i++) begin : gen_ecc_single_err_reg
@@ -932,12 +1087,25 @@ module flash_ctrl
     assign hw2reg.ecc_single_err_addr[i].d = {flash_phy_rsp.ecc_addr[i], {BusByteWidth{1'b0}}};
   end
 
+  logic rd_fifo_wr_q;
+  logic prog_fifo_rd_q;
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      rd_fifo_wr_q <= '0;
+      prog_fifo_rd_q <= '0;
+    end else begin
+      rd_fifo_wr_q <= rd_fifo_wen & rd_fifo_wready;
+      prog_fifo_rd_q <= prog_fifo_rvalid & prog_fifo_ren;
+    end
+  end
+
   // general interrupt events
   logic [LastIntrIdx-1:0] intr_event;
 
   prim_edge_detector #(
     .Width(1),
-    .ResetValue(1)
+    .ResetValue(1),
+    .EnSync(0)
   ) u_prog_empty_event (
     .clk_i,
     .rst_ni,
@@ -962,11 +1130,12 @@ module flash_ctrl
 
   prim_edge_detector #(
     .Width(1),
-    .ResetValue(0)
+    .ResetValue(0),
+    .EnSync(0)
   ) u_prog_lvl_event (
     .clk_i,
     .rst_ni,
-    .d_i(reg2hw.fifo_lvl.prog.q == prog_fifo_depth),
+    .d_i(prog_fifo_rd_q & (reg2hw.fifo_lvl.prog.q == MaxFifoWidth'(prog_fifo_depth))),
     .q_sync_o(),
     .q_posedge_pulse_o(intr_event[ProgLvl]),
     .q_negedge_pulse_o()
@@ -987,7 +1156,8 @@ module flash_ctrl
 
   prim_edge_detector #(
     .Width(1),
-    .ResetValue(0)
+    .ResetValue(0),
+    .EnSync(0)
   ) u_rd_full_event (
     .clk_i,
     .rst_ni,
@@ -1012,11 +1182,12 @@ module flash_ctrl
 
   prim_edge_detector #(
     .Width(1),
-    .ResetValue(0)
+    .ResetValue(0),
+    .EnSync(0)
   ) u_rd_lvl_event (
     .clk_i,
     .rst_ni,
-    .d_i(reg2hw.fifo_lvl.rd.q == rd_fifo_depth),
+    .d_i(rd_fifo_wr_q & (reg2hw.fifo_lvl.rd.q == rd_fifo_depth)),
     .q_sync_o(),
     .q_posedge_pulse_o(intr_event[RdLvl]),
     .q_negedge_pulse_o()
@@ -1066,12 +1237,10 @@ module flash_ctrl
 
   // Unused bits
   logic [BusByteWidth-1:0] unused_byte_sel;
-  logic [top_pkg::TL_AW-1-BusAddrW:0] unused_higher_addr_bits;
   logic [top_pkg::TL_AW-1:0] unused_scratch;
 
   // Unused signals
   assign unused_byte_sel = muxed_addr[BusByteWidth-1:0];
-  assign unused_higher_addr_bits = muxed_addr[top_pkg::TL_AW-1:BusAddrW];
   assign unused_scratch = reg2hw.scratch;
 
 
@@ -1079,14 +1248,32 @@ module flash_ctrl
   // flash phy module
   //////////////////////////////////////
   logic flash_host_req;
-  mubi4_e flash_host_instr_type;
   logic flash_host_req_rdy;
   logic flash_host_req_done;
   logic flash_host_rderr;
-  logic [flash_ctrl_pkg::BusWidth-1:0] flash_host_rdata;
+  logic [flash_ctrl_pkg::BusFullWidth-1:0] flash_host_rdata;
   logic [flash_ctrl_pkg::BusAddrW-1:0] flash_host_addr;
-  logic flash_host_intg_err;
 
+  lc_ctrl_pkg::lc_tx_t host_enable;
+
+  // if flash disable is activated, error back from the adapter interface immediately
+  assign host_enable = lc_ctrl_pkg::mubi4_to_lc_inv(flash_disable[HostDisableIdx]);
+
+  tlul_pkg::tl_h2d_t gate_tl_h2d;
+  tlul_pkg::tl_d2h_t gate_tl_d2h;
+
+  tlul_lc_gate u_tl_gate (
+    .clk_i,
+    .rst_ni,
+    .tl_h2d_i(mem_tl_i),
+    .tl_d2h_o(mem_tl_o),
+    .tl_h2d_o(gate_tl_h2d),
+    .tl_d2h_i(gate_tl_d2h),
+    .lc_en_i(host_enable),
+    .err_o(tl_gate_intg_err)
+  );
+
+  // SEC_CM: HOST.BUS.INTEGRITY
   tlul_adapter_sram #(
     .SramAw(BusAddrW),
     .SramDw(BusWidth),
@@ -1095,32 +1282,36 @@ module flash_ctrl
     .ErrOnWrite(1),
     .CmdIntgCheck(1),
     .EnableRspIntgGen(1),
-    .EnableDataIntgGen(1)
+    .EnableDataIntgGen(0),
+    .EnableDataIntgPt(1)
   ) u_tl_adapter_eflash (
     .clk_i,
     .rst_ni,
-    .tl_i        (mem_tl_i),
-    .tl_o        (mem_tl_o),
+    .tl_i        (gate_tl_h2d),
+    .tl_o        (gate_tl_d2h),
     .en_ifetch_i (flash_exec_en),
     .req_o       (flash_host_req),
-    .req_type_o  (flash_host_instr_type),
+    .req_type_o  (),
     .gnt_i       (flash_host_req_rdy),
     .we_o        (),
     .addr_o      (flash_host_addr),
     .wdata_o     (),
     .wmask_o     (),
-    .intg_error_o(flash_host_intg_err),
+    .intg_error_o(eflash_cmd_intg_err),
     .rdata_i     (flash_host_rdata),
     .rvalid_i    (flash_host_req_done),
     .rerror_i    ({flash_host_rderr,1'b0})
   );
 
-  flash_phy u_eflash (
+  flash_phy #(
+    .SecScrambleEn(SecScrambleEn),
+    .ModelOnlyReadLatency(ModelOnlyReadLatency),
+    .ModelOnlyProgLatency(ModelOnlyProgLatency),
+    .ModelOnlyEraseLatency(ModelOnlyEraseLatency)
+  ) u_eflash (
     .clk_i,
     .rst_ni,
     .host_req_i        (flash_host_req),
-    .host_intg_err_i   (flash_host_intg_err),
-    .host_instr_type_i (flash_host_instr_type),
     .host_addr_i       (flash_host_addr),
     .host_req_rdy_o    (flash_host_req_rdy),
     .host_req_done_o   (flash_host_req_done),
@@ -1130,6 +1321,8 @@ module flash_ctrl
     .flash_ctrl_o      (flash_phy_rsp),
     .tl_i              (prim_tl_i),
     .tl_o              (prim_tl_o),
+    .obs_ctrl_i,
+    .fla_obs_o,
     .lc_nvm_debug_en_i,
     .flash_bist_enable_i,
     .flash_power_down_h_i,
@@ -1148,8 +1341,13 @@ module flash_ctrl
 
   `ASSERT_KNOWN(TlDValidKnownO_A,       core_tl_o.d_valid )
   `ASSERT_KNOWN(TlAReadyKnownO_A,       core_tl_o.a_ready )
+  `ASSERT_KNOWN_IF(RspPayLoad_A,        core_tl_o, core_tl_o.d_valid)
   `ASSERT_KNOWN(PrimTlDValidKnownO_A,   prim_tl_o.d_valid )
   `ASSERT_KNOWN(PrimTlAReadyKnownO_A,   prim_tl_o.a_ready )
+  `ASSERT_KNOWN_IF(PrimRspPayLoad_A,    prim_tl_o, prim_tl_o.d_valid)
+  `ASSERT_KNOWN(MemTlDValidKnownO_A,    mem_tl_o.d_valid )
+  `ASSERT_KNOWN(MemTlAReadyKnownO_A,    mem_tl_o.a_ready )
+  `ASSERT_KNOWN_IF(MemRspPayLoad_A,     mem_tl_o, mem_tl_o.d_valid)
   `ASSERT_KNOWN(FlashKnownO_A,          {flash_phy_req.req, flash_phy_req.rd,
                                          flash_phy_req.prog, flash_phy_req.pg_erase,
                                          flash_phy_req.bk_erase})
@@ -1162,15 +1360,75 @@ module flash_ctrl
   `ASSERT_KNOWN(IntrRdLvlKnownO_A,      intr_rd_lvl_o    )
   `ASSERT_KNOWN(IntrOpDoneKnownO_A,     intr_op_done_o   )
   `ASSERT_KNOWN(IntrErrO_A,             intr_corr_err_o  )
+  `ASSERT_KNOWN(TdoKnown_A,             cio_tdo_o        )
+  `ASSERT(TdoEnIsOne_A,                 cio_tdo_en_o === 1'b1)
 
   // combined indication that an operation has started
   // This is used only for assertions
   logic unused_op_valid;
   assign unused_op_valid = prog_op_valid | rd_op_valid | erase_op_valid;
 
-  // if there is an out of bounds error, flash request should never assert
-  `ASSERT(OutofBoundsReq_A, unused_op_valid & op_addr_oob |-> ~flash_phy_req.req)
-
   // add more assertions
+  `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(SeedCntAlertCheck_A, u_flash_hw_if.u_seed_cnt,
+                                         alert_tx_o[1])
+  `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(AddrCntAlertCheck_A, u_flash_hw_if.u_addr_cnt,
+                                         alert_tx_o[1])
+  `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(PageCntAlertCheck_A, u_flash_hw_if.u_page_cnt,
+                                         alert_tx_o[1])
+  `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(WordCntAlertCheck_A, u_flash_hw_if.u_word_cnt,
+                                         alert_tx_o[1])
+  `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(WipeIdx_A, u_flash_hw_if.u_wipe_idx_cnt,
+                                         alert_tx_o[1])
+  `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(ProgCnt_A, u_flash_ctrl_prog.u_cnt,
+                                         alert_tx_o[1])
+  `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(RdCnt_A, u_flash_ctrl_rd.u_cnt,
+                                         alert_tx_o[1])
 
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(LcCtrlFsmCheck_A,
+    u_flash_hw_if.u_state_regs, alert_tx_o[1])
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(LcCtrlRmaFsmCheck_A,
+    u_flash_hw_if.u_rma_state_regs, alert_tx_o[1])
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(ArbFsmCheck_A,
+    u_ctrl_arb.u_state_regs, alert_tx_o[1])
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(TlLcGateFsm_A,
+    u_tl_gate.u_state_regs, alert_tx_o[1])
+
+   for (genvar i=0; i<NumBanks; i++) begin : gen_phy_assertions
+     `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(PhyFsmCheck_A,
+       u_eflash.gen_flash_cores[i].u_core.u_state_regs, alert_tx_o[1])
+
+     `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(PhyProgFsmCheck_A,
+       u_eflash.gen_flash_cores[i].u_core.gen_prog_data.u_prog.u_state_regs, alert_tx_o[1])
+   end
+
+  `ifdef INC_ASSERT
+   `define PHY u_eflash.gen_flash_cores[i]
+   `define PHY_CORE `PHY.u_core
+   for (genvar i=0; i<NumBanks; i++) begin : gen_phy_cnt_errs
+     `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(PhyRspFifoWPtr_A,
+       `PHY.u_host_rsp_fifo.gen_normal_fifo.u_fifo_cnt.gen_secure_ptrs.u_wptr, alert_tx_o[1])
+
+     `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(PhyRspFifoRPtr_A,
+       `PHY.u_host_rsp_fifo.gen_normal_fifo.u_fifo_cnt.gen_secure_ptrs.u_rptr, alert_tx_o[1])
+
+     `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(PhyRdRspFifoWPtr_A,
+       `PHY_CORE.u_rd.u_rsp_order_fifo.gen_normal_fifo.u_fifo_cnt.gen_secure_ptrs.u_wptr,
+       alert_tx_o[1])
+
+     `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(PhyRdRspFifoRPtr_A,
+       `PHY_CORE.u_rd.u_rsp_order_fifo.gen_normal_fifo.u_fifo_cnt.gen_secure_ptrs.u_rptr,
+       alert_tx_o[1])
+
+     `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(PhyRdDataFifoWPtr_A,
+       `PHY_CORE.u_rd.u_rd_storage.gen_normal_fifo.u_fifo_cnt.gen_secure_ptrs.u_wptr,
+       alert_tx_o[1])
+
+     `ASSERT_PRIM_COUNT_ERROR_TRIGGER_ALERT(PhyRdDataFifoRPtr_A,
+       `PHY_CORE.u_rd.u_rd_storage.gen_normal_fifo.u_fifo_cnt.gen_secure_ptrs.u_rptr,
+       alert_tx_o[1])
+   end
+   `endif
+
+  // Alert assertions for reg_we onehot check
+  `ASSERT_PRIM_REG_WE_ONEHOT_ERROR_TRIGGER_ALERT(RegWeOnehotCheck_A, u_reg_core, alert_tx_o[1])
 endmodule

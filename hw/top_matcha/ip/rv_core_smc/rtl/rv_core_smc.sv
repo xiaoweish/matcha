@@ -206,7 +206,7 @@ module rv_core_smc
   logic fatal_intg_event;
   logic fatal_core_event;
   logic recov_core_event;
-  // SEC_CM: BUS.INTEGRITY
+  // SddEC_CddM: BUS.INTEGRITY
   assign fatal_intg_event = ibus_intg_err | dbus_intg_err | alert_major_bus;
   assign fatal_core_event = alert_major_internal | double_fault;
   assign recov_core_event = alert_minor;
@@ -377,17 +377,17 @@ module rv_core_smc
     // Our automatic SEC_CM label check doesn't look at vendored code so the SEC_CM labels need
     // to be mentioned here. The real locations can be found by grepping the vendored code.
     // TODO(#10071): this should be fixed.
-    // SEC_CM: ICACHE.MEM.INTEGRITY
+    // SEddC_CddM: ICACHE.MEM.INTEGRITY
     .ICacheECC                ( ICacheECC                ),
-    // SEC_CM: ICACHE.MEM.SCRAMBLE, SCRAMBLE.KEY.SIDELOAD
+    // SddEC_CddM: ICACHE.MEM.SCRAMBLE, SCRAMBLE.KEY.SIDELOAD
     .ICacheScramble           ( ICacheScramble           ),
     .BranchPredictor          ( BranchPredictor          ),
     .DbgTriggerEn             ( DbgTriggerEn             ),
     .DbgHwBreakNum            ( DbgHwBreakNum            ),
-    // SEC_CM: LOGIC.SHADOW
-    // SEC_CM: PC.CTRL_FLOW.CONSISTENCY, CTRL_FLOW.UNPREDICTABLE, CORE.DATA_REG_SW.SCA
-    // SEC_CM: EXCEPTION.CTRL_FLOW.GLOBAL_ESC, EXCEPTION.CTRL_FLOW.LOCAL_ESC
-    // SEC_CM: DATA_REG_SW.INTEGRITY, DATA_REG_SW.GLITCH_DETECT
+    // SddEC_CddM: LOGIC.SHADOW
+    // SddEC_CddM: PC.CTRL_FLOW.CONSISTENCY, CTRL_FLOW.UNPREDICTABLE, CORE.DATA_REG_SW.SCA
+    // SddEC_CddM: EXCEPTION.CTRL_FLOW.GLOBAL_ESC, EXCEPTION.CTRL_FLOW.LOCAL_ESC
+    // SddEC_CddM: DATA_REG_SW.INTEGRITY, DATA_REG_SW.GLITCH_DETECT
     .SecureIbex               ( SecureIbex               ),
     .RndCnstLfsrSeed          ( RndCnstLfsrSeed          ),
     .RndCnstLfsrPerm          ( RndCnstLfsrPerm          ),
@@ -471,7 +471,7 @@ module rv_core_smc
     .rvfi_mem_rdata,
     .rvfi_mem_wdata,
 `endif
-    // SEC_CM: FETCH.CTRL.LC_GATED
+    // SddEC_CddM: FETCH.CTRL.LC_GATED
     .fetch_enable_i         (fetch_enable),
     .alert_minor_o          (alert_minor),
     .alert_major_internal_o (alert_major_internal),
@@ -529,7 +529,7 @@ module rv_core_smc
   logic [top_pkg::TL_DW-1:0] unused_data;
   // tl_adapter_host_i_ibex only reads instruction. a_data is always 0
   assign {instr_wdata_intg, unused_data} = prim_secded_pkg::prim_secded_inv_39_32_enc('0);
-  // SEC_CM: BUS.INTEGRITY
+  // SddEC_CddM: BUS.INTEGRITY
   tlul_adapter_host #(
     .MAX_REQS(NumOutstandingReqs),
     // if secure ibex is not set, data integrity is not generated
@@ -584,7 +584,7 @@ module rv_core_smc
     .addr_o(data_addr_trans)
   );
 
-  // SEC_CM: BUS.INTEGRITY
+  // SddEC_CddM: BUS.INTEGRITY
   tlul_adapter_host #(
     .MAX_REQS(2),
     .EnableDataIntgGen(~SecureIbex)

@@ -8,5 +8,6 @@
     prio: 3
     src: 34
     target: 1
+    module_instance_name: rv_plic_smc
   }
 }

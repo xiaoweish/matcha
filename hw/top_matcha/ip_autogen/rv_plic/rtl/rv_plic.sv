@@ -66,7 +66,7 @@ module rv_plic import rv_plic_reg_pkg::*; #(
 
   logic [SRCW-1:0]      cc_id [NumTarget]; // Write ID
 
-  logic [PRIOW-1:0] prio [NumSrc];
+  logic [NumSrc-1:0][PRIOW-1:0] prio;
 
   logic [PRIOW-1:0] threshold [NumTarget];
 
@@ -280,14 +280,21 @@ module rv_plic import rv_plic_reg_pkg::*; #(
   assign prio[181] = reg2hw.prio181.q;
   assign prio[182] = reg2hw.prio182.q;
   assign prio[183] = reg2hw.prio183.q;
+  assign prio[184] = reg2hw.prio184.q;
+  assign prio[185] = reg2hw.prio185.q;
+  assign prio[186] = reg2hw.prio186.q;
+  assign prio[187] = reg2hw.prio187.q;
+  assign prio[188] = reg2hw.prio188.q;
+  assign prio[189] = reg2hw.prio189.q;
+  assign prio[190] = reg2hw.prio190.q;
 
   //////////////////////
   // Interrupt Enable //
   //////////////////////
-  for (genvar s = 0; s < 184; s++) begin : gen_ie0
+  for (genvar s = 0; s < 191; s++) begin : gen_ie0
     assign ie[0][s] = reg2hw.ie0[s].q;
   end
-  for (genvar s = 0; s < 184; s++) begin : gen_ie1
+  for (genvar s = 0; s < 191; s++) begin : gen_ie1
     assign ie[1][s] = reg2hw.ie1[s].q;
   end
 
@@ -320,7 +327,7 @@ module rv_plic import rv_plic_reg_pkg::*; #(
   ////////
   // IP //
   ////////
-  for (genvar s = 0; s < 184; s++) begin : gen_ip
+  for (genvar s = 0; s < 191; s++) begin : gen_ip
     assign hw2reg.ip[s].de = 1'b1; // Always write
     assign hw2reg.ip[s].d  = ip[s];
   end
@@ -420,6 +427,7 @@ module rv_plic import rv_plic_reg_pkg::*; #(
     .reg2hw,
     .hw2reg,
 
+    // SEC_CM: BUS.INTEGRITY
     .intg_err_o(alerts[0]),
 
     .devmode_i  (1'b1)
@@ -437,4 +445,6 @@ module rv_plic import rv_plic_reg_pkg::*; #(
   // Assume
   `ASSUME(Irq0Tied_A, intr_src_i[0] == 1'b0)
 
+  // Alert assertions for reg_we onehot check
+  `ASSERT_PRIM_REG_WE_ONEHOT_ERROR_TRIGGER_ALERT(RegWeOnehotCheck_A, u_reg, alert_tx_o[0])
 endmodule

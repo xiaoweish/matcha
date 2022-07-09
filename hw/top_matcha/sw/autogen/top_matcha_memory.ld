@@ -4,8 +4,8 @@
 
 /**
  * Partial linker script for chip memory configuration.
- * eflash virtual is a fixed address that does not physically exist but is used as the
- * translation base
+ * rom_ext_virtual and owner_virtual are address windows that provide a fixed translation
+ * address for whichever half of the flash contains the corresponding boot stage.
  */
 MEMORY {
   ram_ret_aon(rwx) : ORIGIN = 0x40600000, LENGTH = 0x1000
@@ -15,5 +15,6 @@ MEMORY {
   ram_vec_imem(rwx) : ORIGIN = 0x58000000, LENGTH = 0x100000
   ram_vec_dmem(rwx) : ORIGIN = 0x5A000000, LENGTH = 0x1000000
   ram_smc(rw) : ORIGIN = 0x50000000, LENGTH = 0x400000
-  eflash_virtual(rx) : ORIGIN = 0x80000000, LENGTH = 0x100000
+  rom_ext_virtual(rx) : ORIGIN = 0x90000000, LENGTH = 0x80000
+  owner_virtual(rx): ORIGIN = 0xa0000000, LENGTH = 0x80000
 }

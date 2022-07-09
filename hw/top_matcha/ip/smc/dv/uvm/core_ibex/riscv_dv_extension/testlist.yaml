@@ -739,7 +739,7 @@
   rtl_params:
     RV32B: "ibex_pkg::RV32BFull"
 
-- test: riscv_bitmanip_otearlgrey_test
+- test: riscv_bitmanip_otmatcha_test
   desc: >
     Random instruction test with supported B extension instructions in OTEarlGrey configuration
   iterations: 10

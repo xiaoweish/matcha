@@ -24,7 +24,7 @@ module pwrmgr_reg_top (
 
   import pwrmgr_reg_pkg::* ;
 
-  localparam int AW = 6;
+  localparam int AW = 7;
   localparam int DW = 32;
   localparam int DBW = DW/8;                    // Byte Width
 
@@ -53,18 +53,31 @@ module pwrmgr_reg_top (
     .err_o(intg_err)
   );
 
-  logic intg_err_q;
+  // also check for spurious write enables
+  logic reg_we_err;
+  logic [16:0] reg_we_check;
+  prim_reg_we_check #(
+    .OneHotWidth(17)
+  ) u_prim_reg_we_check (
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
+    .oh_i  (reg_we_check),
+    .en_i  (reg_we && !addrmiss),
+    .err_o (reg_we_err)
+  );
+
+  logic err_q;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
-      intg_err_q <= '0;
-    end else if (intg_err) begin
-      intg_err_q <= 1'b1;
+      err_q <= '0;
+    end else if (intg_err || reg_we_err) begin
+      err_q <= 1'b1;
     end
   end
 
   // integrity error output is permanent and should be used for alert generation
   // register errors are transactional
-  assign intg_err_o = intg_err_q | intg_err;
+  assign intg_err_o = err_q | intg_err | reg_we_err;
 
   // outgoing integrity generation
   tlul_pkg::tl_d2h_t tl_o_pre;
@@ -180,6 +193,9 @@ module pwrmgr_reg_top (
   logic wake_info_fall_through_wd;
   logic wake_info_abort_qs;
   logic wake_info_abort_wd;
+  logic fault_status_reg_intg_err_qs;
+  logic fault_status_esc_timeout_qs;
+  logic fault_status_main_pd_glitch_qs;
 
   // Register instances
   // R[intr_state]: V(False)
@@ -202,6 +218,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_state.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (intr_state_qs)
@@ -228,6 +245,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_enable.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (intr_enable_qs)
@@ -235,6 +253,9 @@ module pwrmgr_reg_top (
 
 
   // R[intr_test]: V(True)
+  logic intr_test_qe;
+  logic [0:0] intr_test_flds_we;
+  assign intr_test_qe = &intr_test_flds_we;
   prim_subreg_ext #(
     .DW    (1)
   ) u_intr_test (
@@ -243,13 +264,18 @@ module pwrmgr_reg_top (
     .wd     (intr_test_wd),
     .d      ('0),
     .qre    (),
-    .qe     (reg2hw.intr_test.qe),
+    .qe     (intr_test_flds_we[0]),
     .q      (reg2hw.intr_test.q),
+    .ds     (),
     .qs     ()
   );
+  assign reg2hw.intr_test.qe = intr_test_qe;
 
 
   // R[alert_test]: V(True)
+  logic alert_test_qe;
+  logic [0:0] alert_test_flds_we;
+  assign alert_test_qe = &alert_test_flds_we;
   prim_subreg_ext #(
     .DW    (1)
   ) u_alert_test (
@@ -258,10 +284,12 @@ module pwrmgr_reg_top (
     .wd     (alert_test_wd),
     .d      ('0),
     .qre    (),
-    .qe     (reg2hw.alert_test.qe),
+    .qe     (alert_test_flds_we[0]),
     .q      (reg2hw.alert_test.q),
+    .ds     (),
     .qs     ()
   );
+  assign reg2hw.alert_test.qe = alert_test_qe;
 
 
   // R[ctrl_cfg_regwen]: V(True)
@@ -275,11 +303,15 @@ module pwrmgr_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
+    .ds     (),
     .qs     (ctrl_cfg_regwen_qs)
   );
 
 
   // R[control]: V(False)
+  // Create REGWEN-gated WE signal
+  logic control_gated_we;
+  assign control_gated_we = control_we & ctrl_cfg_regwen_qs;
   //   F[low_power_hint]: 0:0
   prim_subreg #(
     .DW      (1),
@@ -290,7 +322,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (control_we & ctrl_cfg_regwen_qs),
+    .we     (control_gated_we),
     .wd     (control_low_power_hint_wd),
 
     // from internal hardware
@@ -300,6 +332,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.control.low_power_hint.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (control_low_power_hint_qs)
@@ -315,7 +348,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (control_we & ctrl_cfg_regwen_qs),
+    .we     (control_gated_we),
     .wd     (control_core_clk_en_wd),
 
     // from internal hardware
@@ -325,6 +358,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.control.core_clk_en.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (control_core_clk_en_qs)
@@ -340,7 +374,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (control_we & ctrl_cfg_regwen_qs),
+    .we     (control_gated_we),
     .wd     (control_io_clk_en_wd),
 
     // from internal hardware
@@ -350,6 +384,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.control.io_clk_en.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (control_io_clk_en_qs)
@@ -365,7 +400,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (control_we & ctrl_cfg_regwen_qs),
+    .we     (control_gated_we),
     .wd     (control_usb_clk_en_lp_wd),
 
     // from internal hardware
@@ -375,6 +410,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.control.usb_clk_en_lp.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (control_usb_clk_en_lp_qs)
@@ -390,7 +426,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (control_we & ctrl_cfg_regwen_qs),
+    .we     (control_gated_we),
     .wd     (control_usb_clk_en_active_wd),
 
     // from internal hardware
@@ -400,6 +436,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.control.usb_clk_en_active.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (control_usb_clk_en_active_qs)
@@ -415,7 +452,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (control_we & ctrl_cfg_regwen_qs),
+    .we     (control_gated_we),
     .wd     (control_main_pd_n_wd),
 
     // from internal hardware
@@ -425,6 +462,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.control.main_pd_n.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (control_main_pd_n_qs)
@@ -432,6 +470,17 @@ module pwrmgr_reg_top (
 
 
   // R[cfg_cdc_sync]: V(False)
+  logic cfg_cdc_sync_qe;
+  logic [0:0] cfg_cdc_sync_flds_we;
+  prim_flop #(
+    .Width(1),
+    .ResetValue(0)
+  ) u_cfg_cdc_sync0_qe (
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
+    .d_i(&cfg_cdc_sync_flds_we),
+    .q_o(cfg_cdc_sync_qe)
+  );
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -449,12 +498,14 @@ module pwrmgr_reg_top (
     .d      (hw2reg.cfg_cdc_sync.d),
 
     // to internal hardware
-    .qe     (reg2hw.cfg_cdc_sync.qe),
+    .qe     (cfg_cdc_sync_flds_we[0]),
     .q      (reg2hw.cfg_cdc_sync.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (cfg_cdc_sync_qs)
   );
+  assign reg2hw.cfg_cdc_sync.qe = cfg_cdc_sync_qe;
 
 
   // R[wakeup_en_regwen]: V(False)
@@ -477,6 +528,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wakeup_en_regwen_qs)
@@ -485,6 +537,9 @@ module pwrmgr_reg_top (
 
   // Subregister 0 of Multireg wakeup_en
   // R[wakeup_en]: V(False)
+  // Create REGWEN-gated WE signal
+  logic wakeup_en_gated_we;
+  assign wakeup_en_gated_we = wakeup_en_we & wakeup_en_regwen_qs;
   //   F[en_0]: 0:0
   prim_subreg #(
     .DW      (1),
@@ -495,7 +550,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (wakeup_en_we & wakeup_en_regwen_qs),
+    .we     (wakeup_en_gated_we),
     .wd     (wakeup_en_en_0_wd),
 
     // from internal hardware
@@ -505,6 +560,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.wakeup_en[0].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wakeup_en_en_0_qs)
@@ -520,7 +576,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (wakeup_en_we & wakeup_en_regwen_qs),
+    .we     (wakeup_en_gated_we),
     .wd     (wakeup_en_en_1_wd),
 
     // from internal hardware
@@ -530,6 +586,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.wakeup_en[1].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wakeup_en_en_1_qs)
@@ -545,7 +602,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (wakeup_en_we & wakeup_en_regwen_qs),
+    .we     (wakeup_en_gated_we),
     .wd     (wakeup_en_en_2_wd),
 
     // from internal hardware
@@ -555,6 +612,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.wakeup_en[2].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wakeup_en_en_2_qs)
@@ -570,7 +628,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (wakeup_en_we & wakeup_en_regwen_qs),
+    .we     (wakeup_en_gated_we),
     .wd     (wakeup_en_en_3_wd),
 
     // from internal hardware
@@ -580,6 +638,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.wakeup_en[3].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wakeup_en_en_3_qs)
@@ -595,7 +654,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (wakeup_en_we & wakeup_en_regwen_qs),
+    .we     (wakeup_en_gated_we),
     .wd     (wakeup_en_en_4_wd),
 
     // from internal hardware
@@ -605,6 +664,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.wakeup_en[4].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wakeup_en_en_4_qs)
@@ -620,7 +680,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (wakeup_en_we & wakeup_en_regwen_qs),
+    .we     (wakeup_en_gated_we),
     .wd     (wakeup_en_en_5_wd),
 
     // from internal hardware
@@ -630,6 +690,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.wakeup_en[5].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wakeup_en_en_5_qs)
@@ -658,6 +719,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wake_status_val_0_qs)
@@ -683,6 +745,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wake_status_val_1_qs)
@@ -708,6 +771,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wake_status_val_2_qs)
@@ -733,6 +797,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wake_status_val_3_qs)
@@ -758,6 +823,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wake_status_val_4_qs)
@@ -783,6 +849,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wake_status_val_5_qs)
@@ -809,6 +876,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (reset_en_regwen_qs)
@@ -817,6 +885,9 @@ module pwrmgr_reg_top (
 
   // Subregister 0 of Multireg reset_en
   // R[reset_en]: V(False)
+  // Create REGWEN-gated WE signal
+  logic reset_en_gated_we;
+  assign reset_en_gated_we = reset_en_we & reset_en_regwen_qs;
   //   F[en_0]: 0:0
   prim_subreg #(
     .DW      (1),
@@ -827,7 +898,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (reset_en_we & reset_en_regwen_qs),
+    .we     (reset_en_gated_we),
     .wd     (reset_en_en_0_wd),
 
     // from internal hardware
@@ -837,6 +908,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.reset_en[0].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (reset_en_en_0_qs)
@@ -852,7 +924,7 @@ module pwrmgr_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (reset_en_we & reset_en_regwen_qs),
+    .we     (reset_en_gated_we),
     .wd     (reset_en_en_1_wd),
 
     // from internal hardware
@@ -862,6 +934,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.reset_en[1].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (reset_en_en_1_qs)
@@ -890,6 +963,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (reset_status_val_0_qs)
@@ -915,6 +989,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (reset_status_val_1_qs)
@@ -941,6 +1016,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (escalate_reset_status_qs)
@@ -967,6 +1043,7 @@ module pwrmgr_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.wake_info_capture_dis.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (wake_info_capture_dis_qs)
@@ -974,6 +1051,9 @@ module pwrmgr_reg_top (
 
 
   // R[wake_info]: V(True)
+  logic wake_info_qe;
+  logic [2:0] wake_info_flds_we;
+  assign wake_info_qe = &wake_info_flds_we;
   //   F[reasons]: 5:0
   prim_subreg_ext #(
     .DW    (6)
@@ -983,10 +1063,12 @@ module pwrmgr_reg_top (
     .wd     (wake_info_reasons_wd),
     .d      (hw2reg.wake_info.reasons.d),
     .qre    (),
-    .qe     (reg2hw.wake_info.reasons.qe),
+    .qe     (wake_info_flds_we[0]),
     .q      (reg2hw.wake_info.reasons.q),
+    .ds     (),
     .qs     (wake_info_reasons_qs)
   );
+  assign reg2hw.wake_info.reasons.qe = wake_info_qe;
 
   //   F[fall_through]: 6:6
   prim_subreg_ext #(
@@ -997,10 +1079,12 @@ module pwrmgr_reg_top (
     .wd     (wake_info_fall_through_wd),
     .d      (hw2reg.wake_info.fall_through.d),
     .qre    (),
-    .qe     (reg2hw.wake_info.fall_through.qe),
+    .qe     (wake_info_flds_we[1]),
     .q      (reg2hw.wake_info.fall_through.q),
+    .ds     (),
     .qs     (wake_info_fall_through_qs)
   );
+  assign reg2hw.wake_info.fall_through.qe = wake_info_qe;
 
   //   F[abort]: 7:7
   prim_subreg_ext #(
@@ -1011,14 +1095,96 @@ module pwrmgr_reg_top (
     .wd     (wake_info_abort_wd),
     .d      (hw2reg.wake_info.abort.d),
     .qre    (),
-    .qe     (reg2hw.wake_info.abort.qe),
+    .qe     (wake_info_flds_we[2]),
     .q      (reg2hw.wake_info.abort.q),
+    .ds     (),
     .qs     (wake_info_abort_qs)
+  );
+  assign reg2hw.wake_info.abort.qe = wake_info_qe;
+
+
+  // R[fault_status]: V(False)
+  //   F[reg_intg_err]: 0:0
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_fault_status_reg_intg_err (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.fault_status.reg_intg_err.de),
+    .d      (hw2reg.fault_status.reg_intg_err.d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.fault_status.reg_intg_err.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (fault_status_reg_intg_err_qs)
+  );
+
+  //   F[esc_timeout]: 1:1
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_fault_status_esc_timeout (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.fault_status.esc_timeout.de),
+    .d      (hw2reg.fault_status.esc_timeout.d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.fault_status.esc_timeout.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (fault_status_esc_timeout_qs)
+  );
+
+  //   F[main_pd_glitch]: 2:2
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_fault_status_main_pd_glitch (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.fault_status.main_pd_glitch.de),
+    .d      (hw2reg.fault_status.main_pd_glitch.d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.fault_status.main_pd_glitch.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (fault_status_main_pd_glitch_qs)
   );
 
 
 
-  logic [15:0] addr_hit;
+  logic [16:0] addr_hit;
   always_comb begin
     addr_hit = '0;
     addr_hit[ 0] = (reg_addr == PWRMGR_INTR_STATE_OFFSET);
@@ -1037,6 +1203,7 @@ module pwrmgr_reg_top (
     addr_hit[13] = (reg_addr == PWRMGR_ESCALATE_RESET_STATUS_OFFSET);
     addr_hit[14] = (reg_addr == PWRMGR_WAKE_INFO_CAPTURE_DIS_OFFSET);
     addr_hit[15] = (reg_addr == PWRMGR_WAKE_INFO_OFFSET);
+    addr_hit[16] = (reg_addr == PWRMGR_FAULT_STATUS_OFFSET);
   end
 
   assign addrmiss = (reg_re || reg_we) ? ~|addr_hit : 1'b0 ;
@@ -1059,8 +1226,11 @@ module pwrmgr_reg_top (
                (addr_hit[12] & (|(PWRMGR_PERMIT[12] & ~reg_be))) |
                (addr_hit[13] & (|(PWRMGR_PERMIT[13] & ~reg_be))) |
                (addr_hit[14] & (|(PWRMGR_PERMIT[14] & ~reg_be))) |
-               (addr_hit[15] & (|(PWRMGR_PERMIT[15] & ~reg_be)))));
+               (addr_hit[15] & (|(PWRMGR_PERMIT[15] & ~reg_be))) |
+               (addr_hit[16] & (|(PWRMGR_PERMIT[16] & ~reg_be)))));
   end
+
+  // Generate write-enables
   assign intr_state_we = addr_hit[0] & reg_we & !reg_error;
 
   assign intr_state_wd = reg_wdata[0];
@@ -1125,6 +1295,28 @@ module pwrmgr_reg_top (
   assign wake_info_fall_through_wd = reg_wdata[6];
 
   assign wake_info_abort_wd = reg_wdata[7];
+
+  // Assign write-enables to checker logic vector.
+  always_comb begin
+    reg_we_check = '0;
+    reg_we_check[0] = intr_state_we;
+    reg_we_check[1] = intr_enable_we;
+    reg_we_check[2] = intr_test_we;
+    reg_we_check[3] = alert_test_we;
+    reg_we_check[4] = 1'b0;
+    reg_we_check[5] = control_gated_we;
+    reg_we_check[6] = cfg_cdc_sync_we;
+    reg_we_check[7] = wakeup_en_regwen_we;
+    reg_we_check[8] = wakeup_en_gated_we;
+    reg_we_check[9] = 1'b0;
+    reg_we_check[10] = reset_en_regwen_we;
+    reg_we_check[11] = reset_en_gated_we;
+    reg_we_check[12] = 1'b0;
+    reg_we_check[13] = 1'b0;
+    reg_we_check[14] = wake_info_capture_dis_we;
+    reg_we_check[15] = wake_info_we;
+    reg_we_check[16] = 1'b0;
+  end
 
   // Read data return
   always_comb begin
@@ -1213,6 +1405,12 @@ module pwrmgr_reg_top (
         reg_rdata_next[7] = wake_info_abort_qs;
       end
 
+      addr_hit[16]: begin
+        reg_rdata_next[0] = fault_status_reg_intg_err_qs;
+        reg_rdata_next[1] = fault_status_esc_timeout_qs;
+        reg_rdata_next[2] = fault_status_main_pd_glitch_qs;
+      end
+
       default: begin
         reg_rdata_next = '1;
       end
@@ -1224,17 +1422,7 @@ module pwrmgr_reg_top (
   assign shadow_busy = 1'b0;
 
   // register busy
-  logic reg_busy_sel;
-  assign reg_busy = reg_busy_sel | shadow_busy;
-  always_comb begin
-    reg_busy_sel = '0;
-    unique case (1'b1)
-      default: begin
-        reg_busy_sel  = '0;
-      end
-    endcase
-  end
-
+  assign reg_busy = shadow_busy;
 
   // Unused signal tieoff
 

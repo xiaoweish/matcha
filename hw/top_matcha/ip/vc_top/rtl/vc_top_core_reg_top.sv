@@ -53,18 +53,31 @@ module vc_top_core_reg_top (
     .err_o(intg_err)
   );
 
-  logic intg_err_q;
+  // also check for spurious write enables
+  logic reg_we_err;
+  logic [8:0] reg_we_check;
+  prim_reg_we_check #(
+    .OneHotWidth(9)
+  ) u_prim_reg_we_check (
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
+    .oh_i  (reg_we_check),
+    .en_i  (reg_we && !addrmiss),
+    .err_o (reg_we_err)
+  );
+
+  logic err_q;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
-      intg_err_q <= '0;
-    end else if (intg_err) begin
-      intg_err_q <= 1'b1;
+      err_q <= '0;
+    end else if (intg_err || reg_we_err) begin
+      err_q <= 1'b1;
     end
   end
 
   // integrity error output is permanent and should be used for alert generation
   // register errors are transactional
-  assign intg_err_o = intg_err_q | intg_err;
+  assign intg_err_o = err_q | intg_err | reg_we_err;
 
   // outgoing integrity generation
   tlul_pkg::tl_d2h_t tl_o_pre;
@@ -187,6 +200,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_state.host_req.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (intr_state_host_req_qs)
@@ -212,6 +226,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_state.finish.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (intr_state_finish_qs)
@@ -237,6 +252,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_state.instruction_fault.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (intr_state_instruction_fault_qs)
@@ -262,6 +278,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_state.data_fault.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (intr_state_data_fault_qs)
@@ -289,6 +306,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_enable.host_req.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (intr_enable_host_req_qs)
@@ -314,6 +332,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_enable.finish.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (intr_enable_finish_qs)
@@ -339,6 +358,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_enable.instruction_fault.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (intr_enable_instruction_fault_qs)
@@ -364,6 +384,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_enable.data_fault.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (intr_enable_data_fault_qs)
@@ -371,6 +392,9 @@ module vc_top_core_reg_top (
 
 
   // R[intr_test]: V(True)
+  logic intr_test_qe;
+  logic [3:0] intr_test_flds_we;
+  assign intr_test_qe = &intr_test_flds_we;
   //   F[host_req]: 0:0
   prim_subreg_ext #(
     .DW    (1)
@@ -380,10 +404,12 @@ module vc_top_core_reg_top (
     .wd     (intr_test_host_req_wd),
     .d      ('0),
     .qre    (),
-    .qe     (reg2hw.intr_test.host_req.qe),
+    .qe     (intr_test_flds_we[0]),
     .q      (reg2hw.intr_test.host_req.q),
+    .ds     (),
     .qs     ()
   );
+  assign reg2hw.intr_test.host_req.qe = intr_test_qe;
 
   //   F[finish]: 1:1
   prim_subreg_ext #(
@@ -394,10 +420,12 @@ module vc_top_core_reg_top (
     .wd     (intr_test_finish_wd),
     .d      ('0),
     .qre    (),
-    .qe     (reg2hw.intr_test.finish.qe),
+    .qe     (intr_test_flds_we[1]),
     .q      (reg2hw.intr_test.finish.q),
+    .ds     (),
     .qs     ()
   );
+  assign reg2hw.intr_test.finish.qe = intr_test_qe;
 
   //   F[instruction_fault]: 2:2
   prim_subreg_ext #(
@@ -408,10 +436,12 @@ module vc_top_core_reg_top (
     .wd     (intr_test_instruction_fault_wd),
     .d      ('0),
     .qre    (),
-    .qe     (reg2hw.intr_test.instruction_fault.qe),
+    .qe     (intr_test_flds_we[2]),
     .q      (reg2hw.intr_test.instruction_fault.q),
+    .ds     (),
     .qs     ()
   );
+  assign reg2hw.intr_test.instruction_fault.qe = intr_test_qe;
 
   //   F[data_fault]: 3:3
   prim_subreg_ext #(
@@ -422,10 +452,12 @@ module vc_top_core_reg_top (
     .wd     (intr_test_data_fault_wd),
     .d      ('0),
     .qre    (),
-    .qe     (reg2hw.intr_test.data_fault.qe),
+    .qe     (intr_test_flds_we[3]),
     .q      (reg2hw.intr_test.data_fault.q),
+    .ds     (),
     .qs     ()
   );
+  assign reg2hw.intr_test.data_fault.qe = intr_test_qe;
 
 
   // R[ctrl]: V(False)
@@ -449,6 +481,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ctrl.freeze.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ctrl_freeze_qs)
@@ -474,6 +507,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ctrl.vc_reset.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ctrl_vc_reset_qs)
@@ -499,6 +533,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ctrl.pc_start.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ctrl_pc_start_qs)
@@ -526,6 +561,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.memory_bank_ctrl.i_mem_enable.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (memory_bank_ctrl_i_mem_enable_qs)
@@ -551,6 +587,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.memory_bank_ctrl.d_mem_enable.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (memory_bank_ctrl_d_mem_enable_qs)
@@ -578,6 +615,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.error_status.i_mem_out_of_range.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (error_status_i_mem_out_of_range_qs)
@@ -603,6 +641,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.error_status.d_mem_out_of_range.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (error_status_d_mem_out_of_range_qs)
@@ -628,6 +667,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.error_status.i_mem_disable_access.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (error_status_i_mem_disable_access_qs)
@@ -653,6 +693,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.error_status.d_mem_disable_access.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (error_status_d_mem_disable_access_qs)
@@ -680,6 +721,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.init_start.address.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (init_start_address_qs)
@@ -705,6 +747,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.init_start.imem_dmem_sel.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (init_start_imem_dmem_sel_qs)
@@ -732,6 +775,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.init_end.address.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (init_end_address_qs)
@@ -757,6 +801,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.init_end.valid.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (init_end_valid_qs)
@@ -784,6 +829,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.init_status.init_pending.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (init_status_init_pending_qs)
@@ -809,6 +855,7 @@ module vc_top_core_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.init_status.init_done.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (init_status_init_done_qs)
@@ -845,6 +892,8 @@ module vc_top_core_reg_top (
                (addr_hit[7] & (|(VC_TOP_CORE_PERMIT[7] & ~reg_be))) |
                (addr_hit[8] & (|(VC_TOP_CORE_PERMIT[8] & ~reg_be)))));
   end
+
+  // Generate write-enables
   assign intr_state_we = addr_hit[0] & reg_we & !reg_error;
 
   assign intr_state_host_req_wd = reg_wdata[0];
@@ -903,6 +952,20 @@ module vc_top_core_reg_top (
   assign init_status_init_pending_wd = '1;
 
   assign init_status_init_done_wd = '1;
+
+  // Assign write-enables to checker logic vector.
+  always_comb begin
+    reg_we_check = '0;
+    reg_we_check[0] = intr_state_we;
+    reg_we_check[1] = intr_enable_we;
+    reg_we_check[2] = intr_test_we;
+    reg_we_check[3] = ctrl_we;
+    reg_we_check[4] = 1'b0;
+    reg_we_check[5] = 1'b0;
+    reg_we_check[6] = init_start_we;
+    reg_we_check[7] = init_end_we;
+    reg_we_check[8] = 1'b0;
+  end
 
   // Read data return
   always_comb begin
@@ -973,17 +1036,7 @@ module vc_top_core_reg_top (
   assign shadow_busy = 1'b0;
 
   // register busy
-  logic reg_busy_sel;
-  assign reg_busy = reg_busy_sel | shadow_busy;
-  always_comb begin
-    reg_busy_sel = '0;
-    unique case (1'b1)
-      default: begin
-        reg_busy_sel  = '0;
-      end
-    endcase
-  end
-
+  assign reg_busy = shadow_busy;
 
   // Unused signal tieoff
 

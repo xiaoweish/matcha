@@ -53,18 +53,31 @@ module rv_plic_reg_top (
     .err_o(intg_err)
   );
 
-  logic intg_err_q;
+  // also check for spurious write enables
+  logic reg_we_err;
+  logic [215:0] reg_we_check;
+  prim_reg_we_check #(
+    .OneHotWidth(216)
+  ) u_prim_reg_we_check (
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
+    .oh_i  (reg_we_check),
+    .en_i  (reg_we && !addrmiss),
+    .err_o (reg_we_err)
+  );
+
+  logic err_q;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
-      intg_err_q <= '0;
-    end else if (intg_err) begin
-      intg_err_q <= 1'b1;
+      err_q <= '0;
+    end else if (intg_err || reg_we_err) begin
+      err_q <= 1'b1;
     end
   end
 
   // integrity error output is permanent and should be used for alert generation
   // register errors are transactional
-  assign intg_err_o = intg_err_q | intg_err;
+  assign intg_err_o = err_q | intg_err | reg_we_err;
 
   // outgoing integrity generation
   tlul_pkg::tl_d2h_t tl_o_pre;
@@ -660,6 +673,27 @@ module rv_plic_reg_top (
   logic prio183_we;
   logic [1:0] prio183_qs;
   logic [1:0] prio183_wd;
+  logic prio184_we;
+  logic [1:0] prio184_qs;
+  logic [1:0] prio184_wd;
+  logic prio185_we;
+  logic [1:0] prio185_qs;
+  logic [1:0] prio185_wd;
+  logic prio186_we;
+  logic [1:0] prio186_qs;
+  logic [1:0] prio186_wd;
+  logic prio187_we;
+  logic [1:0] prio187_qs;
+  logic [1:0] prio187_wd;
+  logic prio188_we;
+  logic [1:0] prio188_qs;
+  logic [1:0] prio188_wd;
+  logic prio189_we;
+  logic [1:0] prio189_qs;
+  logic [1:0] prio189_wd;
+  logic prio190_we;
+  logic [1:0] prio190_qs;
+  logic [1:0] prio190_wd;
   logic ip_0_p_0_qs;
   logic ip_0_p_1_qs;
   logic ip_0_p_2_qs;
@@ -844,6 +878,13 @@ module rv_plic_reg_top (
   logic ip_5_p_181_qs;
   logic ip_5_p_182_qs;
   logic ip_5_p_183_qs;
+  logic ip_5_p_184_qs;
+  logic ip_5_p_185_qs;
+  logic ip_5_p_186_qs;
+  logic ip_5_p_187_qs;
+  logic ip_5_p_188_qs;
+  logic ip_5_p_189_qs;
+  logic ip_5_p_190_qs;
   logic ie0_0_we;
   logic ie0_0_e_0_qs;
   logic ie0_0_e_0_wd;
@@ -1218,6 +1259,20 @@ module rv_plic_reg_top (
   logic ie0_5_e_182_wd;
   logic ie0_5_e_183_qs;
   logic ie0_5_e_183_wd;
+  logic ie0_5_e_184_qs;
+  logic ie0_5_e_184_wd;
+  logic ie0_5_e_185_qs;
+  logic ie0_5_e_185_wd;
+  logic ie0_5_e_186_qs;
+  logic ie0_5_e_186_wd;
+  logic ie0_5_e_187_qs;
+  logic ie0_5_e_187_wd;
+  logic ie0_5_e_188_qs;
+  logic ie0_5_e_188_wd;
+  logic ie0_5_e_189_qs;
+  logic ie0_5_e_189_wd;
+  logic ie0_5_e_190_qs;
+  logic ie0_5_e_190_wd;
   logic ie1_0_we;
   logic ie1_0_e_0_qs;
   logic ie1_0_e_0_wd;
@@ -1592,6 +1647,20 @@ module rv_plic_reg_top (
   logic ie1_5_e_182_wd;
   logic ie1_5_e_183_qs;
   logic ie1_5_e_183_wd;
+  logic ie1_5_e_184_qs;
+  logic ie1_5_e_184_wd;
+  logic ie1_5_e_185_qs;
+  logic ie1_5_e_185_wd;
+  logic ie1_5_e_186_qs;
+  logic ie1_5_e_186_wd;
+  logic ie1_5_e_187_qs;
+  logic ie1_5_e_187_wd;
+  logic ie1_5_e_188_qs;
+  logic ie1_5_e_188_wd;
+  logic ie1_5_e_189_qs;
+  logic ie1_5_e_189_wd;
+  logic ie1_5_e_190_qs;
+  logic ie1_5_e_190_wd;
   logic threshold0_we;
   logic [1:0] threshold0_qs;
   logic [1:0] threshold0_wd;
@@ -1636,6 +1705,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio0.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio0_qs)
@@ -1662,6 +1732,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio1.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio1_qs)
@@ -1688,6 +1759,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio2.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio2_qs)
@@ -1714,6 +1786,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio3.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio3_qs)
@@ -1740,6 +1813,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio4.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio4_qs)
@@ -1766,6 +1840,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio5.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio5_qs)
@@ -1792,6 +1867,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio6.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio6_qs)
@@ -1818,6 +1894,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio7.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio7_qs)
@@ -1844,6 +1921,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio8.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio8_qs)
@@ -1870,6 +1948,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio9.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio9_qs)
@@ -1896,6 +1975,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio10.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio10_qs)
@@ -1922,6 +2002,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio11.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio11_qs)
@@ -1948,6 +2029,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio12.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio12_qs)
@@ -1974,6 +2056,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio13.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio13_qs)
@@ -2000,6 +2083,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio14.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio14_qs)
@@ -2026,6 +2110,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio15.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio15_qs)
@@ -2052,6 +2137,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio16.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio16_qs)
@@ -2078,6 +2164,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio17.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio17_qs)
@@ -2104,6 +2191,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio18.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio18_qs)
@@ -2130,6 +2218,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio19.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio19_qs)
@@ -2156,6 +2245,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio20.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio20_qs)
@@ -2182,6 +2272,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio21.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio21_qs)
@@ -2208,6 +2299,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio22.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio22_qs)
@@ -2234,6 +2326,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio23.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio23_qs)
@@ -2260,6 +2353,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio24.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio24_qs)
@@ -2286,6 +2380,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio25.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio25_qs)
@@ -2312,6 +2407,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio26.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio26_qs)
@@ -2338,6 +2434,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio27.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio27_qs)
@@ -2364,6 +2461,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio28.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio28_qs)
@@ -2390,6 +2488,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio29.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio29_qs)
@@ -2416,6 +2515,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio30.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio30_qs)
@@ -2442,6 +2542,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio31.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio31_qs)
@@ -2468,6 +2569,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio32.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio32_qs)
@@ -2494,6 +2596,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio33.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio33_qs)
@@ -2520,6 +2623,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio34.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio34_qs)
@@ -2546,6 +2650,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio35.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio35_qs)
@@ -2572,6 +2677,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio36.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio36_qs)
@@ -2598,6 +2704,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio37.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio37_qs)
@@ -2624,6 +2731,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio38.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio38_qs)
@@ -2650,6 +2758,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio39.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio39_qs)
@@ -2676,6 +2785,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio40.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio40_qs)
@@ -2702,6 +2812,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio41.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio41_qs)
@@ -2728,6 +2839,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio42.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio42_qs)
@@ -2754,6 +2866,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio43.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio43_qs)
@@ -2780,6 +2893,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio44.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio44_qs)
@@ -2806,6 +2920,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio45.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio45_qs)
@@ -2832,6 +2947,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio46.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio46_qs)
@@ -2858,6 +2974,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio47.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio47_qs)
@@ -2884,6 +3001,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio48.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio48_qs)
@@ -2910,6 +3028,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio49.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio49_qs)
@@ -2936,6 +3055,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio50.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio50_qs)
@@ -2962,6 +3082,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio51.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio51_qs)
@@ -2988,6 +3109,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio52.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio52_qs)
@@ -3014,6 +3136,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio53.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio53_qs)
@@ -3040,6 +3163,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio54.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio54_qs)
@@ -3066,6 +3190,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio55.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio55_qs)
@@ -3092,6 +3217,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio56.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio56_qs)
@@ -3118,6 +3244,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio57.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio57_qs)
@@ -3144,6 +3271,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio58.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio58_qs)
@@ -3170,6 +3298,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio59.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio59_qs)
@@ -3196,6 +3325,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio60.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio60_qs)
@@ -3222,6 +3352,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio61.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio61_qs)
@@ -3248,6 +3379,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio62.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio62_qs)
@@ -3274,6 +3406,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio63.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio63_qs)
@@ -3300,6 +3433,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio64.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio64_qs)
@@ -3326,6 +3460,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio65.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio65_qs)
@@ -3352,6 +3487,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio66.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio66_qs)
@@ -3378,6 +3514,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio67.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio67_qs)
@@ -3404,6 +3541,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio68.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio68_qs)
@@ -3430,6 +3568,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio69.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio69_qs)
@@ -3456,6 +3595,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio70.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio70_qs)
@@ -3482,6 +3622,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio71.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio71_qs)
@@ -3508,6 +3649,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio72.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio72_qs)
@@ -3534,6 +3676,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio73.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio73_qs)
@@ -3560,6 +3703,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio74.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio74_qs)
@@ -3586,6 +3730,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio75.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio75_qs)
@@ -3612,6 +3757,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio76.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio76_qs)
@@ -3638,6 +3784,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio77.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio77_qs)
@@ -3664,6 +3811,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio78.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio78_qs)
@@ -3690,6 +3838,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio79.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio79_qs)
@@ -3716,6 +3865,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio80.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio80_qs)
@@ -3742,6 +3892,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio81.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio81_qs)
@@ -3768,6 +3919,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio82.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio82_qs)
@@ -3794,6 +3946,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio83.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio83_qs)
@@ -3820,6 +3973,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio84.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio84_qs)
@@ -3846,6 +4000,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio85.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio85_qs)
@@ -3872,6 +4027,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio86.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio86_qs)
@@ -3898,6 +4054,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio87.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio87_qs)
@@ -3924,6 +4081,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio88.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio88_qs)
@@ -3950,6 +4108,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio89.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio89_qs)
@@ -3976,6 +4135,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio90.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio90_qs)
@@ -4002,6 +4162,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio91.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio91_qs)
@@ -4028,6 +4189,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio92.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio92_qs)
@@ -4054,6 +4216,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio93.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio93_qs)
@@ -4080,6 +4243,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio94.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio94_qs)
@@ -4106,6 +4270,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio95.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio95_qs)
@@ -4132,6 +4297,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio96.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio96_qs)
@@ -4158,6 +4324,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio97.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio97_qs)
@@ -4184,6 +4351,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio98.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio98_qs)
@@ -4210,6 +4378,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio99.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio99_qs)
@@ -4236,6 +4405,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio100.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio100_qs)
@@ -4262,6 +4432,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio101.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio101_qs)
@@ -4288,6 +4459,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio102.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio102_qs)
@@ -4314,6 +4486,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio103.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio103_qs)
@@ -4340,6 +4513,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio104.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio104_qs)
@@ -4366,6 +4540,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio105.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio105_qs)
@@ -4392,6 +4567,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio106.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio106_qs)
@@ -4418,6 +4594,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio107.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio107_qs)
@@ -4444,6 +4621,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio108.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio108_qs)
@@ -4470,6 +4648,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio109.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio109_qs)
@@ -4496,6 +4675,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio110.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio110_qs)
@@ -4522,6 +4702,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio111.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio111_qs)
@@ -4548,6 +4729,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio112.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio112_qs)
@@ -4574,6 +4756,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio113.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio113_qs)
@@ -4600,6 +4783,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio114.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio114_qs)
@@ -4626,6 +4810,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio115.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio115_qs)
@@ -4652,6 +4837,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio116.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio116_qs)
@@ -4678,6 +4864,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio117.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio117_qs)
@@ -4704,6 +4891,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio118.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio118_qs)
@@ -4730,6 +4918,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio119.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio119_qs)
@@ -4756,6 +4945,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio120.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio120_qs)
@@ -4782,6 +4972,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio121.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio121_qs)
@@ -4808,6 +4999,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio122.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio122_qs)
@@ -4834,6 +5026,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio123.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio123_qs)
@@ -4860,6 +5053,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio124.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio124_qs)
@@ -4886,6 +5080,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio125.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio125_qs)
@@ -4912,6 +5107,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio126.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio126_qs)
@@ -4938,6 +5134,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio127.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio127_qs)
@@ -4964,6 +5161,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio128.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio128_qs)
@@ -4990,6 +5188,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio129.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio129_qs)
@@ -5016,6 +5215,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio130.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio130_qs)
@@ -5042,6 +5242,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio131.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio131_qs)
@@ -5068,6 +5269,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio132.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio132_qs)
@@ -5094,6 +5296,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio133.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio133_qs)
@@ -5120,6 +5323,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio134.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio134_qs)
@@ -5146,6 +5350,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio135.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio135_qs)
@@ -5172,6 +5377,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio136.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio136_qs)
@@ -5198,6 +5404,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio137.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio137_qs)
@@ -5224,6 +5431,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio138.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio138_qs)
@@ -5250,6 +5458,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio139.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio139_qs)
@@ -5276,6 +5485,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio140.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio140_qs)
@@ -5302,6 +5512,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio141.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio141_qs)
@@ -5328,6 +5539,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio142.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio142_qs)
@@ -5354,6 +5566,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio143.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio143_qs)
@@ -5380,6 +5593,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio144.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio144_qs)
@@ -5406,6 +5620,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio145.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio145_qs)
@@ -5432,6 +5647,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio146.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio146_qs)
@@ -5458,6 +5674,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio147.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio147_qs)
@@ -5484,6 +5701,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio148.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio148_qs)
@@ -5510,6 +5728,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio149.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio149_qs)
@@ -5536,6 +5755,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio150.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio150_qs)
@@ -5562,6 +5782,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio151.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio151_qs)
@@ -5588,6 +5809,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio152.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio152_qs)
@@ -5614,6 +5836,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio153.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio153_qs)
@@ -5640,6 +5863,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio154.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio154_qs)
@@ -5666,6 +5890,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio155.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio155_qs)
@@ -5692,6 +5917,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio156.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio156_qs)
@@ -5718,6 +5944,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio157.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio157_qs)
@@ -5744,6 +5971,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio158.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio158_qs)
@@ -5770,6 +5998,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio159.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio159_qs)
@@ -5796,6 +6025,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio160.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio160_qs)
@@ -5822,6 +6052,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio161.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio161_qs)
@@ -5848,6 +6079,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio162.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio162_qs)
@@ -5874,6 +6106,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio163.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio163_qs)
@@ -5900,6 +6133,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio164.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio164_qs)
@@ -5926,6 +6160,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio165.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio165_qs)
@@ -5952,6 +6187,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio166.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio166_qs)
@@ -5978,6 +6214,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio167.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio167_qs)
@@ -6004,6 +6241,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio168.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio168_qs)
@@ -6030,6 +6268,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio169.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio169_qs)
@@ -6056,6 +6295,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio170.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio170_qs)
@@ -6082,6 +6322,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio171.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio171_qs)
@@ -6108,6 +6349,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio172.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio172_qs)
@@ -6134,6 +6376,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio173.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio173_qs)
@@ -6160,6 +6403,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio174.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio174_qs)
@@ -6186,6 +6430,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio175.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio175_qs)
@@ -6212,6 +6457,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio176.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio176_qs)
@@ -6238,6 +6484,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio177.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio177_qs)
@@ -6264,6 +6511,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio178.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio178_qs)
@@ -6290,6 +6538,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio179.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio179_qs)
@@ -6316,6 +6565,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio180.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio180_qs)
@@ -6342,6 +6592,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio181.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio181_qs)
@@ -6368,6 +6619,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio182.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio182_qs)
@@ -6394,9 +6646,199 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.prio183.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (prio183_qs)
+  );
+
+
+  // R[prio184]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio184 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio184_we),
+    .wd     (prio184_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio184.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (prio184_qs)
+  );
+
+
+  // R[prio185]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio185 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio185_we),
+    .wd     (prio185_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio185.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (prio185_qs)
+  );
+
+
+  // R[prio186]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio186 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio186_we),
+    .wd     (prio186_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio186.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (prio186_qs)
+  );
+
+
+  // R[prio187]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio187 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio187_we),
+    .wd     (prio187_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio187.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (prio187_qs)
+  );
+
+
+  // R[prio188]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio188 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio188_we),
+    .wd     (prio188_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio188.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (prio188_qs)
+  );
+
+
+  // R[prio189]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio189 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio189_we),
+    .wd     (prio189_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio189.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (prio189_qs)
+  );
+
+
+  // R[prio190]: V(False)
+  prim_subreg #(
+    .DW      (2),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (2'h0)
+  ) u_prio190 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (prio190_we),
+    .wd     (prio190_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.prio190.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (prio190_qs)
   );
 
 
@@ -6422,6 +6864,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_0_qs)
@@ -6447,6 +6890,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_1_qs)
@@ -6472,6 +6916,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_2_qs)
@@ -6497,6 +6942,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_3_qs)
@@ -6522,6 +6968,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_4_qs)
@@ -6547,6 +6994,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_5_qs)
@@ -6572,6 +7020,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_6_qs)
@@ -6597,6 +7046,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_7_qs)
@@ -6622,6 +7072,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_8_qs)
@@ -6647,6 +7098,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_9_qs)
@@ -6672,6 +7124,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_10_qs)
@@ -6697,6 +7150,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_11_qs)
@@ -6722,6 +7176,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_12_qs)
@@ -6747,6 +7202,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_13_qs)
@@ -6772,6 +7228,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_14_qs)
@@ -6797,6 +7254,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_15_qs)
@@ -6822,6 +7280,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_16_qs)
@@ -6847,6 +7306,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_17_qs)
@@ -6872,6 +7332,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_18_qs)
@@ -6897,6 +7358,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_19_qs)
@@ -6922,6 +7384,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_20_qs)
@@ -6947,6 +7410,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_21_qs)
@@ -6972,6 +7436,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_22_qs)
@@ -6997,6 +7462,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_23_qs)
@@ -7022,6 +7488,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_24_qs)
@@ -7047,6 +7514,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_25_qs)
@@ -7072,6 +7540,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_26_qs)
@@ -7097,6 +7566,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_27_qs)
@@ -7122,6 +7592,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_28_qs)
@@ -7147,6 +7618,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_29_qs)
@@ -7172,6 +7644,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_30_qs)
@@ -7197,6 +7670,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_0_p_31_qs)
@@ -7225,6 +7699,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_32_qs)
@@ -7250,6 +7725,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_33_qs)
@@ -7275,6 +7751,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_34_qs)
@@ -7300,6 +7777,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_35_qs)
@@ -7325,6 +7803,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_36_qs)
@@ -7350,6 +7829,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_37_qs)
@@ -7375,6 +7855,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_38_qs)
@@ -7400,6 +7881,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_39_qs)
@@ -7425,6 +7907,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_40_qs)
@@ -7450,6 +7933,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_41_qs)
@@ -7475,6 +7959,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_42_qs)
@@ -7500,6 +7985,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_43_qs)
@@ -7525,6 +8011,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_44_qs)
@@ -7550,6 +8037,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_45_qs)
@@ -7575,6 +8063,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_46_qs)
@@ -7600,6 +8089,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_47_qs)
@@ -7625,6 +8115,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_48_qs)
@@ -7650,6 +8141,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_49_qs)
@@ -7675,6 +8167,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_50_qs)
@@ -7700,6 +8193,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_51_qs)
@@ -7725,6 +8219,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_52_qs)
@@ -7750,6 +8245,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_53_qs)
@@ -7775,6 +8271,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_54_qs)
@@ -7800,6 +8297,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_55_qs)
@@ -7825,6 +8323,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_56_qs)
@@ -7850,6 +8349,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_57_qs)
@@ -7875,6 +8375,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_58_qs)
@@ -7900,6 +8401,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_59_qs)
@@ -7925,6 +8427,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_60_qs)
@@ -7950,6 +8453,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_61_qs)
@@ -7975,6 +8479,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_62_qs)
@@ -8000,6 +8505,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_1_p_63_qs)
@@ -8028,6 +8534,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_64_qs)
@@ -8053,6 +8560,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_65_qs)
@@ -8078,6 +8586,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_66_qs)
@@ -8103,6 +8612,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_67_qs)
@@ -8128,6 +8638,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_68_qs)
@@ -8153,6 +8664,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_69_qs)
@@ -8178,6 +8690,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_70_qs)
@@ -8203,6 +8716,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_71_qs)
@@ -8228,6 +8742,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_72_qs)
@@ -8253,6 +8768,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_73_qs)
@@ -8278,6 +8794,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_74_qs)
@@ -8303,6 +8820,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_75_qs)
@@ -8328,6 +8846,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_76_qs)
@@ -8353,6 +8872,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_77_qs)
@@ -8378,6 +8898,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_78_qs)
@@ -8403,6 +8924,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_79_qs)
@@ -8428,6 +8950,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_80_qs)
@@ -8453,6 +8976,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_81_qs)
@@ -8478,6 +9002,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_82_qs)
@@ -8503,6 +9028,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_83_qs)
@@ -8528,6 +9054,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_84_qs)
@@ -8553,6 +9080,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_85_qs)
@@ -8578,6 +9106,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_86_qs)
@@ -8603,6 +9132,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_87_qs)
@@ -8628,6 +9158,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_88_qs)
@@ -8653,6 +9184,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_89_qs)
@@ -8678,6 +9210,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_90_qs)
@@ -8703,6 +9236,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_91_qs)
@@ -8728,6 +9262,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_92_qs)
@@ -8753,6 +9288,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_93_qs)
@@ -8778,6 +9314,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_94_qs)
@@ -8803,6 +9340,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_2_p_95_qs)
@@ -8831,6 +9369,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_96_qs)
@@ -8856,6 +9395,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_97_qs)
@@ -8881,6 +9421,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_98_qs)
@@ -8906,6 +9447,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_99_qs)
@@ -8931,6 +9473,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_100_qs)
@@ -8956,6 +9499,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_101_qs)
@@ -8981,6 +9525,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_102_qs)
@@ -9006,6 +9551,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_103_qs)
@@ -9031,6 +9577,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_104_qs)
@@ -9056,6 +9603,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_105_qs)
@@ -9081,6 +9629,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_106_qs)
@@ -9106,6 +9655,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_107_qs)
@@ -9131,6 +9681,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_108_qs)
@@ -9156,6 +9707,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_109_qs)
@@ -9181,6 +9733,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_110_qs)
@@ -9206,6 +9759,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_111_qs)
@@ -9231,6 +9785,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_112_qs)
@@ -9256,6 +9811,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_113_qs)
@@ -9281,6 +9837,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_114_qs)
@@ -9306,6 +9863,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_115_qs)
@@ -9331,6 +9889,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_116_qs)
@@ -9356,6 +9915,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_117_qs)
@@ -9381,6 +9941,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_118_qs)
@@ -9406,6 +9967,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_119_qs)
@@ -9431,6 +9993,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_120_qs)
@@ -9456,6 +10019,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_121_qs)
@@ -9481,6 +10045,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_122_qs)
@@ -9506,6 +10071,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_123_qs)
@@ -9531,6 +10097,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_124_qs)
@@ -9556,6 +10123,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_125_qs)
@@ -9581,6 +10149,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_126_qs)
@@ -9606,6 +10175,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_3_p_127_qs)
@@ -9634,6 +10204,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_128_qs)
@@ -9659,6 +10230,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_129_qs)
@@ -9684,6 +10256,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_130_qs)
@@ -9709,6 +10282,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_131_qs)
@@ -9734,6 +10308,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_132_qs)
@@ -9759,6 +10334,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_133_qs)
@@ -9784,6 +10360,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_134_qs)
@@ -9809,6 +10386,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_135_qs)
@@ -9834,6 +10412,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_136_qs)
@@ -9859,6 +10438,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_137_qs)
@@ -9884,6 +10464,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_138_qs)
@@ -9909,6 +10490,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_139_qs)
@@ -9934,6 +10516,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_140_qs)
@@ -9959,6 +10542,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_141_qs)
@@ -9984,6 +10568,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_142_qs)
@@ -10009,6 +10594,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_143_qs)
@@ -10034,6 +10620,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_144_qs)
@@ -10059,6 +10646,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_145_qs)
@@ -10084,6 +10672,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_146_qs)
@@ -10109,6 +10698,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_147_qs)
@@ -10134,6 +10724,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_148_qs)
@@ -10159,6 +10750,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_149_qs)
@@ -10184,6 +10776,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_150_qs)
@@ -10209,6 +10802,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_151_qs)
@@ -10234,6 +10828,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_152_qs)
@@ -10259,6 +10854,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_153_qs)
@@ -10284,6 +10880,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_154_qs)
@@ -10309,6 +10906,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_155_qs)
@@ -10334,6 +10932,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_156_qs)
@@ -10359,6 +10958,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_157_qs)
@@ -10384,6 +10984,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_158_qs)
@@ -10409,6 +11010,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_4_p_159_qs)
@@ -10437,6 +11039,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_160_qs)
@@ -10462,6 +11065,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_161_qs)
@@ -10487,6 +11091,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_162_qs)
@@ -10512,6 +11117,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_163_qs)
@@ -10537,6 +11143,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_164_qs)
@@ -10562,6 +11169,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_165_qs)
@@ -10587,6 +11195,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_166_qs)
@@ -10612,6 +11221,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_167_qs)
@@ -10637,6 +11247,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_168_qs)
@@ -10662,6 +11273,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_169_qs)
@@ -10687,6 +11299,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_170_qs)
@@ -10712,6 +11325,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_171_qs)
@@ -10737,6 +11351,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_172_qs)
@@ -10762,6 +11377,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_173_qs)
@@ -10787,6 +11403,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_174_qs)
@@ -10812,6 +11429,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_175_qs)
@@ -10837,6 +11455,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_176_qs)
@@ -10862,6 +11481,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_177_qs)
@@ -10887,6 +11507,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_178_qs)
@@ -10912,6 +11533,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_179_qs)
@@ -10937,6 +11559,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_180_qs)
@@ -10962,6 +11585,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_181_qs)
@@ -10987,6 +11611,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_182_qs)
@@ -11012,9 +11637,192 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ip_5_p_183_qs)
+  );
+
+  //   F[p_184]: 24:24
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_5_p_184 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[184].de),
+    .d      (hw2reg.ip[184].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ip_5_p_184_qs)
+  );
+
+  //   F[p_185]: 25:25
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_5_p_185 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[185].de),
+    .d      (hw2reg.ip[185].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ip_5_p_185_qs)
+  );
+
+  //   F[p_186]: 26:26
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_5_p_186 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[186].de),
+    .d      (hw2reg.ip[186].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ip_5_p_186_qs)
+  );
+
+  //   F[p_187]: 27:27
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_5_p_187 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[187].de),
+    .d      (hw2reg.ip[187].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ip_5_p_187_qs)
+  );
+
+  //   F[p_188]: 28:28
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_5_p_188 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[188].de),
+    .d      (hw2reg.ip[188].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ip_5_p_188_qs)
+  );
+
+  //   F[p_189]: 29:29
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_5_p_189 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[189].de),
+    .d      (hw2reg.ip[189].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ip_5_p_189_qs)
+  );
+
+  //   F[p_190]: 30:30
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_ip_5_p_190 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.ip[190].de),
+    .d      (hw2reg.ip[190].d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ip_5_p_190_qs)
   );
 
 
@@ -11040,6 +11848,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[0].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_0_qs)
@@ -11065,6 +11874,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[1].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_1_qs)
@@ -11090,6 +11900,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[2].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_2_qs)
@@ -11115,6 +11926,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[3].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_3_qs)
@@ -11140,6 +11952,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[4].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_4_qs)
@@ -11165,6 +11978,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[5].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_5_qs)
@@ -11190,6 +12004,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[6].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_6_qs)
@@ -11215,6 +12030,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[7].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_7_qs)
@@ -11240,6 +12056,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[8].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_8_qs)
@@ -11265,6 +12082,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[9].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_9_qs)
@@ -11290,6 +12108,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[10].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_10_qs)
@@ -11315,6 +12134,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[11].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_11_qs)
@@ -11340,6 +12160,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[12].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_12_qs)
@@ -11365,6 +12186,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[13].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_13_qs)
@@ -11390,6 +12212,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[14].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_14_qs)
@@ -11415,6 +12238,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[15].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_15_qs)
@@ -11440,6 +12264,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[16].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_16_qs)
@@ -11465,6 +12290,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[17].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_17_qs)
@@ -11490,6 +12316,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[18].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_18_qs)
@@ -11515,6 +12342,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[19].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_19_qs)
@@ -11540,6 +12368,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[20].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_20_qs)
@@ -11565,6 +12394,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[21].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_21_qs)
@@ -11590,6 +12420,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[22].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_22_qs)
@@ -11615,6 +12446,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[23].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_23_qs)
@@ -11640,6 +12472,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[24].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_24_qs)
@@ -11665,6 +12498,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[25].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_25_qs)
@@ -11690,6 +12524,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[26].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_26_qs)
@@ -11715,6 +12550,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[27].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_27_qs)
@@ -11740,6 +12576,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[28].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_28_qs)
@@ -11765,6 +12602,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[29].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_29_qs)
@@ -11790,6 +12628,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[30].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_30_qs)
@@ -11815,6 +12654,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[31].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_0_e_31_qs)
@@ -11843,6 +12683,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[32].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_32_qs)
@@ -11868,6 +12709,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[33].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_33_qs)
@@ -11893,6 +12735,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[34].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_34_qs)
@@ -11918,6 +12761,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[35].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_35_qs)
@@ -11943,6 +12787,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[36].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_36_qs)
@@ -11968,6 +12813,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[37].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_37_qs)
@@ -11993,6 +12839,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[38].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_38_qs)
@@ -12018,6 +12865,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[39].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_39_qs)
@@ -12043,6 +12891,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[40].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_40_qs)
@@ -12068,6 +12917,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[41].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_41_qs)
@@ -12093,6 +12943,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[42].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_42_qs)
@@ -12118,6 +12969,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[43].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_43_qs)
@@ -12143,6 +12995,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[44].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_44_qs)
@@ -12168,6 +13021,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[45].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_45_qs)
@@ -12193,6 +13047,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[46].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_46_qs)
@@ -12218,6 +13073,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[47].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_47_qs)
@@ -12243,6 +13099,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[48].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_48_qs)
@@ -12268,6 +13125,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[49].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_49_qs)
@@ -12293,6 +13151,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[50].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_50_qs)
@@ -12318,6 +13177,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[51].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_51_qs)
@@ -12343,6 +13203,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[52].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_52_qs)
@@ -12368,6 +13229,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[53].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_53_qs)
@@ -12393,6 +13255,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[54].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_54_qs)
@@ -12418,6 +13281,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[55].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_55_qs)
@@ -12443,6 +13307,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[56].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_56_qs)
@@ -12468,6 +13333,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[57].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_57_qs)
@@ -12493,6 +13359,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[58].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_58_qs)
@@ -12518,6 +13385,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[59].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_59_qs)
@@ -12543,6 +13411,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[60].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_60_qs)
@@ -12568,6 +13437,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[61].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_61_qs)
@@ -12593,6 +13463,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[62].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_62_qs)
@@ -12618,6 +13489,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[63].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_1_e_63_qs)
@@ -12646,6 +13518,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[64].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_64_qs)
@@ -12671,6 +13544,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[65].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_65_qs)
@@ -12696,6 +13570,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[66].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_66_qs)
@@ -12721,6 +13596,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[67].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_67_qs)
@@ -12746,6 +13622,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[68].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_68_qs)
@@ -12771,6 +13648,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[69].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_69_qs)
@@ -12796,6 +13674,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[70].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_70_qs)
@@ -12821,6 +13700,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[71].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_71_qs)
@@ -12846,6 +13726,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[72].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_72_qs)
@@ -12871,6 +13752,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[73].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_73_qs)
@@ -12896,6 +13778,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[74].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_74_qs)
@@ -12921,6 +13804,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[75].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_75_qs)
@@ -12946,6 +13830,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[76].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_76_qs)
@@ -12971,6 +13856,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[77].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_77_qs)
@@ -12996,6 +13882,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[78].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_78_qs)
@@ -13021,6 +13908,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[79].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_79_qs)
@@ -13046,6 +13934,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[80].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_80_qs)
@@ -13071,6 +13960,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[81].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_81_qs)
@@ -13096,6 +13986,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[82].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_82_qs)
@@ -13121,6 +14012,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[83].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_83_qs)
@@ -13146,6 +14038,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[84].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_84_qs)
@@ -13171,6 +14064,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[85].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_85_qs)
@@ -13196,6 +14090,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[86].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_86_qs)
@@ -13221,6 +14116,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[87].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_87_qs)
@@ -13246,6 +14142,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[88].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_88_qs)
@@ -13271,6 +14168,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[89].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_89_qs)
@@ -13296,6 +14194,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[90].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_90_qs)
@@ -13321,6 +14220,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[91].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_91_qs)
@@ -13346,6 +14246,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[92].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_92_qs)
@@ -13371,6 +14272,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[93].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_93_qs)
@@ -13396,6 +14298,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[94].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_94_qs)
@@ -13421,6 +14324,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[95].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_2_e_95_qs)
@@ -13449,6 +14353,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[96].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_96_qs)
@@ -13474,6 +14379,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[97].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_97_qs)
@@ -13499,6 +14405,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[98].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_98_qs)
@@ -13524,6 +14431,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[99].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_99_qs)
@@ -13549,6 +14457,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[100].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_100_qs)
@@ -13574,6 +14483,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[101].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_101_qs)
@@ -13599,6 +14509,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[102].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_102_qs)
@@ -13624,6 +14535,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[103].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_103_qs)
@@ -13649,6 +14561,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[104].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_104_qs)
@@ -13674,6 +14587,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[105].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_105_qs)
@@ -13699,6 +14613,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[106].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_106_qs)
@@ -13724,6 +14639,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[107].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_107_qs)
@@ -13749,6 +14665,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[108].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_108_qs)
@@ -13774,6 +14691,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[109].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_109_qs)
@@ -13799,6 +14717,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[110].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_110_qs)
@@ -13824,6 +14743,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[111].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_111_qs)
@@ -13849,6 +14769,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[112].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_112_qs)
@@ -13874,6 +14795,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[113].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_113_qs)
@@ -13899,6 +14821,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[114].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_114_qs)
@@ -13924,6 +14847,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[115].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_115_qs)
@@ -13949,6 +14873,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[116].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_116_qs)
@@ -13974,6 +14899,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[117].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_117_qs)
@@ -13999,6 +14925,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[118].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_118_qs)
@@ -14024,6 +14951,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[119].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_119_qs)
@@ -14049,6 +14977,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[120].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_120_qs)
@@ -14074,6 +15003,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[121].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_121_qs)
@@ -14099,6 +15029,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[122].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_122_qs)
@@ -14124,6 +15055,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[123].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_123_qs)
@@ -14149,6 +15081,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[124].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_124_qs)
@@ -14174,6 +15107,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[125].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_125_qs)
@@ -14199,6 +15133,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[126].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_126_qs)
@@ -14224,6 +15159,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[127].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_3_e_127_qs)
@@ -14252,6 +15188,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[128].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_128_qs)
@@ -14277,6 +15214,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[129].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_129_qs)
@@ -14302,6 +15240,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[130].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_130_qs)
@@ -14327,6 +15266,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[131].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_131_qs)
@@ -14352,6 +15292,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[132].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_132_qs)
@@ -14377,6 +15318,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[133].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_133_qs)
@@ -14402,6 +15344,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[134].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_134_qs)
@@ -14427,6 +15370,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[135].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_135_qs)
@@ -14452,6 +15396,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[136].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_136_qs)
@@ -14477,6 +15422,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[137].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_137_qs)
@@ -14502,6 +15448,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[138].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_138_qs)
@@ -14527,6 +15474,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[139].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_139_qs)
@@ -14552,6 +15500,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[140].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_140_qs)
@@ -14577,6 +15526,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[141].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_141_qs)
@@ -14602,6 +15552,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[142].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_142_qs)
@@ -14627,6 +15578,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[143].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_143_qs)
@@ -14652,6 +15604,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[144].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_144_qs)
@@ -14677,6 +15630,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[145].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_145_qs)
@@ -14702,6 +15656,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[146].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_146_qs)
@@ -14727,6 +15682,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[147].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_147_qs)
@@ -14752,6 +15708,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[148].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_148_qs)
@@ -14777,6 +15734,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[149].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_149_qs)
@@ -14802,6 +15760,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[150].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_150_qs)
@@ -14827,6 +15786,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[151].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_151_qs)
@@ -14852,6 +15812,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[152].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_152_qs)
@@ -14877,6 +15838,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[153].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_153_qs)
@@ -14902,6 +15864,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[154].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_154_qs)
@@ -14927,6 +15890,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[155].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_155_qs)
@@ -14952,6 +15916,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[156].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_156_qs)
@@ -14977,6 +15942,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[157].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_157_qs)
@@ -15002,6 +15968,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[158].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_158_qs)
@@ -15027,6 +15994,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[159].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_4_e_159_qs)
@@ -15055,6 +16023,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[160].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_160_qs)
@@ -15080,6 +16049,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[161].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_161_qs)
@@ -15105,6 +16075,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[162].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_162_qs)
@@ -15130,6 +16101,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[163].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_163_qs)
@@ -15155,6 +16127,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[164].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_164_qs)
@@ -15180,6 +16153,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[165].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_165_qs)
@@ -15205,6 +16179,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[166].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_166_qs)
@@ -15230,6 +16205,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[167].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_167_qs)
@@ -15255,6 +16231,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[168].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_168_qs)
@@ -15280,6 +16257,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[169].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_169_qs)
@@ -15305,6 +16283,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[170].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_170_qs)
@@ -15330,6 +16309,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[171].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_171_qs)
@@ -15355,6 +16335,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[172].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_172_qs)
@@ -15380,6 +16361,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[173].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_173_qs)
@@ -15405,6 +16387,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[174].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_174_qs)
@@ -15430,6 +16413,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[175].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_175_qs)
@@ -15455,6 +16439,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[176].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_176_qs)
@@ -15480,6 +16465,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[177].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_177_qs)
@@ -15505,6 +16491,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[178].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_178_qs)
@@ -15530,6 +16517,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[179].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_179_qs)
@@ -15555,6 +16543,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[180].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_180_qs)
@@ -15580,6 +16569,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[181].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_181_qs)
@@ -15605,6 +16595,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[182].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_182_qs)
@@ -15630,9 +16621,192 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie0[183].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie0_5_e_183_qs)
+  );
+
+  //   F[e_184]: 24:24
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_5_e_184 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_5_we),
+    .wd     (ie0_5_e_184_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[184].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie0_5_e_184_qs)
+  );
+
+  //   F[e_185]: 25:25
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_5_e_185 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_5_we),
+    .wd     (ie0_5_e_185_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[185].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie0_5_e_185_qs)
+  );
+
+  //   F[e_186]: 26:26
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_5_e_186 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_5_we),
+    .wd     (ie0_5_e_186_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[186].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie0_5_e_186_qs)
+  );
+
+  //   F[e_187]: 27:27
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_5_e_187 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_5_we),
+    .wd     (ie0_5_e_187_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[187].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie0_5_e_187_qs)
+  );
+
+  //   F[e_188]: 28:28
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_5_e_188 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_5_we),
+    .wd     (ie0_5_e_188_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[188].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie0_5_e_188_qs)
+  );
+
+  //   F[e_189]: 29:29
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_5_e_189 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_5_we),
+    .wd     (ie0_5_e_189_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[189].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie0_5_e_189_qs)
+  );
+
+  //   F[e_190]: 30:30
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie0_5_e_190 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie0_5_we),
+    .wd     (ie0_5_e_190_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie0[190].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie0_5_e_190_qs)
   );
 
 
@@ -15658,6 +16832,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[0].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_0_qs)
@@ -15683,6 +16858,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[1].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_1_qs)
@@ -15708,6 +16884,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[2].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_2_qs)
@@ -15733,6 +16910,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[3].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_3_qs)
@@ -15758,6 +16936,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[4].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_4_qs)
@@ -15783,6 +16962,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[5].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_5_qs)
@@ -15808,6 +16988,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[6].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_6_qs)
@@ -15833,6 +17014,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[7].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_7_qs)
@@ -15858,6 +17040,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[8].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_8_qs)
@@ -15883,6 +17066,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[9].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_9_qs)
@@ -15908,6 +17092,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[10].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_10_qs)
@@ -15933,6 +17118,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[11].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_11_qs)
@@ -15958,6 +17144,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[12].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_12_qs)
@@ -15983,6 +17170,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[13].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_13_qs)
@@ -16008,6 +17196,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[14].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_14_qs)
@@ -16033,6 +17222,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[15].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_15_qs)
@@ -16058,6 +17248,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[16].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_16_qs)
@@ -16083,6 +17274,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[17].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_17_qs)
@@ -16108,6 +17300,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[18].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_18_qs)
@@ -16133,6 +17326,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[19].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_19_qs)
@@ -16158,6 +17352,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[20].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_20_qs)
@@ -16183,6 +17378,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[21].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_21_qs)
@@ -16208,6 +17404,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[22].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_22_qs)
@@ -16233,6 +17430,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[23].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_23_qs)
@@ -16258,6 +17456,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[24].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_24_qs)
@@ -16283,6 +17482,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[25].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_25_qs)
@@ -16308,6 +17508,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[26].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_26_qs)
@@ -16333,6 +17534,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[27].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_27_qs)
@@ -16358,6 +17560,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[28].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_28_qs)
@@ -16383,6 +17586,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[29].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_29_qs)
@@ -16408,6 +17612,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[30].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_30_qs)
@@ -16433,6 +17638,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[31].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_0_e_31_qs)
@@ -16461,6 +17667,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[32].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_32_qs)
@@ -16486,6 +17693,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[33].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_33_qs)
@@ -16511,6 +17719,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[34].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_34_qs)
@@ -16536,6 +17745,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[35].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_35_qs)
@@ -16561,6 +17771,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[36].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_36_qs)
@@ -16586,6 +17797,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[37].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_37_qs)
@@ -16611,6 +17823,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[38].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_38_qs)
@@ -16636,6 +17849,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[39].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_39_qs)
@@ -16661,6 +17875,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[40].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_40_qs)
@@ -16686,6 +17901,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[41].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_41_qs)
@@ -16711,6 +17927,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[42].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_42_qs)
@@ -16736,6 +17953,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[43].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_43_qs)
@@ -16761,6 +17979,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[44].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_44_qs)
@@ -16786,6 +18005,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[45].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_45_qs)
@@ -16811,6 +18031,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[46].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_46_qs)
@@ -16836,6 +18057,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[47].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_47_qs)
@@ -16861,6 +18083,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[48].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_48_qs)
@@ -16886,6 +18109,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[49].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_49_qs)
@@ -16911,6 +18135,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[50].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_50_qs)
@@ -16936,6 +18161,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[51].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_51_qs)
@@ -16961,6 +18187,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[52].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_52_qs)
@@ -16986,6 +18213,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[53].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_53_qs)
@@ -17011,6 +18239,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[54].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_54_qs)
@@ -17036,6 +18265,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[55].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_55_qs)
@@ -17061,6 +18291,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[56].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_56_qs)
@@ -17086,6 +18317,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[57].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_57_qs)
@@ -17111,6 +18343,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[58].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_58_qs)
@@ -17136,6 +18369,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[59].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_59_qs)
@@ -17161,6 +18395,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[60].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_60_qs)
@@ -17186,6 +18421,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[61].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_61_qs)
@@ -17211,6 +18447,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[62].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_62_qs)
@@ -17236,6 +18473,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[63].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_1_e_63_qs)
@@ -17264,6 +18502,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[64].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_64_qs)
@@ -17289,6 +18528,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[65].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_65_qs)
@@ -17314,6 +18554,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[66].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_66_qs)
@@ -17339,6 +18580,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[67].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_67_qs)
@@ -17364,6 +18606,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[68].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_68_qs)
@@ -17389,6 +18632,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[69].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_69_qs)
@@ -17414,6 +18658,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[70].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_70_qs)
@@ -17439,6 +18684,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[71].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_71_qs)
@@ -17464,6 +18710,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[72].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_72_qs)
@@ -17489,6 +18736,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[73].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_73_qs)
@@ -17514,6 +18762,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[74].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_74_qs)
@@ -17539,6 +18788,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[75].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_75_qs)
@@ -17564,6 +18814,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[76].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_76_qs)
@@ -17589,6 +18840,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[77].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_77_qs)
@@ -17614,6 +18866,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[78].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_78_qs)
@@ -17639,6 +18892,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[79].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_79_qs)
@@ -17664,6 +18918,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[80].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_80_qs)
@@ -17689,6 +18944,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[81].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_81_qs)
@@ -17714,6 +18970,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[82].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_82_qs)
@@ -17739,6 +18996,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[83].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_83_qs)
@@ -17764,6 +19022,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[84].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_84_qs)
@@ -17789,6 +19048,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[85].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_85_qs)
@@ -17814,6 +19074,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[86].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_86_qs)
@@ -17839,6 +19100,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[87].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_87_qs)
@@ -17864,6 +19126,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[88].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_88_qs)
@@ -17889,6 +19152,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[89].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_89_qs)
@@ -17914,6 +19178,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[90].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_90_qs)
@@ -17939,6 +19204,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[91].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_91_qs)
@@ -17964,6 +19230,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[92].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_92_qs)
@@ -17989,6 +19256,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[93].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_93_qs)
@@ -18014,6 +19282,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[94].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_94_qs)
@@ -18039,6 +19308,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[95].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_2_e_95_qs)
@@ -18067,6 +19337,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[96].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_96_qs)
@@ -18092,6 +19363,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[97].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_97_qs)
@@ -18117,6 +19389,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[98].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_98_qs)
@@ -18142,6 +19415,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[99].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_99_qs)
@@ -18167,6 +19441,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[100].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_100_qs)
@@ -18192,6 +19467,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[101].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_101_qs)
@@ -18217,6 +19493,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[102].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_102_qs)
@@ -18242,6 +19519,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[103].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_103_qs)
@@ -18267,6 +19545,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[104].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_104_qs)
@@ -18292,6 +19571,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[105].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_105_qs)
@@ -18317,6 +19597,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[106].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_106_qs)
@@ -18342,6 +19623,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[107].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_107_qs)
@@ -18367,6 +19649,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[108].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_108_qs)
@@ -18392,6 +19675,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[109].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_109_qs)
@@ -18417,6 +19701,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[110].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_110_qs)
@@ -18442,6 +19727,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[111].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_111_qs)
@@ -18467,6 +19753,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[112].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_112_qs)
@@ -18492,6 +19779,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[113].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_113_qs)
@@ -18517,6 +19805,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[114].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_114_qs)
@@ -18542,6 +19831,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[115].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_115_qs)
@@ -18567,6 +19857,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[116].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_116_qs)
@@ -18592,6 +19883,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[117].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_117_qs)
@@ -18617,6 +19909,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[118].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_118_qs)
@@ -18642,6 +19935,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[119].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_119_qs)
@@ -18667,6 +19961,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[120].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_120_qs)
@@ -18692,6 +19987,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[121].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_121_qs)
@@ -18717,6 +20013,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[122].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_122_qs)
@@ -18742,6 +20039,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[123].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_123_qs)
@@ -18767,6 +20065,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[124].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_124_qs)
@@ -18792,6 +20091,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[125].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_125_qs)
@@ -18817,6 +20117,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[126].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_126_qs)
@@ -18842,6 +20143,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[127].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_3_e_127_qs)
@@ -18870,6 +20172,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[128].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_128_qs)
@@ -18895,6 +20198,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[129].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_129_qs)
@@ -18920,6 +20224,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[130].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_130_qs)
@@ -18945,6 +20250,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[131].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_131_qs)
@@ -18970,6 +20276,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[132].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_132_qs)
@@ -18995,6 +20302,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[133].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_133_qs)
@@ -19020,6 +20328,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[134].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_134_qs)
@@ -19045,6 +20354,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[135].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_135_qs)
@@ -19070,6 +20380,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[136].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_136_qs)
@@ -19095,6 +20406,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[137].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_137_qs)
@@ -19120,6 +20432,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[138].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_138_qs)
@@ -19145,6 +20458,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[139].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_139_qs)
@@ -19170,6 +20484,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[140].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_140_qs)
@@ -19195,6 +20510,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[141].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_141_qs)
@@ -19220,6 +20536,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[142].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_142_qs)
@@ -19245,6 +20562,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[143].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_143_qs)
@@ -19270,6 +20588,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[144].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_144_qs)
@@ -19295,6 +20614,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[145].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_145_qs)
@@ -19320,6 +20640,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[146].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_146_qs)
@@ -19345,6 +20666,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[147].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_147_qs)
@@ -19370,6 +20692,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[148].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_148_qs)
@@ -19395,6 +20718,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[149].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_149_qs)
@@ -19420,6 +20744,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[150].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_150_qs)
@@ -19445,6 +20770,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[151].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_151_qs)
@@ -19470,6 +20796,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[152].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_152_qs)
@@ -19495,6 +20822,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[153].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_153_qs)
@@ -19520,6 +20848,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[154].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_154_qs)
@@ -19545,6 +20874,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[155].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_155_qs)
@@ -19570,6 +20900,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[156].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_156_qs)
@@ -19595,6 +20926,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[157].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_157_qs)
@@ -19620,6 +20952,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[158].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_158_qs)
@@ -19645,6 +20978,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[159].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_4_e_159_qs)
@@ -19673,6 +21007,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[160].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_160_qs)
@@ -19698,6 +21033,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[161].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_161_qs)
@@ -19723,6 +21059,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[162].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_162_qs)
@@ -19748,6 +21085,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[163].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_163_qs)
@@ -19773,6 +21111,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[164].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_164_qs)
@@ -19798,6 +21137,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[165].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_165_qs)
@@ -19823,6 +21163,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[166].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_166_qs)
@@ -19848,6 +21189,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[167].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_167_qs)
@@ -19873,6 +21215,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[168].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_168_qs)
@@ -19898,6 +21241,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[169].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_169_qs)
@@ -19923,6 +21267,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[170].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_170_qs)
@@ -19948,6 +21293,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[171].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_171_qs)
@@ -19973,6 +21319,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[172].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_172_qs)
@@ -19998,6 +21345,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[173].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_173_qs)
@@ -20023,6 +21371,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[174].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_174_qs)
@@ -20048,6 +21397,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[175].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_175_qs)
@@ -20073,6 +21423,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[176].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_176_qs)
@@ -20098,6 +21449,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[177].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_177_qs)
@@ -20123,6 +21475,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[178].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_178_qs)
@@ -20148,6 +21501,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[179].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_179_qs)
@@ -20173,6 +21527,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[180].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_180_qs)
@@ -20198,6 +21553,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[181].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_181_qs)
@@ -20223,6 +21579,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[182].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_182_qs)
@@ -20248,9 +21605,192 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ie1[183].q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (ie1_5_e_183_qs)
+  );
+
+  //   F[e_184]: 24:24
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie1_5_e_184 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie1_5_we),
+    .wd     (ie1_5_e_184_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie1[184].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie1_5_e_184_qs)
+  );
+
+  //   F[e_185]: 25:25
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie1_5_e_185 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie1_5_we),
+    .wd     (ie1_5_e_185_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie1[185].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie1_5_e_185_qs)
+  );
+
+  //   F[e_186]: 26:26
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie1_5_e_186 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie1_5_we),
+    .wd     (ie1_5_e_186_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie1[186].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie1_5_e_186_qs)
+  );
+
+  //   F[e_187]: 27:27
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie1_5_e_187 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie1_5_we),
+    .wd     (ie1_5_e_187_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie1[187].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie1_5_e_187_qs)
+  );
+
+  //   F[e_188]: 28:28
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie1_5_e_188 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie1_5_we),
+    .wd     (ie1_5_e_188_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie1[188].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie1_5_e_188_qs)
+  );
+
+  //   F[e_189]: 29:29
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie1_5_e_189 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie1_5_we),
+    .wd     (ie1_5_e_189_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie1[189].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie1_5_e_189_qs)
+  );
+
+  //   F[e_190]: 30:30
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ie1_5_e_190 (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ie1_5_we),
+    .wd     (ie1_5_e_190_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ie1[190].q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ie1_5_e_190_qs)
   );
 
 
@@ -20274,6 +21814,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.threshold0.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (threshold0_qs)
@@ -20281,6 +21822,9 @@ module rv_plic_reg_top (
 
 
   // R[cc0]: V(True)
+  logic cc0_qe;
+  logic [0:0] cc0_flds_we;
+  assign cc0_qe = &cc0_flds_we;
   prim_subreg_ext #(
     .DW    (8)
   ) u_cc0 (
@@ -20289,10 +21833,12 @@ module rv_plic_reg_top (
     .wd     (cc0_wd),
     .d      (hw2reg.cc0.d),
     .qre    (reg2hw.cc0.re),
-    .qe     (reg2hw.cc0.qe),
+    .qe     (cc0_flds_we[0]),
     .q      (reg2hw.cc0.q),
+    .ds     (),
     .qs     (cc0_qs)
   );
+  assign reg2hw.cc0.qe = cc0_qe;
 
 
   // R[threshold1]: V(False)
@@ -20315,6 +21861,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.threshold1.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (threshold1_qs)
@@ -20322,6 +21869,9 @@ module rv_plic_reg_top (
 
 
   // R[cc1]: V(True)
+  logic cc1_qe;
+  logic [0:0] cc1_flds_we;
+  assign cc1_qe = &cc1_flds_we;
   prim_subreg_ext #(
     .DW    (8)
   ) u_cc1 (
@@ -20330,10 +21880,12 @@ module rv_plic_reg_top (
     .wd     (cc1_wd),
     .d      (hw2reg.cc1.d),
     .qre    (reg2hw.cc1.re),
-    .qe     (reg2hw.cc1.qe),
+    .qe     (cc1_flds_we[0]),
     .q      (reg2hw.cc1.q),
+    .ds     (),
     .qs     (cc1_qs)
   );
+  assign reg2hw.cc1.qe = cc1_qe;
 
 
   // R[msip0]: V(False)
@@ -20356,6 +21908,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.msip0.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (msip0_qs)
@@ -20382,6 +21935,7 @@ module rv_plic_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.msip1.q),
+    .ds     (),
 
     // to register interface (read)
     .qs     (msip1_qs)
@@ -20389,6 +21943,9 @@ module rv_plic_reg_top (
 
 
   // R[alert_test]: V(True)
+  logic alert_test_qe;
+  logic [0:0] alert_test_flds_we;
+  assign alert_test_qe = &alert_test_flds_we;
   prim_subreg_ext #(
     .DW    (1)
   ) u_alert_test (
@@ -20397,14 +21954,16 @@ module rv_plic_reg_top (
     .wd     (alert_test_wd),
     .d      ('0),
     .qre    (),
-    .qe     (reg2hw.alert_test.qe),
+    .qe     (alert_test_flds_we[0]),
     .q      (reg2hw.alert_test.q),
+    .ds     (),
     .qs     ()
   );
+  assign reg2hw.alert_test.qe = alert_test_qe;
 
 
 
-  logic [208:0] addr_hit;
+  logic [215:0] addr_hit;
   always_comb begin
     addr_hit = '0;
     addr_hit[  0] = (reg_addr == RV_PLIC_PRIO0_OFFSET);
@@ -20591,31 +22150,38 @@ module rv_plic_reg_top (
     addr_hit[181] = (reg_addr == RV_PLIC_PRIO181_OFFSET);
     addr_hit[182] = (reg_addr == RV_PLIC_PRIO182_OFFSET);
     addr_hit[183] = (reg_addr == RV_PLIC_PRIO183_OFFSET);
-    addr_hit[184] = (reg_addr == RV_PLIC_IP_0_OFFSET);
-    addr_hit[185] = (reg_addr == RV_PLIC_IP_1_OFFSET);
-    addr_hit[186] = (reg_addr == RV_PLIC_IP_2_OFFSET);
-    addr_hit[187] = (reg_addr == RV_PLIC_IP_3_OFFSET);
-    addr_hit[188] = (reg_addr == RV_PLIC_IP_4_OFFSET);
-    addr_hit[189] = (reg_addr == RV_PLIC_IP_5_OFFSET);
-    addr_hit[190] = (reg_addr == RV_PLIC_IE0_0_OFFSET);
-    addr_hit[191] = (reg_addr == RV_PLIC_IE0_1_OFFSET);
-    addr_hit[192] = (reg_addr == RV_PLIC_IE0_2_OFFSET);
-    addr_hit[193] = (reg_addr == RV_PLIC_IE0_3_OFFSET);
-    addr_hit[194] = (reg_addr == RV_PLIC_IE0_4_OFFSET);
-    addr_hit[195] = (reg_addr == RV_PLIC_IE0_5_OFFSET);
-    addr_hit[196] = (reg_addr == RV_PLIC_IE1_0_OFFSET);
-    addr_hit[197] = (reg_addr == RV_PLIC_IE1_1_OFFSET);
-    addr_hit[198] = (reg_addr == RV_PLIC_IE1_2_OFFSET);
-    addr_hit[199] = (reg_addr == RV_PLIC_IE1_3_OFFSET);
-    addr_hit[200] = (reg_addr == RV_PLIC_IE1_4_OFFSET);
-    addr_hit[201] = (reg_addr == RV_PLIC_IE1_5_OFFSET);
-    addr_hit[202] = (reg_addr == RV_PLIC_THRESHOLD0_OFFSET);
-    addr_hit[203] = (reg_addr == RV_PLIC_CC0_OFFSET);
-    addr_hit[204] = (reg_addr == RV_PLIC_THRESHOLD1_OFFSET);
-    addr_hit[205] = (reg_addr == RV_PLIC_CC1_OFFSET);
-    addr_hit[206] = (reg_addr == RV_PLIC_MSIP0_OFFSET);
-    addr_hit[207] = (reg_addr == RV_PLIC_MSIP1_OFFSET);
-    addr_hit[208] = (reg_addr == RV_PLIC_ALERT_TEST_OFFSET);
+    addr_hit[184] = (reg_addr == RV_PLIC_PRIO184_OFFSET);
+    addr_hit[185] = (reg_addr == RV_PLIC_PRIO185_OFFSET);
+    addr_hit[186] = (reg_addr == RV_PLIC_PRIO186_OFFSET);
+    addr_hit[187] = (reg_addr == RV_PLIC_PRIO187_OFFSET);
+    addr_hit[188] = (reg_addr == RV_PLIC_PRIO188_OFFSET);
+    addr_hit[189] = (reg_addr == RV_PLIC_PRIO189_OFFSET);
+    addr_hit[190] = (reg_addr == RV_PLIC_PRIO190_OFFSET);
+    addr_hit[191] = (reg_addr == RV_PLIC_IP_0_OFFSET);
+    addr_hit[192] = (reg_addr == RV_PLIC_IP_1_OFFSET);
+    addr_hit[193] = (reg_addr == RV_PLIC_IP_2_OFFSET);
+    addr_hit[194] = (reg_addr == RV_PLIC_IP_3_OFFSET);
+    addr_hit[195] = (reg_addr == RV_PLIC_IP_4_OFFSET);
+    addr_hit[196] = (reg_addr == RV_PLIC_IP_5_OFFSET);
+    addr_hit[197] = (reg_addr == RV_PLIC_IE0_0_OFFSET);
+    addr_hit[198] = (reg_addr == RV_PLIC_IE0_1_OFFSET);
+    addr_hit[199] = (reg_addr == RV_PLIC_IE0_2_OFFSET);
+    addr_hit[200] = (reg_addr == RV_PLIC_IE0_3_OFFSET);
+    addr_hit[201] = (reg_addr == RV_PLIC_IE0_4_OFFSET);
+    addr_hit[202] = (reg_addr == RV_PLIC_IE0_5_OFFSET);
+    addr_hit[203] = (reg_addr == RV_PLIC_IE1_0_OFFSET);
+    addr_hit[204] = (reg_addr == RV_PLIC_IE1_1_OFFSET);
+    addr_hit[205] = (reg_addr == RV_PLIC_IE1_2_OFFSET);
+    addr_hit[206] = (reg_addr == RV_PLIC_IE1_3_OFFSET);
+    addr_hit[207] = (reg_addr == RV_PLIC_IE1_4_OFFSET);
+    addr_hit[208] = (reg_addr == RV_PLIC_IE1_5_OFFSET);
+    addr_hit[209] = (reg_addr == RV_PLIC_THRESHOLD0_OFFSET);
+    addr_hit[210] = (reg_addr == RV_PLIC_CC0_OFFSET);
+    addr_hit[211] = (reg_addr == RV_PLIC_THRESHOLD1_OFFSET);
+    addr_hit[212] = (reg_addr == RV_PLIC_CC1_OFFSET);
+    addr_hit[213] = (reg_addr == RV_PLIC_MSIP0_OFFSET);
+    addr_hit[214] = (reg_addr == RV_PLIC_MSIP1_OFFSET);
+    addr_hit[215] = (reg_addr == RV_PLIC_ALERT_TEST_OFFSET);
   end
 
   assign addrmiss = (reg_re || reg_we) ? ~|addr_hit : 1'b0 ;
@@ -20831,8 +22397,17 @@ module rv_plic_reg_top (
                (addr_hit[205] & (|(RV_PLIC_PERMIT[205] & ~reg_be))) |
                (addr_hit[206] & (|(RV_PLIC_PERMIT[206] & ~reg_be))) |
                (addr_hit[207] & (|(RV_PLIC_PERMIT[207] & ~reg_be))) |
-               (addr_hit[208] & (|(RV_PLIC_PERMIT[208] & ~reg_be)))));
+               (addr_hit[208] & (|(RV_PLIC_PERMIT[208] & ~reg_be))) |
+               (addr_hit[209] & (|(RV_PLIC_PERMIT[209] & ~reg_be))) |
+               (addr_hit[210] & (|(RV_PLIC_PERMIT[210] & ~reg_be))) |
+               (addr_hit[211] & (|(RV_PLIC_PERMIT[211] & ~reg_be))) |
+               (addr_hit[212] & (|(RV_PLIC_PERMIT[212] & ~reg_be))) |
+               (addr_hit[213] & (|(RV_PLIC_PERMIT[213] & ~reg_be))) |
+               (addr_hit[214] & (|(RV_PLIC_PERMIT[214] & ~reg_be))) |
+               (addr_hit[215] & (|(RV_PLIC_PERMIT[215] & ~reg_be)))));
   end
+
+  // Generate write-enables
   assign prio0_we = addr_hit[0] & reg_we & !reg_error;
 
   assign prio0_wd = reg_wdata[1:0];
@@ -21385,7 +22960,28 @@ module rv_plic_reg_top (
   assign prio183_we = addr_hit[183] & reg_we & !reg_error;
 
   assign prio183_wd = reg_wdata[1:0];
-  assign ie0_0_we = addr_hit[190] & reg_we & !reg_error;
+  assign prio184_we = addr_hit[184] & reg_we & !reg_error;
+
+  assign prio184_wd = reg_wdata[1:0];
+  assign prio185_we = addr_hit[185] & reg_we & !reg_error;
+
+  assign prio185_wd = reg_wdata[1:0];
+  assign prio186_we = addr_hit[186] & reg_we & !reg_error;
+
+  assign prio186_wd = reg_wdata[1:0];
+  assign prio187_we = addr_hit[187] & reg_we & !reg_error;
+
+  assign prio187_wd = reg_wdata[1:0];
+  assign prio188_we = addr_hit[188] & reg_we & !reg_error;
+
+  assign prio188_wd = reg_wdata[1:0];
+  assign prio189_we = addr_hit[189] & reg_we & !reg_error;
+
+  assign prio189_wd = reg_wdata[1:0];
+  assign prio190_we = addr_hit[190] & reg_we & !reg_error;
+
+  assign prio190_wd = reg_wdata[1:0];
+  assign ie0_0_we = addr_hit[197] & reg_we & !reg_error;
 
   assign ie0_0_e_0_wd = reg_wdata[0];
 
@@ -21450,7 +23046,7 @@ module rv_plic_reg_top (
   assign ie0_0_e_30_wd = reg_wdata[30];
 
   assign ie0_0_e_31_wd = reg_wdata[31];
-  assign ie0_1_we = addr_hit[191] & reg_we & !reg_error;
+  assign ie0_1_we = addr_hit[198] & reg_we & !reg_error;
 
   assign ie0_1_e_32_wd = reg_wdata[0];
 
@@ -21515,7 +23111,7 @@ module rv_plic_reg_top (
   assign ie0_1_e_62_wd = reg_wdata[30];
 
   assign ie0_1_e_63_wd = reg_wdata[31];
-  assign ie0_2_we = addr_hit[192] & reg_we & !reg_error;
+  assign ie0_2_we = addr_hit[199] & reg_we & !reg_error;
 
   assign ie0_2_e_64_wd = reg_wdata[0];
 
@@ -21580,7 +23176,7 @@ module rv_plic_reg_top (
   assign ie0_2_e_94_wd = reg_wdata[30];
 
   assign ie0_2_e_95_wd = reg_wdata[31];
-  assign ie0_3_we = addr_hit[193] & reg_we & !reg_error;
+  assign ie0_3_we = addr_hit[200] & reg_we & !reg_error;
 
   assign ie0_3_e_96_wd = reg_wdata[0];
 
@@ -21645,7 +23241,7 @@ module rv_plic_reg_top (
   assign ie0_3_e_126_wd = reg_wdata[30];
 
   assign ie0_3_e_127_wd = reg_wdata[31];
-  assign ie0_4_we = addr_hit[194] & reg_we & !reg_error;
+  assign ie0_4_we = addr_hit[201] & reg_we & !reg_error;
 
   assign ie0_4_e_128_wd = reg_wdata[0];
 
@@ -21710,7 +23306,7 @@ module rv_plic_reg_top (
   assign ie0_4_e_158_wd = reg_wdata[30];
 
   assign ie0_4_e_159_wd = reg_wdata[31];
-  assign ie0_5_we = addr_hit[195] & reg_we & !reg_error;
+  assign ie0_5_we = addr_hit[202] & reg_we & !reg_error;
 
   assign ie0_5_e_160_wd = reg_wdata[0];
 
@@ -21759,7 +23355,21 @@ module rv_plic_reg_top (
   assign ie0_5_e_182_wd = reg_wdata[22];
 
   assign ie0_5_e_183_wd = reg_wdata[23];
-  assign ie1_0_we = addr_hit[196] & reg_we & !reg_error;
+
+  assign ie0_5_e_184_wd = reg_wdata[24];
+
+  assign ie0_5_e_185_wd = reg_wdata[25];
+
+  assign ie0_5_e_186_wd = reg_wdata[26];
+
+  assign ie0_5_e_187_wd = reg_wdata[27];
+
+  assign ie0_5_e_188_wd = reg_wdata[28];
+
+  assign ie0_5_e_189_wd = reg_wdata[29];
+
+  assign ie0_5_e_190_wd = reg_wdata[30];
+  assign ie1_0_we = addr_hit[203] & reg_we & !reg_error;
 
   assign ie1_0_e_0_wd = reg_wdata[0];
 
@@ -21824,7 +23434,7 @@ module rv_plic_reg_top (
   assign ie1_0_e_30_wd = reg_wdata[30];
 
   assign ie1_0_e_31_wd = reg_wdata[31];
-  assign ie1_1_we = addr_hit[197] & reg_we & !reg_error;
+  assign ie1_1_we = addr_hit[204] & reg_we & !reg_error;
 
   assign ie1_1_e_32_wd = reg_wdata[0];
 
@@ -21889,7 +23499,7 @@ module rv_plic_reg_top (
   assign ie1_1_e_62_wd = reg_wdata[30];
 
   assign ie1_1_e_63_wd = reg_wdata[31];
-  assign ie1_2_we = addr_hit[198] & reg_we & !reg_error;
+  assign ie1_2_we = addr_hit[205] & reg_we & !reg_error;
 
   assign ie1_2_e_64_wd = reg_wdata[0];
 
@@ -21954,7 +23564,7 @@ module rv_plic_reg_top (
   assign ie1_2_e_94_wd = reg_wdata[30];
 
   assign ie1_2_e_95_wd = reg_wdata[31];
-  assign ie1_3_we = addr_hit[199] & reg_we & !reg_error;
+  assign ie1_3_we = addr_hit[206] & reg_we & !reg_error;
 
   assign ie1_3_e_96_wd = reg_wdata[0];
 
@@ -22019,7 +23629,7 @@ module rv_plic_reg_top (
   assign ie1_3_e_126_wd = reg_wdata[30];
 
   assign ie1_3_e_127_wd = reg_wdata[31];
-  assign ie1_4_we = addr_hit[200] & reg_we & !reg_error;
+  assign ie1_4_we = addr_hit[207] & reg_we & !reg_error;
 
   assign ie1_4_e_128_wd = reg_wdata[0];
 
@@ -22084,7 +23694,7 @@ module rv_plic_reg_top (
   assign ie1_4_e_158_wd = reg_wdata[30];
 
   assign ie1_4_e_159_wd = reg_wdata[31];
-  assign ie1_5_we = addr_hit[201] & reg_we & !reg_error;
+  assign ie1_5_we = addr_hit[208] & reg_we & !reg_error;
 
   assign ie1_5_e_160_wd = reg_wdata[0];
 
@@ -22133,29 +23743,264 @@ module rv_plic_reg_top (
   assign ie1_5_e_182_wd = reg_wdata[22];
 
   assign ie1_5_e_183_wd = reg_wdata[23];
-  assign threshold0_we = addr_hit[202] & reg_we & !reg_error;
+
+  assign ie1_5_e_184_wd = reg_wdata[24];
+
+  assign ie1_5_e_185_wd = reg_wdata[25];
+
+  assign ie1_5_e_186_wd = reg_wdata[26];
+
+  assign ie1_5_e_187_wd = reg_wdata[27];
+
+  assign ie1_5_e_188_wd = reg_wdata[28];
+
+  assign ie1_5_e_189_wd = reg_wdata[29];
+
+  assign ie1_5_e_190_wd = reg_wdata[30];
+  assign threshold0_we = addr_hit[209] & reg_we & !reg_error;
 
   assign threshold0_wd = reg_wdata[1:0];
-  assign cc0_re = addr_hit[203] & reg_re & !reg_error;
-  assign cc0_we = addr_hit[203] & reg_we & !reg_error;
+  assign cc0_re = addr_hit[210] & reg_re & !reg_error;
+  assign cc0_we = addr_hit[210] & reg_we & !reg_error;
 
   assign cc0_wd = reg_wdata[7:0];
-  assign threshold1_we = addr_hit[204] & reg_we & !reg_error;
+  assign threshold1_we = addr_hit[211] & reg_we & !reg_error;
 
   assign threshold1_wd = reg_wdata[1:0];
-  assign cc1_re = addr_hit[205] & reg_re & !reg_error;
-  assign cc1_we = addr_hit[205] & reg_we & !reg_error;
+  assign cc1_re = addr_hit[212] & reg_re & !reg_error;
+  assign cc1_we = addr_hit[212] & reg_we & !reg_error;
 
   assign cc1_wd = reg_wdata[7:0];
-  assign msip0_we = addr_hit[206] & reg_we & !reg_error;
+  assign msip0_we = addr_hit[213] & reg_we & !reg_error;
 
   assign msip0_wd = reg_wdata[0];
-  assign msip1_we = addr_hit[207] & reg_we & !reg_error;
+  assign msip1_we = addr_hit[214] & reg_we & !reg_error;
 
   assign msip1_wd = reg_wdata[0];
-  assign alert_test_we = addr_hit[208] & reg_we & !reg_error;
+  assign alert_test_we = addr_hit[215] & reg_we & !reg_error;
 
   assign alert_test_wd = reg_wdata[0];
+
+  // Assign write-enables to checker logic vector.
+  always_comb begin
+    reg_we_check = '0;
+    reg_we_check[0] = prio0_we;
+    reg_we_check[1] = prio1_we;
+    reg_we_check[2] = prio2_we;
+    reg_we_check[3] = prio3_we;
+    reg_we_check[4] = prio4_we;
+    reg_we_check[5] = prio5_we;
+    reg_we_check[6] = prio6_we;
+    reg_we_check[7] = prio7_we;
+    reg_we_check[8] = prio8_we;
+    reg_we_check[9] = prio9_we;
+    reg_we_check[10] = prio10_we;
+    reg_we_check[11] = prio11_we;
+    reg_we_check[12] = prio12_we;
+    reg_we_check[13] = prio13_we;
+    reg_we_check[14] = prio14_we;
+    reg_we_check[15] = prio15_we;
+    reg_we_check[16] = prio16_we;
+    reg_we_check[17] = prio17_we;
+    reg_we_check[18] = prio18_we;
+    reg_we_check[19] = prio19_we;
+    reg_we_check[20] = prio20_we;
+    reg_we_check[21] = prio21_we;
+    reg_we_check[22] = prio22_we;
+    reg_we_check[23] = prio23_we;
+    reg_we_check[24] = prio24_we;
+    reg_we_check[25] = prio25_we;
+    reg_we_check[26] = prio26_we;
+    reg_we_check[27] = prio27_we;
+    reg_we_check[28] = prio28_we;
+    reg_we_check[29] = prio29_we;
+    reg_we_check[30] = prio30_we;
+    reg_we_check[31] = prio31_we;
+    reg_we_check[32] = prio32_we;
+    reg_we_check[33] = prio33_we;
+    reg_we_check[34] = prio34_we;
+    reg_we_check[35] = prio35_we;
+    reg_we_check[36] = prio36_we;
+    reg_we_check[37] = prio37_we;
+    reg_we_check[38] = prio38_we;
+    reg_we_check[39] = prio39_we;
+    reg_we_check[40] = prio40_we;
+    reg_we_check[41] = prio41_we;
+    reg_we_check[42] = prio42_we;
+    reg_we_check[43] = prio43_we;
+    reg_we_check[44] = prio44_we;
+    reg_we_check[45] = prio45_we;
+    reg_we_check[46] = prio46_we;
+    reg_we_check[47] = prio47_we;
+    reg_we_check[48] = prio48_we;
+    reg_we_check[49] = prio49_we;
+    reg_we_check[50] = prio50_we;
+    reg_we_check[51] = prio51_we;
+    reg_we_check[52] = prio52_we;
+    reg_we_check[53] = prio53_we;
+    reg_we_check[54] = prio54_we;
+    reg_we_check[55] = prio55_we;
+    reg_we_check[56] = prio56_we;
+    reg_we_check[57] = prio57_we;
+    reg_we_check[58] = prio58_we;
+    reg_we_check[59] = prio59_we;
+    reg_we_check[60] = prio60_we;
+    reg_we_check[61] = prio61_we;
+    reg_we_check[62] = prio62_we;
+    reg_we_check[63] = prio63_we;
+    reg_we_check[64] = prio64_we;
+    reg_we_check[65] = prio65_we;
+    reg_we_check[66] = prio66_we;
+    reg_we_check[67] = prio67_we;
+    reg_we_check[68] = prio68_we;
+    reg_we_check[69] = prio69_we;
+    reg_we_check[70] = prio70_we;
+    reg_we_check[71] = prio71_we;
+    reg_we_check[72] = prio72_we;
+    reg_we_check[73] = prio73_we;
+    reg_we_check[74] = prio74_we;
+    reg_we_check[75] = prio75_we;
+    reg_we_check[76] = prio76_we;
+    reg_we_check[77] = prio77_we;
+    reg_we_check[78] = prio78_we;
+    reg_we_check[79] = prio79_we;
+    reg_we_check[80] = prio80_we;
+    reg_we_check[81] = prio81_we;
+    reg_we_check[82] = prio82_we;
+    reg_we_check[83] = prio83_we;
+    reg_we_check[84] = prio84_we;
+    reg_we_check[85] = prio85_we;
+    reg_we_check[86] = prio86_we;
+    reg_we_check[87] = prio87_we;
+    reg_we_check[88] = prio88_we;
+    reg_we_check[89] = prio89_we;
+    reg_we_check[90] = prio90_we;
+    reg_we_check[91] = prio91_we;
+    reg_we_check[92] = prio92_we;
+    reg_we_check[93] = prio93_we;
+    reg_we_check[94] = prio94_we;
+    reg_we_check[95] = prio95_we;
+    reg_we_check[96] = prio96_we;
+    reg_we_check[97] = prio97_we;
+    reg_we_check[98] = prio98_we;
+    reg_we_check[99] = prio99_we;
+    reg_we_check[100] = prio100_we;
+    reg_we_check[101] = prio101_we;
+    reg_we_check[102] = prio102_we;
+    reg_we_check[103] = prio103_we;
+    reg_we_check[104] = prio104_we;
+    reg_we_check[105] = prio105_we;
+    reg_we_check[106] = prio106_we;
+    reg_we_check[107] = prio107_we;
+    reg_we_check[108] = prio108_we;
+    reg_we_check[109] = prio109_we;
+    reg_we_check[110] = prio110_we;
+    reg_we_check[111] = prio111_we;
+    reg_we_check[112] = prio112_we;
+    reg_we_check[113] = prio113_we;
+    reg_we_check[114] = prio114_we;
+    reg_we_check[115] = prio115_we;
+    reg_we_check[116] = prio116_we;
+    reg_we_check[117] = prio117_we;
+    reg_we_check[118] = prio118_we;
+    reg_we_check[119] = prio119_we;
+    reg_we_check[120] = prio120_we;
+    reg_we_check[121] = prio121_we;
+    reg_we_check[122] = prio122_we;
+    reg_we_check[123] = prio123_we;
+    reg_we_check[124] = prio124_we;
+    reg_we_check[125] = prio125_we;
+    reg_we_check[126] = prio126_we;
+    reg_we_check[127] = prio127_we;
+    reg_we_check[128] = prio128_we;
+    reg_we_check[129] = prio129_we;
+    reg_we_check[130] = prio130_we;
+    reg_we_check[131] = prio131_we;
+    reg_we_check[132] = prio132_we;
+    reg_we_check[133] = prio133_we;
+    reg_we_check[134] = prio134_we;
+    reg_we_check[135] = prio135_we;
+    reg_we_check[136] = prio136_we;
+    reg_we_check[137] = prio137_we;
+    reg_we_check[138] = prio138_we;
+    reg_we_check[139] = prio139_we;
+    reg_we_check[140] = prio140_we;
+    reg_we_check[141] = prio141_we;
+    reg_we_check[142] = prio142_we;
+    reg_we_check[143] = prio143_we;
+    reg_we_check[144] = prio144_we;
+    reg_we_check[145] = prio145_we;
+    reg_we_check[146] = prio146_we;
+    reg_we_check[147] = prio147_we;
+    reg_we_check[148] = prio148_we;
+    reg_we_check[149] = prio149_we;
+    reg_we_check[150] = prio150_we;
+    reg_we_check[151] = prio151_we;
+    reg_we_check[152] = prio152_we;
+    reg_we_check[153] = prio153_we;
+    reg_we_check[154] = prio154_we;
+    reg_we_check[155] = prio155_we;
+    reg_we_check[156] = prio156_we;
+    reg_we_check[157] = prio157_we;
+    reg_we_check[158] = prio158_we;
+    reg_we_check[159] = prio159_we;
+    reg_we_check[160] = prio160_we;
+    reg_we_check[161] = prio161_we;
+    reg_we_check[162] = prio162_we;
+    reg_we_check[163] = prio163_we;
+    reg_we_check[164] = prio164_we;
+    reg_we_check[165] = prio165_we;
+    reg_we_check[166] = prio166_we;
+    reg_we_check[167] = prio167_we;
+    reg_we_check[168] = prio168_we;
+    reg_we_check[169] = prio169_we;
+    reg_we_check[170] = prio170_we;
+    reg_we_check[171] = prio171_we;
+    reg_we_check[172] = prio172_we;
+    reg_we_check[173] = prio173_we;
+    reg_we_check[174] = prio174_we;
+    reg_we_check[175] = prio175_we;
+    reg_we_check[176] = prio176_we;
+    reg_we_check[177] = prio177_we;
+    reg_we_check[178] = prio178_we;
+    reg_we_check[179] = prio179_we;
+    reg_we_check[180] = prio180_we;
+    reg_we_check[181] = prio181_we;
+    reg_we_check[182] = prio182_we;
+    reg_we_check[183] = prio183_we;
+    reg_we_check[184] = prio184_we;
+    reg_we_check[185] = prio185_we;
+    reg_we_check[186] = prio186_we;
+    reg_we_check[187] = prio187_we;
+    reg_we_check[188] = prio188_we;
+    reg_we_check[189] = prio189_we;
+    reg_we_check[190] = prio190_we;
+    reg_we_check[191] = 1'b0;
+    reg_we_check[192] = 1'b0;
+    reg_we_check[193] = 1'b0;
+    reg_we_check[194] = 1'b0;
+    reg_we_check[195] = 1'b0;
+    reg_we_check[196] = 1'b0;
+    reg_we_check[197] = ie0_0_we;
+    reg_we_check[198] = ie0_1_we;
+    reg_we_check[199] = ie0_2_we;
+    reg_we_check[200] = ie0_3_we;
+    reg_we_check[201] = ie0_4_we;
+    reg_we_check[202] = ie0_5_we;
+    reg_we_check[203] = ie1_0_we;
+    reg_we_check[204] = ie1_1_we;
+    reg_we_check[205] = ie1_2_we;
+    reg_we_check[206] = ie1_3_we;
+    reg_we_check[207] = ie1_4_we;
+    reg_we_check[208] = ie1_5_we;
+    reg_we_check[209] = threshold0_we;
+    reg_we_check[210] = cc0_we;
+    reg_we_check[211] = threshold1_we;
+    reg_we_check[212] = cc1_we;
+    reg_we_check[213] = msip0_we;
+    reg_we_check[214] = msip1_we;
+    reg_we_check[215] = alert_test_we;
+  end
 
   // Read data return
   always_comb begin
@@ -22898,6 +24743,34 @@ module rv_plic_reg_top (
       end
 
       addr_hit[184]: begin
+        reg_rdata_next[1:0] = prio184_qs;
+      end
+
+      addr_hit[185]: begin
+        reg_rdata_next[1:0] = prio185_qs;
+      end
+
+      addr_hit[186]: begin
+        reg_rdata_next[1:0] = prio186_qs;
+      end
+
+      addr_hit[187]: begin
+        reg_rdata_next[1:0] = prio187_qs;
+      end
+
+      addr_hit[188]: begin
+        reg_rdata_next[1:0] = prio188_qs;
+      end
+
+      addr_hit[189]: begin
+        reg_rdata_next[1:0] = prio189_qs;
+      end
+
+      addr_hit[190]: begin
+        reg_rdata_next[1:0] = prio190_qs;
+      end
+
+      addr_hit[191]: begin
         reg_rdata_next[0] = ip_0_p_0_qs;
         reg_rdata_next[1] = ip_0_p_1_qs;
         reg_rdata_next[2] = ip_0_p_2_qs;
@@ -22932,7 +24805,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ip_0_p_31_qs;
       end
 
-      addr_hit[185]: begin
+      addr_hit[192]: begin
         reg_rdata_next[0] = ip_1_p_32_qs;
         reg_rdata_next[1] = ip_1_p_33_qs;
         reg_rdata_next[2] = ip_1_p_34_qs;
@@ -22967,7 +24840,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ip_1_p_63_qs;
       end
 
-      addr_hit[186]: begin
+      addr_hit[193]: begin
         reg_rdata_next[0] = ip_2_p_64_qs;
         reg_rdata_next[1] = ip_2_p_65_qs;
         reg_rdata_next[2] = ip_2_p_66_qs;
@@ -23002,7 +24875,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ip_2_p_95_qs;
       end
 
-      addr_hit[187]: begin
+      addr_hit[194]: begin
         reg_rdata_next[0] = ip_3_p_96_qs;
         reg_rdata_next[1] = ip_3_p_97_qs;
         reg_rdata_next[2] = ip_3_p_98_qs;
@@ -23037,7 +24910,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ip_3_p_127_qs;
       end
 
-      addr_hit[188]: begin
+      addr_hit[195]: begin
         reg_rdata_next[0] = ip_4_p_128_qs;
         reg_rdata_next[1] = ip_4_p_129_qs;
         reg_rdata_next[2] = ip_4_p_130_qs;
@@ -23072,7 +24945,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ip_4_p_159_qs;
       end
 
-      addr_hit[189]: begin
+      addr_hit[196]: begin
         reg_rdata_next[0] = ip_5_p_160_qs;
         reg_rdata_next[1] = ip_5_p_161_qs;
         reg_rdata_next[2] = ip_5_p_162_qs;
@@ -23097,9 +24970,16 @@ module rv_plic_reg_top (
         reg_rdata_next[21] = ip_5_p_181_qs;
         reg_rdata_next[22] = ip_5_p_182_qs;
         reg_rdata_next[23] = ip_5_p_183_qs;
+        reg_rdata_next[24] = ip_5_p_184_qs;
+        reg_rdata_next[25] = ip_5_p_185_qs;
+        reg_rdata_next[26] = ip_5_p_186_qs;
+        reg_rdata_next[27] = ip_5_p_187_qs;
+        reg_rdata_next[28] = ip_5_p_188_qs;
+        reg_rdata_next[29] = ip_5_p_189_qs;
+        reg_rdata_next[30] = ip_5_p_190_qs;
       end
 
-      addr_hit[190]: begin
+      addr_hit[197]: begin
         reg_rdata_next[0] = ie0_0_e_0_qs;
         reg_rdata_next[1] = ie0_0_e_1_qs;
         reg_rdata_next[2] = ie0_0_e_2_qs;
@@ -23134,7 +25014,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie0_0_e_31_qs;
       end
 
-      addr_hit[191]: begin
+      addr_hit[198]: begin
         reg_rdata_next[0] = ie0_1_e_32_qs;
         reg_rdata_next[1] = ie0_1_e_33_qs;
         reg_rdata_next[2] = ie0_1_e_34_qs;
@@ -23169,7 +25049,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie0_1_e_63_qs;
       end
 
-      addr_hit[192]: begin
+      addr_hit[199]: begin
         reg_rdata_next[0] = ie0_2_e_64_qs;
         reg_rdata_next[1] = ie0_2_e_65_qs;
         reg_rdata_next[2] = ie0_2_e_66_qs;
@@ -23204,7 +25084,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie0_2_e_95_qs;
       end
 
-      addr_hit[193]: begin
+      addr_hit[200]: begin
         reg_rdata_next[0] = ie0_3_e_96_qs;
         reg_rdata_next[1] = ie0_3_e_97_qs;
         reg_rdata_next[2] = ie0_3_e_98_qs;
@@ -23239,7 +25119,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie0_3_e_127_qs;
       end
 
-      addr_hit[194]: begin
+      addr_hit[201]: begin
         reg_rdata_next[0] = ie0_4_e_128_qs;
         reg_rdata_next[1] = ie0_4_e_129_qs;
         reg_rdata_next[2] = ie0_4_e_130_qs;
@@ -23274,7 +25154,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie0_4_e_159_qs;
       end
 
-      addr_hit[195]: begin
+      addr_hit[202]: begin
         reg_rdata_next[0] = ie0_5_e_160_qs;
         reg_rdata_next[1] = ie0_5_e_161_qs;
         reg_rdata_next[2] = ie0_5_e_162_qs;
@@ -23299,9 +25179,16 @@ module rv_plic_reg_top (
         reg_rdata_next[21] = ie0_5_e_181_qs;
         reg_rdata_next[22] = ie0_5_e_182_qs;
         reg_rdata_next[23] = ie0_5_e_183_qs;
+        reg_rdata_next[24] = ie0_5_e_184_qs;
+        reg_rdata_next[25] = ie0_5_e_185_qs;
+        reg_rdata_next[26] = ie0_5_e_186_qs;
+        reg_rdata_next[27] = ie0_5_e_187_qs;
+        reg_rdata_next[28] = ie0_5_e_188_qs;
+        reg_rdata_next[29] = ie0_5_e_189_qs;
+        reg_rdata_next[30] = ie0_5_e_190_qs;
       end
 
-      addr_hit[196]: begin
+      addr_hit[203]: begin
         reg_rdata_next[0] = ie1_0_e_0_qs;
         reg_rdata_next[1] = ie1_0_e_1_qs;
         reg_rdata_next[2] = ie1_0_e_2_qs;
@@ -23336,7 +25223,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie1_0_e_31_qs;
       end
 
-      addr_hit[197]: begin
+      addr_hit[204]: begin
         reg_rdata_next[0] = ie1_1_e_32_qs;
         reg_rdata_next[1] = ie1_1_e_33_qs;
         reg_rdata_next[2] = ie1_1_e_34_qs;
@@ -23371,7 +25258,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie1_1_e_63_qs;
       end
 
-      addr_hit[198]: begin
+      addr_hit[205]: begin
         reg_rdata_next[0] = ie1_2_e_64_qs;
         reg_rdata_next[1] = ie1_2_e_65_qs;
         reg_rdata_next[2] = ie1_2_e_66_qs;
@@ -23406,7 +25293,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie1_2_e_95_qs;
       end
 
-      addr_hit[199]: begin
+      addr_hit[206]: begin
         reg_rdata_next[0] = ie1_3_e_96_qs;
         reg_rdata_next[1] = ie1_3_e_97_qs;
         reg_rdata_next[2] = ie1_3_e_98_qs;
@@ -23441,7 +25328,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie1_3_e_127_qs;
       end
 
-      addr_hit[200]: begin
+      addr_hit[207]: begin
         reg_rdata_next[0] = ie1_4_e_128_qs;
         reg_rdata_next[1] = ie1_4_e_129_qs;
         reg_rdata_next[2] = ie1_4_e_130_qs;
@@ -23476,7 +25363,7 @@ module rv_plic_reg_top (
         reg_rdata_next[31] = ie1_4_e_159_qs;
       end
 
-      addr_hit[201]: begin
+      addr_hit[208]: begin
         reg_rdata_next[0] = ie1_5_e_160_qs;
         reg_rdata_next[1] = ie1_5_e_161_qs;
         reg_rdata_next[2] = ie1_5_e_162_qs;
@@ -23501,33 +25388,40 @@ module rv_plic_reg_top (
         reg_rdata_next[21] = ie1_5_e_181_qs;
         reg_rdata_next[22] = ie1_5_e_182_qs;
         reg_rdata_next[23] = ie1_5_e_183_qs;
+        reg_rdata_next[24] = ie1_5_e_184_qs;
+        reg_rdata_next[25] = ie1_5_e_185_qs;
+        reg_rdata_next[26] = ie1_5_e_186_qs;
+        reg_rdata_next[27] = ie1_5_e_187_qs;
+        reg_rdata_next[28] = ie1_5_e_188_qs;
+        reg_rdata_next[29] = ie1_5_e_189_qs;
+        reg_rdata_next[30] = ie1_5_e_190_qs;
       end
 
-      addr_hit[202]: begin
+      addr_hit[209]: begin
         reg_rdata_next[1:0] = threshold0_qs;
       end
 
-      addr_hit[203]: begin
+      addr_hit[210]: begin
         reg_rdata_next[7:0] = cc0_qs;
       end
 
-      addr_hit[204]: begin
+      addr_hit[211]: begin
         reg_rdata_next[1:0] = threshold1_qs;
       end
 
-      addr_hit[205]: begin
+      addr_hit[212]: begin
         reg_rdata_next[7:0] = cc1_qs;
       end
 
-      addr_hit[206]: begin
+      addr_hit[213]: begin
         reg_rdata_next[0] = msip0_qs;
       end
 
-      addr_hit[207]: begin
+      addr_hit[214]: begin
         reg_rdata_next[0] = msip1_qs;
       end
 
-      addr_hit[208]: begin
+      addr_hit[215]: begin
         reg_rdata_next[0] = '0;
       end
 
@@ -23542,17 +25436,7 @@ module rv_plic_reg_top (
   assign shadow_busy = 1'b0;
 
   // register busy
-  logic reg_busy_sel;
-  assign reg_busy = reg_busy_sel | shadow_busy;
-  always_comb begin
-    reg_busy_sel = '0;
-    unique case (1'b1)
-      default: begin
-        reg_busy_sel  = '0;
-      end
-    endcase
-  end
-
+  assign reg_busy = shadow_busy;
 
   // Unused signal tieoff
 

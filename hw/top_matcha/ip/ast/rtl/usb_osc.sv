@@ -10,6 +10,7 @@ module usb_osc (
   input vcore_pok_h_i,    // VCORE POK @3.3V
   input usb_en_i,         // USB Source Clock Enable
   input usb_ref_val_i,    // USB Reference Valid
+  input usb_osc_cal_i,    // USB Oscillator Calibrated
 `ifdef AST_BYPASS_CLK
   input clk_usb_ext_i,    // FPGA/VERILATOR Clock input
 `endif
@@ -17,48 +18,97 @@ module usb_osc (
 );
 
 `ifndef AST_BYPASS_CLK
+`ifndef SYNTHESIS
 // Behavioral Model
 ////////////////////////////////////////
 timeunit 1ns / 1ps;
-import ast_bhv_pkg::* ;
 
-localparam real UsbClkPeriod = 1000000/48;  // ~20833.33333ps (48Mhz)
-logic clk, en_dly;
+real CLK_PERIOD;
 integer rand32;
+integer beacon_rdly;
+logic calibrate_usb_clk;
+
+reg init_start;
+initial init_start = 1'b0;
 
 initial begin
-  clk = 1'b0;
-  $display("\nUSB Clock Period: %0dps", UsbClkPeriod);
-  rand32 = $urandom_range((9'd416), -(9'd416));  // +/-416ps (+/-2% max)
-  $display("USB Clock Drift: %0dps", rand32);
-  en_dly = 1'b0;  // to block init X
-  #(USB_EN_RDLY + VCAON_POK_RDLY + 1) en_dly = 1'b1;
+  // With this flag activated, +calibrate_usb_clk=0. the USB clock will be calibrated
+  // as-soon-as the 'ast_init_done_o' gets active (using '=1' will delay by 1 ns).
+  //
+  //                        | <- BEACON_RDLY in ns -> |
+  // < un-calibrated clock ><     calibrated+drift    ><      calibrated       >
+  // _______________________/```````````````````````````````````````````````````  ast_init_done_o
+  //
+  if ( !$value$plusargs("calibrate_usb_clk=%0d", beacon_rdly) ) begin
+    beacon_rdly = 0;
+    calibrate_usb_clk = 1'b0;
+  end else begin
+    calibrate_usb_clk = 1'b1;
+  end
+  //
+  #1;
+  init_start = 1'b1;
+  #1;
+  $display("\n%m: USB Clock Power-up Frequency: %0d Hz", $rtoi(10**9/CLK_PERIOD));
+  rand32 = ($urandom_range(0, 832) - 416);  // +/-416ps (+/-2% max)
+  $display("%m: USB Clock Drift: %0d ps", rand32);
 end
 
-// Enable 5us RC Delay
-logic usb_en_dly, usb_clk_dly;
+// Enable 5us RC Delay on rise
+wire en_osc_re_buf, en_osc_re;
+buf #(ast_bhv_pkg::USB_EN_RDLY, 0) b0 (en_osc_re_buf, (vcore_pok_h_i && usb_en_i));
+assign en_osc_re = en_osc_re_buf && init_start;
 
-assign #(USB_EN_RDLY) usb_en_dly = usb_en_i;
-assign usb_clk_dly = usb_en_dly && en_dly;
-
-wire ref_val;
-assign #(USB_VAL_RDLY, USB_VAL_FDLY) ref_val = usb_ref_val_i;
+logic usb_ref_val_buf, ref_val;
+buf #(ast_bhv_pkg::USB_VAL_RDLY, ast_bhv_pkg::USB_VAL_FDLY) b1
+                               (usb_ref_val_buf, (vcore_pok_h_i && usb_ref_val_i));
+buf #(beacon_rdly, 0) b2 (usb_beacon_on_buf, (usb_osc_cal_i && calibrate_usb_clk));
+assign ref_val = (usb_ref_val_buf || usb_beacon_on_buf) && init_start;
 
 // Clock Oscillator
 ////////////////////////////////////////
-logic en_osc;
-shortreal drift;
+real CalUsbClkPeriod, UncUsbClkPeriod, UsbClkPeriod, drift;
 
-assign drift = ref_val ? 0 : rand32;
+initial CalUsbClkPeriod = $itor( 1000000/48 );                    // ~20833.33333ps (48MHz)
+initial UncUsbClkPeriod = $itor( $urandom_range(55555, 25000) );  // 55555-25000ps (18-40MHz)
+
+assign drift = ref_val ? 0.0 : $itor(rand32);
+assign UsbClkPeriod = (usb_osc_cal_i && init_start) ? CalUsbClkPeriod :
+                                                      UncUsbClkPeriod;
+assign CLK_PERIOD = (UsbClkPeriod + drift)/1000;
+
+// Free running oscillator
+reg clk_osc;
+initial clk_osc = 1'b1;
 
 always begin
-  #((UsbClkPeriod + drift)/2000) clk = ~clk && en_osc;
+  #(CLK_PERIOD/2) clk_osc = ~clk_osc;
 end
-`else  // of AST_BYPASS_CLK
-// SYNTHESIS/VERILATOR/LINTER/FPGA
+
+logic en_osc;
+
+// HDL Clock Gate
+logic en_clk, clk;
+
+always_latch begin
+  if ( !clk_osc ) en_clk = en_osc;
+end
+
+assign clk = clk_osc && en_clk;
+`else  // of SYNTHESIS
+// SYNTHESIS/LINTER
 ///////////////////////////////////////
-logic usb_clk_dly;
-assign usb_clk_dly = 1'b1;
+logic en_osc_re;
+assign en_osc_re = vcore_pok_h_i && usb_en_i;
+
+logic clk, en_osc;
+assign clk = 1'b0;
+`endif  // of SYNTHESIS
+`else  // of AST_BYPASS_CLK
+// VERILATOR/FPGA
+///////////////////////////////////////
+logic en_osc_re;
+assign en_osc_re = vcore_pok_h_i && usb_en_i;
 
 // Clock Oscillator
 ////////////////////////////////////////
@@ -74,9 +124,7 @@ prim_clock_gating #(
 );
 `endif
 
-logic en_osc_re, en_osc_fe;
-
-assign en_osc_re = vcore_pok_h_i && usb_en_i && usb_clk_dly;
+logic en_osc_fe;
 
 // Syncronize en_osc to clk FE for glitch free disable
 always_ff @( negedge clk, negedge vcore_pok_h_i ) begin
@@ -104,7 +152,7 @@ prim_clock_buf #(
 // Unused Signals
 ///////////////////////
 logic unused_sigs;
-assign unused_sigs = ^{ usb_ref_val_i };  // Used in ASIC implementation
+assign unused_sigs = ^{ usb_osc_cal_i, usb_ref_val_i };
 `endif
 
 endmodule : usb_osc

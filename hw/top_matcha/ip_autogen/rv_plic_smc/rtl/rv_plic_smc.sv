@@ -1,4 +1,4 @@
-// Copyright 2022 Google contributors.
+// Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -66,7 +66,7 @@ module rv_plic_smc import rv_plic_smc_reg_pkg::*; #(
 
   logic [SRCW-1:0]      cc_id [NumTarget]; // Write ID
 
-  logic [PRIOW-1:0] prio [NumSrc];
+  logic [NumSrc-1:0][PRIOW-1:0] prio;
 
   logic [PRIOW-1:0] threshold [NumTarget];
 
@@ -260,6 +260,7 @@ module rv_plic_smc import rv_plic_smc_reg_pkg::*; #(
     .reg2hw,
     .hw2reg,
 
+    // SEC_CM: BUS.INTEGRITY
     .intg_err_o(alerts[0]),
 
     .devmode_i  (1'b1)
@@ -277,4 +278,6 @@ module rv_plic_smc import rv_plic_smc_reg_pkg::*; #(
   // Assume
   `ASSUME(Irq0Tied_A, intr_src_i[0] == 1'b0)
 
+  // Alert assertions for reg_we onehot check
+  `ASSERT_PRIM_REG_WE_ONEHOT_ERROR_TRIGGER_ALERT(RegWeOnehotCheck_A, u_reg, alert_tx_o[0])
 endmodule

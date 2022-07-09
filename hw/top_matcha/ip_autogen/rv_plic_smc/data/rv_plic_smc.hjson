@@ -1,4 +1,4 @@
-// Copyright 2022 Google contributors.
+// Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -8,6 +8,7 @@
 #  - src:    Number of Interrupt Sources
 #  - target: Number of Targets that handle interrupt requests
 #  - prio:   Max value of interrupt priorities
+#  - module_instance_name: Module instance name.
 {
   name: "RV_PLIC_SMC",
   clocking: [{clock: "clk_i", reset: "rst_ni"}],
@@ -70,6 +71,12 @@
       package: "",
       width:   "1"
     },
+  ]
+
+  countermeasures: [
+    { name: "BUS.INTEGRITY",
+      desc: "End-to-end bus integrity scheme."
+    }
   ]
 
   regwidth: "32",

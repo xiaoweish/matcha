@@ -377,4 +377,3 @@ package rv_plic_smc_reg_pkg;
   };
 
 endpackage
-

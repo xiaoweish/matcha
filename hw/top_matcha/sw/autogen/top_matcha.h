@@ -134,42 +134,6 @@ extern "C" {
 #define TOP_MATCHA_SPI_DEVICE_SIZE_BYTES 0x2000u
 
 /**
- * Peripheral base address for spi_host0 in top matcha.
- *
- * This should be used with #mmio_region_from_addr to access the memory-mapped
- * registers associated with the peripheral (usually via a DIF).
- */
-#define TOP_MATCHA_SPI_HOST0_BASE_ADDR 0x40060000u
-
-/**
- * Peripheral size for spi_host0 in top matcha.
- *
- * This is the size (in bytes) of the peripheral's reserved memory area. All
- * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_SPI_HOST0_BASE_ADDR and
- * `TOP_MATCHA_SPI_HOST0_BASE_ADDR + TOP_MATCHA_SPI_HOST0_SIZE_BYTES`.
- */
-#define TOP_MATCHA_SPI_HOST0_SIZE_BYTES 0x1000u
-
-/**
- * Peripheral base address for spi_host1 in top matcha.
- *
- * This should be used with #mmio_region_from_addr to access the memory-mapped
- * registers associated with the peripheral (usually via a DIF).
- */
-#define TOP_MATCHA_SPI_HOST1_BASE_ADDR 0x40070000u
-
-/**
- * Peripheral size for spi_host1 in top matcha.
- *
- * This is the size (in bytes) of the peripheral's reserved memory area. All
- * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_SPI_HOST1_BASE_ADDR and
- * `TOP_MATCHA_SPI_HOST1_BASE_ADDR + TOP_MATCHA_SPI_HOST1_SIZE_BYTES`.
- */
-#define TOP_MATCHA_SPI_HOST1_SIZE_BYTES 0x1000u
-
-/**
  * Peripheral base address for i2c0 in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
@@ -260,24 +224,6 @@ extern "C" {
 #define TOP_MATCHA_RV_TIMER_SIZE_BYTES 0x1000u
 
 /**
- * Peripheral base address for usbdev in top matcha.
- *
- * This should be used with #mmio_region_from_addr to access the memory-mapped
- * registers associated with the peripheral (usually via a DIF).
- */
-#define TOP_MATCHA_USBDEV_BASE_ADDR 0x40110000u
-
-/**
- * Peripheral size for usbdev in top matcha.
- *
- * This is the size (in bytes) of the peripheral's reserved memory area. All
- * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_USBDEV_BASE_ADDR and
- * `TOP_MATCHA_USBDEV_BASE_ADDR + TOP_MATCHA_USBDEV_SIZE_BYTES`.
- */
-#define TOP_MATCHA_USBDEV_SIZE_BYTES 0x1000u
-
-/**
  * Peripheral base address for core device on otp_ctrl in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
@@ -348,6 +294,60 @@ extern "C" {
  * `TOP_MATCHA_ALERT_HANDLER_BASE_ADDR + TOP_MATCHA_ALERT_HANDLER_SIZE_BYTES`.
  */
 #define TOP_MATCHA_ALERT_HANDLER_SIZE_BYTES 0x1000u
+
+/**
+ * Peripheral base address for spi_host0 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SPI_HOST0_BASE_ADDR 0x40300000u
+
+/**
+ * Peripheral size for spi_host0 in top matcha.
+ *
+ * This is the size (in bytes) of the peripheral's reserved memory area. All
+ * memory-mapped registers associated with this peripheral should have an
+ * address between #TOP_MATCHA_SPI_HOST0_BASE_ADDR and
+ * `TOP_MATCHA_SPI_HOST0_BASE_ADDR + TOP_MATCHA_SPI_HOST0_SIZE_BYTES`.
+ */
+#define TOP_MATCHA_SPI_HOST0_SIZE_BYTES 0x1000u
+
+/**
+ * Peripheral base address for spi_host1 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SPI_HOST1_BASE_ADDR 0x40310000u
+
+/**
+ * Peripheral size for spi_host1 in top matcha.
+ *
+ * This is the size (in bytes) of the peripheral's reserved memory area. All
+ * memory-mapped registers associated with this peripheral should have an
+ * address between #TOP_MATCHA_SPI_HOST1_BASE_ADDR and
+ * `TOP_MATCHA_SPI_HOST1_BASE_ADDR + TOP_MATCHA_SPI_HOST1_SIZE_BYTES`.
+ */
+#define TOP_MATCHA_SPI_HOST1_SIZE_BYTES 0x1000u
+
+/**
+ * Peripheral base address for usbdev in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_USBDEV_BASE_ADDR 0x40320000u
+
+/**
+ * Peripheral size for usbdev in top matcha.
+ *
+ * This is the size (in bytes) of the peripheral's reserved memory area. All
+ * memory-mapped registers associated with this peripheral should have an
+ * address between #TOP_MATCHA_USBDEV_BASE_ADDR and
+ * `TOP_MATCHA_USBDEV_BASE_ADDR + TOP_MATCHA_USBDEV_SIZE_BYTES`.
+ */
+#define TOP_MATCHA_USBDEV_SIZE_BYTES 0x1000u
 
 /**
  * Peripheral base address for pwrmgr_aon in top matcha.
@@ -1227,31 +1227,32 @@ typedef enum top_matcha_plic_peripheral {
   kTopMatchaPlicPeripheralUart3 = 4, /**< uart3 */
   kTopMatchaPlicPeripheralGpio = 5, /**< gpio */
   kTopMatchaPlicPeripheralSpiDevice = 6, /**< spi_device */
-  kTopMatchaPlicPeripheralSpiHost0 = 7, /**< spi_host0 */
-  kTopMatchaPlicPeripheralSpiHost1 = 8, /**< spi_host1 */
-  kTopMatchaPlicPeripheralI2c0 = 9, /**< i2c0 */
-  kTopMatchaPlicPeripheralI2c1 = 10, /**< i2c1 */
-  kTopMatchaPlicPeripheralI2c2 = 11, /**< i2c2 */
-  kTopMatchaPlicPeripheralPattgen = 12, /**< pattgen */
-  kTopMatchaPlicPeripheralRvTimer = 13, /**< rv_timer */
-  kTopMatchaPlicPeripheralUsbdev = 14, /**< usbdev */
-  kTopMatchaPlicPeripheralOtpCtrl = 15, /**< otp_ctrl */
-  kTopMatchaPlicPeripheralAlertHandler = 16, /**< alert_handler */
+  kTopMatchaPlicPeripheralI2c0 = 7, /**< i2c0 */
+  kTopMatchaPlicPeripheralI2c1 = 8, /**< i2c1 */
+  kTopMatchaPlicPeripheralI2c2 = 9, /**< i2c2 */
+  kTopMatchaPlicPeripheralPattgen = 10, /**< pattgen */
+  kTopMatchaPlicPeripheralRvTimer = 11, /**< rv_timer */
+  kTopMatchaPlicPeripheralOtpCtrl = 12, /**< otp_ctrl */
+  kTopMatchaPlicPeripheralAlertHandler = 13, /**< alert_handler */
+  kTopMatchaPlicPeripheralSpiHost0 = 14, /**< spi_host0 */
+  kTopMatchaPlicPeripheralSpiHost1 = 15, /**< spi_host1 */
+  kTopMatchaPlicPeripheralUsbdev = 16, /**< usbdev */
   kTopMatchaPlicPeripheralPwrmgrAon = 17, /**< pwrmgr_aon */
   kTopMatchaPlicPeripheralSysrstCtrlAon = 18, /**< sysrst_ctrl_aon */
   kTopMatchaPlicPeripheralAdcCtrlAon = 19, /**< adc_ctrl_aon */
   kTopMatchaPlicPeripheralAonTimerAon = 20, /**< aon_timer_aon */
-  kTopMatchaPlicPeripheralFlashCtrl = 21, /**< flash_ctrl */
-  kTopMatchaPlicPeripheralHmac = 22, /**< hmac */
-  kTopMatchaPlicPeripheralKmac = 23, /**< kmac */
-  kTopMatchaPlicPeripheralOtbn = 24, /**< otbn */
-  kTopMatchaPlicPeripheralKeymgr = 25, /**< keymgr */
-  kTopMatchaPlicPeripheralCsrng = 26, /**< csrng */
-  kTopMatchaPlicPeripheralEntropySrc = 27, /**< entropy_src */
-  kTopMatchaPlicPeripheralEdn0 = 28, /**< edn0 */
-  kTopMatchaPlicPeripheralEdn1 = 29, /**< edn1 */
-  kTopMatchaPlicPeripheralMailboxSec = 30, /**< mailbox_sec */
-  kTopMatchaPlicPeripheralLast = 30, /**< \internal Final PLIC peripheral */
+  kTopMatchaPlicPeripheralSensorCtrl = 21, /**< sensor_ctrl */
+  kTopMatchaPlicPeripheralFlashCtrl = 22, /**< flash_ctrl */
+  kTopMatchaPlicPeripheralHmac = 23, /**< hmac */
+  kTopMatchaPlicPeripheralKmac = 24, /**< kmac */
+  kTopMatchaPlicPeripheralOtbn = 25, /**< otbn */
+  kTopMatchaPlicPeripheralKeymgr = 26, /**< keymgr */
+  kTopMatchaPlicPeripheralCsrng = 27, /**< csrng */
+  kTopMatchaPlicPeripheralEntropySrc = 28, /**< entropy_src */
+  kTopMatchaPlicPeripheralEdn0 = 29, /**< edn0 */
+  kTopMatchaPlicPeripheralEdn1 = 30, /**< edn1 */
+  kTopMatchaPlicPeripheralMailboxSec = 31, /**< mailbox_sec */
+  kTopMatchaPlicPeripheralLast = 31, /**< \internal Final PLIC peripheral */
 } top_matcha_plic_peripheral_t;
 
 typedef enum top_matcha_plic_peripheral_smc {
@@ -1337,126 +1338,133 @@ typedef enum top_matcha_plic_irq_id {
   kTopMatchaPlicIrqIdGpioGpio29 = 62, /**< gpio_gpio 29 */
   kTopMatchaPlicIrqIdGpioGpio30 = 63, /**< gpio_gpio 30 */
   kTopMatchaPlicIrqIdGpioGpio31 = 64, /**< gpio_gpio 31 */
-  kTopMatchaPlicIrqIdSpiDeviceRxFull = 65, /**< spi_device_rx_full */
-  kTopMatchaPlicIrqIdSpiDeviceRxWatermark = 66, /**< spi_device_rx_watermark */
-  kTopMatchaPlicIrqIdSpiDeviceTxWatermark = 67, /**< spi_device_tx_watermark */
-  kTopMatchaPlicIrqIdSpiDeviceRxError = 68, /**< spi_device_rx_error */
-  kTopMatchaPlicIrqIdSpiDeviceRxOverflow = 69, /**< spi_device_rx_overflow */
-  kTopMatchaPlicIrqIdSpiDeviceTxUnderflow = 70, /**< spi_device_tx_underflow */
-  kTopMatchaPlicIrqIdSpiDeviceTpmHeaderNotEmpty = 71, /**< spi_device_tpm_header_not_empty */
-  kTopMatchaPlicIrqIdSpiHost0Error = 72, /**< spi_host0_error */
-  kTopMatchaPlicIrqIdSpiHost0SpiEvent = 73, /**< spi_host0_spi_event */
-  kTopMatchaPlicIrqIdSpiHost1Error = 74, /**< spi_host1_error */
-  kTopMatchaPlicIrqIdSpiHost1SpiEvent = 75, /**< spi_host1_spi_event */
-  kTopMatchaPlicIrqIdI2c0FmtWatermark = 76, /**< i2c0_fmt_watermark */
-  kTopMatchaPlicIrqIdI2c0RxWatermark = 77, /**< i2c0_rx_watermark */
-  kTopMatchaPlicIrqIdI2c0FmtOverflow = 78, /**< i2c0_fmt_overflow */
-  kTopMatchaPlicIrqIdI2c0RxOverflow = 79, /**< i2c0_rx_overflow */
-  kTopMatchaPlicIrqIdI2c0Nak = 80, /**< i2c0_nak */
-  kTopMatchaPlicIrqIdI2c0SclInterference = 81, /**< i2c0_scl_interference */
-  kTopMatchaPlicIrqIdI2c0SdaInterference = 82, /**< i2c0_sda_interference */
-  kTopMatchaPlicIrqIdI2c0StretchTimeout = 83, /**< i2c0_stretch_timeout */
-  kTopMatchaPlicIrqIdI2c0SdaUnstable = 84, /**< i2c0_sda_unstable */
-  kTopMatchaPlicIrqIdI2c0TransComplete = 85, /**< i2c0_trans_complete */
-  kTopMatchaPlicIrqIdI2c0TxEmpty = 86, /**< i2c0_tx_empty */
-  kTopMatchaPlicIrqIdI2c0TxNonempty = 87, /**< i2c0_tx_nonempty */
-  kTopMatchaPlicIrqIdI2c0TxOverflow = 88, /**< i2c0_tx_overflow */
-  kTopMatchaPlicIrqIdI2c0AcqOverflow = 89, /**< i2c0_acq_overflow */
-  kTopMatchaPlicIrqIdI2c0AckStop = 90, /**< i2c0_ack_stop */
-  kTopMatchaPlicIrqIdI2c0HostTimeout = 91, /**< i2c0_host_timeout */
-  kTopMatchaPlicIrqIdI2c1FmtWatermark = 92, /**< i2c1_fmt_watermark */
-  kTopMatchaPlicIrqIdI2c1RxWatermark = 93, /**< i2c1_rx_watermark */
-  kTopMatchaPlicIrqIdI2c1FmtOverflow = 94, /**< i2c1_fmt_overflow */
-  kTopMatchaPlicIrqIdI2c1RxOverflow = 95, /**< i2c1_rx_overflow */
-  kTopMatchaPlicIrqIdI2c1Nak = 96, /**< i2c1_nak */
-  kTopMatchaPlicIrqIdI2c1SclInterference = 97, /**< i2c1_scl_interference */
-  kTopMatchaPlicIrqIdI2c1SdaInterference = 98, /**< i2c1_sda_interference */
-  kTopMatchaPlicIrqIdI2c1StretchTimeout = 99, /**< i2c1_stretch_timeout */
-  kTopMatchaPlicIrqIdI2c1SdaUnstable = 100, /**< i2c1_sda_unstable */
-  kTopMatchaPlicIrqIdI2c1TransComplete = 101, /**< i2c1_trans_complete */
-  kTopMatchaPlicIrqIdI2c1TxEmpty = 102, /**< i2c1_tx_empty */
-  kTopMatchaPlicIrqIdI2c1TxNonempty = 103, /**< i2c1_tx_nonempty */
-  kTopMatchaPlicIrqIdI2c1TxOverflow = 104, /**< i2c1_tx_overflow */
-  kTopMatchaPlicIrqIdI2c1AcqOverflow = 105, /**< i2c1_acq_overflow */
-  kTopMatchaPlicIrqIdI2c1AckStop = 106, /**< i2c1_ack_stop */
-  kTopMatchaPlicIrqIdI2c1HostTimeout = 107, /**< i2c1_host_timeout */
-  kTopMatchaPlicIrqIdI2c2FmtWatermark = 108, /**< i2c2_fmt_watermark */
-  kTopMatchaPlicIrqIdI2c2RxWatermark = 109, /**< i2c2_rx_watermark */
-  kTopMatchaPlicIrqIdI2c2FmtOverflow = 110, /**< i2c2_fmt_overflow */
-  kTopMatchaPlicIrqIdI2c2RxOverflow = 111, /**< i2c2_rx_overflow */
-  kTopMatchaPlicIrqIdI2c2Nak = 112, /**< i2c2_nak */
-  kTopMatchaPlicIrqIdI2c2SclInterference = 113, /**< i2c2_scl_interference */
-  kTopMatchaPlicIrqIdI2c2SdaInterference = 114, /**< i2c2_sda_interference */
-  kTopMatchaPlicIrqIdI2c2StretchTimeout = 115, /**< i2c2_stretch_timeout */
-  kTopMatchaPlicIrqIdI2c2SdaUnstable = 116, /**< i2c2_sda_unstable */
-  kTopMatchaPlicIrqIdI2c2TransComplete = 117, /**< i2c2_trans_complete */
-  kTopMatchaPlicIrqIdI2c2TxEmpty = 118, /**< i2c2_tx_empty */
-  kTopMatchaPlicIrqIdI2c2TxNonempty = 119, /**< i2c2_tx_nonempty */
-  kTopMatchaPlicIrqIdI2c2TxOverflow = 120, /**< i2c2_tx_overflow */
-  kTopMatchaPlicIrqIdI2c2AcqOverflow = 121, /**< i2c2_acq_overflow */
-  kTopMatchaPlicIrqIdI2c2AckStop = 122, /**< i2c2_ack_stop */
-  kTopMatchaPlicIrqIdI2c2HostTimeout = 123, /**< i2c2_host_timeout */
-  kTopMatchaPlicIrqIdPattgenDoneCh0 = 124, /**< pattgen_done_ch0 */
-  kTopMatchaPlicIrqIdPattgenDoneCh1 = 125, /**< pattgen_done_ch1 */
-  kTopMatchaPlicIrqIdRvTimerTimerExpiredHart0Timer0 = 126, /**< rv_timer_timer_expired_hart0_timer0 */
-  kTopMatchaPlicIrqIdUsbdevPktReceived = 127, /**< usbdev_pkt_received */
-  kTopMatchaPlicIrqIdUsbdevPktSent = 128, /**< usbdev_pkt_sent */
-  kTopMatchaPlicIrqIdUsbdevDisconnected = 129, /**< usbdev_disconnected */
-  kTopMatchaPlicIrqIdUsbdevHostLost = 130, /**< usbdev_host_lost */
-  kTopMatchaPlicIrqIdUsbdevLinkReset = 131, /**< usbdev_link_reset */
-  kTopMatchaPlicIrqIdUsbdevLinkSuspend = 132, /**< usbdev_link_suspend */
-  kTopMatchaPlicIrqIdUsbdevLinkResume = 133, /**< usbdev_link_resume */
-  kTopMatchaPlicIrqIdUsbdevAvEmpty = 134, /**< usbdev_av_empty */
-  kTopMatchaPlicIrqIdUsbdevRxFull = 135, /**< usbdev_rx_full */
-  kTopMatchaPlicIrqIdUsbdevAvOverflow = 136, /**< usbdev_av_overflow */
-  kTopMatchaPlicIrqIdUsbdevLinkInErr = 137, /**< usbdev_link_in_err */
-  kTopMatchaPlicIrqIdUsbdevRxCrcErr = 138, /**< usbdev_rx_crc_err */
-  kTopMatchaPlicIrqIdUsbdevRxPidErr = 139, /**< usbdev_rx_pid_err */
-  kTopMatchaPlicIrqIdUsbdevRxBitstuffErr = 140, /**< usbdev_rx_bitstuff_err */
-  kTopMatchaPlicIrqIdUsbdevFrame = 141, /**< usbdev_frame */
-  kTopMatchaPlicIrqIdUsbdevConnected = 142, /**< usbdev_connected */
-  kTopMatchaPlicIrqIdUsbdevLinkOutErr = 143, /**< usbdev_link_out_err */
-  kTopMatchaPlicIrqIdOtpCtrlOtpOperationDone = 144, /**< otp_ctrl_otp_operation_done */
-  kTopMatchaPlicIrqIdOtpCtrlOtpError = 145, /**< otp_ctrl_otp_error */
-  kTopMatchaPlicIrqIdAlertHandlerClassa = 146, /**< alert_handler_classa */
-  kTopMatchaPlicIrqIdAlertHandlerClassb = 147, /**< alert_handler_classb */
-  kTopMatchaPlicIrqIdAlertHandlerClassc = 148, /**< alert_handler_classc */
-  kTopMatchaPlicIrqIdAlertHandlerClassd = 149, /**< alert_handler_classd */
-  kTopMatchaPlicIrqIdPwrmgrAonWakeup = 150, /**< pwrmgr_aon_wakeup */
-  kTopMatchaPlicIrqIdSysrstCtrlAonSysrstCtrl = 151, /**< sysrst_ctrl_aon_sysrst_ctrl */
-  kTopMatchaPlicIrqIdAdcCtrlAonDebugCable = 152, /**< adc_ctrl_aon_debug_cable */
-  kTopMatchaPlicIrqIdAonTimerAonWkupTimerExpired = 153, /**< aon_timer_aon_wkup_timer_expired */
-  kTopMatchaPlicIrqIdAonTimerAonWdogTimerBark = 154, /**< aon_timer_aon_wdog_timer_bark */
-  kTopMatchaPlicIrqIdFlashCtrlProgEmpty = 155, /**< flash_ctrl_prog_empty */
-  kTopMatchaPlicIrqIdFlashCtrlProgLvl = 156, /**< flash_ctrl_prog_lvl */
-  kTopMatchaPlicIrqIdFlashCtrlRdFull = 157, /**< flash_ctrl_rd_full */
-  kTopMatchaPlicIrqIdFlashCtrlRdLvl = 158, /**< flash_ctrl_rd_lvl */
-  kTopMatchaPlicIrqIdFlashCtrlOpDone = 159, /**< flash_ctrl_op_done */
-  kTopMatchaPlicIrqIdFlashCtrlCorrErr = 160, /**< flash_ctrl_corr_err */
-  kTopMatchaPlicIrqIdHmacHmacDone = 161, /**< hmac_hmac_done */
-  kTopMatchaPlicIrqIdHmacFifoEmpty = 162, /**< hmac_fifo_empty */
-  kTopMatchaPlicIrqIdHmacHmacErr = 163, /**< hmac_hmac_err */
-  kTopMatchaPlicIrqIdKmacKmacDone = 164, /**< kmac_kmac_done */
-  kTopMatchaPlicIrqIdKmacFifoEmpty = 165, /**< kmac_fifo_empty */
-  kTopMatchaPlicIrqIdKmacKmacErr = 166, /**< kmac_kmac_err */
-  kTopMatchaPlicIrqIdOtbnDone = 167, /**< otbn_done */
-  kTopMatchaPlicIrqIdKeymgrOpDone = 168, /**< keymgr_op_done */
-  kTopMatchaPlicIrqIdCsrngCsCmdReqDone = 169, /**< csrng_cs_cmd_req_done */
-  kTopMatchaPlicIrqIdCsrngCsEntropyReq = 170, /**< csrng_cs_entropy_req */
-  kTopMatchaPlicIrqIdCsrngCsHwInstExc = 171, /**< csrng_cs_hw_inst_exc */
-  kTopMatchaPlicIrqIdCsrngCsFatalErr = 172, /**< csrng_cs_fatal_err */
-  kTopMatchaPlicIrqIdEntropySrcEsEntropyValid = 173, /**< entropy_src_es_entropy_valid */
-  kTopMatchaPlicIrqIdEntropySrcEsHealthTestFailed = 174, /**< entropy_src_es_health_test_failed */
-  kTopMatchaPlicIrqIdEntropySrcEsObserveFifoReady = 175, /**< entropy_src_es_observe_fifo_ready */
-  kTopMatchaPlicIrqIdEntropySrcEsFatalErr = 176, /**< entropy_src_es_fatal_err */
-  kTopMatchaPlicIrqIdEdn0EdnCmdReqDone = 177, /**< edn0_edn_cmd_req_done */
-  kTopMatchaPlicIrqIdEdn0EdnFatalErr = 178, /**< edn0_edn_fatal_err */
-  kTopMatchaPlicIrqIdEdn1EdnCmdReqDone = 179, /**< edn1_edn_cmd_req_done */
-  kTopMatchaPlicIrqIdEdn1EdnFatalErr = 180, /**< edn1_edn_fatal_err */
-  kTopMatchaPlicIrqIdMailboxSecWtirq = 181, /**< mailbox_sec_wtirq */
-  kTopMatchaPlicIrqIdMailboxSecRtirq = 182, /**< mailbox_sec_rtirq */
-  kTopMatchaPlicIrqIdMailboxSecEirq = 183, /**< mailbox_sec_eirq */
-  kTopMatchaPlicIrqIdLast = 183, /**< \internal The Last Valid Interrupt ID. */
+  kTopMatchaPlicIrqIdSpiDeviceGenericRxFull = 65, /**< spi_device_generic_rx_full */
+  kTopMatchaPlicIrqIdSpiDeviceGenericRxWatermark = 66, /**< spi_device_generic_rx_watermark */
+  kTopMatchaPlicIrqIdSpiDeviceGenericTxWatermark = 67, /**< spi_device_generic_tx_watermark */
+  kTopMatchaPlicIrqIdSpiDeviceGenericRxError = 68, /**< spi_device_generic_rx_error */
+  kTopMatchaPlicIrqIdSpiDeviceGenericRxOverflow = 69, /**< spi_device_generic_rx_overflow */
+  kTopMatchaPlicIrqIdSpiDeviceGenericTxUnderflow = 70, /**< spi_device_generic_tx_underflow */
+  kTopMatchaPlicIrqIdSpiDeviceUploadCmdfifoNotEmpty = 71, /**< spi_device_upload_cmdfifo_not_empty */
+  kTopMatchaPlicIrqIdSpiDeviceUploadPayloadNotEmpty = 72, /**< spi_device_upload_payload_not_empty */
+  kTopMatchaPlicIrqIdSpiDeviceUploadPayloadOverflow = 73, /**< spi_device_upload_payload_overflow */
+  kTopMatchaPlicIrqIdSpiDeviceReadbufWatermark = 74, /**< spi_device_readbuf_watermark */
+  kTopMatchaPlicIrqIdSpiDeviceReadbufFlip = 75, /**< spi_device_readbuf_flip */
+  kTopMatchaPlicIrqIdSpiDeviceTpmHeaderNotEmpty = 76, /**< spi_device_tpm_header_not_empty */
+  kTopMatchaPlicIrqIdI2c0FmtWatermark = 77, /**< i2c0_fmt_watermark */
+  kTopMatchaPlicIrqIdI2c0RxWatermark = 78, /**< i2c0_rx_watermark */
+  kTopMatchaPlicIrqIdI2c0FmtOverflow = 79, /**< i2c0_fmt_overflow */
+  kTopMatchaPlicIrqIdI2c0RxOverflow = 80, /**< i2c0_rx_overflow */
+  kTopMatchaPlicIrqIdI2c0Nak = 81, /**< i2c0_nak */
+  kTopMatchaPlicIrqIdI2c0SclInterference = 82, /**< i2c0_scl_interference */
+  kTopMatchaPlicIrqIdI2c0SdaInterference = 83, /**< i2c0_sda_interference */
+  kTopMatchaPlicIrqIdI2c0StretchTimeout = 84, /**< i2c0_stretch_timeout */
+  kTopMatchaPlicIrqIdI2c0SdaUnstable = 85, /**< i2c0_sda_unstable */
+  kTopMatchaPlicIrqIdI2c0TransComplete = 86, /**< i2c0_trans_complete */
+  kTopMatchaPlicIrqIdI2c0TxEmpty = 87, /**< i2c0_tx_empty */
+  kTopMatchaPlicIrqIdI2c0TxNonempty = 88, /**< i2c0_tx_nonempty */
+  kTopMatchaPlicIrqIdI2c0TxOverflow = 89, /**< i2c0_tx_overflow */
+  kTopMatchaPlicIrqIdI2c0AcqOverflow = 90, /**< i2c0_acq_overflow */
+  kTopMatchaPlicIrqIdI2c0AckStop = 91, /**< i2c0_ack_stop */
+  kTopMatchaPlicIrqIdI2c0HostTimeout = 92, /**< i2c0_host_timeout */
+  kTopMatchaPlicIrqIdI2c1FmtWatermark = 93, /**< i2c1_fmt_watermark */
+  kTopMatchaPlicIrqIdI2c1RxWatermark = 94, /**< i2c1_rx_watermark */
+  kTopMatchaPlicIrqIdI2c1FmtOverflow = 95, /**< i2c1_fmt_overflow */
+  kTopMatchaPlicIrqIdI2c1RxOverflow = 96, /**< i2c1_rx_overflow */
+  kTopMatchaPlicIrqIdI2c1Nak = 97, /**< i2c1_nak */
+  kTopMatchaPlicIrqIdI2c1SclInterference = 98, /**< i2c1_scl_interference */
+  kTopMatchaPlicIrqIdI2c1SdaInterference = 99, /**< i2c1_sda_interference */
+  kTopMatchaPlicIrqIdI2c1StretchTimeout = 100, /**< i2c1_stretch_timeout */
+  kTopMatchaPlicIrqIdI2c1SdaUnstable = 101, /**< i2c1_sda_unstable */
+  kTopMatchaPlicIrqIdI2c1TransComplete = 102, /**< i2c1_trans_complete */
+  kTopMatchaPlicIrqIdI2c1TxEmpty = 103, /**< i2c1_tx_empty */
+  kTopMatchaPlicIrqIdI2c1TxNonempty = 104, /**< i2c1_tx_nonempty */
+  kTopMatchaPlicIrqIdI2c1TxOverflow = 105, /**< i2c1_tx_overflow */
+  kTopMatchaPlicIrqIdI2c1AcqOverflow = 106, /**< i2c1_acq_overflow */
+  kTopMatchaPlicIrqIdI2c1AckStop = 107, /**< i2c1_ack_stop */
+  kTopMatchaPlicIrqIdI2c1HostTimeout = 108, /**< i2c1_host_timeout */
+  kTopMatchaPlicIrqIdI2c2FmtWatermark = 109, /**< i2c2_fmt_watermark */
+  kTopMatchaPlicIrqIdI2c2RxWatermark = 110, /**< i2c2_rx_watermark */
+  kTopMatchaPlicIrqIdI2c2FmtOverflow = 111, /**< i2c2_fmt_overflow */
+  kTopMatchaPlicIrqIdI2c2RxOverflow = 112, /**< i2c2_rx_overflow */
+  kTopMatchaPlicIrqIdI2c2Nak = 113, /**< i2c2_nak */
+  kTopMatchaPlicIrqIdI2c2SclInterference = 114, /**< i2c2_scl_interference */
+  kTopMatchaPlicIrqIdI2c2SdaInterference = 115, /**< i2c2_sda_interference */
+  kTopMatchaPlicIrqIdI2c2StretchTimeout = 116, /**< i2c2_stretch_timeout */
+  kTopMatchaPlicIrqIdI2c2SdaUnstable = 117, /**< i2c2_sda_unstable */
+  kTopMatchaPlicIrqIdI2c2TransComplete = 118, /**< i2c2_trans_complete */
+  kTopMatchaPlicIrqIdI2c2TxEmpty = 119, /**< i2c2_tx_empty */
+  kTopMatchaPlicIrqIdI2c2TxNonempty = 120, /**< i2c2_tx_nonempty */
+  kTopMatchaPlicIrqIdI2c2TxOverflow = 121, /**< i2c2_tx_overflow */
+  kTopMatchaPlicIrqIdI2c2AcqOverflow = 122, /**< i2c2_acq_overflow */
+  kTopMatchaPlicIrqIdI2c2AckStop = 123, /**< i2c2_ack_stop */
+  kTopMatchaPlicIrqIdI2c2HostTimeout = 124, /**< i2c2_host_timeout */
+  kTopMatchaPlicIrqIdPattgenDoneCh0 = 125, /**< pattgen_done_ch0 */
+  kTopMatchaPlicIrqIdPattgenDoneCh1 = 126, /**< pattgen_done_ch1 */
+  kTopMatchaPlicIrqIdRvTimerTimerExpiredHart0Timer0 = 127, /**< rv_timer_timer_expired_hart0_timer0 */
+  kTopMatchaPlicIrqIdOtpCtrlOtpOperationDone = 128, /**< otp_ctrl_otp_operation_done */
+  kTopMatchaPlicIrqIdOtpCtrlOtpError = 129, /**< otp_ctrl_otp_error */
+  kTopMatchaPlicIrqIdAlertHandlerClassa = 130, /**< alert_handler_classa */
+  kTopMatchaPlicIrqIdAlertHandlerClassb = 131, /**< alert_handler_classb */
+  kTopMatchaPlicIrqIdAlertHandlerClassc = 132, /**< alert_handler_classc */
+  kTopMatchaPlicIrqIdAlertHandlerClassd = 133, /**< alert_handler_classd */
+  kTopMatchaPlicIrqIdSpiHost0Error = 134, /**< spi_host0_error */
+  kTopMatchaPlicIrqIdSpiHost0SpiEvent = 135, /**< spi_host0_spi_event */
+  kTopMatchaPlicIrqIdSpiHost1Error = 136, /**< spi_host1_error */
+  kTopMatchaPlicIrqIdSpiHost1SpiEvent = 137, /**< spi_host1_spi_event */
+  kTopMatchaPlicIrqIdUsbdevPktReceived = 138, /**< usbdev_pkt_received */
+  kTopMatchaPlicIrqIdUsbdevPktSent = 139, /**< usbdev_pkt_sent */
+  kTopMatchaPlicIrqIdUsbdevDisconnected = 140, /**< usbdev_disconnected */
+  kTopMatchaPlicIrqIdUsbdevHostLost = 141, /**< usbdev_host_lost */
+  kTopMatchaPlicIrqIdUsbdevLinkReset = 142, /**< usbdev_link_reset */
+  kTopMatchaPlicIrqIdUsbdevLinkSuspend = 143, /**< usbdev_link_suspend */
+  kTopMatchaPlicIrqIdUsbdevLinkResume = 144, /**< usbdev_link_resume */
+  kTopMatchaPlicIrqIdUsbdevAvEmpty = 145, /**< usbdev_av_empty */
+  kTopMatchaPlicIrqIdUsbdevRxFull = 146, /**< usbdev_rx_full */
+  kTopMatchaPlicIrqIdUsbdevAvOverflow = 147, /**< usbdev_av_overflow */
+  kTopMatchaPlicIrqIdUsbdevLinkInErr = 148, /**< usbdev_link_in_err */
+  kTopMatchaPlicIrqIdUsbdevRxCrcErr = 149, /**< usbdev_rx_crc_err */
+  kTopMatchaPlicIrqIdUsbdevRxPidErr = 150, /**< usbdev_rx_pid_err */
+  kTopMatchaPlicIrqIdUsbdevRxBitstuffErr = 151, /**< usbdev_rx_bitstuff_err */
+  kTopMatchaPlicIrqIdUsbdevFrame = 152, /**< usbdev_frame */
+  kTopMatchaPlicIrqIdUsbdevPowered = 153, /**< usbdev_powered */
+  kTopMatchaPlicIrqIdUsbdevLinkOutErr = 154, /**< usbdev_link_out_err */
+  kTopMatchaPlicIrqIdPwrmgrAonWakeup = 155, /**< pwrmgr_aon_wakeup */
+  kTopMatchaPlicIrqIdSysrstCtrlAonSysrstCtrl = 156, /**< sysrst_ctrl_aon_sysrst_ctrl */
+  kTopMatchaPlicIrqIdAdcCtrlAonDebugCable = 157, /**< adc_ctrl_aon_debug_cable */
+  kTopMatchaPlicIrqIdAonTimerAonWkupTimerExpired = 158, /**< aon_timer_aon_wkup_timer_expired */
+  kTopMatchaPlicIrqIdAonTimerAonWdogTimerBark = 159, /**< aon_timer_aon_wdog_timer_bark */
+  kTopMatchaPlicIrqIdSensorCtrlIoStatusChange = 160, /**< sensor_ctrl_io_status_change */
+  kTopMatchaPlicIrqIdSensorCtrlInitStatusChange = 161, /**< sensor_ctrl_init_status_change */
+  kTopMatchaPlicIrqIdFlashCtrlProgEmpty = 162, /**< flash_ctrl_prog_empty */
+  kTopMatchaPlicIrqIdFlashCtrlProgLvl = 163, /**< flash_ctrl_prog_lvl */
+  kTopMatchaPlicIrqIdFlashCtrlRdFull = 164, /**< flash_ctrl_rd_full */
+  kTopMatchaPlicIrqIdFlashCtrlRdLvl = 165, /**< flash_ctrl_rd_lvl */
+  kTopMatchaPlicIrqIdFlashCtrlOpDone = 166, /**< flash_ctrl_op_done */
+  kTopMatchaPlicIrqIdFlashCtrlCorrErr = 167, /**< flash_ctrl_corr_err */
+  kTopMatchaPlicIrqIdHmacHmacDone = 168, /**< hmac_hmac_done */
+  kTopMatchaPlicIrqIdHmacFifoEmpty = 169, /**< hmac_fifo_empty */
+  kTopMatchaPlicIrqIdHmacHmacErr = 170, /**< hmac_hmac_err */
+  kTopMatchaPlicIrqIdKmacKmacDone = 171, /**< kmac_kmac_done */
+  kTopMatchaPlicIrqIdKmacFifoEmpty = 172, /**< kmac_fifo_empty */
+  kTopMatchaPlicIrqIdKmacKmacErr = 173, /**< kmac_kmac_err */
+  kTopMatchaPlicIrqIdOtbnDone = 174, /**< otbn_done */
+  kTopMatchaPlicIrqIdKeymgrOpDone = 175, /**< keymgr_op_done */
+  kTopMatchaPlicIrqIdCsrngCsCmdReqDone = 176, /**< csrng_cs_cmd_req_done */
+  kTopMatchaPlicIrqIdCsrngCsEntropyReq = 177, /**< csrng_cs_entropy_req */
+  kTopMatchaPlicIrqIdCsrngCsHwInstExc = 178, /**< csrng_cs_hw_inst_exc */
+  kTopMatchaPlicIrqIdCsrngCsFatalErr = 179, /**< csrng_cs_fatal_err */
+  kTopMatchaPlicIrqIdEntropySrcEsEntropyValid = 180, /**< entropy_src_es_entropy_valid */
+  kTopMatchaPlicIrqIdEntropySrcEsHealthTestFailed = 181, /**< entropy_src_es_health_test_failed */
+  kTopMatchaPlicIrqIdEntropySrcEsObserveFifoReady = 182, /**< entropy_src_es_observe_fifo_ready */
+  kTopMatchaPlicIrqIdEntropySrcEsFatalErr = 183, /**< entropy_src_es_fatal_err */
+  kTopMatchaPlicIrqIdEdn0EdnCmdReqDone = 184, /**< edn0_edn_cmd_req_done */
+  kTopMatchaPlicIrqIdEdn0EdnFatalErr = 185, /**< edn0_edn_fatal_err */
+  kTopMatchaPlicIrqIdEdn1EdnCmdReqDone = 186, /**< edn1_edn_cmd_req_done */
+  kTopMatchaPlicIrqIdEdn1EdnFatalErr = 187, /**< edn1_edn_fatal_err */
+  kTopMatchaPlicIrqIdMailboxSecWtirq = 188, /**< mailbox_sec_wtirq */
+  kTopMatchaPlicIrqIdMailboxSecRtirq = 189, /**< mailbox_sec_rtirq */
+  kTopMatchaPlicIrqIdMailboxSecEirq = 190, /**< mailbox_sec_eirq */
+  kTopMatchaPlicIrqIdLast = 190, /**< \internal The Last Valid Interrupt ID. */
 } top_matcha_plic_irq_id_t;
 
 typedef enum top_matcha_plic_irq_id_smc {
@@ -1504,7 +1512,7 @@ typedef enum top_matcha_plic_irq_id_smc {
  * `top_matcha_plic_peripheral_t`.
  */
 extern const top_matcha_plic_peripheral_t
-    top_matcha_plic_interrupt_for_peripheral[184];
+    top_matcha_plic_interrupt_for_peripheral[191];
 
 extern const top_matcha_plic_peripheral_smc_t
     top_matcha_plic_interrupt_for_peripheral_smc[34];
@@ -1539,16 +1547,16 @@ typedef enum top_matcha_alert_peripheral {
   kTopMatchaAlertPeripheralUart3 = 3, /**< uart3 */
   kTopMatchaAlertPeripheralGpio = 4, /**< gpio */
   kTopMatchaAlertPeripheralSpiDevice = 5, /**< spi_device */
-  kTopMatchaAlertPeripheralSpiHost0 = 6, /**< spi_host0 */
-  kTopMatchaAlertPeripheralSpiHost1 = 7, /**< spi_host1 */
-  kTopMatchaAlertPeripheralI2c0 = 8, /**< i2c0 */
-  kTopMatchaAlertPeripheralI2c1 = 9, /**< i2c1 */
-  kTopMatchaAlertPeripheralI2c2 = 10, /**< i2c2 */
-  kTopMatchaAlertPeripheralPattgen = 11, /**< pattgen */
-  kTopMatchaAlertPeripheralRvTimer = 12, /**< rv_timer */
-  kTopMatchaAlertPeripheralUsbdev = 13, /**< usbdev */
-  kTopMatchaAlertPeripheralOtpCtrl = 14, /**< otp_ctrl */
-  kTopMatchaAlertPeripheralLcCtrl = 15, /**< lc_ctrl */
+  kTopMatchaAlertPeripheralI2c0 = 6, /**< i2c0 */
+  kTopMatchaAlertPeripheralI2c1 = 7, /**< i2c1 */
+  kTopMatchaAlertPeripheralI2c2 = 8, /**< i2c2 */
+  kTopMatchaAlertPeripheralPattgen = 9, /**< pattgen */
+  kTopMatchaAlertPeripheralRvTimer = 10, /**< rv_timer */
+  kTopMatchaAlertPeripheralOtpCtrl = 11, /**< otp_ctrl */
+  kTopMatchaAlertPeripheralLcCtrl = 12, /**< lc_ctrl */
+  kTopMatchaAlertPeripheralSpiHost0 = 13, /**< spi_host0 */
+  kTopMatchaAlertPeripheralSpiHost1 = 14, /**< spi_host1 */
+  kTopMatchaAlertPeripheralUsbdev = 15, /**< usbdev */
   kTopMatchaAlertPeripheralPwrmgrAon = 16, /**< pwrmgr_aon */
   kTopMatchaAlertPeripheralRstmgrAon = 17, /**< rstmgr_aon */
   kTopMatchaAlertPeripheralClkmgrAon = 18, /**< clkmgr_aon */
@@ -1595,67 +1603,70 @@ typedef enum top_matcha_alert_id {
   kTopMatchaAlertIdUart3FatalFault = 3, /**< uart3_fatal_fault */
   kTopMatchaAlertIdGpioFatalFault = 4, /**< gpio_fatal_fault */
   kTopMatchaAlertIdSpiDeviceFatalFault = 5, /**< spi_device_fatal_fault */
-  kTopMatchaAlertIdSpiHost0FatalFault = 6, /**< spi_host0_fatal_fault */
-  kTopMatchaAlertIdSpiHost1FatalFault = 7, /**< spi_host1_fatal_fault */
-  kTopMatchaAlertIdI2c0FatalFault = 8, /**< i2c0_fatal_fault */
-  kTopMatchaAlertIdI2c1FatalFault = 9, /**< i2c1_fatal_fault */
-  kTopMatchaAlertIdI2c2FatalFault = 10, /**< i2c2_fatal_fault */
-  kTopMatchaAlertIdPattgenFatalFault = 11, /**< pattgen_fatal_fault */
-  kTopMatchaAlertIdRvTimerFatalFault = 12, /**< rv_timer_fatal_fault */
-  kTopMatchaAlertIdUsbdevFatalFault = 13, /**< usbdev_fatal_fault */
-  kTopMatchaAlertIdOtpCtrlFatalMacroError = 14, /**< otp_ctrl_fatal_macro_error */
-  kTopMatchaAlertIdOtpCtrlFatalCheckError = 15, /**< otp_ctrl_fatal_check_error */
-  kTopMatchaAlertIdOtpCtrlFatalBusIntegError = 16, /**< otp_ctrl_fatal_bus_integ_error */
-  kTopMatchaAlertIdLcCtrlFatalProgError = 17, /**< lc_ctrl_fatal_prog_error */
-  kTopMatchaAlertIdLcCtrlFatalStateError = 18, /**< lc_ctrl_fatal_state_error */
-  kTopMatchaAlertIdLcCtrlFatalBusIntegError = 19, /**< lc_ctrl_fatal_bus_integ_error */
+  kTopMatchaAlertIdI2c0FatalFault = 6, /**< i2c0_fatal_fault */
+  kTopMatchaAlertIdI2c1FatalFault = 7, /**< i2c1_fatal_fault */
+  kTopMatchaAlertIdI2c2FatalFault = 8, /**< i2c2_fatal_fault */
+  kTopMatchaAlertIdPattgenFatalFault = 9, /**< pattgen_fatal_fault */
+  kTopMatchaAlertIdRvTimerFatalFault = 10, /**< rv_timer_fatal_fault */
+  kTopMatchaAlertIdOtpCtrlFatalMacroError = 11, /**< otp_ctrl_fatal_macro_error */
+  kTopMatchaAlertIdOtpCtrlFatalCheckError = 12, /**< otp_ctrl_fatal_check_error */
+  kTopMatchaAlertIdOtpCtrlFatalBusIntegError = 13, /**< otp_ctrl_fatal_bus_integ_error */
+  kTopMatchaAlertIdLcCtrlFatalProgError = 14, /**< lc_ctrl_fatal_prog_error */
+  kTopMatchaAlertIdLcCtrlFatalStateError = 15, /**< lc_ctrl_fatal_state_error */
+  kTopMatchaAlertIdLcCtrlFatalBusIntegError = 16, /**< lc_ctrl_fatal_bus_integ_error */
+  kTopMatchaAlertIdSpiHost0FatalFault = 17, /**< spi_host0_fatal_fault */
+  kTopMatchaAlertIdSpiHost1FatalFault = 18, /**< spi_host1_fatal_fault */
+  kTopMatchaAlertIdUsbdevFatalFault = 19, /**< usbdev_fatal_fault */
   kTopMatchaAlertIdPwrmgrAonFatalFault = 20, /**< pwrmgr_aon_fatal_fault */
   kTopMatchaAlertIdRstmgrAonFatalFault = 21, /**< rstmgr_aon_fatal_fault */
-  kTopMatchaAlertIdClkmgrAonRecovFault = 22, /**< clkmgr_aon_recov_fault */
-  kTopMatchaAlertIdClkmgrAonFatalFault = 23, /**< clkmgr_aon_fatal_fault */
-  kTopMatchaAlertIdSysrstCtrlAonFatalFault = 24, /**< sysrst_ctrl_aon_fatal_fault */
-  kTopMatchaAlertIdAdcCtrlAonFatalFault = 25, /**< adc_ctrl_aon_fatal_fault */
-  kTopMatchaAlertIdPwmAonFatalFault = 26, /**< pwm_aon_fatal_fault */
-  kTopMatchaAlertIdPinmuxAonFatalFault = 27, /**< pinmux_aon_fatal_fault */
-  kTopMatchaAlertIdAonTimerAonFatalFault = 28, /**< aon_timer_aon_fatal_fault */
-  kTopMatchaAlertIdSensorCtrlRecovAlert = 29, /**< sensor_ctrl_recov_alert */
-  kTopMatchaAlertIdSensorCtrlFatalAlert = 30, /**< sensor_ctrl_fatal_alert */
-  kTopMatchaAlertIdSramCtrlRetAonFatalError = 31, /**< sram_ctrl_ret_aon_fatal_error */
-  kTopMatchaAlertIdFlashCtrlRecovErr = 32, /**< flash_ctrl_recov_err */
-  kTopMatchaAlertIdFlashCtrlFatalErr = 33, /**< flash_ctrl_fatal_err */
-  kTopMatchaAlertIdRvDmFatalFault = 34, /**< rv_dm_fatal_fault */
-  kTopMatchaAlertIdRvPlicFatalFault = 35, /**< rv_plic_fatal_fault */
-  kTopMatchaAlertIdAesRecovCtrlUpdateErr = 36, /**< aes_recov_ctrl_update_err */
-  kTopMatchaAlertIdAesFatalFault = 37, /**< aes_fatal_fault */
-  kTopMatchaAlertIdHmacFatalFault = 38, /**< hmac_fatal_fault */
-  kTopMatchaAlertIdKmacFatalFault = 39, /**< kmac_fatal_fault */
-  kTopMatchaAlertIdOtbnFatal = 40, /**< otbn_fatal */
-  kTopMatchaAlertIdOtbnRecov = 41, /**< otbn_recov */
-  kTopMatchaAlertIdKeymgrFatalFaultErr = 42, /**< keymgr_fatal_fault_err */
-  kTopMatchaAlertIdKeymgrRecovOperationErr = 43, /**< keymgr_recov_operation_err */
-  kTopMatchaAlertIdCsrngRecovAlert = 44, /**< csrng_recov_alert */
-  kTopMatchaAlertIdCsrngFatalAlert = 45, /**< csrng_fatal_alert */
-  kTopMatchaAlertIdEntropySrcRecovAlert = 46, /**< entropy_src_recov_alert */
-  kTopMatchaAlertIdEntropySrcFatalAlert = 47, /**< entropy_src_fatal_alert */
-  kTopMatchaAlertIdEdn0RecovAlert = 48, /**< edn0_recov_alert */
-  kTopMatchaAlertIdEdn0FatalAlert = 49, /**< edn0_fatal_alert */
-  kTopMatchaAlertIdEdn1RecovAlert = 50, /**< edn1_recov_alert */
-  kTopMatchaAlertIdEdn1FatalAlert = 51, /**< edn1_fatal_alert */
-  kTopMatchaAlertIdSramCtrlMainFatalError = 52, /**< sram_ctrl_main_fatal_error */
-  kTopMatchaAlertIdRomCtrlFatal = 53, /**< rom_ctrl_fatal */
-  kTopMatchaAlertIdRvCoreIbexSecFatalSwErr = 54, /**< rv_core_ibex_sec_fatal_sw_err */
-  kTopMatchaAlertIdRvCoreIbexSecRecovSwErr = 55, /**< rv_core_ibex_sec_recov_sw_err */
-  kTopMatchaAlertIdRvCoreIbexSecFatalHwErr = 56, /**< rv_core_ibex_sec_fatal_hw_err */
-  kTopMatchaAlertIdRvCoreIbexSecRecovHwErr = 57, /**< rv_core_ibex_sec_recov_hw_err */
-  kTopMatchaAlertIdSmcUartFatalFault = 58, /**< smc_uart_fatal_fault */
-  kTopMatchaAlertIdRvTimerSmcFatalFault = 59, /**< rv_timer_smc_fatal_fault */
-  kTopMatchaAlertIdCamI2cFatalFault = 60, /**< cam_i2c_fatal_fault */
-  kTopMatchaAlertIdRvPlicSmcFatalFault = 61, /**< rv_plic_smc_fatal_fault */
-  kTopMatchaAlertIdRvCoreIbexSmcFatalSwErr = 62, /**< rv_core_ibex_smc_fatal_sw_err */
-  kTopMatchaAlertIdRvCoreIbexSmcRecovSwErr = 63, /**< rv_core_ibex_smc_recov_sw_err */
-  kTopMatchaAlertIdRvCoreIbexSmcFatalHwErr = 64, /**< rv_core_ibex_smc_fatal_hw_err */
-  kTopMatchaAlertIdRvCoreIbexSmcRecovHwErr = 65, /**< rv_core_ibex_smc_recov_hw_err */
-  kTopMatchaAlertIdLast = 65, /**< \internal The Last Valid Alert ID. */
+  kTopMatchaAlertIdRstmgrAonFatalCnstyFault = 22, /**< rstmgr_aon_fatal_cnsty_fault */
+  kTopMatchaAlertIdClkmgrAonRecovFault = 23, /**< clkmgr_aon_recov_fault */
+  kTopMatchaAlertIdClkmgrAonFatalFault = 24, /**< clkmgr_aon_fatal_fault */
+  kTopMatchaAlertIdSysrstCtrlAonFatalFault = 25, /**< sysrst_ctrl_aon_fatal_fault */
+  kTopMatchaAlertIdAdcCtrlAonFatalFault = 26, /**< adc_ctrl_aon_fatal_fault */
+  kTopMatchaAlertIdPwmAonFatalFault = 27, /**< pwm_aon_fatal_fault */
+  kTopMatchaAlertIdPinmuxAonFatalFault = 28, /**< pinmux_aon_fatal_fault */
+  kTopMatchaAlertIdAonTimerAonFatalFault = 29, /**< aon_timer_aon_fatal_fault */
+  kTopMatchaAlertIdSensorCtrlRecovAlert = 30, /**< sensor_ctrl_recov_alert */
+  kTopMatchaAlertIdSensorCtrlFatalAlert = 31, /**< sensor_ctrl_fatal_alert */
+  kTopMatchaAlertIdSramCtrlRetAonFatalError = 32, /**< sram_ctrl_ret_aon_fatal_error */
+  kTopMatchaAlertIdFlashCtrlRecovErr = 33, /**< flash_ctrl_recov_err */
+  kTopMatchaAlertIdFlashCtrlFatalStdErr = 34, /**< flash_ctrl_fatal_std_err */
+  kTopMatchaAlertIdFlashCtrlFatalErr = 35, /**< flash_ctrl_fatal_err */
+  kTopMatchaAlertIdRvDmFatalFault = 36, /**< rv_dm_fatal_fault */
+  kTopMatchaAlertIdRvPlicFatalFault = 37, /**< rv_plic_fatal_fault */
+  kTopMatchaAlertIdAesRecovCtrlUpdateErr = 38, /**< aes_recov_ctrl_update_err */
+  kTopMatchaAlertIdAesFatalFault = 39, /**< aes_fatal_fault */
+  kTopMatchaAlertIdHmacFatalFault = 40, /**< hmac_fatal_fault */
+  kTopMatchaAlertIdKmacRecovOperationErr = 41, /**< kmac_recov_operation_err */
+  kTopMatchaAlertIdKmacFatalFaultErr = 42, /**< kmac_fatal_fault_err */
+  kTopMatchaAlertIdOtbnFatal = 43, /**< otbn_fatal */
+  kTopMatchaAlertIdOtbnRecov = 44, /**< otbn_recov */
+  kTopMatchaAlertIdKeymgrRecovOperationErr = 45, /**< keymgr_recov_operation_err */
+  kTopMatchaAlertIdKeymgrFatalFaultErr = 46, /**< keymgr_fatal_fault_err */
+  kTopMatchaAlertIdCsrngRecovAlert = 47, /**< csrng_recov_alert */
+  kTopMatchaAlertIdCsrngFatalAlert = 48, /**< csrng_fatal_alert */
+  kTopMatchaAlertIdEntropySrcRecovAlert = 49, /**< entropy_src_recov_alert */
+  kTopMatchaAlertIdEntropySrcFatalAlert = 50, /**< entropy_src_fatal_alert */
+  kTopMatchaAlertIdEdn0RecovAlert = 51, /**< edn0_recov_alert */
+  kTopMatchaAlertIdEdn0FatalAlert = 52, /**< edn0_fatal_alert */
+  kTopMatchaAlertIdEdn1RecovAlert = 53, /**< edn1_recov_alert */
+  kTopMatchaAlertIdEdn1FatalAlert = 54, /**< edn1_fatal_alert */
+  kTopMatchaAlertIdSramCtrlMainFatalError = 55, /**< sram_ctrl_main_fatal_error */
+  kTopMatchaAlertIdRomCtrlFatal = 56, /**< rom_ctrl_fatal */
+  kTopMatchaAlertIdRvCoreIbexSecFatalSwErr = 57, /**< rv_core_ibex_sec_fatal_sw_err */
+  kTopMatchaAlertIdRvCoreIbexSecRecovSwErr = 58, /**< rv_core_ibex_sec_recov_sw_err */
+  kTopMatchaAlertIdRvCoreIbexSecFatalHwErr = 59, /**< rv_core_ibex_sec_fatal_hw_err */
+  kTopMatchaAlertIdRvCoreIbexSecRecovHwErr = 60, /**< rv_core_ibex_sec_recov_hw_err */
+  kTopMatchaAlertIdSmcUartFatalFault = 61, /**< smc_uart_fatal_fault */
+  kTopMatchaAlertIdRvTimerSmcFatalFault = 62, /**< rv_timer_smc_fatal_fault */
+  kTopMatchaAlertIdCamI2cFatalFault = 63, /**< cam_i2c_fatal_fault */
+  kTopMatchaAlertIdRvPlicSmcFatalFault = 64, /**< rv_plic_smc_fatal_fault */
+  kTopMatchaAlertIdRvCoreIbexSmcFatalSwErr = 65, /**< rv_core_ibex_smc_fatal_sw_err */
+  kTopMatchaAlertIdRvCoreIbexSmcRecovSwErr = 66, /**< rv_core_ibex_smc_recov_sw_err */
+  kTopMatchaAlertIdRvCoreIbexSmcFatalHwErr = 67, /**< rv_core_ibex_smc_fatal_hw_err */
+  kTopMatchaAlertIdRvCoreIbexSmcRecovHwErr = 68, /**< rv_core_ibex_smc_recov_hw_err */
+  kTopMatchaAlertIdLast = 68, /**< \internal The Last Valid Alert ID. */
 } top_matcha_alert_id_t;
 
 /**
@@ -1665,14 +1676,14 @@ typedef enum top_matcha_alert_id {
  * `top_matcha_alert_peripheral_t`.
  */
 extern const top_matcha_alert_peripheral_t
-    top_matcha_alert_for_peripheral[66];
+    top_matcha_alert_for_peripheral[69];
 
 #define PINMUX_MIO_PERIPH_INSEL_IDX_OFFSET 2
 
 // PERIPH_INSEL ranges from 0 to NUM_MIO_PADS + 2 -1}
 //  0 and 1 are tied to value 0 and 1
 #define NUM_MIO_PADS 47
-#define NUM_DIO_PADS 28
+#define NUM_DIO_PADS 20
 
 #define PINMUX_PERIPH_OUTSEL_IDX_OFFSET 3
 
@@ -1736,7 +1747,8 @@ typedef enum top_matcha_pinmux_peripheral_in {
   kTopMatchaPinmuxPeripheralInSysrstCtrlAonKey2In = 53, /**< Peripheral Input 53 */
   kTopMatchaPinmuxPeripheralInSysrstCtrlAonPwrbIn = 54, /**< Peripheral Input 54 */
   kTopMatchaPinmuxPeripheralInSysrstCtrlAonLidOpen = 55, /**< Peripheral Input 55 */
-  kTopMatchaPinmuxPeripheralInLast = 55, /**< \internal Last valid peripheral input */
+  kTopMatchaPinmuxPeripheralInUsbdevSense = 56, /**< Peripheral Input 56 */
+  kTopMatchaPinmuxPeripheralInLast = 56, /**< \internal Last valid peripheral input */
 } top_matcha_pinmux_peripheral_in_t;
 
 /**
@@ -1955,7 +1967,7 @@ typedef enum top_matcha_reset_manager_sw_resets {
   kTopMatchaResetManagerSwResetsSpiHost0 = 1, /**<  */
   kTopMatchaResetManagerSwResetsSpiHost1 = 2, /**<  */
   kTopMatchaResetManagerSwResetsUsb = 3, /**<  */
-  kTopMatchaResetManagerSwResetsUsbif = 4, /**<  */
+  kTopMatchaResetManagerSwResetsUsbAon = 4, /**<  */
   kTopMatchaResetManagerSwResetsI2c0 = 5, /**<  */
   kTopMatchaResetManagerSwResetsI2c1 = 6, /**<  */
   kTopMatchaResetManagerSwResetsI2c2 = 7, /**<  */
@@ -1999,8 +2011,7 @@ typedef enum top_matcha_hintable_clocks {
   kTopMatchaHintableClocksMainHmac = 1, /**< Clock clk_main_hmac in group trans */
   kTopMatchaHintableClocksMainKmac = 2, /**< Clock clk_main_kmac in group trans */
   kTopMatchaHintableClocksMainOtbn = 3, /**< Clock clk_main_otbn in group trans */
-  kTopMatchaHintableClocksIoDiv4Otbn = 4, /**< Clock clk_io_div4_otbn in group trans */
-  kTopMatchaHintableClocksLast = 4, /**< \internal Last Valid Hintable Clock */
+  kTopMatchaHintableClocksLast = 3, /**< \internal Last Valid Hintable Clock */
 } top_matcha_hintable_clocks_t;
 
 // Header Extern Guard

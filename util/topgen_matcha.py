@@ -15,7 +15,8 @@ from collections import OrderedDict
 from copy import deepcopy
 from io import StringIO
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
+from itertools import chain
 
 import hjson
 import tlgen
@@ -23,9 +24,10 @@ from ipgen import (IpBlockRenderer, IpConfig, IpDescriptionOnlyRenderer,
                    IpTemplate, TemplateRenderError)
 from mako import exceptions
 from mako.template import Template
-from reggen import access, gen_rtl, window
+from reggen import access, gen_rtl, gen_sec_cm_testplan, window
 from reggen.inter_signal import InterSignal
 from reggen.ip_block import IpBlock
+from reggen.countermeasure import CounterMeasure
 from reggen.lib import check_list
 from topgen import get_hjsonobj_xbars
 from topgen import intermodule as im
@@ -64,16 +66,6 @@ TOPGEN_TEMPLATE_PATH = Path(os.getenv("ROOTDIR")) / \
 
 TOPGEN_TEMPLATE_MATCHA_PATH = Path(__file__).parent / "topgen/templates"
 
-# List of IP templates which use ipgen to instantiate the template.
-# TODO: Remove once all IP templates use ipgen.
-IPS_USING_IPGEN = [
-    "rv_plic",
-    "alert_handler",
-]
-
-IPS_USING_MATCHA_IPGEN = [
-    "rv_plic_smc",
-]
 
 def is_intr_to_smc(module):
     """Returns an indication where a particular module whose interrupt to SMC core.
@@ -97,14 +89,8 @@ def ipgen_render(template_name: str, topname: str, params: Dict,
     """
     module_name = params.get("module_instance_name", template_name)
     instance_name = f"top_{topname}_{module_name}"
-    # TODO(hcindyl, pbf): Remove this condition check and the smc templates at
-    # the next rebase.
-    if plic_core == "smc":
-        ip_template = IpTemplate.from_template_path(
-                      SRCTREE_TOP / "hw/top_matcha/ip_templates" / template_name)
-    else:
-        ip_template = IpTemplate.from_template_path(
-                       OPENTITAN_TOP / "hw/ip_templates" / template_name)
+    ip_template = IpTemplate.from_template_path(
+        OPENTITAN_TOP / "hw/ip_templates" / template_name)
 
     try:
         ip_config = IpConfig(ip_template.params, instance_name, params)
@@ -145,7 +131,7 @@ def generate_xbars(top, out_path):
         # Generate output of crossbar with complete fields
         xbar_hjson_path = xbar_path / "xbar_{}.gen.hjson".format(xbar.name)
         xbar_hjson_path.write_text(genhdr + gencmd +
-                                   hjson.dumps(obj, for_json=True))
+                                   hjson.dumps(obj, for_json=True) + '\n')
 
         if not tlgen.elaborate(xbar):
             log.error("Elaboration failed." + repr(xbar))
@@ -257,14 +243,13 @@ def generate_plic(top, out_path, plic_core, gen_doc=False):
         params["src"] = sum(
             [x["width"] if "width" in x else 1 for x in top["sec_interrupt"]]) + 1
         params["target"] = int(top["num_cores"], 0) if "num_cores" in top else 1
-        ipgen_render("rv_plic", topname, params, out_path, plic_core)
     else: # smc case
-        # TODO(hcindyl, pbf): Add 'params["module_instance_name"] = "rv_plic_smc"'
-        # and move 'ipgen_render(...) out of the condition at the next rebase.
         params["src"] = sum(
             [x["width"] if "width" in x else 1 for x in top["smc_interrupt"]]) + 1
         params["target"] = 1
-        ipgen_render("rv_plic_smc", topname, params, out_path, plic_core)
+        params["module_instance_name"] = "rv_plic_smc"
+
+    ipgen_render("rv_plic", topname, params, out_path, plic_core)
 
     if not gen_doc:
         shutil.rmtree(out_path / "ip_autogen/rv_plic/doc", ignore_errors=True)
@@ -283,8 +268,13 @@ def generate_regfile_from_path(hjson_path: Path,
     # If this block has countermeasures, we grep for RTL annotations in
     # all .sv implementation files and check whether they match up
     # with what is defined inside the Hjson.
+    sv_files = generated_rtl_path.glob("*.sv")
+    if original_rtl_path is not None:
+        sv_files = chain(sv_files, original_rtl_path.glob("*.sv"))
+    rtl_names = CounterMeasure.search_rtl_files(sv_files)
+    obj.check_cm_annotations(rtl_names, str(hjson_path))
     gen_rtl.gen_rtl(obj, str(generated_rtl_path))
-
+    gen_sec_cm_testplan.gen_sec_cm_testplan(obj, hjson_path.parent)
 
 def generate_pinmux(top, out_path):
 
@@ -508,6 +498,9 @@ def generate_pwrmgr(top, out_path):
     # Generate reg files
     generate_regfile_from_path(hjson_path, rtl_path, original_rtl_path)
 
+def get_rst_ni(top):
+    rstmgrs = [m for m in top['module'] if m['type'] == 'rstmgr']
+    return rstmgrs[0]["reset_connections"]
 
 # generate rstmgr
 def generate_rstmgr(topcfg, out_path):
@@ -548,6 +541,9 @@ def generate_rstmgr(topcfg, out_path):
     # sw controlled resets
     sw_rsts = reset_obj.get_sw_resets()
 
+    # rst_ni
+    rst_ni = get_rst_ni(topcfg)
+
     # leaf resets
     leaf_rsts = reset_obj.get_generated_resets()
 
@@ -566,6 +562,7 @@ def generate_rstmgr(topcfg, out_path):
                                  sw_rsts=sw_rsts,
                                  output_rsts=output_rsts,
                                  leaf_rsts=leaf_rsts,
+                                 rst_ni = rst_ni['rst_ni']['name'],
                                  export_rsts=topcfg["exported_rsts"],
                                  reset_obj=topcfg["resets"])
 
@@ -643,13 +640,16 @@ def generate_flash(topcfg, out_path):
     hjson_path = outputs[0]
     generate_regfile_from_path(hjson_path, rtl_path, original_rtl_path)
 
-
-def generate_top_only(top_only_list, out_path, topname, alt_hjson_path):
+def generate_top_only(top_only_dict, out_path, topname, alt_hjson_path):
     log.info("Generating top only modules")
 
-    for ip in top_only_list:
+    for ip, reggen_only in top_only_dict.items():
 
-        hjson_dir = SRCTREE_TOP / f"hw/top_{topname}/ip/{ip}/data/"
+        if reggen_only and alt_hjson_path is not None:
+            hjson_dir = Path(alt_hjson_path)
+        else:
+            hjson_dir = Path(__file__).resolve(
+            ).parent / f"../hw/top_{topname}/ip/{ip}/data/"
 
         hjson_path = hjson_dir / f"{ip}.hjson"
 
@@ -663,9 +663,8 @@ def generate_top_only(top_only_list, out_path, topname, alt_hjson_path):
 
 
 def generate_top_ral(top: Dict[str, object], name_to_block: Dict[str, IpBlock],
-                     dv_base_prefix: str, out_path: str):
+                     dv_base_names: List[str], out_path: str):
     # construct top ral block
-
     regwidth = int(top["datawidth"])
     assert regwidth % 8 == 0
     addrsep = regwidth // 8
@@ -681,7 +680,7 @@ def generate_top_ral(top: Dict[str, object], name_to_block: Dict[str, IpBlock],
         block_name = module["type"]
         block = name_to_block[block_name]
         if "attr" in module:
-            if module["attr"] not in ["templated", "reggen_top",
+            if module["attr"] not in ["templated", "ipgen", "reggen_top",
                                       "reggen_only"]:
                 raise ValueError("Unsupported value for attr field of {}: {!r}"
                                  .format(inst_name, module["attr"]))
@@ -737,7 +736,7 @@ def generate_top_ral(top: Dict[str, object], name_to_block: Dict[str, IpBlock],
     chip = Top(regwidth, name_to_block, inst_to_block, if_addrs, mems, attrs)
 
     # generate the top ral model with template
-    return gen_dv(chip, dv_base_prefix, str(out_path))
+    return gen_dv(chip, dv_base_names, str(out_path))
 
 
 def create_mem(item, addrsep, regwidth):
@@ -764,19 +763,21 @@ def create_mem(item, addrsep, regwidth):
 def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
     # Create generated list
     # These modules are generated through topgen
-    generated_list = [
-        module["type"] for module in topcfg["module"]
-        if lib.is_templated(module)
-    ]
-    log.info("Filtered list is {}".format(generated_list))
+    templated_list = lib.get_templated_modules(topcfg)
+    log.info("Templated list is {}".format(templated_list))
+
+    ipgen_list = lib.get_ipgen_modules(topcfg)
+    log.info("Ip gen list is {}".format(ipgen_list))
+
+    generated_list = templated_list + ipgen_list
 
     # These modules are NOT generated but belong to a specific top
     # and therefore not part of "hw/ip"
-    top_only_list = [
-        module["type"] for module in topcfg["module"]
-        if lib.is_top_reggen(module)
-    ]
-    log.info("Filtered list is {}".format(top_only_list))
+    top_only_dict = {
+        module["type"]: lib.is_reggen_only(module)
+        for module in topcfg["module"] if lib.is_top_reggen(module)
+    }
+    log.info("Filtered dict is {}".format(top_only_dict))
 
     # These modules are generate interrupt to SMC core only
     intr_to_smc_list = [
@@ -792,7 +793,7 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
     ips = search_ips(ip_dir)
 
     # exclude filtered IPs (to use top_${topname} one) and
-    exclude_list = generated_list + top_only_list
+    exclude_list = generated_list + list(top_only_dict.keys())
     ips = [x for x in ips if not x.parents[1].name in exclude_list]
 
     # Hack alert
@@ -815,7 +816,7 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
         # the output path.  For modules not generated before, it may exist in a
         # pre-defined area already.
         log.info("Appending {}".format(ip))
-        if ip in IPS_USING_IPGEN + IPS_USING_MATCHA_IPGEN:
+        if ip in ipgen_list:
             ip_relpath = "ip_autogen"
             desc_file_relpath = "data"
         else:
@@ -830,9 +831,14 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
                         desc_file_relpath / f"{ip}.hjson")
         ips.append(ip_hjson)
 
-    for ip in top_only_list:
+    for ip, reggen_only in top_only_dict.items():
         log.info("Appending {}".format(ip))
-        ip_hjson = hjson_dir.parent / f"ip/{ip}/data/{ip}.hjson"
+
+        if reggen_only and args.hjson_path:
+            ip_hjson = Path(args.hjson_path) / f"{ip}.hjson"
+        else:
+            ip_hjson = hjson_dir.parent / f"ip/{ip}/data/{ip}.hjson"
+
         ips.append(ip_hjson)
 
     # load Hjson and pass validate from reggen
@@ -853,21 +859,13 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
             # of as soon as we don't arbitrarily template IP description Hjson
             # files any more.
             if ip_name in generated_list and not ip_desc_file.is_file():
-                if ip_name in IPS_USING_IPGEN + IPS_USING_MATCHA_IPGEN:
+                if ip_name in ipgen_list:
                     log.info(
                         "To-be-auto-generated Hjson %s does not yet exist. "
                         "Falling back to the default configuration of template "
                         "%s for initial validation." % (ip_desc_file, ip_name))
 
-                    # TODO(hcindyl, pbf): Remove the template condition check at
-                    # the next rebase.
-                    if ip_name in IPS_USING_IPGEN:
-                        tpl_path = OPENTITAN_TOP / "hw/ip_templates" / ip_name
-                    elif ip_name in IPS_USING_MATCHA_IPGEN:
-                        tpl_path = SRCTREE_TOP / "hw/top_matcha/ip_templates" / ip_name
-                    else:
-                        tpl_path = OPENTITAN_TOP / "hw/ip_templates" / ip_name
-
+                    tpl_path = SRCTREE_TOP / "hw/ip_templates" / ip_name
                     ip_template = IpTemplate.from_template_path(tpl_path)
                     ip_config = IpConfig(ip_template.params,
                                          f"top_{topname}_{ip_name}")
@@ -904,6 +902,22 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
         lblock = block.name.lower()
         assert lblock not in name_to_block
         name_to_block[lblock] = block
+
+    # Read in alias files one-by-one, peek inside to figure out which IP block
+    # they belong to and apply the alias file to that IP block.
+    if args.alias_files:
+        for alias in args.alias_files:
+            with open(alias, 'r', encoding='utf-8') as handle:
+                raw = hjson.loads(handle.read(), use_decimal=True)
+                if 'alias_target' not in raw:
+                    raise ValueError('Missing alias_target key '
+                                     'in alias file {}.'.format(alias))
+                alias_target = raw['alias_target'].lower()
+                if alias_target not in name_to_block:
+                    raise ValueError('Alias target {} is not defined.'
+                                     .format(alias_target))
+                where = 'alias file at {}'.format(alias)
+                name_to_block[alias_target].alias_from_raw(False, raw, where)
 
     connect_clocks(topcfg, name_to_block)
 
@@ -969,7 +983,7 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
 
     # Generate top only modules
     # These modules are not templated, but are not in hw/ip
-    generate_top_only(top_only_list, out_path, topname, args.hjson_path)
+    generate_top_only(top_only_dict, out_path, topname, args.hjson_path)
 
     return completecfg, name_to_block
 
@@ -1040,10 +1054,21 @@ def main():
         default=False,
         action="store_true",
         help="If set, the tool generates top level RAL model for DV")
-    parser.add_argument("--dv-base-prefix",
-                        default="dv_base",
-                        help="Prefix for the DV register classes from which "
-                        "the register models are derived.")
+    parser.add_argument(
+        "--alias-files",
+        nargs="+",
+        type=Path,
+        default=None,
+        help="""
+          If defined, topgen uses supplied alias hjson file(s) to override the
+          generic register definitions when building the RAL model. This
+          argument is only relevant in conjunction with the `--top_ral` switch.
+        """)
+    parser.add_argument(
+        "--dv-base-names",
+        nargs="+",
+        help="Names or prefix for the DV register classes from which "
+        "the register models are derived.")
     # Generator options for compile time random netlist constants
     parser.add_argument(
         "--rnd_cnst_seed",
@@ -1154,7 +1179,7 @@ def main():
         shutil.rmtree(out_path_gen, ignore_errors=True)
 
         exit_code = generate_top_ral(completecfg, name_to_block,
-                                     args.dv_base_prefix, out_path)
+                                     args.dv_base_names, out_path)
         sys.exit(exit_code)
 
     if args.get_blocks:
@@ -1188,7 +1213,7 @@ def main():
            out_path=os.path.relpath(out_path, SRCTREE_TOP))
 
         genhjson_path.write_text(genhdr + gencmd +
-                                 hjson.dumps(completecfg, for_json=True))
+                                 hjson.dumps(completecfg, for_json=True) + '\n')
 
     if not args.no_top or args.top_only:
         def render_template(template_path: str, rendered_path: Path,
@@ -1289,18 +1314,15 @@ def main():
                             cformat_dir / f"top_{topname}_memory.ld")
 
             # "toplevel_memory.h.tpl" -> "sw/autogen/top_{topname}_memory.h"
-            # TODO(hcindyl, pbf): Remove this template at the next rebase.
             memory_cheader_path = cformat_dir / f"top_{topname}_memory.h"
-            render_template(TOPGEN_TEMPLATE_MATCHA_PATH / "toplevel_memory.h.tpl",
+            render_template(TOPGEN_TEMPLATE_PATH / "toplevel_memory.h.tpl",
                             memory_cheader_path,
                             helper=c_helper)
 
         # generate chip level xbar and alert_handler TB
-        # Need to handle tb__xbar_connect.sv separatedly because of the
-        # top-level naming in the template
         tb_files = [
-            "xbar_env_pkg__params.sv", "tb__alert_handler_connect.sv",
-            "xbar_tgl_excl.cfg"
+            "xbar_env_pkg__params.sv", "tb__xbar_connect.sv",
+            "tb__alert_handler_connect.sv", "xbar_tgl_excl.cfg"
         ]
         for fname in tb_files:
             tpl_fname = "%s.tpl" % (fname)
@@ -1314,15 +1336,6 @@ def main():
 
             with rendered_path.open(mode="w", encoding="UTF-8") as fout:
                 fout.write(template_contents)
-
-        # TODO(hcindyl, pbf): Merge tb__xbar_connect.sv back to the tb_files at
-        # the next rebase.
-        xbar_chip_data_path = TOPGEN_TEMPLATE_MATCHA_PATH / "tb__xbar_connect.sv.tpl"
-        template_contents = generate_top(completecfg, name_to_block,
-                                         str(xbar_chip_data_path))
-        rendered_path = out_path / "dv/autogen/tb__xbar_connect.sv"
-        with rendered_path.open(mode="w", encoding="UTF-8") as fout:
-            fout.write(template_contents)
 
         # generate parameters for chip-level environment package
         tpl_fname = "chip_env_pkg__params.sv.tpl"
@@ -1344,7 +1357,7 @@ def main():
         # out-of-tree build mechanism
         # Auto-generate tests in "sw/device/tests/autogen" area.
         # gencmd = warnhdr + GENCMD.format(topname=topname)
-        # for fname in ["plic_all_irqs_test.c", "meson.build"]:
+        # for fname in ["plic_all_irqs_test.c",  "alert_test.c", "BUILD"]:
         #     outfile = SRCTREE_TOP / "sw/device/tests/autogen" / fname
         #     render_template(TOPGEN_TEMPLATE_MATCHA_PATH / f"{fname}.tpl",
         #                     outfile,

@@ -3,10 +3,11 @@ CAPI=2:
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 name: "lowrisc:dv:chip_sim:0.1"
-description: "matcha chip DV sim target"
+description: "Matcha chip DV sim target"
 filesets:
   files_rtl:
     depend:
+      - lowrisc:systems:top_matcha
       - lowrisc:systems:chip_matcha_asic
       - lowrisc:ibex:ibex_tracer
 
@@ -14,8 +15,10 @@ filesets:
     depend:
       - lowrisc:ip:tlul
       - lowrisc:dv:chip_test
+      - lowrisc:dv:clkmgr_sva
       - lowrisc:dv:pwrmgr_sva
       - lowrisc:dv:rstmgr_sva
+      - lowrisc:dv:top_matcha_sva
       - lowrisc:dv:xbar_main_bind
       - lowrisc:dv:xbar_peri_bind
       - lowrisc:dv:xbar_test

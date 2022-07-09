@@ -11,10 +11,9 @@
     {clock: "clk_edn_i", reset: "rst_edn_ni"}
   ]
   bus_interfaces: [
-    { protocol: "tlul", direction: "device" }
+    { protocol: "tlul", direction: "device", hier_path: "u_reg_wrap.u_reg" }
   ],
   regwidth: "32",
-  hier_path: "u_reg_wrap"
   param_list: [
     // Random netlist constants
     { name:      "RndCnstLfsrSeed",
@@ -33,13 +32,13 @@
     { name: "NAlerts",
       desc: "Number of alert channels.",
       type: "int",
-      default: "66",
+      default: "69",
       local: "true"
     },
     { name: "NLpg",
       desc: "Number of LPGs.",
       type: "int",
-      default: "21",
+      default: "22",
       local: "true"
     },
     { name: "NLpgWidth",
@@ -55,63 +54,66 @@
       type: "logic [NAlerts-1:0][NLpgWidth-1:0]",
       default: '''
                {
-                 5'd19,
-                 5'd19,
-                 5'd19,
-                 5'd19,
-                 5'd19,
-                 5'd20,
-                 5'd7,
+                 5'd18,
+                 5'd18,
+                 5'd18,
+                 5'd18,
+                 5'd18,
+                 5'd16,
+                 5'd5,
                  5'd0,
-                 5'd19,
-                 5'd19,
-                 5'd19,
-                 5'd19,
-                 5'd19,
-                 5'd19,
-                 5'd17,
-                 5'd17,
-                 5'd17,
-                 5'd17,
-                 5'd17,
-                 5'd17,
-                 5'd17,
-                 5'd17,
-                 5'd17,
-                 5'd17,
                  5'd18,
                  5'd18,
                  5'd18,
                  5'd18,
                  5'd18,
                  5'd18,
+                 5'd20,
+                 5'd20,
+                 5'd20,
+                 5'd20,
+                 5'd20,
+                 5'd20,
+                 5'd20,
+                 5'd20,
+                 5'd20,
+                 5'd20,
+                 5'd21,
+                 5'd21,
+                 5'd21,
+                 5'd21,
+                 5'd21,
+                 5'd21,
+                 5'd21,
+                 5'd20,
+                 5'd19,
+                 5'd18,
+                 5'd18,
+                 5'd18,
+                 5'd12,
                  5'd17,
-                 5'd16,
-                 5'd16,
-                 5'd16,
+                 5'd17,
+                 5'd15,
                  5'd11,
-                 5'd15,
-                 5'd15,
                  5'd14,
-                 5'd13,
                  5'd13,
                  5'd12,
                  5'd11,
+                 5'd11,
                  5'd10,
                  5'd10,
                  5'd10,
-                 5'd10,
-                 5'd9,
-                 5'd9,
-                 5'd9,
-                 5'd9,
-                 5'd9,
                  5'd9,
                  5'd8,
                  5'd7,
-                 5'd0,
+                 5'd6,
+                 5'd6,
+                 5'd6,
+                 5'd6,
+                 5'd6,
                  5'd6,
                  5'd5,
+                 5'd0,
                  5'd4,
                  5'd3,
                  5'd2,
@@ -145,6 +147,9 @@
       type: "logic [NAlerts-1:0]",
       default: '''
                {
+                 1'b1,
+                 1'b1,
+                 1'b1,
                  1'b1,
                  1'b1,
                  1'b1,
@@ -336,6 +341,78 @@
       package: "prim_esc_pkg"
     },
   ]
+
+  countermeasures: [
+    { name: "BUS.INTEGRITY",
+      desc: "End-to-end bus integrity scheme."
+    }
+    { name: "CONFIG.SHADOW",
+      desc: "Important CSRs are shadowed."
+    }
+    { name: "PING_TIMER.CONFIG.REGWEN",
+      desc: "The ping timer configuration registers are REGWEN protected."
+    }
+    { name: "ALERT.CONFIG.REGWEN",
+      desc: "The individual alert enables are REGWEN protected."
+    }
+    { name: "ALERT_LOC.CONFIG.REGWEN",
+      desc: "The individual local alert enables are REGWEN protected."
+    }
+    { name: "CLASS.CONFIG.REGWEN",
+      desc: "The class configuration registers are REGWEN protected."
+    }
+    { name: "ALERT.INTERSIG.DIFF",
+      desc: "Differentially encoded alert channels."
+    }
+    { name: "LPG.INTERSIG.MUBI",
+      desc: "LPG signals are encoded with MUBI types."
+    }
+    { name: "ESC.INTERSIG.DIFF",
+      desc: "Differentially encoded escalation channels."
+    }
+    { name: "ALERT_RX.INTERSIG.BKGN_CHK",
+      desc: "Periodic background checks on alert channels (ping mechanism)."
+    }
+    { name: "ESC_TX.INTERSIG.BKGN_CHK",
+      desc: "Periodic background checks on escalation channels (ping mechanism)."
+    }
+    { name: "ESC_RX.INTERSIG.BKGN_CHK",
+      desc: "Escalation receivers can detect absence of periodic ping requests."
+    }
+    { name: "ESC_TIMER.FSM.SPARSE",
+      desc: "Escalation timer FSMs are sparsely encoded."
+    }
+    { name: "PING_TIMER.FSM.SPARSE",
+      desc: "Ping timer FSM is sparsely encoded."
+    }
+    { name: "ESC_TIMER.FSM.LOCAL_ESC",
+      desc: "Escalation timer FSMs move into an invalid state upon local escalation."
+    }
+    { name: "PING_TIMER.FSM.LOCAL_ESC",
+      desc: "Ping timer FSM moves into an invalid state upon local escalation."
+    }
+    { name: "ESC_TIMER.FSM.GLOBAL_ESC",
+      desc: '''
+            The escalation timer FSMs are the root of global escalation,
+            hence if any of them moves into an invalid state by virtue of
+            ESC_TIMER.FSM.LOCAL_ESC, this will trigger all escalation actions
+            and thereby global escalation as well.
+            '''
+    }
+    { name: "ACCU.CTR.REDUN",
+      desc: "Accumulator counters employ a cross-counter implementation."
+    }
+    { name: "ESC_TIMER.CTR.REDUN",
+      desc: "Escalation timer counters employ a duplicated counter implementation."
+    }
+    { name: "PING_TIMER.CTR.REDUN",
+      desc: "Ping timer counters employ a duplicated counter implementation."
+    }
+    { name: "PING_TIMER.LFSR.REDUN",
+      desc: "Ping timer LFSR is redundant."
+    }
+  ]
+
 # interrupt registers for the classes
   interrupt_list: [
     { name: "classa",
@@ -509,9 +586,6 @@
       fields: [
         { bits: "0", name: "A", desc: "Cause bit ", resval: 0}
       ],
-      tags: [// The value of this register is determined by triggering different kinds of alerts
-             // Cannot be auto-predicted so excluded from read check
-             "excl:CsrNonInitTests:CsrExclWriteCheck"]
       }
     },
 # local alerts
@@ -720,8 +794,8 @@
           resval: 1,
         }
       ],
-      tags: [// The value of this register is set to false only by hardware,
-             // under the condition that escalation is triggered and the corresponding lock bit is true
+      tags: [// The value of this register is set to false only by hardware, under the condition
+             // that escalation is triggered and the corresponding lock bit is true
              // Cannot not be auto-predicted so it is excluded from read check
              "excl:CsrNonInitTests:CsrExclWriteCheck"]
     },
@@ -1023,8 +1097,8 @@
           resval: 1,
         }
       ],
-      tags: [// The value of this register is set to false only by hardware,
-             // under the condition that escalation is triggered and the corresponding lock bit is true
+      tags: [// The value of this register is set to false only by hardware, under the condition
+             // that escalation is triggered and the corresponding lock bit is true
              // Cannot not be auto-predicted so it is excluded from read check
              "excl:CsrNonInitTests:CsrExclWriteCheck"]
     },
@@ -1326,8 +1400,8 @@
           resval: 1,
         }
       ],
-      tags: [// The value of this register is set to false only by hardware,
-             // under the condition that escalation is triggered and the corresponding lock bit is true
+      tags: [// The value of this register is set to false only by hardware, under the condition
+             // that escalation is triggered and the corresponding lock bit is true
              // Cannot not be auto-predicted so it is excluded from read check
              "excl:CsrNonInitTests:CsrExclWriteCheck"]
     },
@@ -1629,8 +1703,8 @@
           resval: 1,
         }
       ],
-      tags: [// The value of this register is set to false only by hardware,
-             // under the condition that escalation is triggered and the corresponding lock bit is true
+      tags: [// The value of this register is set to false only by hardware, under the condition
+             // that escalation is triggered and the corresponding lock bit is true
              // Cannot not be auto-predicted so it is excluded from read check
              "excl:CsrNonInitTests:CsrExclWriteCheck"]
     },

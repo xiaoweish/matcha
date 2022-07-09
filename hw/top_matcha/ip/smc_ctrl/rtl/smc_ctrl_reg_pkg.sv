@@ -61,4 +61,3 @@ package smc_ctrl_reg_pkg;
   };
 
 endpackage
-

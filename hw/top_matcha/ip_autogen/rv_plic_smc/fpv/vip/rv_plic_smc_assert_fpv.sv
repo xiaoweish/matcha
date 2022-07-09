@@ -1,4 +1,4 @@
-// Copyright 2022 Google contributors.
+// Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 // Testbench module for rv_plic_smc. Intended to use with a formal tool.
@@ -23,7 +23,7 @@ module rv_plic_smc_assert_fpv #(parameter int NumSrc = 1,
   input [NumSrc-1:0] ie [NumTarget],
   input [NumSrc-1:0] claim,
   input [NumSrc-1:0] complete,
-  input [PRIOW-1:0]  prio [NumSrc],
+  input [NumSrc-1:0][PRIOW-1:0] prio,
   input [PRIOW-1:0]  threshold [NumTarget]
 );
 
