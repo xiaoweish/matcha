@@ -38,7 +38,6 @@ module chip_matcha_asic (
   inout CAM_INT, // Dedicated Pad for cam_ctrl_cam_int
   inout IOR8, // Dedicated Pad for sysrst_ctrl_aon_ec_rst_l
   inout IOR9, // Dedicated Pad for sysrst_ctrl_aon_flash_wp_l
-  inout AST_MISC, // Manual Pad
 
   // Muxed Pads
   inout IOA0, // MIO Pad 0
@@ -97,15 +96,15 @@ module chip_matcha_asic (
   // Special Signal Indices //
   ////////////////////////////
 
-  localparam int Tap0PadIdx = 30;
-  localparam int Tap1PadIdx = 27;
-  localparam int Dft0PadIdx = 25;
-  localparam int Dft1PadIdx = 26;
-  localparam int TckPadIdx = 38;
-  localparam int TmsPadIdx = 35;
-  localparam int TrstNPadIdx = 39;
-  localparam int TdiPadIdx = 37;
-  localparam int TdoPadIdx = 36;
+  parameter int Tap0PadIdx = 30;
+  parameter int Tap1PadIdx = 27;
+  parameter int Dft0PadIdx = 25;
+  parameter int Dft1PadIdx = 26;
+  parameter int TckPadIdx = 38;
+  parameter int TmsPadIdx = 35;
+  parameter int TrstNPadIdx = 39;
+  parameter int TdiPadIdx = 37;
+  parameter int TdoPadIdx = 36;
 
   // DFT and Debug signal positions in the pinout.
   localparam pinmux_pkg::target_cfg_t PinmuxTargetCfg = '{
@@ -119,19 +118,30 @@ module chip_matcha_asic (
     dft_strap0_idx:    Dft0PadIdx,
     dft_strap1_idx:    Dft1PadIdx,
     // TODO: check whether there is a better way to pass these USB-specific params
-    usb_dp_idx:        DioUsbdevUsbDp,
-    usb_dn_idx:        DioUsbdevUsbDn,
-    usb_sense_idx:     MioInUsbdevSense,
+    usb_dp_idx:        DioUsbdevDp,
+    usb_dn_idx:        DioUsbdevDn,
+    usb_dp_pullup_idx: DioUsbdevDpPullup,
+    usb_dn_pullup_idx: DioUsbdevDnPullup,
     // Pad types for attribute WARL behavior
     dio_pad_type: {
+      BidirOd, // DIO sysrst_ctrl_aon_flash_wp_l
+      BidirTol, // DIO usbdev_rx_enable
+      BidirTol, // DIO usbdev_suspend
+      BidirTol, // DIO usbdev_tx_mode_se
+      BidirTol, // DIO usbdev_dn_pullup
+      BidirTol, // DIO usbdev_dp_pullup
+      BidirTol, // DIO usbdev_se0
       BidirStd, // DIO cam_ctrl_cam_trig
       BidirStd, // DIO spi_host0_csb
       BidirStd, // DIO spi_host0_sck
+      BidirTol, // DIO usbdev_sense
       InputStd, // DIO cam_ctrl_cam_int
       InputStd, // DIO spi_device_csb
       InputStd, // DIO spi_device_sck
-      BidirOd, // DIO sysrst_ctrl_aon_flash_wp_l
       BidirOd, // DIO sysrst_ctrl_aon_ec_rst_l
+      BidirTol, // DIO usbdev_dn
+      BidirTol, // DIO usbdev_dp
+      BidirTol, // DIO usbdev_d
       BidirStd, // DIO cam_i2c_scl
       BidirStd, // DIO cam_i2c_sda
       BidirStd, // DIO spi_device_sd
@@ -141,9 +151,7 @@ module chip_matcha_asic (
       BidirStd, // DIO spi_host0_sd
       BidirStd, // DIO spi_host0_sd
       BidirStd, // DIO spi_host0_sd
-      BidirStd, // DIO spi_host0_sd
-      BidirStd, // DIO usbdev_usb_dn
-      BidirStd  // DIO usbdev_usb_dp
+      BidirStd  // DIO spi_host0_sd
     },
     mio_pad_type: {
       BidirOd, // MIO Pad 46
@@ -200,7 +208,6 @@ module chip_matcha_asic (
   // Signal definitions //
   ////////////////////////
 
-
   pad_attr_t [pinmux_reg_pkg::NMioPads-1:0] mio_attr;
   pad_attr_t [pinmux_reg_pkg::NDioPads-1:0] dio_attr;
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_out;
@@ -226,7 +233,6 @@ module chip_matcha_asic (
   logic manual_in_otp_ext_volt, manual_out_otp_ext_volt, manual_oe_otp_ext_volt;
   logic manual_in_cam_scl, manual_out_cam_scl, manual_oe_cam_scl;
   logic manual_in_cam_sda, manual_out_cam_sda, manual_oe_cam_sda;
-  logic manual_in_ast_misc, manual_out_ast_misc, manual_oe_ast_misc;
 
   pad_attr_t manual_attr_por_n;
   pad_attr_t manual_attr_usb_p;
@@ -239,7 +245,6 @@ module chip_matcha_asic (
   pad_attr_t manual_attr_otp_ext_volt;
   pad_attr_t manual_attr_cam_scl;
   pad_attr_t manual_attr_cam_sda;
-  pad_attr_t manual_attr_ast_misc;
 
 
   //////////////////////
@@ -250,17 +255,16 @@ module chip_matcha_asic (
 
   // AST signals needed in padring
   logic scan_rst_n;
-   prim_mubi_pkg::mubi4_t scanmode;
+  lc_ctrl_pkg::lc_tx_t scanmode;
 
   padring #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
-    .NDioPads(28),
+    .NDioPads(27),
     .NMioPads(47),
     .PhysicalPads(1),
     .NIoBanks(int'(IoBankCount)),
     .DioScanRole ({
-      scan_role_pkg::DioPadAstMiscScanRole,
       scan_role_pkg::DioPadIor9ScanRole,
       scan_role_pkg::DioPadIor8ScanRole,
       scan_role_pkg::DioPadCamIntScanRole,
@@ -339,7 +343,6 @@ module chip_matcha_asic (
       scan_role_pkg::MioPadIoa0ScanRole
     }),
     .DioPadBank ({
-      IoBankVcc, // AST_MISC
       IoBankVcc, // IOR9
       IoBankVcc, // IOR8
       IoBankVioa, // CAM_INT
@@ -418,7 +421,6 @@ module chip_matcha_asic (
       IoBankVioa  // IOA0
     }),
     .DioPadType ({
-      InputStd, // AST_MISC
       BidirOd, // IOR9
       BidirOd, // IOR8
       InputStd, // CAM_INT
@@ -435,16 +437,16 @@ module chip_matcha_asic (
       BidirStd, // SPI_HOST_D2
       BidirStd, // SPI_HOST_D1
       BidirStd, // SPI_HOST_D0
-      BidirOd, // CAM_SDA
-      BidirOd, // CAM_SCL
+      BidirTol, // CAM_SDA
+      BidirTol, // CAM_SCL
       AnalogIn1, // OTP_EXT_VOLT
       InputStd, // FLASH_TEST_MODE1
       InputStd, // FLASH_TEST_MODE0
       AnalogIn0, // FLASH_TEST_VOLT
       InputStd, // CC2
       InputStd, // CC1
-      DualBidirTol, // USB_N
-      DualBidirTol, // USB_P
+      BidirTol, // USB_N
+      BidirTol, // USB_P
       InputStd  // POR_N
     }),
     .MioPadType ({
@@ -503,7 +505,6 @@ module chip_matcha_asic (
     .dio_in_raw_o ( ),
     // Chip IOs
     .dio_pad_io ({
-      AST_MISC,
       IOR9,
       IOR8,
       CAM_INT,
@@ -585,7 +586,6 @@ module chip_matcha_asic (
 
     // Core-facing
     .dio_in_o ({
-        manual_in_ast_misc,
         dio_in[DioSysrstCtrlAonFlashWpL],
         dio_in[DioSysrstCtrlAonEcRstL],
         dio_in[DioCamCtrlCamInt],
@@ -615,7 +615,6 @@ module chip_matcha_asic (
         manual_in_por_n
       }),
     .dio_out_i ({
-        manual_out_ast_misc,
         dio_out[DioSysrstCtrlAonFlashWpL],
         dio_out[DioSysrstCtrlAonEcRstL],
         dio_out[DioCamCtrlCamInt],
@@ -645,7 +644,6 @@ module chip_matcha_asic (
         manual_out_por_n
       }),
     .dio_oe_i ({
-        manual_oe_ast_misc,
         dio_oe[DioSysrstCtrlAonFlashWpL],
         dio_oe[DioSysrstCtrlAonEcRstL],
         dio_oe[DioCamCtrlCamInt],
@@ -675,7 +673,6 @@ module chip_matcha_asic (
         manual_oe_por_n
       }),
     .dio_attr_i ({
-        manual_attr_ast_misc,
         dio_attr[DioSysrstCtrlAonFlashWpL],
         dio_attr[DioSysrstCtrlAonEcRstL],
         dio_attr[DioCamCtrlCamInt],
@@ -716,7 +713,6 @@ module chip_matcha_asic (
 
 
 
-
   //////////////////////////////////
   // AST - Common for all targets //
   //////////////////////////////////
@@ -733,6 +729,8 @@ module chip_matcha_asic (
   tlul_pkg::tl_h2d_t base_ast_bus;
   tlul_pkg::tl_d2h_t ast_base_bus;
 
+  assign ast_base_pwr.main_pok = ast_pwst.main_pok;
+
   // synchronization clocks / rests
   clkmgr_pkg::clkmgr_out_t clkmgr_aon_clocks;
   rstmgr_pkg::rstmgr_out_t rstmgr_aon_resets;
@@ -743,17 +741,9 @@ module chip_matcha_asic (
   // monitored clock
   logic sck_monitor;
 
-  // observe interface
-  logic [7:0] fla_obs;
-  logic [7:0] otp_obs;
-  ast_pkg::ast_obs_ctrl_t obs_ctrl;
-
   // otp power sequence
   otp_ctrl_pkg::otp_ast_req_t otp_ctrl_otp_ast_pwr_seq;
   otp_ctrl_pkg::otp_ast_rsp_t otp_ctrl_otp_ast_pwr_seq_h;
-
-  // otp alert
-  ast_pkg::ast_dif_t otp_alert;
 
   logic usb_ref_pulse;
   logic usb_ref_val;
@@ -777,18 +767,13 @@ module chip_matcha_asic (
   ast_pkg::ast_alert_req_t ast_alert_req;
 
   // Flash connections
-  prim_mubi_pkg::mubi4_t flash_bist_enable;
+  lc_ctrl_pkg::lc_tx_t flash_bist_enable;
   logic flash_power_down_h;
   logic flash_power_ready_h;
-  ast_pkg::ast_dif_t flash_alert;
 
-  // clock bypass req/ack
-  prim_mubi_pkg::mubi4_t io_clk_byp_req;
-  prim_mubi_pkg::mubi4_t io_clk_byp_ack;
-  prim_mubi_pkg::mubi4_t all_clk_byp_req;
-  prim_mubi_pkg::mubi4_t all_clk_byp_ack;
-  prim_mubi_pkg::mubi4_t hi_speed_sel;
-  prim_mubi_pkg::mubi4_t div_step_down_req;
+  // Life cycle clock bypass req/ack
+  lc_ctrl_pkg::lc_tx_t ast_clk_byp_req;
+  lc_ctrl_pkg::lc_tx_t ast_clk_byp_ack;
 
   // DFT connections
   logic scan_en;
@@ -800,7 +785,7 @@ module chip_matcha_asic (
   logic [ast_pkg::Pad2AstInWidth-1:0] pad2ast;
 
   // Jitter enable
-  prim_mubi_pkg::mubi4_t jen;
+  logic jen;
 
   // reset domain connections
   import rstmgr_pkg::PowerDomains;
@@ -861,22 +846,18 @@ module chip_matcha_asic (
 
 
 
-  assign ast_base_pwr.main_pok = ast_pwst.main_pok;
-
   logic [ast_pkg::UsbCalibWidth-1:0] usb_io_pu_cal;
 
   // external clock comes in at a fixed position
   assign ext_clk = mio_in_raw[MioPadIoc6];
 
-  assign pad2ast = { manual_in_ast_misc,
+  assign pad2ast = {
                      mio_in_raw[MioPadIoc3],
-                     mio_in_raw[MioPadIoc2],
-                     mio_in_raw[MioPadIoc1],
+                     mio_in_raw[MioPadIob8],
+                     mio_in_raw[MioPadIob7],
                      mio_in_raw[MioPadIob2],
                      mio_in_raw[MioPadIob1],
-                     mio_in_raw[MioPadIob0],
-                     mio_in_raw[MioPadIoa5],
-                     mio_in_raw[MioPadIoa4]
+                     mio_in_raw[MioPadIob0]
                    };
 
   // AST does not use all clocks / resets forwarded to it
@@ -885,8 +866,10 @@ module chip_matcha_asic (
 
   logic unused_pwr_clamp;
   assign unused_pwr_clamp = base_ast_pwr.pwr_clamp;
+
+  ast_pkg::ast_dif_t flash_alert;
+  ast_pkg::ast_dif_t otp_alert;
   logic ast_init_done;
-  logic usb_diff_rx_obs;
 
 
   ast #(
@@ -908,6 +891,8 @@ module chip_matcha_asic (
     .adc_a1_ai             ( CC2 ),
 
     // Direct short to PAD
+    .pad2ast_t0_ai         ( IOA4 ),
+    .pad2ast_t1_ai         ( IOA5 ),
     .ast2pad_t0_ao         ( IOA2 ),
     .ast2pad_t1_ao         ( IOA3 ),
     // clocks and resets supplied for detection
@@ -926,12 +911,12 @@ module chip_matcha_asic (
     .clk_ast_es_i (clkmgr_aon_clocks.clk_main_secure),
     .clk_ast_rng_i (clkmgr_aon_clocks.clk_main_secure),
     .clk_ast_usb_i (clkmgr_aon_clocks.clk_usb_secure),
-    .rst_ast_tlul_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel]),
+    .rst_ast_tlul_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel]),
     .rst_ast_adc_ni (rstmgr_aon_resets.rst_sys_aon_n[rstmgr_pkg::DomainAonSel]),
     .rst_ast_alert_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel]),
     .rst_ast_es_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
     .rst_ast_rng_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
-    .rst_ast_usb_ni (rstmgr_aon_resets.rst_usb_n[rstmgr_pkg::Domain0Sel]),
+    .rst_ast_usb_ni (rstmgr_aon_resets.rst_usbif_n[rstmgr_pkg::Domain0Sel]),
     .clk_ast_ext_i         ( ext_clk ),
 
     // pok test for FPGA
@@ -964,7 +949,6 @@ module chip_matcha_asic (
     .clk_src_io_en_i       ( base_ast_pwr.io_clk_en ),
     .clk_src_io_o          ( ast_base_clks.clk_io ),
     .clk_src_io_val_o      ( ast_base_pwr.io_clk_val ),
-    .clk_src_io_48m_o      ( div_step_down_req ),
     // usb source clock
     .usb_ref_pulse_i       ( usb_ref_pulse ),
     .usb_ref_val_i         ( usb_ref_val ),
@@ -992,19 +976,11 @@ module chip_matcha_asic (
     // dft
     .dft_strap_test_i      ( dft_strap_test   ),
     .lc_dft_en_i           ( dft_en           ),
-    .fla_obs_i             ( fla_obs ),
-    .otp_obs_i             ( otp_obs ),
-    .otm_obs_i             ( '0 ),
-    .usb_obs_i             ( usb_diff_rx_obs ),
-    .obs_ctrl_o            ( obs_ctrl ),
     // pinmux related
     .padmux2ast_i          ( pad2ast    ),
     .ast2padmux_o          ( ast2pinmux ),
-    .ext_freq_is_96m_i     ( hi_speed_sel ),
-    .all_clk_byp_req_i     ( all_clk_byp_req  ),
-    .all_clk_byp_ack_o     ( all_clk_byp_ack  ),
-    .io_clk_byp_req_i      ( io_clk_byp_req   ),
-    .io_clk_byp_ack_o      ( io_clk_byp_ack   ),
+    .lc_clk_byp_req_i      ( ast_clk_byp_req   ),
+    .lc_clk_byp_ack_o      ( ast_clk_byp_ack   ),
     .flash_bist_en_o       ( flash_bist_enable ),
     // Memory configuration connections
     .dpram_rmf_o           ( ast_ram_2p_fcfg ),
@@ -1040,14 +1016,6 @@ module chip_matcha_asic (
   // Manual Pad / Signal Tie-offs //
   //////////////////////////////////
 
-  assign manual_out_ast_misc = 1'b0;
-  assign manual_oe_ast_misc = 1'b0;
-  always_comb begin
-    // constantly enable pull-down
-    manual_attr_ast_misc = '0;
-    manual_attr_ast_misc.pull_select = 1'b0;
-    manual_attr_ast_misc.pull_en = 1'b1;
-  end
   assign manual_out_por_n = 1'b0;
   assign manual_oe_por_n = 1'b0;
 
@@ -1090,39 +1058,79 @@ module chip_matcha_asic (
 
   // TODO: generalize this USB mux code and align with other tops.
 
-  // Connect the D+ pad
-  // Note that we use two pads in parallel for the D+ channel to meet electrical specifications.
-  assign dio_in[DioUsbdevUsbDp] = manual_in_usb_p;
-  assign manual_out_usb_p = dio_out[DioUsbdevUsbDp];
-  assign manual_oe_usb_p = dio_oe[DioUsbdevUsbDp];
-  assign manual_attr_usb_p = dio_attr[DioUsbdevUsbDp];
+  // Connect the DP pad
+  assign dio_in[DioUsbdevDp] = manual_in_usb_p;
+  assign manual_out_usb_p = dio_out[DioUsbdevDp];
+  assign manual_oe_usb_p = dio_oe[DioUsbdevDp];
+  assign manual_attr_usb_p = dio_attr[DioUsbdevDp];
 
-  // Connect the D- pads
-  // Note that we use two pads in parallel for the D- channel to meet electrical specifications.
-  assign dio_in[DioUsbdevUsbDn] = manual_in_usb_n;
-  assign manual_out_usb_n = dio_out[DioUsbdevUsbDn];
-  assign manual_oe_usb_n = dio_oe[DioUsbdevUsbDn];
-  assign manual_attr_usb_n = dio_attr[DioUsbdevUsbDn];
+  // Connect the DN pad
+  assign dio_in[DioUsbdevDn] = manual_in_usb_n;
+  assign manual_out_usb_n = dio_out[DioUsbdevDn];
+  assign manual_oe_usb_n = dio_oe[DioUsbdevDn];
+  assign manual_attr_usb_n = dio_attr[DioUsbdevDn];
 
-  logic usb_rx_d;
+  // Pullups
+  logic usb_pullup_p_en, usb_pullup_n_en;
+  assign usb_pullup_p_en = dio_out[DioUsbdevDpPullup];
+  assign usb_pullup_n_en = dio_out[DioUsbdevDnPullup];
 
-  // Pullups and differential receiver enable
-  logic usb_dp_pullup_en, usb_dn_pullup_en;
   logic usb_rx_enable;
+  assign usb_rx_enable = dio_out[DioUsbdevRxEnable];
 
   prim_usb_diff_rx #(
     .CalibW(ast_pkg::UsbCalibWidth)
   ) u_prim_usb_diff_rx (
-    .input_pi          ( USB_P                 ),
-    .input_ni          ( USB_N                 ),
-    .input_en_i        ( usb_rx_enable         ),
-    .core_pok_h_i      ( ast_pwst_h.aon_pok    ),
-    .pullup_p_en_i     ( usb_dp_pullup_en      ),
-    .pullup_n_en_i     ( usb_dn_pullup_en      ),
-    .calibration_i     ( usb_io_pu_cal         ),
-    .usb_diff_rx_obs_o ( usb_diff_rx_obs       ),
-    .input_o           ( usb_rx_d              )
+    .input_pi      ( USB_P                 ),
+    .input_ni      ( USB_N                 ),
+    .input_en_i    ( usb_rx_enable         ),
+    .core_pok_h_i  ( ast_pwst_h.aon_pok    ),
+    .pullup_p_en_i ( usb_pullup_p_en       ),
+    .pullup_n_en_i ( usb_pullup_n_en       ),
+    .calibration_i ( usb_io_pu_cal         ),
+    .input_o       ( dio_in[DioUsbdevD]    )
   );
+
+  // Tie-off unused signals
+  assign dio_in[DioUsbdevSense] = 1'b0;
+  assign dio_in[DioUsbdevSe0] = 1'b0;
+  assign dio_in[DioUsbdevDpPullup] = 1'b0;
+  assign dio_in[DioUsbdevDnPullup] = 1'b0;
+  assign dio_in[DioUsbdevTxModeSe] = 1'b0;
+  assign dio_in[DioUsbdevSuspend] = 1'b0;
+  assign dio_in[DioUsbdevRxEnable] = 1'b0;
+
+  logic unused_usb_sigs;
+  assign unused_usb_sigs = ^{
+    // Sense
+    dio_out[DioUsbdevSense],
+    dio_oe[DioUsbdevSense],
+    dio_attr[DioUsbdevSense],
+    // SE0
+    dio_out[DioUsbdevSe0],
+    dio_oe[DioUsbdevSe0],
+    dio_attr[DioUsbdevSe0],
+    // TX Mode
+    dio_out[DioUsbdevTxModeSe],
+    dio_oe[DioUsbdevTxModeSe],
+    dio_attr[DioUsbdevTxModeSe],
+    // Suspend
+    dio_out[DioUsbdevSuspend],
+    dio_oe[DioUsbdevSuspend],
+    dio_attr[DioUsbdevSuspend],
+    // Rx enable
+    dio_oe[DioUsbdevRxEnable],
+    dio_attr[DioUsbdevRxEnable],
+    // D is used as an input only
+    dio_out[DioUsbdevD],
+    dio_oe[DioUsbdevD],
+    dio_attr[DioUsbdevD],
+    // Pullup/down
+    dio_oe[DioUsbdevDpPullup],
+    dio_oe[DioUsbdevDnPullup],
+    dio_attr[DioUsbdevDpPullup],
+    dio_attr[DioUsbdevDnPullup]
+  };
 
   //////////////////////
   // Top-level design //
@@ -1148,42 +1156,27 @@ module chip_matcha_asic (
     .sensor_ctrl_ast_alert_req_i  ( ast_alert_req              ),
     .sensor_ctrl_ast_alert_rsp_o  ( ast_alert_rsp              ),
     .sensor_ctrl_ast_status_i     ( ast_pwst.io_pok            ),
-    .usb_dp_pullup_en_o           ( usb_dp_pullup_en           ),
-    .usb_dn_pullup_en_o           ( usb_dn_pullup_en           ),
-    .usbdev_usb_rx_d_i            ( usb_rx_d                   ),
-    .usbdev_usb_tx_d_o            (                            ),
-    .usbdev_usb_tx_se0_o          (                            ),
-    .usbdev_usb_tx_use_d_se0_o    (                            ),
-    .usbdev_usb_rx_enable_o       ( usb_rx_enable              ),
-    .usbdev_usb_ref_val_o         ( usb_ref_val                ),
-    .usbdev_usb_ref_pulse_o       ( usb_ref_pulse              ),
+    .usbdev_usb_ref_val_o         ( usb_ref_pulse              ),
+    .usbdev_usb_ref_pulse_o       ( usb_ref_val                ),
     .ast_tl_req_o                 ( base_ast_bus               ),
     .ast_tl_rsp_i                 ( ast_base_bus               ),
     .adc_req_o                    ( adc_req                    ),
     .adc_rsp_i                    ( adc_rsp                    ),
     .ast_edn_req_i                ( ast_edn_edn_req            ),
     .ast_edn_rsp_o                ( ast_edn_edn_rsp            ),
-    .obs_ctrl_i                   ( obs_ctrl                   ),
     .otp_ctrl_otp_ast_pwr_seq_o   ( otp_ctrl_otp_ast_pwr_seq   ),
     .otp_ctrl_otp_ast_pwr_seq_h_i ( otp_ctrl_otp_ast_pwr_seq_h ),
     .otp_alert_o                  ( otp_alert                  ),
-    .otp_obs_o                    ( otp_obs                    ),
     .flash_bist_enable_i          ( flash_bist_enable          ),
     .flash_power_down_h_i         ( flash_power_down_h         ),
     .flash_power_ready_h_i        ( flash_power_ready_h        ),
     .flash_alert_o                ( flash_alert                ),
-    .flash_obs_o                  ( fla_obs                    ),
     .es_rng_req_o                 ( es_rng_req                 ),
     .es_rng_rsp_i                 ( es_rng_rsp                 ),
     .es_rng_fips_o                ( es_rng_fips                ),
-    .io_clk_byp_req_o             ( io_clk_byp_req             ),
-    .io_clk_byp_ack_i             ( io_clk_byp_ack             ),
-    .all_clk_byp_req_o            ( all_clk_byp_req            ),
-    .all_clk_byp_ack_i            ( all_clk_byp_ack            ),
-    .hi_speed_sel_o               ( hi_speed_sel               ),
-    .div_step_down_req_i          ( div_step_down_req          ),
+    .ast_clk_byp_req_o            ( ast_clk_byp_req            ),
+    .ast_clk_byp_ack_i            ( ast_clk_byp_ack            ),
     .ast2pinmux_i                 ( ast2pinmux                 ),
-    .calib_rdy_i                  ( ast_init_done              ),
     .ast_init_done_i              ( ast_init_done              ),
 
     // Flash test mode voltages
@@ -1219,10 +1212,7 @@ module chip_matcha_asic (
     .dft_hold_tap_sel_i           ( '0                         ),
     .scan_rst_ni                  ( scan_rst_n                 ),
     .scan_en_i                    ( scan_en                    ),
-    .scanmode_i                   ( scanmode                   ),
-
-    // FPGA build info
-    .fpga_info_i                  ( '0                         )
+    .scanmode_i                   ( scanmode                   )
   );
 
 

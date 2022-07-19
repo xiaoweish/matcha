@@ -12,21 +12,17 @@
 module chip_matcha_cw310 #(
   // Path to a VMEM file containing the contents of the boot ROM, which will be
   // baked into the FPGA bitstream.
-  parameter BootRomInitFile = "test_rom_fpga_cw310.32.vmem",
+  parameter BootRomInitFile = "boot_rom_fpga_cw310.32.vmem",
   // Path to a VMEM file containing the contents of the emulated OTP, which will be
   // baked into the FPGA bitstream.
   parameter OtpCtrlMemInitFile = "otp_img_fpga_cw310.vmem"
 ) (
   // Dedicated Pads
   inout POR_N, // Manual Pad
+  inout USB_P, // Manual Pad
+  inout USB_N, // Manual Pad
   inout CAM_SCL, // Manual Pad
   inout CAM_SDA, // Manual Pad
-  inout SPI_HOST_D0, // Dedicated Pad for spi_host0_sd
-  inout SPI_HOST_D1, // Dedicated Pad for spi_host0_sd
-  inout SPI_HOST_D2, // Dedicated Pad for spi_host0_sd
-  inout SPI_HOST_D3, // Dedicated Pad for spi_host0_sd
-  inout SPI_HOST_CLK, // Dedicated Pad for spi_host0_sck
-  inout SPI_HOST_CS_L, // Dedicated Pad for spi_host0_csb
   inout SPI_DEV_D0, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_D1, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_CLK, // Dedicated Pad for spi_device_sck
@@ -35,15 +31,17 @@ module chip_matcha_cw310 #(
   inout CAM_INT, // Dedicated Pad for cam_ctrl_cam_int
   inout IO_CLK, // Manual Pad
   inout IO_JSRST_N, // Manual Pad
-  inout IO_USB_CONNECT, // Manual Pad
-  inout IO_USB_DP_TX, // Manual Pad
-  inout IO_USB_DN_TX, // Manual Pad
-  inout IO_USB_D_RX, // Manual Pad
-  inout IO_USB_DP_RX, // Manual Pad
-  inout IO_USB_DN_RX, // Manual Pad
-  inout IO_USB_OE_N, // Manual Pad
-  inout IO_USB_SPEED, // Manual Pad
-  inout IO_USB_SUSPEND, // Manual Pad
+  inout IO_USB_SENSE0, // Manual Pad
+  inout IO_USB_DNPULLUP0, // Manual Pad
+  inout IO_USB_DPPULLUP0, // Manual Pad
+  inout IO_UPHY_DP_TX, // Manual Pad
+  inout IO_UPHY_DN_TX, // Manual Pad
+  inout IO_UPHY_DP_RX, // Manual Pad
+  inout IO_UPHY_DN_RX, // Manual Pad
+  inout IO_UPHY_D_RX, // Manual Pad
+  inout IO_UPHY_OE_N, // Manual Pad
+  inout IO_UPHY_SENSE, // Manual Pad
+  inout IO_UPHY_DPPULLUP, // Manual Pad
   inout IO_CLKOUT, // Manual Pad
   inout IO_TRIGGER, // Manual Pad
 
@@ -60,10 +58,13 @@ module chip_matcha_cw310 #(
   inout IOB0, // MIO Pad 9
   inout IOB1, // MIO Pad 10
   inout IOB2, // MIO Pad 11
+  inout IOB3, // MIO Pad 12
   inout IOB4, // MIO Pad 13
   inout IOB5, // MIO Pad 14
-  inout IOC0, // MIO Pad 22
-  inout IOC1, // MIO Pad 23
+  inout IOB6, // MIO Pad 15
+  inout IOB7, // MIO Pad 16
+  inout IOB8, // MIO Pad 17
+  inout IOB9, // MIO Pad 18
   inout IOC2, // MIO Pad 24
   inout IOC3, // MIO Pad 25
   inout IOC4, // MIO Pad 26
@@ -73,9 +74,7 @@ module chip_matcha_cw310 #(
   inout IOC8, // MIO Pad 30
   inout IOC9, // MIO Pad 31
   inout IOC10, // MIO Pad 32
-  inout IOC11, // MIO Pad 33
-  inout IOR0, // MIO Pad 35
-  inout IOR4  // MIO Pad 39
+  inout IOC11  // MIO Pad 33
 );
 
   import top_matcha_pkg::*;
@@ -85,15 +84,15 @@ module chip_matcha_cw310 #(
   // Special Signal Indices //
   ////////////////////////////
 
-  localparam int Tap0PadIdx = 30;
-  localparam int Tap1PadIdx = 27;
-  localparam int Dft0PadIdx = 25;
-  localparam int Dft1PadIdx = 26;
-  localparam int TckPadIdx = 61;
-  localparam int TmsPadIdx = 62;
-  localparam int TrstNPadIdx = 39;
-  localparam int TdiPadIdx = 53;
-  localparam int TdoPadIdx = 54;
+  parameter int Tap0PadIdx = 22;
+  parameter int Tap1PadIdx = 16;
+  parameter int Dft0PadIdx = 23;
+  parameter int Dft1PadIdx = 34;
+  parameter int TckPadIdx = 61;
+  parameter int TmsPadIdx = 62;
+  parameter int TrstNPadIdx = 18;
+  parameter int TdiPadIdx = 51;
+  parameter int TdoPadIdx = 52;
 
   // DFT and Debug signal positions in the pinout.
   localparam pinmux_pkg::target_cfg_t PinmuxTargetCfg = '{
@@ -107,19 +106,30 @@ module chip_matcha_cw310 #(
     dft_strap0_idx:    Dft0PadIdx,
     dft_strap1_idx:    Dft1PadIdx,
     // TODO: check whether there is a better way to pass these USB-specific params
-    usb_dp_idx:        DioUsbdevUsbDp,
-    usb_dn_idx:        DioUsbdevUsbDn,
-    usb_sense_idx:     MioInUsbdevSense,
+    usb_dp_idx:        DioUsbdevDp,
+    usb_dn_idx:        DioUsbdevDn,
+    usb_dp_pullup_idx: DioUsbdevDpPullup,
+    usb_dn_pullup_idx: DioUsbdevDnPullup,
     // Pad types for attribute WARL behavior
     dio_pad_type: {
+      BidirOd, // DIO sysrst_ctrl_aon_flash_wp_l
+      BidirTol, // DIO usbdev_rx_enable
+      BidirTol, // DIO usbdev_suspend
+      BidirTol, // DIO usbdev_tx_mode_se
+      BidirTol, // DIO usbdev_dn_pullup
+      BidirTol, // DIO usbdev_dp_pullup
+      BidirTol, // DIO usbdev_se0
       BidirStd, // DIO cam_ctrl_cam_trig
       BidirStd, // DIO spi_host0_csb
       BidirStd, // DIO spi_host0_sck
+      BidirTol, // DIO usbdev_sense
       InputStd, // DIO cam_ctrl_cam_int
       InputStd, // DIO spi_device_csb
       InputStd, // DIO spi_device_sck
-      BidirOd, // DIO sysrst_ctrl_aon_flash_wp_l
       BidirOd, // DIO sysrst_ctrl_aon_ec_rst_l
+      BidirTol, // DIO usbdev_dn
+      BidirTol, // DIO usbdev_dp
+      BidirTol, // DIO usbdev_d
       BidirStd, // DIO cam_i2c_scl
       BidirStd, // DIO cam_i2c_sda
       BidirStd, // DIO spi_device_sd
@@ -129,9 +139,7 @@ module chip_matcha_cw310 #(
       BidirStd, // DIO spi_host0_sd
       BidirStd, // DIO spi_host0_sd
       BidirStd, // DIO spi_host0_sd
-      BidirStd, // DIO spi_host0_sd
-      BidirStd, // DIO usbdev_usb_dn
-      BidirStd  // DIO usbdev_usb_dp
+      BidirStd  // DIO spi_host0_sd
     },
     mio_pad_type: {
       BidirOd, // MIO Pad 46
@@ -188,7 +196,6 @@ module chip_matcha_cw310 #(
   // Signal definitions //
   ////////////////////////
 
-
   pad_attr_t [pinmux_reg_pkg::NMioPads-1:0] mio_attr;
   pad_attr_t [pinmux_reg_pkg::NDioPads-1:0] dio_attr;
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_out;
@@ -204,36 +211,44 @@ module chip_matcha_cw310 #(
 
   // Manual pads
   logic manual_in_por_n, manual_out_por_n, manual_oe_por_n;
+  logic manual_in_usb_p, manual_out_usb_p, manual_oe_usb_p;
+  logic manual_in_usb_n, manual_out_usb_n, manual_oe_usb_n;
   logic manual_in_cam_scl, manual_out_cam_scl, manual_oe_cam_scl;
   logic manual_in_cam_sda, manual_out_cam_sda, manual_oe_cam_sda;
   logic manual_in_io_clk, manual_out_io_clk, manual_oe_io_clk;
   logic manual_in_io_jsrst_n, manual_out_io_jsrst_n, manual_oe_io_jsrst_n;
-  logic manual_in_io_usb_connect, manual_out_io_usb_connect, manual_oe_io_usb_connect;
-  logic manual_in_io_usb_dp_tx, manual_out_io_usb_dp_tx, manual_oe_io_usb_dp_tx;
-  logic manual_in_io_usb_dn_tx, manual_out_io_usb_dn_tx, manual_oe_io_usb_dn_tx;
-  logic manual_in_io_usb_d_rx, manual_out_io_usb_d_rx, manual_oe_io_usb_d_rx;
-  logic manual_in_io_usb_dp_rx, manual_out_io_usb_dp_rx, manual_oe_io_usb_dp_rx;
-  logic manual_in_io_usb_dn_rx, manual_out_io_usb_dn_rx, manual_oe_io_usb_dn_rx;
-  logic manual_in_io_usb_oe_n, manual_out_io_usb_oe_n, manual_oe_io_usb_oe_n;
-  logic manual_in_io_usb_speed, manual_out_io_usb_speed, manual_oe_io_usb_speed;
-  logic manual_in_io_usb_suspend, manual_out_io_usb_suspend, manual_oe_io_usb_suspend;
+  logic manual_in_io_usb_sense0, manual_out_io_usb_sense0, manual_oe_io_usb_sense0;
+  logic manual_in_io_usb_dnpullup0, manual_out_io_usb_dnpullup0, manual_oe_io_usb_dnpullup0;
+  logic manual_in_io_usb_dppullup0, manual_out_io_usb_dppullup0, manual_oe_io_usb_dppullup0;
+  logic manual_in_io_uphy_dp_tx, manual_out_io_uphy_dp_tx, manual_oe_io_uphy_dp_tx;
+  logic manual_in_io_uphy_dn_tx, manual_out_io_uphy_dn_tx, manual_oe_io_uphy_dn_tx;
+  logic manual_in_io_uphy_dp_rx, manual_out_io_uphy_dp_rx, manual_oe_io_uphy_dp_rx;
+  logic manual_in_io_uphy_dn_rx, manual_out_io_uphy_dn_rx, manual_oe_io_uphy_dn_rx;
+  logic manual_in_io_uphy_d_rx, manual_out_io_uphy_d_rx, manual_oe_io_uphy_d_rx;
+  logic manual_in_io_uphy_oe_n, manual_out_io_uphy_oe_n, manual_oe_io_uphy_oe_n;
+  logic manual_in_io_uphy_sense, manual_out_io_uphy_sense, manual_oe_io_uphy_sense;
+  logic manual_in_io_uphy_dppullup, manual_out_io_uphy_dppullup, manual_oe_io_uphy_dppullup;
   logic manual_in_io_clkout, manual_out_io_clkout, manual_oe_io_clkout;
   logic manual_in_io_trigger, manual_out_io_trigger, manual_oe_io_trigger;
 
   pad_attr_t manual_attr_por_n;
+  pad_attr_t manual_attr_usb_p;
+  pad_attr_t manual_attr_usb_n;
   pad_attr_t manual_attr_cam_scl;
   pad_attr_t manual_attr_cam_sda;
   pad_attr_t manual_attr_io_clk;
   pad_attr_t manual_attr_io_jsrst_n;
-  pad_attr_t manual_attr_io_usb_connect;
-  pad_attr_t manual_attr_io_usb_dp_tx;
-  pad_attr_t manual_attr_io_usb_dn_tx;
-  pad_attr_t manual_attr_io_usb_d_rx;
-  pad_attr_t manual_attr_io_usb_dp_rx;
-  pad_attr_t manual_attr_io_usb_dn_rx;
-  pad_attr_t manual_attr_io_usb_oe_n;
-  pad_attr_t manual_attr_io_usb_speed;
-  pad_attr_t manual_attr_io_usb_suspend;
+  pad_attr_t manual_attr_io_usb_sense0;
+  pad_attr_t manual_attr_io_usb_dnpullup0;
+  pad_attr_t manual_attr_io_usb_dppullup0;
+  pad_attr_t manual_attr_io_uphy_dp_tx;
+  pad_attr_t manual_attr_io_uphy_dn_tx;
+  pad_attr_t manual_attr_io_uphy_dp_rx;
+  pad_attr_t manual_attr_io_uphy_dn_rx;
+  pad_attr_t manual_attr_io_uphy_d_rx;
+  pad_attr_t manual_attr_io_uphy_oe_n;
+  pad_attr_t manual_attr_io_uphy_sense;
+  pad_attr_t manual_attr_io_uphy_dppullup;
   pad_attr_t manual_attr_io_clkout;
   pad_attr_t manual_attr_io_trigger;
 
@@ -243,25 +258,22 @@ module chip_matcha_cw310 #(
 
   // Only signals going to non-custom pads need to be tied off.
   logic [73:0] unused_sig;
+  assign dio_in[DioSpiHost0Sd0] = 1'b0;
+  assign unused_sig[11] = dio_out[DioSpiHost0Sd0] ^ dio_oe[DioSpiHost0Sd0];
+  assign dio_in[DioSpiHost0Sd1] = 1'b0;
+  assign unused_sig[12] = dio_out[DioSpiHost0Sd1] ^ dio_oe[DioSpiHost0Sd1];
+  assign dio_in[DioSpiHost0Sd2] = 1'b0;
+  assign unused_sig[13] = dio_out[DioSpiHost0Sd2] ^ dio_oe[DioSpiHost0Sd2];
+  assign dio_in[DioSpiHost0Sd3] = 1'b0;
+  assign unused_sig[14] = dio_out[DioSpiHost0Sd3] ^ dio_oe[DioSpiHost0Sd3];
+  assign dio_in[DioSpiHost0Sck] = 1'b0;
+  assign unused_sig[15] = dio_out[DioSpiHost0Sck] ^ dio_oe[DioSpiHost0Sck];
+  assign dio_in[DioSpiHost0Csb] = 1'b0;
+  assign unused_sig[16] = dio_out[DioSpiHost0Csb] ^ dio_oe[DioSpiHost0Csb];
   assign dio_in[DioSpiDeviceSd2] = 1'b0;
   assign unused_sig[19] = dio_out[DioSpiDeviceSd2] ^ dio_oe[DioSpiDeviceSd2];
   assign dio_in[DioSpiDeviceSd3] = 1'b0;
   assign unused_sig[20] = dio_out[DioSpiDeviceSd3] ^ dio_oe[DioSpiDeviceSd3];
-  assign mio_in[12] = 1'b0;
-  assign mio_in_raw[12] = 1'b0;
-  assign unused_sig[37] = mio_out[12] ^ mio_oe[12];
-  assign mio_in[15] = 1'b0;
-  assign mio_in_raw[15] = 1'b0;
-  assign unused_sig[40] = mio_out[15] ^ mio_oe[15];
-  assign mio_in[16] = 1'b0;
-  assign mio_in_raw[16] = 1'b0;
-  assign unused_sig[41] = mio_out[16] ^ mio_oe[16];
-  assign mio_in[17] = 1'b0;
-  assign mio_in_raw[17] = 1'b0;
-  assign unused_sig[42] = mio_out[17] ^ mio_oe[17];
-  assign mio_in[18] = 1'b0;
-  assign mio_in_raw[18] = 1'b0;
-  assign unused_sig[43] = mio_out[18] ^ mio_oe[18];
   assign mio_in[19] = 1'b0;
   assign mio_in_raw[19] = 1'b0;
   assign unused_sig[44] = mio_out[19] ^ mio_oe[19];
@@ -271,9 +283,18 @@ module chip_matcha_cw310 #(
   assign mio_in[21] = 1'b0;
   assign mio_in_raw[21] = 1'b0;
   assign unused_sig[46] = mio_out[21] ^ mio_oe[21];
+  assign mio_in[22] = 1'b0;
+  assign mio_in_raw[22] = 1'b0;
+  assign unused_sig[47] = mio_out[22] ^ mio_oe[22];
+  assign mio_in[23] = 1'b0;
+  assign mio_in_raw[23] = 1'b0;
+  assign unused_sig[48] = mio_out[23] ^ mio_oe[23];
   assign mio_in[34] = 1'b0;
   assign mio_in_raw[34] = 1'b0;
   assign unused_sig[59] = mio_out[34] ^ mio_oe[34];
+  assign mio_in[35] = 1'b0;
+  assign mio_in_raw[35] = 1'b0;
+  assign unused_sig[60] = mio_out[35] ^ mio_oe[35];
   assign mio_in[36] = 1'b0;
   assign mio_in_raw[36] = 1'b0;
   assign unused_sig[61] = mio_out[36] ^ mio_oe[36];
@@ -283,6 +304,9 @@ module chip_matcha_cw310 #(
   assign mio_in[38] = 1'b0;
   assign mio_in_raw[38] = 1'b0;
   assign unused_sig[63] = mio_out[38] ^ mio_oe[38];
+  assign mio_in[39] = 1'b0;
+  assign mio_in_raw[39] = 1'b0;
+  assign unused_sig[64] = mio_out[39] ^ mio_oe[39];
   assign mio_in[40] = 1'b0;
   assign mio_in_raw[40] = 1'b0;
   assign unused_sig[65] = mio_out[40] ^ mio_oe[40];
@@ -319,20 +343,22 @@ module chip_matcha_cw310 #(
   padring #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
-    .NDioPads(28),
-    .NMioPads(28),
+    .NDioPads(26),
+    .NMioPads(29),
     .DioPadType ({
       BidirStd, // IO_TRIGGER
       BidirStd, // IO_CLKOUT
-      BidirStd, // IO_USB_SUSPEND
-      BidirStd, // IO_USB_SPEED
-      BidirStd, // IO_USB_OE_N
-      BidirStd, // IO_USB_DN_RX
-      BidirStd, // IO_USB_DP_RX
-      BidirStd, // IO_USB_D_RX
-      BidirStd, // IO_USB_DN_TX
-      BidirStd, // IO_USB_DP_TX
-      BidirStd, // IO_USB_CONNECT
+      BidirStd, // IO_UPHY_DPPULLUP
+      BidirStd, // IO_UPHY_SENSE
+      BidirStd, // IO_UPHY_OE_N
+      BidirStd, // IO_UPHY_D_RX
+      BidirStd, // IO_UPHY_DN_RX
+      BidirStd, // IO_UPHY_DP_RX
+      BidirStd, // IO_UPHY_DN_TX
+      BidirStd, // IO_UPHY_DP_TX
+      BidirStd, // IO_USB_DPPULLUP0
+      BidirStd, // IO_USB_DNPULLUP0
+      BidirStd, // IO_USB_SENSE0
       InputStd, // IO_JSRST_N
       InputStd, // IO_CLK
       InputStd, // CAM_INT
@@ -341,19 +367,13 @@ module chip_matcha_cw310 #(
       InputStd, // SPI_DEV_CLK
       BidirStd, // SPI_DEV_D1
       BidirStd, // SPI_DEV_D0
-      BidirStd, // SPI_HOST_CS_L
-      BidirStd, // SPI_HOST_CLK
-      BidirStd, // SPI_HOST_D3
-      BidirStd, // SPI_HOST_D2
-      BidirStd, // SPI_HOST_D1
-      BidirStd, // SPI_HOST_D0
-      BidirOd, // CAM_SDA
-      BidirOd, // CAM_SCL
+      BidirTol, // CAM_SDA
+      BidirTol, // CAM_SCL
+      BidirTol, // USB_N
+      BidirTol, // USB_P
       InputStd  // POR_N
     }),
     .MioPadType ({
-      BidirStd, // IOR4
-      BidirStd, // IOR0
       BidirOd, // IOC11
       BidirOd, // IOC10
       BidirStd, // IOC9
@@ -364,10 +384,13 @@ module chip_matcha_cw310 #(
       BidirStd, // IOC4
       BidirStd, // IOC3
       BidirStd, // IOC2
-      BidirStd, // IOC1
-      BidirStd, // IOC0
+      BidirOd, // IOB9
+      BidirStd, // IOB8
+      BidirStd, // IOB7
+      BidirStd, // IOB6
       BidirStd, // IOB5
       BidirStd, // IOB4
+      BidirStd, // IOB3
       BidirStd, // IOB2
       BidirStd, // IOB1
       BidirStd, // IOB0
@@ -384,21 +407,23 @@ module chip_matcha_cw310 #(
   ) u_padring (
   // This is only used for scan and DFT purposes
     .clk_scan_i   ( 1'b0                  ),
-    .scanmode_i   ( prim_mubi_pkg::MuBi4False ),
+    .scanmode_i   ( lc_ctrl_pkg::Off      ),
     .dio_in_raw_o ( ),
     // Chip IOs
     .dio_pad_io ({
       IO_TRIGGER,
       IO_CLKOUT,
-      IO_USB_SUSPEND,
-      IO_USB_SPEED,
-      IO_USB_OE_N,
-      IO_USB_DN_RX,
-      IO_USB_DP_RX,
-      IO_USB_D_RX,
-      IO_USB_DN_TX,
-      IO_USB_DP_TX,
-      IO_USB_CONNECT,
+      IO_UPHY_DPPULLUP,
+      IO_UPHY_SENSE,
+      IO_UPHY_OE_N,
+      IO_UPHY_D_RX,
+      IO_UPHY_DN_RX,
+      IO_UPHY_DP_RX,
+      IO_UPHY_DN_TX,
+      IO_UPHY_DP_TX,
+      IO_USB_DPPULLUP0,
+      IO_USB_DNPULLUP0,
+      IO_USB_SENSE0,
       IO_JSRST_N,
       IO_CLK,
       CAM_INT,
@@ -407,20 +432,14 @@ module chip_matcha_cw310 #(
       SPI_DEV_CLK,
       SPI_DEV_D1,
       SPI_DEV_D0,
-      SPI_HOST_CS_L,
-      SPI_HOST_CLK,
-      SPI_HOST_D3,
-      SPI_HOST_D2,
-      SPI_HOST_D1,
-      SPI_HOST_D0,
       CAM_SDA,
       CAM_SCL,
+      USB_N,
+      USB_P,
       POR_N
     }),
 
     .mio_pad_io ({
-      IOR4,
-      IOR0,
       IOC11,
       IOC10,
       IOC9,
@@ -431,10 +450,13 @@ module chip_matcha_cw310 #(
       IOC4,
       IOC3,
       IOC2,
-      IOC1,
-      IOC0,
+      IOB9,
+      IOB8,
+      IOB7,
+      IOB6,
       IOB5,
       IOB4,
+      IOB3,
       IOB2,
       IOB1,
       IOB0,
@@ -453,15 +475,17 @@ module chip_matcha_cw310 #(
     .dio_in_o ({
         manual_in_io_trigger,
         manual_in_io_clkout,
-        manual_in_io_usb_suspend,
-        manual_in_io_usb_speed,
-        manual_in_io_usb_oe_n,
-        manual_in_io_usb_dn_rx,
-        manual_in_io_usb_dp_rx,
-        manual_in_io_usb_d_rx,
-        manual_in_io_usb_dn_tx,
-        manual_in_io_usb_dp_tx,
-        manual_in_io_usb_connect,
+        manual_in_io_uphy_dppullup,
+        manual_in_io_uphy_sense,
+        manual_in_io_uphy_oe_n,
+        manual_in_io_uphy_d_rx,
+        manual_in_io_uphy_dn_rx,
+        manual_in_io_uphy_dp_rx,
+        manual_in_io_uphy_dn_tx,
+        manual_in_io_uphy_dp_tx,
+        manual_in_io_usb_dppullup0,
+        manual_in_io_usb_dnpullup0,
+        manual_in_io_usb_sense0,
         manual_in_io_jsrst_n,
         manual_in_io_clk,
         dio_in[DioCamCtrlCamInt],
@@ -470,28 +494,26 @@ module chip_matcha_cw310 #(
         dio_in[DioSpiDeviceSck],
         dio_in[DioSpiDeviceSd1],
         dio_in[DioSpiDeviceSd0],
-        dio_in[DioSpiHost0Csb],
-        dio_in[DioSpiHost0Sck],
-        dio_in[DioSpiHost0Sd3],
-        dio_in[DioSpiHost0Sd2],
-        dio_in[DioSpiHost0Sd1],
-        dio_in[DioSpiHost0Sd0],
         manual_in_cam_sda,
         manual_in_cam_scl,
+        manual_in_usb_n,
+        manual_in_usb_p,
         manual_in_por_n
       }),
     .dio_out_i ({
         manual_out_io_trigger,
         manual_out_io_clkout,
-        manual_out_io_usb_suspend,
-        manual_out_io_usb_speed,
-        manual_out_io_usb_oe_n,
-        manual_out_io_usb_dn_rx,
-        manual_out_io_usb_dp_rx,
-        manual_out_io_usb_d_rx,
-        manual_out_io_usb_dn_tx,
-        manual_out_io_usb_dp_tx,
-        manual_out_io_usb_connect,
+        manual_out_io_uphy_dppullup,
+        manual_out_io_uphy_sense,
+        manual_out_io_uphy_oe_n,
+        manual_out_io_uphy_d_rx,
+        manual_out_io_uphy_dn_rx,
+        manual_out_io_uphy_dp_rx,
+        manual_out_io_uphy_dn_tx,
+        manual_out_io_uphy_dp_tx,
+        manual_out_io_usb_dppullup0,
+        manual_out_io_usb_dnpullup0,
+        manual_out_io_usb_sense0,
         manual_out_io_jsrst_n,
         manual_out_io_clk,
         dio_out[DioCamCtrlCamInt],
@@ -500,28 +522,26 @@ module chip_matcha_cw310 #(
         dio_out[DioSpiDeviceSck],
         dio_out[DioSpiDeviceSd1],
         dio_out[DioSpiDeviceSd0],
-        dio_out[DioSpiHost0Csb],
-        dio_out[DioSpiHost0Sck],
-        dio_out[DioSpiHost0Sd3],
-        dio_out[DioSpiHost0Sd2],
-        dio_out[DioSpiHost0Sd1],
-        dio_out[DioSpiHost0Sd0],
         manual_out_cam_sda,
         manual_out_cam_scl,
+        manual_out_usb_n,
+        manual_out_usb_p,
         manual_out_por_n
       }),
     .dio_oe_i ({
         manual_oe_io_trigger,
         manual_oe_io_clkout,
-        manual_oe_io_usb_suspend,
-        manual_oe_io_usb_speed,
-        manual_oe_io_usb_oe_n,
-        manual_oe_io_usb_dn_rx,
-        manual_oe_io_usb_dp_rx,
-        manual_oe_io_usb_d_rx,
-        manual_oe_io_usb_dn_tx,
-        manual_oe_io_usb_dp_tx,
-        manual_oe_io_usb_connect,
+        manual_oe_io_uphy_dppullup,
+        manual_oe_io_uphy_sense,
+        manual_oe_io_uphy_oe_n,
+        manual_oe_io_uphy_d_rx,
+        manual_oe_io_uphy_dn_rx,
+        manual_oe_io_uphy_dp_rx,
+        manual_oe_io_uphy_dn_tx,
+        manual_oe_io_uphy_dp_tx,
+        manual_oe_io_usb_dppullup0,
+        manual_oe_io_usb_dnpullup0,
+        manual_oe_io_usb_sense0,
         manual_oe_io_jsrst_n,
         manual_oe_io_clk,
         dio_oe[DioCamCtrlCamInt],
@@ -530,28 +550,26 @@ module chip_matcha_cw310 #(
         dio_oe[DioSpiDeviceSck],
         dio_oe[DioSpiDeviceSd1],
         dio_oe[DioSpiDeviceSd0],
-        dio_oe[DioSpiHost0Csb],
-        dio_oe[DioSpiHost0Sck],
-        dio_oe[DioSpiHost0Sd3],
-        dio_oe[DioSpiHost0Sd2],
-        dio_oe[DioSpiHost0Sd1],
-        dio_oe[DioSpiHost0Sd0],
         manual_oe_cam_sda,
         manual_oe_cam_scl,
+        manual_oe_usb_n,
+        manual_oe_usb_p,
         manual_oe_por_n
       }),
     .dio_attr_i ({
         manual_attr_io_trigger,
         manual_attr_io_clkout,
-        manual_attr_io_usb_suspend,
-        manual_attr_io_usb_speed,
-        manual_attr_io_usb_oe_n,
-        manual_attr_io_usb_dn_rx,
-        manual_attr_io_usb_dp_rx,
-        manual_attr_io_usb_d_rx,
-        manual_attr_io_usb_dn_tx,
-        manual_attr_io_usb_dp_tx,
-        manual_attr_io_usb_connect,
+        manual_attr_io_uphy_dppullup,
+        manual_attr_io_uphy_sense,
+        manual_attr_io_uphy_oe_n,
+        manual_attr_io_uphy_d_rx,
+        manual_attr_io_uphy_dn_rx,
+        manual_attr_io_uphy_dp_rx,
+        manual_attr_io_uphy_dn_tx,
+        manual_attr_io_uphy_dp_tx,
+        manual_attr_io_usb_dppullup0,
+        manual_attr_io_usb_dnpullup0,
+        manual_attr_io_usb_sense0,
         manual_attr_io_jsrst_n,
         manual_attr_io_clk,
         dio_attr[DioCamCtrlCamInt],
@@ -560,115 +578,155 @@ module chip_matcha_cw310 #(
         dio_attr[DioSpiDeviceSck],
         dio_attr[DioSpiDeviceSd1],
         dio_attr[DioSpiDeviceSd0],
-        dio_attr[DioSpiHost0Csb],
-        dio_attr[DioSpiHost0Sck],
-        dio_attr[DioSpiHost0Sd3],
-        dio_attr[DioSpiHost0Sd2],
-        dio_attr[DioSpiHost0Sd1],
-        dio_attr[DioSpiHost0Sd0],
         manual_attr_cam_sda,
         manual_attr_cam_scl,
+        manual_attr_usb_n,
+        manual_attr_usb_p,
         manual_attr_por_n
       }),
 
     .mio_in_o ({
-        mio_in[39],
-        mio_in[35],
-        mio_in[33:22],
-        mio_in[14:13],
-        mio_in[11:0]
+        mio_in[33:24],
+        mio_in[18:0]
       }),
     .mio_out_i ({
-        mio_out[39],
-        mio_out[35],
-        mio_out[33:22],
-        mio_out[14:13],
-        mio_out[11:0]
+        mio_out[33:24],
+        mio_out[18:0]
       }),
     .mio_oe_i ({
-        mio_oe[39],
-        mio_oe[35],
-        mio_oe[33:22],
-        mio_oe[14:13],
-        mio_oe[11:0]
+        mio_oe[33:24],
+        mio_oe[18:0]
       }),
     .mio_attr_i ({
-        mio_attr[39],
-        mio_attr[35],
-        mio_attr[33:22],
-        mio_attr[14:13],
-        mio_attr[11:0]
+        mio_attr[33:24],
+        mio_attr[18:0]
       }),
     .mio_in_raw_o ({
-        mio_in_raw[39],
-        mio_in_raw[35],
-        mio_in_raw[33:22],
-        mio_in_raw[14:13],
-        mio_in_raw[11:0]
+        mio_in_raw[33:24],
+        mio_in_raw[18:0]
       })
   );
 
 
 
 
+  /////////////////////
+  // USB Overlay Mux //
+  /////////////////////
+
   // TODO: generalize this USB mux code and align with other tops.
 
-  // Only use the UPHY on CW310, which does not support pin flipping.
-  logic usb_dp_pullup_en;
-  logic usb_dn_pullup_en;
-  logic usb_rx_d;
-  logic usb_tx_d;
-  logic usb_tx_se0;
-  logic usb_rx_enable;
+  // Software can enable the pinflip feature inside usbdev.
+  // The example hello_usbdev does this based on GPIO0 (a switch on the board)
+  //
+  // Here, we use the state of the DN pullup to effectively undo the
+  // swapping such that the PCB always sees the unflipped D+/D-. We
+  // could do the same inside the .xdc file but then two FPGA
+  // bitstreams would be needed for testing.
+  //
+  // dio_in/out/oe map is: PADS <- _padring <- JTAG mux -> _umux -> USB mux -> _core
 
-  // DioUsbdevUsbDn
-  assign manual_attr_io_usb_dn_tx = '0;
-  assign manual_out_io_usb_dn_tx = dio_out[DioUsbdevUsbDn];
-  assign manual_oe_io_usb_dn_tx = 1'b1;
-  assign dio_in[DioUsbdevUsbDn] = manual_in_io_usb_dn_rx;
-  // DioUsbdevUsbDp
-  assign manual_attr_io_usb_dp_tx = '0;
-  assign manual_out_io_usb_dp_tx = dio_out[DioUsbdevUsbDp];
-  assign manual_oe_io_usb_dp_tx = 1'b1;
-  assign dio_in[DioUsbdevUsbDp] = manual_in_io_usb_dp_rx;
+  // Split out for differential PHY testing
 
-  assign manual_attr_io_usb_oe_n = '0;
-  assign manual_out_io_usb_oe_n = ~dio_oe[DioUsbdevUsbDp];
-  assign manual_oe_io_usb_oe_n = 1'b1;
+  // Outputs always drive and just copy the value
+  // Let them go to the normal place too because it won't do any harm
+  // and it simplifies the changes needed
 
+  // The output enable for IO_USB_DNPULLUP0 is used to decide whether we need to undo the swapping.
+  logic undo_swap;
+  assign undo_swap = dio_oe[DioUsbdevDnPullup];
+
+  // GPIO[2] = Switch 2 on board is used to select using the UPHY
+  // Keep GPIO[1] for selecting differential in sw
+  logic use_uphy;
+  assign use_uphy = mio_in[MioPadIoa2];
+
+  // DioUsbdevDn
+  assign manual_attr_usb_n = '0;
+  assign manual_attr_io_uphy_dn_tx = '0;
+
+  assign manual_out_io_uphy_dn_tx = manual_out_usb_n;
+  assign manual_out_usb_n = undo_swap ? dio_out[DioUsbdevDp] :
+                                        dio_out[DioUsbdevDn];
+
+  assign manual_oe_io_uphy_dn_tx = manual_oe_usb_n;
+  assign manual_oe_usb_n = undo_swap ? dio_oe[DioUsbdevDp] :
+                                       dio_oe[DioUsbdevDn];
+
+  assign dio_in[DioUsbdevDn] = use_uphy ?
+                               (undo_swap ? manual_in_io_uphy_dp_rx :
+                                            manual_in_io_uphy_dn_rx) :
+                               (undo_swap ? manual_in_usb_p :
+                                            manual_in_usb_n);
+  // DioUsbdevDp
+  assign manual_attr_usb_p = '0;
+  assign manual_attr_io_uphy_dp_tx = '0;
+
+  assign manual_out_io_uphy_dp_tx = manual_out_usb_p;
+  assign manual_out_usb_p = undo_swap ? dio_out[DioUsbdevDn] :
+                                       dio_out[DioUsbdevDp];
+
+  assign manual_oe_io_uphy_dp_tx = manual_oe_usb_p;
+  assign manual_oe_usb_p = undo_swap ? dio_oe[DioUsbdevDn] :
+                                       dio_oe[DioUsbdevDp];
+  assign dio_in[DioUsbdevDp] = use_uphy ?
+                               (undo_swap ? manual_in_io_uphy_dn_rx :
+                                            manual_in_io_uphy_dp_rx) :
+                               (undo_swap ? manual_in_usb_n :
+                                            manual_in_usb_p);
   // DioUsbdevD
-  assign manual_attr_io_usb_d_rx = '0;
-  assign usb_rx_d = manual_in_io_usb_d_rx;
+  // This is not connected at the moment
+  logic unused_out_usb_d;
+  assign unused_out_usb_d = dio_out[DioUsbdevD] ^
+                            dio_oe[DioUsbdevD];
+  assign dio_in[DioUsbdevD] = use_uphy ?
+                              (undo_swap ? ~manual_in_io_uphy_d_rx :
+                                            manual_in_io_uphy_d_rx) :
+                              // This is not connected at the moment
+                              (undo_swap ? 1'b1 : 1'b0);
+  assign manual_out_io_uphy_d_rx = 1'b0;
+  assign manual_oe_io_uphy_d_rx = 1'b0;
 
-  // Pull-up / soft connect pin
-  assign manual_attr_io_usb_connect = '0;
-  assign manual_out_io_usb_connect = usb_dp_pullup_en;
-  assign manual_oe_io_usb_connect = 1'b1;
+  // DioUsbdevDnPullup
+  assign manual_attr_io_usb_dnpullup0 = '0;
+  assign manual_out_io_usb_dnpullup0 = undo_swap ? dio_out[DioUsbdevDpPullup] :
+                                                   dio_out[DioUsbdevDnPullup];
+  assign manual_oe_io_usb_dnpullup0 = undo_swap ? dio_oe[DioUsbdevDpPullup] :
+                                                  dio_oe[DioUsbdevDnPullup];
+  assign dio_in[DioUsbdevDnPullup] = manual_in_io_usb_dnpullup0;
 
-  // Set SPD to full-speed
-  assign manual_out_io_usb_speed = 1'b1;
-  assign manual_oe_io_usb_speed = 1'b1;
+  // DioUsbdevDpPullup
+  assign manual_attr_io_usb_dppullup0 = '0;
+  assign manual_out_io_usb_dppullup0 = undo_swap ? dio_out[DioUsbdevDnPullup] :
+                                                   dio_out[DioUsbdevDpPullup];
+  assign manual_oe_io_usb_dppullup0 = undo_swap ? dio_oe[DioUsbdevDnPullup] :
+                                                  dio_oe[DioUsbdevDpPullup];
+  assign dio_in[DioUsbdevDpPullup] = manual_in_io_usb_dppullup0;
 
-  // TUSB1106 low-power mode
-  assign manual_out_io_usb_suspend = !usb_rx_enable;
-  assign manual_oe_io_usb_suspend = 1'b1;
+  // DioUsbdevSense
+  assign manual_out_io_usb_sense0 = dio_out[DioUsbdevSense];
+  assign manual_oe_io_usb_sense0  = dio_oe[DioUsbdevSense];
+  assign dio_in[DioUsbdevSense] = use_uphy ? manual_in_io_uphy_sense :
+                                             manual_in_io_usb_sense0;
+  assign manual_out_io_uphy_sense = 1'b0;
+  assign manual_oe_io_uphy_sense = 1'b0;
 
-  logic unused_usb_sigs;
-  assign unused_usb_sigs = ^{
-    usb_dn_pullup_en,
-    usb_tx_d,
-    usb_tx_se0,
-    manual_in_io_usb_connect,
-    manual_in_io_usb_oe_n,
-    manual_in_io_usb_speed,
-    manual_in_io_usb_suspend,
-    // DP and DN are broken out into multiple unidirectional pins
-    dio_oe[DioUsbdevUsbDp],
-    dio_oe[DioUsbdevUsbDn],
-    dio_attr[DioUsbdevUsbDp],
-    dio_attr[DioUsbdevUsbDn]
-  };
+  // DioUsbdevRxEnable
+  assign dio_in[DioUsbdevRxEnable] = 1'b0;
 
+  // Additional outputs for uphy
+  assign manual_oe_io_uphy_dppullup = 1'b1;
+  assign manual_out_io_uphy_dppullup = manual_out_io_usb_dppullup0 &
+                                       manual_oe_io_usb_dppullup0;
+
+  logic unused_in_io_uphy_dppullup;
+  assign unused_in_io_uphy_dppullup = manual_in_io_uphy_dppullup;
+
+  assign manual_oe_io_uphy_oe_n = 1'b1;
+  assign manual_out_io_uphy_oe_n = ~manual_oe_usb_p;
+
+  logic unused_in_io_uphy_oe_n;
+  assign unused_in_io_uphy_oe_n = manual_in_io_uphy_oe_n;
 
 
 
@@ -688,6 +746,8 @@ module chip_matcha_cw310 #(
   tlul_pkg::tl_h2d_t base_ast_bus;
   tlul_pkg::tl_d2h_t ast_base_bus;
 
+  assign ast_base_pwr.main_pok = ast_pwst.main_pok;
+
   // synchronization clocks / rests
   clkmgr_pkg::clkmgr_out_t clkmgr_aon_clocks;
   rstmgr_pkg::rstmgr_out_t rstmgr_aon_resets;
@@ -698,17 +758,9 @@ module chip_matcha_cw310 #(
   // monitored clock
   logic sck_monitor;
 
-  // observe interface
-  logic [7:0] fla_obs;
-  logic [7:0] otp_obs;
-  ast_pkg::ast_obs_ctrl_t obs_ctrl;
-
   // otp power sequence
   otp_ctrl_pkg::otp_ast_req_t otp_ctrl_otp_ast_pwr_seq;
   otp_ctrl_pkg::otp_ast_rsp_t otp_ctrl_otp_ast_pwr_seq_h;
-
-  // otp alert
-  ast_pkg::ast_dif_t otp_alert;
 
   logic usb_ref_pulse;
   logic usb_ref_val;
@@ -732,18 +784,13 @@ module chip_matcha_cw310 #(
   ast_pkg::ast_alert_req_t ast_alert_req;
 
   // Flash connections
-  prim_mubi_pkg::mubi4_t flash_bist_enable;
+  lc_ctrl_pkg::lc_tx_t flash_bist_enable;
   logic flash_power_down_h;
   logic flash_power_ready_h;
-  ast_pkg::ast_dif_t flash_alert;
 
-  // clock bypass req/ack
-  prim_mubi_pkg::mubi4_t io_clk_byp_req;
-  prim_mubi_pkg::mubi4_t io_clk_byp_ack;
-  prim_mubi_pkg::mubi4_t all_clk_byp_req;
-  prim_mubi_pkg::mubi4_t all_clk_byp_ack;
-  prim_mubi_pkg::mubi4_t hi_speed_sel;
-  prim_mubi_pkg::mubi4_t div_step_down_req;
+  // Life cycle clock bypass req/ack
+  lc_ctrl_pkg::lc_tx_t ast_clk_byp_req;
+  lc_ctrl_pkg::lc_tx_t ast_clk_byp_ack;
 
   // DFT connections
   logic scan_en;
@@ -755,7 +802,7 @@ module chip_matcha_cw310 #(
   logic [ast_pkg::Pad2AstInWidth-1:0] pad2ast;
 
   // Jitter enable
-  prim_mubi_pkg::mubi4_t jen;
+  logic jen;
 
   // reset domain connections
   import rstmgr_pkg::PowerDomains;
@@ -819,8 +866,6 @@ module chip_matcha_cw310 #(
   assign ext_clk = '0;
   assign pad2ast = '0;
 
-  assign ast_base_pwr.main_pok = base_ast_pwr.main_pd_n;
-
   logic clk_main, clk_usb_48mhz, clk_aon, rst_n;
   clkgen_xil7series # (
     .AddClkBuf(0)
@@ -832,12 +877,6 @@ module chip_matcha_cw310 #(
     .clk_48MHz_o(clk_usb_48mhz),
     .clk_aon_o(clk_aon),
     .rst_no(rst_n)
-  );
-
-
-  logic [31:0] fpga_info;
-  usr_access_xil7series u_info (
-    .info_o(fpga_info)
   );
 
   ast_pkg::clks_osc_byp_t clks_osc_byp;
@@ -871,6 +910,8 @@ module chip_matcha_cw310 #(
     .adc_a1_ai             ( '0 ),
 
     // Direct short to PAD
+    .pad2ast_t0_ai         ( '0 ),
+    .pad2ast_t1_ai         ( '0 ),
     .ast2pad_t0_ao         (  ),
     .ast2pad_t1_ao         (  ),
 
@@ -890,12 +931,12 @@ module chip_matcha_cw310 #(
     .clk_ast_es_i (clkmgr_aon_clocks.clk_main_secure),
     .clk_ast_rng_i (clkmgr_aon_clocks.clk_main_secure),
     .clk_ast_usb_i (clkmgr_aon_clocks.clk_usb_secure),
-    .rst_ast_tlul_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel]),
+    .rst_ast_tlul_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel]),
     .rst_ast_adc_ni (rstmgr_aon_resets.rst_sys_aon_n[rstmgr_pkg::DomainAonSel]),
     .rst_ast_alert_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel]),
     .rst_ast_es_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
     .rst_ast_rng_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
-    .rst_ast_usb_ni (rstmgr_aon_resets.rst_usb_n[rstmgr_pkg::Domain0Sel]),
+    .rst_ast_usb_ni (rstmgr_aon_resets.rst_usbif_n[rstmgr_pkg::Domain0Sel]),
     .clk_ast_ext_i         ( ext_clk ),
 
     // pok test for FPGA
@@ -928,7 +969,6 @@ module chip_matcha_cw310 #(
     .clk_src_io_en_i       ( base_ast_pwr.io_clk_en ),
     .clk_src_io_o          ( ast_base_clks.clk_io ),
     .clk_src_io_val_o      ( ast_base_pwr.io_clk_val ),
-    .clk_src_io_48m_o      ( div_step_down_req ),
     // usb source clock
     .usb_ref_pulse_i       ( usb_ref_pulse ),
     .usb_ref_val_i         ( usb_ref_val ),
@@ -956,19 +996,11 @@ module chip_matcha_cw310 #(
     // dft
     .dft_strap_test_i      ( dft_strap_test   ),
     .lc_dft_en_i           ( dft_en           ),
-    .fla_obs_i             ( fla_obs ),
-    .otp_obs_i             ( otp_obs ),
-    .otm_obs_i             ( '0 ),
-    .usb_obs_i             ( usb_diff_rx_obs ),
-    .obs_ctrl_o            ( obs_ctrl ),
     // pinmux related
     .padmux2ast_i          ( pad2ast    ),
     .ast2padmux_o          ( ast2pinmux ),
-    .ext_freq_is_96m_i     ( hi_speed_sel ),
-    .all_clk_byp_req_i     ( all_clk_byp_req  ),
-    .all_clk_byp_ack_o     ( all_clk_byp_ack  ),
-    .io_clk_byp_req_i      ( io_clk_byp_req   ),
-    .io_clk_byp_ack_o      ( io_clk_byp_ack   ),
+    .lc_clk_byp_req_i      ( ast_clk_byp_req   ),
+    .lc_clk_byp_ack_o      ( ast_clk_byp_ack   ),
     .flash_bist_en_o       ( flash_bist_enable ),
     // Memory configuration connections
     .dpram_rmf_o           ( ast_ram_2p_fcfg ),
@@ -1015,19 +1047,36 @@ module chip_matcha_cw310 #(
   //////////////////////
   // Top-level design //
   //////////////////////
+  pwrmgr_pkg::pwr_ast_rsp_t ast_base_pwr;
+  ast_pkg::ast_alert_req_t ast_base_alerts;
+  ast_pkg::ast_status_t ast_base_status;
+
+  assign ast_base_pwr.slow_clk_val = 1'b1;
+  assign ast_base_pwr.core_clk_val = 1'b1;
+  assign ast_base_pwr.io_clk_val   = 1'b1;
+  assign ast_base_pwr.usb_clk_val  = 1'b1;
+  assign ast_base_pwr.main_pok     = 1'b1;
+
+  ast_pkg::ast_dif_t silent_alert = '{
+                                       p: 1'b0,
+                                       n: 1'b1
+                                     };
+
+  assign ast_base_alerts.alerts = {ast_pkg::NumAlerts{silent_alert}};
+  assign ast_base_status.io_pok = {ast_pkg::NumIoRails{1'b1}};
 
   // the rst_ni pin only goes to AST
   // the rest of the logic generates reset based on the 'pok' signal.
   // for verilator purposes, make these two the same.
-  prim_mubi_pkg::mubi4_t lc_clk_bypass;
+  lc_ctrl_pkg::lc_tx_t lc_clk_bypass;
 
 // TODO: align this with ASIC version to minimize the duplication.
 // Also need to add AST simulation and FPGA emulation models for things like entropy source -
 // otherwise Verilator / FPGA will hang.
 // TODO(pbf): double check if any different setting needed for Nexus
   top_matcha #(
-    .SecAesMasking(1'b1),
-    .SecAesSBoxImpl(aes_pkg::SBoxImplDom),
+    .AesMasking(1'b1),
+    .AesSBoxImpl(aes_pkg::SBoxImplDom),
     .SecAesStartTriggerDelay(40),
     .SecAesAllowForcingMasks(1'b1),
     .SecAesSkipPRNGReseeding(1'b1),
@@ -1038,7 +1087,6 @@ module chip_matcha_cw310 #(
     .CsrngSBoxImpl(aes_pkg::SBoxImplLut),
     .OtbnRegFile(otbn_pkg::RegFileFPGA),
     .OtpCtrlMemInitFile(OtpCtrlMemInitFile),
-    .UsbdevRcvrWakeTimeUs(10000),
     .RomCtrlBootRomInitFile(BootRomInitFile),
     .RvCoreIbexSecRegFile(ibex_pkg::RegFileFPGA),
     .RvCoreIbexSecPipeLine(1),
@@ -1061,30 +1109,16 @@ module chip_matcha_cw310 #(
     .sck_monitor_o                ( sck_monitor           ),
     .pwrmgr_ast_req_o             ( base_ast_pwr          ),
     .pwrmgr_ast_rsp_i             ( ast_base_pwr          ),
-    .usb_dp_pullup_en_o           ( usb_dp_pullup_en      ),
-    .usb_dn_pullup_en_o           ( usb_dn_pullup_en      ),
-    .usbdev_usb_rx_d_i            ( usb_rx_d              ),
-    .usbdev_usb_tx_d_o            ( usb_tx_d              ),
-    .usbdev_usb_tx_se0_o          ( usb_tx_se0            ),
-    .usbdev_usb_tx_use_d_se0_o    ( usb_tx_use_d_se0      ),
-    .usbdev_usb_rx_enable_o       ( usb_rx_enable         ),
-    .usbdev_usb_ref_val_o         ( usb_ref_val           ),
-    .usbdev_usb_ref_pulse_o       ( usb_ref_pulse         ),
+    .usbdev_usb_ref_val_o         ( usb_ref_pulse         ),
+    .usbdev_usb_ref_pulse_o       ( usb_ref_val           ),
     .ast_edn_req_i                ( ast_edn_edn_req       ),
     .ast_edn_rsp_o                ( ast_edn_edn_rsp       ),
-    .obs_ctrl_i                   ( obs_ctrl              ),
-    .flash_bist_enable_i          ( flash_bist_enable     ),
+    .flash_bist_enable_i          ( lc_ctrl_pkg::Off      ),
     .flash_power_down_h_i         ( 1'b0                  ),
     .flash_power_ready_h_i        ( 1'b1                  ),
-    .flash_obs_o                  ( flash_obs             ),
-    .flash_alert_o                ( flash_alert           ),
-    .io_clk_byp_req_o             ( io_clk_byp_req        ),
-    .io_clk_byp_ack_i             ( io_clk_byp_ack        ),
-    .all_clk_byp_req_o            ( all_clk_byp_req       ),
-    .all_clk_byp_ack_i            ( all_clk_byp_ack       ),
-    .hi_speed_sel_o               ( hi_speed_sel          ),
-    .div_step_down_req_i          ( div_step_down_req     ),
-    .fpga_info_i                  ( fpga_info             ),
+    .ast_clk_byp_req_o            ( ast_clk_byp_req       ),
+    .ast_clk_byp_ack_i            ( ast_clk_byp_ack       ),
+
     .ast_tl_req_o                 ( base_ast_bus               ),
     .ast_tl_rsp_i                 ( ast_base_bus               ),
     .adc_req_o                    ( adc_req                    ),
@@ -1092,7 +1126,6 @@ module chip_matcha_cw310 #(
     .otp_ctrl_otp_ast_pwr_seq_o   ( otp_ctrl_otp_ast_pwr_seq   ),
     .otp_ctrl_otp_ast_pwr_seq_h_i ( otp_ctrl_otp_ast_pwr_seq_h ),
     .otp_alert_o                  ( otp_alert                  ),
-    .otp_obs_o                    ( otp_obs                    ),
     .sensor_ctrl_ast_alert_req_i  ( ast_alert_req              ),
     .sensor_ctrl_ast_alert_rsp_o  ( ast_alert_rsp              ),
     .sensor_ctrl_ast_status_i     ( ast_pwst.io_pok            ),
@@ -1100,7 +1133,6 @@ module chip_matcha_cw310 #(
     .es_rng_rsp_i                 ( es_rng_rsp                 ),
     .es_rng_fips_o                ( es_rng_fips                ),
     .ast2pinmux_i                 ( ast2pinmux                 ),
-    .calib_rdy_i                  ( ast_init_done              ),
     .ast_init_done_i              ( ast_init_done              ),
 
     // Multiplexed I/O
@@ -1126,7 +1158,7 @@ module chip_matcha_cw310 #(
     .dft_hold_tap_sel_i ( '0               ),
     .scan_rst_ni        ( 1'b1             ),
     .scan_en_i          ( 1'b0             ),
-    .scanmode_i         ( prim_mubi_pkg::MuBi4False )
+    .scanmode_i         ( lc_ctrl_pkg::Off )
   );
 
 
@@ -1166,32 +1198,23 @@ module chip_matcha_cw310 #(
       3'b000:  trigger_sel = clkmgr_pkg::HintMainAes;
       3'b001:  trigger_sel = clkmgr_pkg::HintMainHmac;
       3'b010:  trigger_sel = clkmgr_pkg::HintMainKmac;
+      3'b011:  trigger_sel = clkmgr_pkg::HintIoDiv4Otbn;
       3'b100:  trigger_sel = clkmgr_pkg::HintMainOtbn;
       default: trigger_sel = clkmgr_pkg::HintMainAes;
     endcase;
   end
+  logic trigger, trigger_oe;
+  assign trigger = mio_out[MioOutGpioGpio8] & ~top_matcha.clkmgr_aon_idle[trigger_sel];
+  assign trigger_oe = mio_oe[MioOutGpioGpio8];
 
-  prim_mubi_pkg::mubi4_t clk_trans_idle, manual_in_io_clk_idle;
-  assign clk_trans_idle = top_matcha.clkmgr_aon_idle[trigger_sel];
-
-  logic clk_io_div4_trigger_en, manual_in_io_clk_trigger_en;
-  logic clk_io_div4_trigger_oe, manual_in_io_clk_trigger_oe;
-  assign clk_io_div4_trigger_en = mio_out[MioOutGpioGpio8];
-  assign clk_io_div4_trigger_oe = mio_oe[MioOutGpioGpio8];
-
-  // Synchronize signals to manual_in_io_clk.
+  // Synchronize trigger to manual_in_io_clk.
   prim_flop_2sync #(
-    .Width ($bits(clk_trans_idle) + 2)
+    .Width ( 2 )
   ) u_sync_trigger (
-    .clk_i (manual_in_io_clk),
-    .rst_ni(manual_in_por_n),
-    .d_i   ({clk_trans_idle,        clk_io_div4_trigger_en,      clk_io_div4_trigger_oe}),
-    .q_o   ({manual_in_io_clk_idle, manual_in_io_clk_trigger_en, manual_in_io_clk_trigger_oe})
+    .clk_i  ( manual_in_io_clk                              ),
+    .rst_ni ( manual_in_por_n                               ),
+    .d_i    ( {trigger,               trigger_oe}           ),
+    .q_o    ( {manual_out_io_trigger, manual_oe_io_trigger} )
   );
-
-  // Generate the actual trigger signal.
-  assign manual_oe_io_trigger  = manual_in_io_clk_trigger_oe;
-  assign manual_out_io_trigger = manual_in_io_clk_trigger_en &
-      prim_mubi_pkg::mubi4_test_false_strict(manual_in_io_clk_idle);
 
 endmodule : chip_matcha_cw310

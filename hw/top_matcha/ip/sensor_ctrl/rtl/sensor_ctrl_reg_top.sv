@@ -24,7 +24,7 @@ module sensor_ctrl_reg_top (
 
   import sensor_ctrl_reg_pkg::* ;
 
-  localparam int AW = 6;
+  localparam int AW = 5;
   localparam int DW = 32;
   localparam int DBW = DW/8;                    // Byte Width
 
@@ -53,31 +53,18 @@ module sensor_ctrl_reg_top (
     .err_o(intg_err)
   );
 
-  // also check for spurious write enables
-  logic reg_we_err;
-  logic [9:0] reg_we_check;
-  prim_reg_we_check #(
-    .OneHotWidth(10)
-  ) u_prim_reg_we_check (
-    .clk_i(clk_i),
-    .rst_ni(rst_ni),
-    .oh_i  (reg_we_check),
-    .en_i  (reg_we && !addrmiss),
-    .err_o (reg_we_err)
-  );
-
-  logic err_q;
+  logic intg_err_q;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
-      err_q <= '0;
-    end else if (intg_err || reg_we_err) begin
-      err_q <= 1'b1;
+      intg_err_q <= '0;
+    end else if (intg_err) begin
+      intg_err_q <= 1'b1;
     end
   end
 
   // integrity error output is permanent and should be used for alert generation
   // register errors are transactional
-  assign intg_err_o = err_q | intg_err | reg_we_err;
+  assign intg_err_o = intg_err_q | intg_err;
 
   // outgoing integrity generation
   tlul_pkg::tl_d2h_t tl_o_pre;
@@ -121,19 +108,6 @@ module sensor_ctrl_reg_top (
   // Define SW related signals
   // Format: <reg>_<field>_{wd|we|qs}
   //        or <reg>_{wd|we|qs} if field == 1 or 0
-  logic intr_state_we;
-  logic intr_state_io_status_change_qs;
-  logic intr_state_io_status_change_wd;
-  logic intr_state_init_status_change_qs;
-  logic intr_state_init_status_change_wd;
-  logic intr_enable_we;
-  logic intr_enable_io_status_change_qs;
-  logic intr_enable_io_status_change_wd;
-  logic intr_enable_init_status_change_qs;
-  logic intr_enable_init_status_change_wd;
-  logic intr_test_we;
-  logic intr_test_io_status_change_wd;
-  logic intr_test_init_status_change_wd;
   logic alert_test_we;
   logic alert_test_recov_alert_wd;
   logic alert_test_fatal_alert_wd;
@@ -239,155 +213,7 @@ module sensor_ctrl_reg_top (
   logic [1:0] status_io_pok_qs;
 
   // Register instances
-  // R[intr_state]: V(False)
-  //   F[io_status_change]: 0:0
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessW1C),
-    .RESVAL  (1'h0)
-  ) u_intr_state_io_status_change (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (intr_state_we),
-    .wd     (intr_state_io_status_change_wd),
-
-    // from internal hardware
-    .de     (hw2reg.intr_state.io_status_change.de),
-    .d      (hw2reg.intr_state.io_status_change.d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.intr_state.io_status_change.q),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (intr_state_io_status_change_qs)
-  );
-
-  //   F[init_status_change]: 1:1
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessW1C),
-    .RESVAL  (1'h0)
-  ) u_intr_state_init_status_change (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (intr_state_we),
-    .wd     (intr_state_init_status_change_wd),
-
-    // from internal hardware
-    .de     (hw2reg.intr_state.init_status_change.de),
-    .d      (hw2reg.intr_state.init_status_change.d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.intr_state.init_status_change.q),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (intr_state_init_status_change_qs)
-  );
-
-
-  // R[intr_enable]: V(False)
-  //   F[io_status_change]: 0:0
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_intr_enable_io_status_change (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (intr_enable_we),
-    .wd     (intr_enable_io_status_change_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.intr_enable.io_status_change.q),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (intr_enable_io_status_change_qs)
-  );
-
-  //   F[init_status_change]: 1:1
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_intr_enable_init_status_change (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (intr_enable_we),
-    .wd     (intr_enable_init_status_change_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.intr_enable.init_status_change.q),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (intr_enable_init_status_change_qs)
-  );
-
-
-  // R[intr_test]: V(True)
-  logic intr_test_qe;
-  logic [1:0] intr_test_flds_we;
-  assign intr_test_qe = &intr_test_flds_we;
-  //   F[io_status_change]: 0:0
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_intr_test_io_status_change (
-    .re     (1'b0),
-    .we     (intr_test_we),
-    .wd     (intr_test_io_status_change_wd),
-    .d      ('0),
-    .qre    (),
-    .qe     (intr_test_flds_we[0]),
-    .q      (reg2hw.intr_test.io_status_change.q),
-    .ds     (),
-    .qs     ()
-  );
-  assign reg2hw.intr_test.io_status_change.qe = intr_test_qe;
-
-  //   F[init_status_change]: 1:1
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_intr_test_init_status_change (
-    .re     (1'b0),
-    .we     (intr_test_we),
-    .wd     (intr_test_init_status_change_wd),
-    .d      ('0),
-    .qre    (),
-    .qe     (intr_test_flds_we[1]),
-    .q      (reg2hw.intr_test.init_status_change.q),
-    .ds     (),
-    .qs     ()
-  );
-  assign reg2hw.intr_test.init_status_change.qe = intr_test_qe;
-
-
   // R[alert_test]: V(True)
-  logic alert_test_qe;
-  logic [1:0] alert_test_flds_we;
-  assign alert_test_qe = &alert_test_flds_we;
   //   F[recov_alert]: 0:0
   prim_subreg_ext #(
     .DW    (1)
@@ -397,12 +223,10 @@ module sensor_ctrl_reg_top (
     .wd     (alert_test_recov_alert_wd),
     .d      ('0),
     .qre    (),
-    .qe     (alert_test_flds_we[0]),
+    .qe     (reg2hw.alert_test.recov_alert.qe),
     .q      (reg2hw.alert_test.recov_alert.q),
-    .ds     (),
     .qs     ()
   );
-  assign reg2hw.alert_test.recov_alert.qe = alert_test_qe;
 
   //   F[fatal_alert]: 1:1
   prim_subreg_ext #(
@@ -413,12 +237,10 @@ module sensor_ctrl_reg_top (
     .wd     (alert_test_fatal_alert_wd),
     .d      ('0),
     .qre    (),
-    .qe     (alert_test_flds_we[1]),
+    .qe     (reg2hw.alert_test.fatal_alert.qe),
     .q      (reg2hw.alert_test.fatal_alert.q),
-    .ds     (),
     .qs     ()
   );
-  assign reg2hw.alert_test.fatal_alert.qe = alert_test_qe;
 
 
   // R[cfg_regwen]: V(False)
@@ -441,7 +263,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
-    .ds     (),
 
     // to register interface (read)
     .qs     (cfg_regwen_qs)
@@ -470,7 +291,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[0].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_0_qs)
@@ -496,7 +316,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[1].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_1_qs)
@@ -522,7 +341,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[2].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_2_qs)
@@ -548,7 +366,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[3].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_3_qs)
@@ -574,7 +391,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[4].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_4_qs)
@@ -600,7 +416,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[5].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_5_qs)
@@ -626,7 +441,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[6].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_6_qs)
@@ -652,7 +466,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[7].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_7_qs)
@@ -678,7 +491,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[8].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_8_qs)
@@ -704,7 +516,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[9].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_9_qs)
@@ -730,7 +541,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[10].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_10_qs)
@@ -756,7 +566,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[11].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_11_qs)
@@ -782,7 +591,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.alert_trig[12].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (alert_trig_val_12_qs)
@@ -791,9 +599,6 @@ module sensor_ctrl_reg_top (
 
   // Subregister 0 of Multireg fatal_alert_en
   // R[fatal_alert_en]: V(False)
-  // Create REGWEN-gated WE signal
-  logic fatal_alert_en_gated_we;
-  assign fatal_alert_en_gated_we = fatal_alert_en_we & cfg_regwen_qs;
   //   F[val_0]: 0:0
   prim_subreg #(
     .DW      (1),
@@ -804,7 +609,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_0_wd),
 
     // from internal hardware
@@ -814,7 +619,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[0].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_0_qs)
@@ -830,7 +634,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_1_wd),
 
     // from internal hardware
@@ -840,7 +644,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[1].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_1_qs)
@@ -856,7 +659,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_2_wd),
 
     // from internal hardware
@@ -866,7 +669,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[2].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_2_qs)
@@ -882,7 +684,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_3_wd),
 
     // from internal hardware
@@ -892,7 +694,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[3].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_3_qs)
@@ -908,7 +709,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_4_wd),
 
     // from internal hardware
@@ -918,7 +719,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[4].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_4_qs)
@@ -934,7 +734,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_5_wd),
 
     // from internal hardware
@@ -944,7 +744,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[5].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_5_qs)
@@ -960,7 +759,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_6_wd),
 
     // from internal hardware
@@ -970,7 +769,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[6].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_6_qs)
@@ -986,7 +784,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_7_wd),
 
     // from internal hardware
@@ -996,7 +794,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[7].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_7_qs)
@@ -1012,7 +809,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_8_wd),
 
     // from internal hardware
@@ -1022,7 +819,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[8].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_8_qs)
@@ -1038,7 +834,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_9_wd),
 
     // from internal hardware
@@ -1048,7 +844,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[9].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_9_qs)
@@ -1064,7 +859,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_10_wd),
 
     // from internal hardware
@@ -1074,7 +869,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[10].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_10_qs)
@@ -1090,7 +884,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_11_wd),
 
     // from internal hardware
@@ -1100,7 +894,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[11].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_11_qs)
@@ -1116,7 +909,7 @@ module sensor_ctrl_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (fatal_alert_en_gated_we),
+    .we     (fatal_alert_en_we & cfg_regwen_qs),
     .wd     (fatal_alert_en_val_12_wd),
 
     // from internal hardware
@@ -1126,7 +919,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert_en[12].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_en_val_12_qs)
@@ -1155,7 +947,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[0].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_0_qs)
@@ -1181,7 +972,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[1].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_1_qs)
@@ -1207,7 +997,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[2].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_2_qs)
@@ -1233,7 +1022,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[3].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_3_qs)
@@ -1259,7 +1047,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[4].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_4_qs)
@@ -1285,7 +1072,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[5].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_5_qs)
@@ -1311,7 +1097,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[6].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_6_qs)
@@ -1337,7 +1122,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[7].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_7_qs)
@@ -1363,7 +1147,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[8].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_8_qs)
@@ -1389,7 +1172,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[9].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_9_qs)
@@ -1415,7 +1197,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[10].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_10_qs)
@@ -1441,7 +1222,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[11].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_11_qs)
@@ -1467,7 +1247,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.recov_alert[12].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (recov_alert_val_12_qs)
@@ -1496,7 +1275,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[0].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_0_qs)
@@ -1522,7 +1300,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[1].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_1_qs)
@@ -1548,7 +1325,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[2].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_2_qs)
@@ -1574,7 +1350,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[3].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_3_qs)
@@ -1600,7 +1375,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[4].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_4_qs)
@@ -1626,7 +1400,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[5].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_5_qs)
@@ -1652,7 +1425,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[6].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_6_qs)
@@ -1678,7 +1450,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[7].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_7_qs)
@@ -1704,7 +1475,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[8].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_8_qs)
@@ -1730,7 +1500,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[9].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_9_qs)
@@ -1756,7 +1525,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[10].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_10_qs)
@@ -1782,7 +1550,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[11].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_11_qs)
@@ -1808,7 +1575,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[12].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_12_qs)
@@ -1834,7 +1600,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.fatal_alert[13].q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (fatal_alert_val_13_qs)
@@ -1862,7 +1627,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
-    .ds     (),
 
     // to register interface (read)
     .qs     (status_ast_init_done_qs)
@@ -1872,7 +1636,7 @@ module sensor_ctrl_reg_top (
   prim_subreg #(
     .DW      (2),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
-    .RESVAL  (2'h0)
+    .RESVAL  (2'h3)
   ) u_status_io_pok (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -1888,7 +1652,6 @@ module sensor_ctrl_reg_top (
     // to internal hardware
     .qe     (),
     .q      (),
-    .ds     (),
 
     // to register interface (read)
     .qs     (status_io_pok_qs)
@@ -1896,19 +1659,16 @@ module sensor_ctrl_reg_top (
 
 
 
-  logic [9:0] addr_hit;
+  logic [6:0] addr_hit;
   always_comb begin
     addr_hit = '0;
-    addr_hit[0] = (reg_addr == SENSOR_CTRL_INTR_STATE_OFFSET);
-    addr_hit[1] = (reg_addr == SENSOR_CTRL_INTR_ENABLE_OFFSET);
-    addr_hit[2] = (reg_addr == SENSOR_CTRL_INTR_TEST_OFFSET);
-    addr_hit[3] = (reg_addr == SENSOR_CTRL_ALERT_TEST_OFFSET);
-    addr_hit[4] = (reg_addr == SENSOR_CTRL_CFG_REGWEN_OFFSET);
-    addr_hit[5] = (reg_addr == SENSOR_CTRL_ALERT_TRIG_OFFSET);
-    addr_hit[6] = (reg_addr == SENSOR_CTRL_FATAL_ALERT_EN_OFFSET);
-    addr_hit[7] = (reg_addr == SENSOR_CTRL_RECOV_ALERT_OFFSET);
-    addr_hit[8] = (reg_addr == SENSOR_CTRL_FATAL_ALERT_OFFSET);
-    addr_hit[9] = (reg_addr == SENSOR_CTRL_STATUS_OFFSET);
+    addr_hit[0] = (reg_addr == SENSOR_CTRL_ALERT_TEST_OFFSET);
+    addr_hit[1] = (reg_addr == SENSOR_CTRL_CFG_REGWEN_OFFSET);
+    addr_hit[2] = (reg_addr == SENSOR_CTRL_ALERT_TRIG_OFFSET);
+    addr_hit[3] = (reg_addr == SENSOR_CTRL_FATAL_ALERT_EN_OFFSET);
+    addr_hit[4] = (reg_addr == SENSOR_CTRL_RECOV_ALERT_OFFSET);
+    addr_hit[5] = (reg_addr == SENSOR_CTRL_FATAL_ALERT_OFFSET);
+    addr_hit[6] = (reg_addr == SENSOR_CTRL_STATUS_OFFSET);
   end
 
   assign addrmiss = (reg_re || reg_we) ? ~|addr_hit : 1'b0 ;
@@ -1922,37 +1682,17 @@ module sensor_ctrl_reg_top (
                (addr_hit[3] & (|(SENSOR_CTRL_PERMIT[3] & ~reg_be))) |
                (addr_hit[4] & (|(SENSOR_CTRL_PERMIT[4] & ~reg_be))) |
                (addr_hit[5] & (|(SENSOR_CTRL_PERMIT[5] & ~reg_be))) |
-               (addr_hit[6] & (|(SENSOR_CTRL_PERMIT[6] & ~reg_be))) |
-               (addr_hit[7] & (|(SENSOR_CTRL_PERMIT[7] & ~reg_be))) |
-               (addr_hit[8] & (|(SENSOR_CTRL_PERMIT[8] & ~reg_be))) |
-               (addr_hit[9] & (|(SENSOR_CTRL_PERMIT[9] & ~reg_be)))));
+               (addr_hit[6] & (|(SENSOR_CTRL_PERMIT[6] & ~reg_be)))));
   end
-
-  // Generate write-enables
-  assign intr_state_we = addr_hit[0] & reg_we & !reg_error;
-
-  assign intr_state_io_status_change_wd = reg_wdata[0];
-
-  assign intr_state_init_status_change_wd = reg_wdata[1];
-  assign intr_enable_we = addr_hit[1] & reg_we & !reg_error;
-
-  assign intr_enable_io_status_change_wd = reg_wdata[0];
-
-  assign intr_enable_init_status_change_wd = reg_wdata[1];
-  assign intr_test_we = addr_hit[2] & reg_we & !reg_error;
-
-  assign intr_test_io_status_change_wd = reg_wdata[0];
-
-  assign intr_test_init_status_change_wd = reg_wdata[1];
-  assign alert_test_we = addr_hit[3] & reg_we & !reg_error;
+  assign alert_test_we = addr_hit[0] & reg_we & !reg_error;
 
   assign alert_test_recov_alert_wd = reg_wdata[0];
 
   assign alert_test_fatal_alert_wd = reg_wdata[1];
-  assign cfg_regwen_we = addr_hit[4] & reg_we & !reg_error;
+  assign cfg_regwen_we = addr_hit[1] & reg_we & !reg_error;
 
   assign cfg_regwen_wd = reg_wdata[0];
-  assign alert_trig_we = addr_hit[5] & reg_we & !reg_error;
+  assign alert_trig_we = addr_hit[2] & reg_we & !reg_error;
 
   assign alert_trig_val_0_wd = reg_wdata[0];
 
@@ -1979,7 +1719,7 @@ module sensor_ctrl_reg_top (
   assign alert_trig_val_11_wd = reg_wdata[11];
 
   assign alert_trig_val_12_wd = reg_wdata[12];
-  assign fatal_alert_en_we = addr_hit[6] & reg_we & !reg_error;
+  assign fatal_alert_en_we = addr_hit[3] & reg_we & !reg_error;
 
   assign fatal_alert_en_val_0_wd = reg_wdata[0];
 
@@ -2006,7 +1746,7 @@ module sensor_ctrl_reg_top (
   assign fatal_alert_en_val_11_wd = reg_wdata[11];
 
   assign fatal_alert_en_val_12_wd = reg_wdata[12];
-  assign recov_alert_we = addr_hit[7] & reg_we & !reg_error;
+  assign recov_alert_we = addr_hit[4] & reg_we & !reg_error;
 
   assign recov_alert_val_0_wd = reg_wdata[0];
 
@@ -2034,50 +1774,20 @@ module sensor_ctrl_reg_top (
 
   assign recov_alert_val_12_wd = reg_wdata[12];
 
-  // Assign write-enables to checker logic vector.
-  always_comb begin
-    reg_we_check = '0;
-    reg_we_check[0] = intr_state_we;
-    reg_we_check[1] = intr_enable_we;
-    reg_we_check[2] = intr_test_we;
-    reg_we_check[3] = alert_test_we;
-    reg_we_check[4] = cfg_regwen_we;
-    reg_we_check[5] = alert_trig_we;
-    reg_we_check[6] = fatal_alert_en_gated_we;
-    reg_we_check[7] = recov_alert_we;
-    reg_we_check[8] = 1'b0;
-    reg_we_check[9] = 1'b0;
-  end
-
   // Read data return
   always_comb begin
     reg_rdata_next = '0;
     unique case (1'b1)
       addr_hit[0]: begin
-        reg_rdata_next[0] = intr_state_io_status_change_qs;
-        reg_rdata_next[1] = intr_state_init_status_change_qs;
+        reg_rdata_next[0] = '0;
+        reg_rdata_next[1] = '0;
       end
 
       addr_hit[1]: begin
-        reg_rdata_next[0] = intr_enable_io_status_change_qs;
-        reg_rdata_next[1] = intr_enable_init_status_change_qs;
-      end
-
-      addr_hit[2]: begin
-        reg_rdata_next[0] = '0;
-        reg_rdata_next[1] = '0;
-      end
-
-      addr_hit[3]: begin
-        reg_rdata_next[0] = '0;
-        reg_rdata_next[1] = '0;
-      end
-
-      addr_hit[4]: begin
         reg_rdata_next[0] = cfg_regwen_qs;
       end
 
-      addr_hit[5]: begin
+      addr_hit[2]: begin
         reg_rdata_next[0] = alert_trig_val_0_qs;
         reg_rdata_next[1] = alert_trig_val_1_qs;
         reg_rdata_next[2] = alert_trig_val_2_qs;
@@ -2093,7 +1803,7 @@ module sensor_ctrl_reg_top (
         reg_rdata_next[12] = alert_trig_val_12_qs;
       end
 
-      addr_hit[6]: begin
+      addr_hit[3]: begin
         reg_rdata_next[0] = fatal_alert_en_val_0_qs;
         reg_rdata_next[1] = fatal_alert_en_val_1_qs;
         reg_rdata_next[2] = fatal_alert_en_val_2_qs;
@@ -2109,7 +1819,7 @@ module sensor_ctrl_reg_top (
         reg_rdata_next[12] = fatal_alert_en_val_12_qs;
       end
 
-      addr_hit[7]: begin
+      addr_hit[4]: begin
         reg_rdata_next[0] = recov_alert_val_0_qs;
         reg_rdata_next[1] = recov_alert_val_1_qs;
         reg_rdata_next[2] = recov_alert_val_2_qs;
@@ -2125,7 +1835,7 @@ module sensor_ctrl_reg_top (
         reg_rdata_next[12] = recov_alert_val_12_qs;
       end
 
-      addr_hit[8]: begin
+      addr_hit[5]: begin
         reg_rdata_next[0] = fatal_alert_val_0_qs;
         reg_rdata_next[1] = fatal_alert_val_1_qs;
         reg_rdata_next[2] = fatal_alert_val_2_qs;
@@ -2142,7 +1852,7 @@ module sensor_ctrl_reg_top (
         reg_rdata_next[13] = fatal_alert_val_13_qs;
       end
 
-      addr_hit[9]: begin
+      addr_hit[6]: begin
         reg_rdata_next[0] = status_ast_init_done_qs;
         reg_rdata_next[2:1] = status_io_pok_qs;
       end
@@ -2158,7 +1868,17 @@ module sensor_ctrl_reg_top (
   assign shadow_busy = 1'b0;
 
   // register busy
-  assign reg_busy = shadow_busy;
+  logic reg_busy_sel;
+  assign reg_busy = reg_busy_sel | shadow_busy;
+  always_comb begin
+    reg_busy_sel = '0;
+    unique case (1'b1)
+      default: begin
+        reg_busy_sel  = '0;
+      end
+    endcase
+  end
+
 
   // Unused signal tieoff
 

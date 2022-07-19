@@ -40,7 +40,6 @@ filesets:
       - lowrisc:ip:sram_ctrl
       - lowrisc:ip:keymgr
       - lowrisc:constants:top_pkg
-      - lowrisc:constants:jtag_id_pkg
       - lowrisc:ip:otp_ctrl
       - lowrisc:ip:lc_ctrl
       - lowrisc:ip:usbdev
@@ -57,13 +56,13 @@ filesets:
       - lowrisc:systems:clkmgr
       - lowrisc:systems:sensor_ctrl
       - google:ip:mailbox
+      - "!fileset_partner ? (lowrisc:systems:ast_pkg)"
+      - "fileset_partner ? (partner:systems:ast_pkg)"
       - lowrisc:tlul:headers
       - lowrisc:prim:all
       - lowrisc:prim:usb_diff_rx
       - lowrisc:prim:mubi
       - lowrisc:systems:top_matcha_pkg
-      - "fileset_partner  ? (partner:systems:ast_pkg)"
-      - "!fileset_partner ? (lowrisc:systems:ast_pkg)"
     files:
       - rtl/autogen/top_matcha_rnd_cnst_pkg.sv
       - rtl/autogen/top_matcha.sv
@@ -101,10 +100,6 @@ parameters:
   SYNTHESIS:
     datatype: bool
     paramtype: vlogdefine
-  IBEX_CUSTOM_PMP_RESET_VALUES:
-    datatype: bool
-    default: true
-    paramtype: vlogdefine
 
 targets:
   default: &default_target
@@ -114,8 +109,6 @@ targets:
       - tool_veriblelint ? (files_veriblelint_waiver)
       - files_rtl_generic
     toplevel: top_matcha
-    parameters:
-      - IBEX_CUSTOM_PMP_RESET_VALUES
 
   sim:
     default_tool: icarus

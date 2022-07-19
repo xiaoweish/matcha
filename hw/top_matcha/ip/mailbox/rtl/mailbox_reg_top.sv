@@ -53,31 +53,18 @@ module mailbox_reg_top (
     .err_o(intg_err)
   );
 
-  // also check for spurious write enables
-  logic reg_we_err;
-  logic [9:0] reg_we_check;
-  prim_reg_we_check #(
-    .OneHotWidth(10)
-  ) u_prim_reg_we_check (
-    .clk_i(clk_i),
-    .rst_ni(rst_ni),
-    .oh_i  (reg_we_check),
-    .en_i  (reg_we && !addrmiss),
-    .err_o (reg_we_err)
-  );
-
-  logic err_q;
+  logic intg_err_q;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
-      err_q <= '0;
-    end else if (intg_err || reg_we_err) begin
-      err_q <= 1'b1;
+      intg_err_q <= '0;
+    end else if (intg_err) begin
+      intg_err_q <= 1'b1;
     end
   end
 
   // integrity error output is permanent and should be used for alert generation
   // register errors are transactional
-  assign intg_err_o = err_q | intg_err | reg_we_err;
+  assign intg_err_o = intg_err_q | intg_err;
 
   // outgoing integrity generation
   tlul_pkg::tl_d2h_t tl_o_pre;
@@ -186,7 +173,6 @@ module mailbox_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_state.wtirq.q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (intr_state_wtirq_qs)
@@ -212,7 +198,6 @@ module mailbox_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_state.rtirq.q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (intr_state_rtirq_qs)
@@ -238,7 +223,6 @@ module mailbox_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_state.eirq.q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (intr_state_eirq_qs)
@@ -266,7 +250,6 @@ module mailbox_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_enable.wtirq.q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (intr_enable_wtirq_qs)
@@ -292,7 +275,6 @@ module mailbox_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_enable.rtirq.q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (intr_enable_rtirq_qs)
@@ -318,7 +300,6 @@ module mailbox_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.intr_enable.eirq.q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (intr_enable_eirq_qs)
@@ -326,9 +307,6 @@ module mailbox_reg_top (
 
 
   // R[intr_test]: V(True)
-  logic intr_test_qe;
-  logic [2:0] intr_test_flds_we;
-  assign intr_test_qe = &intr_test_flds_we;
   //   F[wtirq]: 0:0
   prim_subreg_ext #(
     .DW    (1)
@@ -338,12 +316,10 @@ module mailbox_reg_top (
     .wd     (intr_test_wtirq_wd),
     .d      ('0),
     .qre    (),
-    .qe     (intr_test_flds_we[0]),
+    .qe     (reg2hw.intr_test.wtirq.qe),
     .q      (reg2hw.intr_test.wtirq.q),
-    .ds     (),
     .qs     ()
   );
-  assign reg2hw.intr_test.wtirq.qe = intr_test_qe;
 
   //   F[rtirq]: 1:1
   prim_subreg_ext #(
@@ -354,12 +330,10 @@ module mailbox_reg_top (
     .wd     (intr_test_rtirq_wd),
     .d      ('0),
     .qre    (),
-    .qe     (intr_test_flds_we[1]),
+    .qe     (reg2hw.intr_test.rtirq.qe),
     .q      (reg2hw.intr_test.rtirq.q),
-    .ds     (),
     .qs     ()
   );
-  assign reg2hw.intr_test.rtirq.qe = intr_test_qe;
 
   //   F[eirq]: 2:2
   prim_subreg_ext #(
@@ -370,26 +344,13 @@ module mailbox_reg_top (
     .wd     (intr_test_eirq_wd),
     .d      ('0),
     .qre    (),
-    .qe     (intr_test_flds_we[2]),
+    .qe     (reg2hw.intr_test.eirq.qe),
     .q      (reg2hw.intr_test.eirq.q),
-    .ds     (),
     .qs     ()
   );
-  assign reg2hw.intr_test.eirq.qe = intr_test_qe;
 
 
   // R[mboxw]: V(False)
-  logic mboxw_qe;
-  logic [0:0] mboxw_flds_we;
-  prim_flop #(
-    .Width(1),
-    .ResetValue(0)
-  ) u_mboxw0_qe (
-    .clk_i(clk_i),
-    .rst_ni(rst_ni),
-    .d_i(&mboxw_flds_we),
-    .q_o(mboxw_qe)
-  );
   prim_subreg #(
     .DW      (32),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -407,14 +368,12 @@ module mailbox_reg_top (
     .d      ('0),
 
     // to internal hardware
-    .qe     (mboxw_flds_we[0]),
+    .qe     (reg2hw.mboxw.qe),
     .q      (reg2hw.mboxw.q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (mboxw_qs)
   );
-  assign reg2hw.mboxw.qe = mboxw_qe;
 
 
   // R[mboxr]: V(True)
@@ -428,7 +387,6 @@ module mailbox_reg_top (
     .qre    (reg2hw.mboxr.re),
     .qe     (),
     .q      (reg2hw.mboxr.q),
-    .ds     (),
     .qs     (mboxr_qs)
   );
 
@@ -445,7 +403,6 @@ module mailbox_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
-    .ds     (),
     .qs     (status_empty_qs)
   );
 
@@ -460,7 +417,6 @@ module mailbox_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
-    .ds     (),
     .qs     (status_full_qs)
   );
 
@@ -475,7 +431,6 @@ module mailbox_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
-    .ds     (),
     .qs     (status_wfifol_qs)
   );
 
@@ -490,7 +445,6 @@ module mailbox_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
-    .ds     (),
     .qs     (status_rfifol_qs)
   );
 
@@ -507,7 +461,6 @@ module mailbox_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
-    .ds     (),
     .qs     (error_read_error_qs)
   );
 
@@ -522,7 +475,6 @@ module mailbox_reg_top (
     .qre    (),
     .qe     (),
     .q      (),
-    .ds     (),
     .qs     (error_write_error_qs)
   );
 
@@ -547,7 +499,6 @@ module mailbox_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.wirqt.q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (wirqt_qs)
@@ -574,7 +525,6 @@ module mailbox_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.rirqt.q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (rirqt_qs)
@@ -602,7 +552,6 @@ module mailbox_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ctrl.flush_rfifo.q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (ctrl_flush_rfifo_qs)
@@ -628,7 +577,6 @@ module mailbox_reg_top (
     // to internal hardware
     .qe     (),
     .q      (reg2hw.ctrl.flush_wfifo.q),
-    .ds     (),
 
     // to register interface (read)
     .qs     (ctrl_flush_wfifo_qs)
@@ -667,8 +615,6 @@ module mailbox_reg_top (
                (addr_hit[8] & (|(MAILBOX_PERMIT[8] & ~reg_be))) |
                (addr_hit[9] & (|(MAILBOX_PERMIT[9] & ~reg_be)))));
   end
-
-  // Generate write-enables
   assign intr_state_we = addr_hit[0] & reg_we & !reg_error;
 
   assign intr_state_wtirq_wd = reg_wdata[0];
@@ -707,21 +653,6 @@ module mailbox_reg_top (
   assign ctrl_flush_rfifo_wd = reg_wdata[0];
 
   assign ctrl_flush_wfifo_wd = reg_wdata[1];
-
-  // Assign write-enables to checker logic vector.
-  always_comb begin
-    reg_we_check = '0;
-    reg_we_check[0] = intr_state_we;
-    reg_we_check[1] = intr_enable_we;
-    reg_we_check[2] = intr_test_we;
-    reg_we_check[3] = mboxw_we;
-    reg_we_check[4] = 1'b0;
-    reg_we_check[5] = 1'b0;
-    reg_we_check[6] = 1'b0;
-    reg_we_check[7] = wirqt_we;
-    reg_we_check[8] = rirqt_we;
-    reg_we_check[9] = ctrl_we;
-  end
 
   // Read data return
   always_comb begin
@@ -789,7 +720,17 @@ module mailbox_reg_top (
   assign shadow_busy = 1'b0;
 
   // register busy
-  assign reg_busy = shadow_busy;
+  logic reg_busy_sel;
+  assign reg_busy = reg_busy_sel | shadow_busy;
+  always_comb begin
+    reg_busy_sel = '0;
+    unique case (1'b1)
+      default: begin
+        reg_busy_sel  = '0;
+      end
+    endcase
+  end
+
 
   // Unused signal tieoff
 

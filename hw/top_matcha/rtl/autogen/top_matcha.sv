@@ -18,28 +18,21 @@ module top_matcha #(
   // parameters for uart2
   // parameters for uart3
   // parameters for gpio
-  parameter bit GpioGpioAsyncOn = 1,
   // parameters for spi_device
+  // parameters for spi_host0
+  // parameters for spi_host1
   // parameters for i2c0
   // parameters for i2c1
   // parameters for i2c2
   // parameters for pattgen
   // parameters for rv_timer
+  // parameters for usbdev
   // parameters for otp_ctrl
   parameter OtpCtrlMemInitFile = "",
   // parameters for lc_ctrl
-  parameter logic [15:0] LcCtrlChipGen = 16'h 00000,
-  parameter logic [15:0] LcCtrlChipRev = 16'h 00000,
-  parameter logic [31:0] LcCtrlIdcodeValue = jtag_id_pkg::JTAG_IDCODE,
   // parameters for alert_handler
-  // parameters for spi_host0
-  // parameters for spi_host1
-  // parameters for usbdev
-  parameter int UsbdevRcvrWakeTimeUs = 100,
   // parameters for pwrmgr_aon
   // parameters for rstmgr_aon
-  parameter bit SecRstmgrAonCheck = 1'b1,
-  parameter int SecRstmgrAonMaxSyncDelay = 2,
   // parameters for clkmgr_aon
   // parameters for sysrst_ctrl_aon
   // parameters for adc_ctrl_aon
@@ -51,21 +44,19 @@ module top_matcha #(
   // parameters for sram_ctrl_ret_aon
   parameter bit SramCtrlRetAonInstrExec = 0,
   // parameters for flash_ctrl
-  parameter bit SecFlashCtrlScrambleEn = 1,
-  parameter int FlashCtrlProgFifoDepth = 4,
-  parameter int FlashCtrlRdFifoDepth = 16,
   // parameters for rv_dm
-  parameter logic [31:0] RvDmIdcodeValue = jtag_id_pkg::JTAG_IDCODE,
+  parameter logic [31:0] RvDmIdcodeValue = 32'h 0000_0001,
   // parameters for rv_plic
   // parameters for aes
-  parameter bit SecAesMasking = 1,
-  parameter aes_pkg::sbox_impl_e SecAesSBoxImpl = aes_pkg::SBoxImplDom,
+  parameter bit AesMasking = 1,
+  parameter aes_pkg::sbox_impl_e AesSBoxImpl = aes_pkg::SBoxImplDom,
   parameter int unsigned SecAesStartTriggerDelay = 0,
   parameter bit SecAesAllowForcingMasks = 1'b0,
   parameter bit SecAesSkipPRNGReseeding = 1'b0,
   // parameters for hmac
   // parameters for kmac
   parameter bit KmacEnMasking = 1,
+  parameter int KmacReuseShare = 0,
   parameter int SecKmacCmdDelay = 0,
   parameter bit SecKmacIdleAcceptSwMsg = 0,
   // parameters for otbn
@@ -92,16 +83,14 @@ module top_matcha #(
   parameter int unsigned RvCoreIbexSecMHPMCounterWidth = 32,
   parameter bit RvCoreIbexSecRV32E = 0,
   parameter ibex_pkg::rv32m_e RvCoreIbexSecRV32M = ibex_pkg::RV32MSingleCycle,
-  parameter ibex_pkg::rv32b_e RvCoreIbexSecRV32B = ibex_pkg::RV32BOTEarlGrey,
+  parameter ibex_pkg::rv32b_e RvCoreIbexSecRV32B = ibex_pkg::RV32BNone,
   parameter ibex_pkg::regfile_e RvCoreIbexSecRegFile = ibex_pkg::RegFileFF,
   parameter bit RvCoreIbexSecBranchTargetALU = 1,
   parameter bit RvCoreIbexSecWritebackStage = 1,
   parameter bit RvCoreIbexSecICache = 1,
   parameter bit RvCoreIbexSecICacheECC = 1,
-  parameter bit RvCoreIbexSecICacheScramble = 1,
   parameter bit RvCoreIbexSecBranchPredictor = 0,
   parameter bit RvCoreIbexSecDbgTriggerEn = 1,
-  parameter int RvCoreIbexSecDbgHwBreakNum = 4,
   parameter bit RvCoreIbexSecSecureIbex = 1,
   parameter int unsigned RvCoreIbexSecDmHaltAddr =
       tl_main_pkg::ADDR_SPACE_RV_DM__ROM + dm::HaltAddress[31:0],
@@ -154,9 +143,9 @@ module top_matcha #(
   output logic [46:0] mio_out_o,
   output logic [46:0] mio_oe_o,
   // Dedicated I/O
-  input        [19:0] dio_in_i,
-  output logic [19:0] dio_out_o,
-  output logic [19:0] dio_oe_o,
+  input        [27:0] dio_in_i,
+  output logic [27:0] dio_out_o,
+  output logic [27:0] dio_oe_o,
 
   // pad attributes to padring
   output prim_pad_wrapper_pkg::pad_attr_t [pinmux_reg_pkg::NMioPads-1:0] mio_attr_o,
@@ -169,25 +158,18 @@ module top_matcha #(
   input  edn_pkg::edn_req_t       ast_edn_req_i,
   output edn_pkg::edn_rsp_t       ast_edn_rsp_o,
   output lc_ctrl_pkg::lc_tx_t       ast_lc_dft_en_o,
-  input  ast_pkg::ast_obs_ctrl_t       obs_ctrl_i,
   input  prim_ram_1p_pkg::ram_1p_cfg_t       ram_1p_cfg_i,
   input  prim_ram_2p_pkg::ram_2p_cfg_t       ram_2p_cfg_i,
   input  prim_rom_pkg::rom_cfg_t       rom_cfg_i,
-  output prim_mubi_pkg::mubi4_t       clk_main_jitter_en_o,
-  output prim_mubi_pkg::mubi4_t       io_clk_byp_req_o,
-  input  prim_mubi_pkg::mubi4_t       io_clk_byp_ack_i,
-  output prim_mubi_pkg::mubi4_t       all_clk_byp_req_o,
-  input  prim_mubi_pkg::mubi4_t       all_clk_byp_ack_i,
-  output prim_mubi_pkg::mubi4_t       hi_speed_sel_o,
-  input  prim_mubi_pkg::mubi4_t       div_step_down_req_i,
-  input  logic       calib_rdy_i,
+  output logic       clk_main_jitter_en_o,
+  output lc_ctrl_pkg::lc_tx_t       ast_clk_byp_req_o,
+  input  lc_ctrl_pkg::lc_tx_t       ast_clk_byp_ack_i,
   output ast_pkg::ast_dif_t       flash_alert_o,
-  input  prim_mubi_pkg::mubi4_t       flash_bist_enable_i,
+  input  lc_ctrl_pkg::lc_tx_t       flash_bist_enable_i,
   input  logic       flash_power_down_h_i,
   input  logic       flash_power_ready_h_i,
   inout   [1:0] flash_test_mode_a_io,
   inout         flash_test_voltage_h_io,
-  output logic [7:0] flash_obs_o,
   output entropy_src_pkg::entropy_src_rng_req_t       es_rng_req_o,
   input  entropy_src_pkg::entropy_src_rng_rsp_t       es_rng_rsp_i,
   output logic       es_rng_fips_o,
@@ -195,28 +177,19 @@ module top_matcha #(
   input  tlul_pkg::tl_d2h_t       ast_tl_rsp_i,
   output pinmux_pkg::dft_strap_test_req_t       dft_strap_test_o,
   input  logic       dft_hold_tap_sel_i,
-  output logic       usb_dp_pullup_en_o,
-  output logic       usb_dn_pullup_en_o,
   output pwrmgr_pkg::pwr_ast_req_t       pwrmgr_ast_req_o,
   input  pwrmgr_pkg::pwr_ast_rsp_t       pwrmgr_ast_rsp_i,
   output otp_ctrl_pkg::otp_ast_req_t       otp_ctrl_otp_ast_pwr_seq_o,
   input  otp_ctrl_pkg::otp_ast_rsp_t       otp_ctrl_otp_ast_pwr_seq_h_i,
   inout         otp_ext_voltage_h_io,
   output ast_pkg::ast_dif_t       otp_alert_o,
-  output logic [7:0] otp_obs_o,
   input  logic [1:0] por_n_i,
-  input  logic [31:0] fpga_info_i,
   input  ast_pkg::ast_alert_req_t       sensor_ctrl_ast_alert_req_i,
   output ast_pkg::ast_alert_rsp_t       sensor_ctrl_ast_alert_rsp_o,
   input  ast_pkg::ast_status_t       sensor_ctrl_ast_status_i,
   input  logic [8:0] ast2pinmux_i,
   input  logic       ast_init_done_i,
   output logic       sck_monitor_o,
-  input  logic       usbdev_usb_rx_d_i,
-  output logic       usbdev_usb_tx_d_o,
-  output logic       usbdev_usb_tx_se0_o,
-  output logic       usbdev_usb_tx_use_d_se0_o,
-  output logic       usbdev_usb_rx_enable_o,
   output logic       usbdev_usb_ref_val_o,
   output logic       usbdev_usb_ref_pulse_o,
 
@@ -233,8 +206,20 @@ module top_matcha #(
 
   input                      scan_rst_ni, // reset used for test mode
   input                      scan_en_i,
-  input prim_mubi_pkg::mubi4_t scanmode_i   // lc_ctrl_pkg::On for Scan
+  input lc_ctrl_pkg::lc_tx_t scanmode_i   // lc_ctrl_pkg::On for Scan
 );
+
+  // JTAG IDCODE for development versions of this code.
+  // Manufacturers of OpenTitan chips must replace this code with one of their
+  // own IDs.
+  // Field structure as defined in the IEEE 1149.1 (JTAG) specification,
+  // section 12.1.1.
+  localparam logic [31:0] JTAG_IDCODE = {
+    4'h0,     // Version
+    16'h4F54, // Part Number: "OT"
+    11'h426,  // Manufacturer Identity: Google
+    1'b1      // (fixed)
+  };
 
   import tlul_pkg::*;
   import top_pkg::*;
@@ -245,12 +230,12 @@ module top_matcha #(
   import top_matcha_rnd_cnst_pkg::*;
 
   // Signals
-  logic [56:0] mio_p2d;
+  logic [55:0] mio_p2d;
   logic [74:0] mio_d2p;
   logic [74:0] mio_en_d2p;
-  logic [19:0] dio_p2d;
-  logic [19:0] dio_d2p;
-  logic [19:0] dio_en_d2p;
+  logic [27:0] dio_p2d;
+  logic [27:0] dio_d2p;
+  logic [27:0] dio_en_d2p;
   // uart0
   logic        cio_uart0_rx_p2d;
   logic        cio_uart0_tx_d2p;
@@ -278,6 +263,22 @@ module top_matcha #(
   logic [3:0]  cio_spi_device_sd_p2d;
   logic [3:0]  cio_spi_device_sd_d2p;
   logic [3:0]  cio_spi_device_sd_en_d2p;
+  // spi_host0
+  logic [3:0]  cio_spi_host0_sd_p2d;
+  logic        cio_spi_host0_sck_d2p;
+  logic        cio_spi_host0_sck_en_d2p;
+  logic        cio_spi_host0_csb_d2p;
+  logic        cio_spi_host0_csb_en_d2p;
+  logic [3:0]  cio_spi_host0_sd_d2p;
+  logic [3:0]  cio_spi_host0_sd_en_d2p;
+  // spi_host1
+  logic [3:0]  cio_spi_host1_sd_p2d;
+  logic        cio_spi_host1_sck_d2p;
+  logic        cio_spi_host1_sck_en_d2p;
+  logic        cio_spi_host1_csb_d2p;
+  logic        cio_spi_host1_csb_en_d2p;
+  logic [3:0]  cio_spi_host1_sd_d2p;
+  logic [3:0]  cio_spi_host1_sd_en_d2p;
   // i2c0
   logic        cio_i2c0_sda_p2d;
   logic        cio_i2c0_scl_p2d;
@@ -309,35 +310,34 @@ module top_matcha #(
   logic        cio_pattgen_pcl1_tx_d2p;
   logic        cio_pattgen_pcl1_tx_en_d2p;
   // rv_timer
+  // usbdev
+  logic        cio_usbdev_sense_p2d;
+  logic        cio_usbdev_d_p2d;
+  logic        cio_usbdev_dp_p2d;
+  logic        cio_usbdev_dn_p2d;
+  logic        cio_usbdev_se0_d2p;
+  logic        cio_usbdev_se0_en_d2p;
+  logic        cio_usbdev_dp_pullup_d2p;
+  logic        cio_usbdev_dp_pullup_en_d2p;
+  logic        cio_usbdev_dn_pullup_d2p;
+  logic        cio_usbdev_dn_pullup_en_d2p;
+  logic        cio_usbdev_tx_mode_se_d2p;
+  logic        cio_usbdev_tx_mode_se_en_d2p;
+  logic        cio_usbdev_suspend_d2p;
+  logic        cio_usbdev_suspend_en_d2p;
+  logic        cio_usbdev_rx_enable_d2p;
+  logic        cio_usbdev_rx_enable_en_d2p;
+  logic        cio_usbdev_d_d2p;
+  logic        cio_usbdev_d_en_d2p;
+  logic        cio_usbdev_dp_d2p;
+  logic        cio_usbdev_dp_en_d2p;
+  logic        cio_usbdev_dn_d2p;
+  logic        cio_usbdev_dn_en_d2p;
   // otp_ctrl
   logic [7:0]  cio_otp_ctrl_test_d2p;
   logic [7:0]  cio_otp_ctrl_test_en_d2p;
   // lc_ctrl
   // alert_handler
-  // spi_host0
-  logic [3:0]  cio_spi_host0_sd_p2d;
-  logic        cio_spi_host0_sck_d2p;
-  logic        cio_spi_host0_sck_en_d2p;
-  logic        cio_spi_host0_csb_d2p;
-  logic        cio_spi_host0_csb_en_d2p;
-  logic [3:0]  cio_spi_host0_sd_d2p;
-  logic [3:0]  cio_spi_host0_sd_en_d2p;
-  // spi_host1
-  logic [3:0]  cio_spi_host1_sd_p2d;
-  logic        cio_spi_host1_sck_d2p;
-  logic        cio_spi_host1_sck_en_d2p;
-  logic        cio_spi_host1_csb_d2p;
-  logic        cio_spi_host1_csb_en_d2p;
-  logic [3:0]  cio_spi_host1_sd_d2p;
-  logic [3:0]  cio_spi_host1_sd_en_d2p;
-  // usbdev
-  logic        cio_usbdev_sense_p2d;
-  logic        cio_usbdev_usb_dp_p2d;
-  logic        cio_usbdev_usb_dn_p2d;
-  logic        cio_usbdev_usb_dp_d2p;
-  logic        cio_usbdev_usb_dp_en_d2p;
-  logic        cio_usbdev_usb_dn_d2p;
-  logic        cio_usbdev_usb_dn_en_d2p;
   // pwrmgr_aon
   // rstmgr_aon
   // clkmgr_aon
@@ -349,9 +349,10 @@ module top_matcha #(
   logic        cio_sysrst_ctrl_aon_pwrb_in_p2d;
   logic        cio_sysrst_ctrl_aon_lid_open_p2d;
   logic        cio_sysrst_ctrl_aon_ec_rst_l_p2d;
-  logic        cio_sysrst_ctrl_aon_flash_wp_l_p2d;
   logic        cio_sysrst_ctrl_aon_bat_disable_d2p;
   logic        cio_sysrst_ctrl_aon_bat_disable_en_d2p;
+  logic        cio_sysrst_ctrl_aon_flash_wp_l_d2p;
+  logic        cio_sysrst_ctrl_aon_flash_wp_l_en_d2p;
   logic        cio_sysrst_ctrl_aon_key0_out_d2p;
   logic        cio_sysrst_ctrl_aon_key0_out_en_d2p;
   logic        cio_sysrst_ctrl_aon_key1_out_d2p;
@@ -364,8 +365,6 @@ module top_matcha #(
   logic        cio_sysrst_ctrl_aon_z3_wakeup_en_d2p;
   logic        cio_sysrst_ctrl_aon_ec_rst_l_d2p;
   logic        cio_sysrst_ctrl_aon_ec_rst_l_en_d2p;
-  logic        cio_sysrst_ctrl_aon_flash_wp_l_d2p;
-  logic        cio_sysrst_ctrl_aon_flash_wp_l_en_d2p;
   // adc_ctrl_aon
   // pwm_aon
   logic [5:0]  cio_pwm_aon_pwm_d2p;
@@ -420,7 +419,7 @@ module top_matcha #(
   // rv_core_ibex_smc
 
 
-  logic [190:0]  sec_intr_vector;
+  logic [183:0]  sec_intr_vector;
   // Interrupt source list for Security core
   logic intr_uart0_tx_watermark;
   logic intr_uart0_rx_watermark;
@@ -455,18 +454,17 @@ module top_matcha #(
   logic intr_uart3_rx_timeout;
   logic intr_uart3_rx_parity_err;
   logic [31:0] intr_gpio_gpio;
-  logic intr_spi_device_generic_rx_full;
-  logic intr_spi_device_generic_rx_watermark;
-  logic intr_spi_device_generic_tx_watermark;
-  logic intr_spi_device_generic_rx_error;
-  logic intr_spi_device_generic_rx_overflow;
-  logic intr_spi_device_generic_tx_underflow;
-  logic intr_spi_device_upload_cmdfifo_not_empty;
-  logic intr_spi_device_upload_payload_not_empty;
-  logic intr_spi_device_upload_payload_overflow;
-  logic intr_spi_device_readbuf_watermark;
-  logic intr_spi_device_readbuf_flip;
+  logic intr_spi_device_rx_full;
+  logic intr_spi_device_rx_watermark;
+  logic intr_spi_device_tx_watermark;
+  logic intr_spi_device_rx_error;
+  logic intr_spi_device_rx_overflow;
+  logic intr_spi_device_tx_underflow;
   logic intr_spi_device_tpm_header_not_empty;
+  logic intr_spi_host0_error;
+  logic intr_spi_host0_spi_event;
+  logic intr_spi_host1_error;
+  logic intr_spi_host1_spi_event;
   logic intr_i2c0_fmt_watermark;
   logic intr_i2c0_rx_watermark;
   logic intr_i2c0_fmt_overflow;
@@ -518,16 +516,6 @@ module top_matcha #(
   logic intr_pattgen_done_ch0;
   logic intr_pattgen_done_ch1;
   logic intr_rv_timer_timer_expired_hart0_timer0;
-  logic intr_otp_ctrl_otp_operation_done;
-  logic intr_otp_ctrl_otp_error;
-  logic intr_alert_handler_classa;
-  logic intr_alert_handler_classb;
-  logic intr_alert_handler_classc;
-  logic intr_alert_handler_classd;
-  logic intr_spi_host0_error;
-  logic intr_spi_host0_spi_event;
-  logic intr_spi_host1_error;
-  logic intr_spi_host1_spi_event;
   logic intr_usbdev_pkt_received;
   logic intr_usbdev_pkt_sent;
   logic intr_usbdev_disconnected;
@@ -543,15 +531,19 @@ module top_matcha #(
   logic intr_usbdev_rx_pid_err;
   logic intr_usbdev_rx_bitstuff_err;
   logic intr_usbdev_frame;
-  logic intr_usbdev_powered;
+  logic intr_usbdev_connected;
   logic intr_usbdev_link_out_err;
+  logic intr_otp_ctrl_otp_operation_done;
+  logic intr_otp_ctrl_otp_error;
+  logic intr_alert_handler_classa;
+  logic intr_alert_handler_classb;
+  logic intr_alert_handler_classc;
+  logic intr_alert_handler_classd;
   logic intr_pwrmgr_aon_wakeup;
   logic intr_sysrst_ctrl_aon_sysrst_ctrl;
   logic intr_adc_ctrl_aon_debug_cable;
   logic intr_aon_timer_aon_wkup_timer_expired;
   logic intr_aon_timer_aon_wdog_timer_bark;
-  logic intr_sensor_ctrl_io_status_change;
-  logic intr_sensor_ctrl_init_status_change;
   logic intr_flash_ctrl_prog_empty;
   logic intr_flash_ctrl_prog_lvl;
   logic intr_flash_ctrl_rd_full;
@@ -626,7 +618,6 @@ module top_matcha #(
 
 
   // define inter-module signals
-  ast_pkg::ast_obs_ctrl_t       ast_obs_ctrl;
   prim_ram_1p_pkg::ram_1p_cfg_t       ast_ram_1p_cfg;
   prim_ram_2p_pkg::ram_2p_cfg_t       ast_ram_2p_cfg;
   prim_rom_pkg::rom_cfg_t       ast_rom_cfg;
@@ -646,8 +637,8 @@ module top_matcha #(
   lc_ctrl_pkg::lc_tx_t       flash_ctrl_rma_req;
   lc_ctrl_pkg::lc_tx_t       flash_ctrl_rma_ack;
   lc_ctrl_pkg::lc_flash_rma_seed_t       flash_ctrl_rma_seed;
-  otp_ctrl_pkg::sram_otp_key_req_t [2:0] otp_ctrl_sram_otp_key_req;
-  otp_ctrl_pkg::sram_otp_key_rsp_t [2:0] otp_ctrl_sram_otp_key_rsp;
+  otp_ctrl_pkg::sram_otp_key_req_t [1:0] otp_ctrl_sram_otp_key_req;
+  otp_ctrl_pkg::sram_otp_key_rsp_t [1:0] otp_ctrl_sram_otp_key_rsp;
   pwrmgr_pkg::pwr_flash_t       pwrmgr_aon_pwr_flash;
   pwrmgr_pkg::pwr_rst_req_t       pwrmgr_aon_pwr_rst_req;
   pwrmgr_pkg::pwr_rst_rsp_t       pwrmgr_aon_pwr_rst_rsp;
@@ -662,27 +653,24 @@ module top_matcha #(
   lc_ctrl_pkg::lc_tx_t       pwrmgr_aon_fetch_en;
   rom_ctrl_pkg::pwrmgr_data_t       rom_ctrl_pwrmgr_data;
   rom_ctrl_pkg::keymgr_data_t       rom_ctrl_keymgr_data;
-  logic       usbdev_usb_dp_pullup;
-  logic       usbdev_usb_dn_pullup;
-  logic       usbdev_usb_aon_suspend_req;
+  logic       usbdev_usb_out_of_rst;
+  logic       usbdev_usb_aon_wake_en;
   logic       usbdev_usb_aon_wake_ack;
-  logic       usbdev_usb_aon_bus_reset;
-  logic       usbdev_usb_aon_sense_lost;
-  logic       pinmux_aon_usbdev_wake_detect_active;
-  edn_pkg::edn_req_t [7:0] edn0_edn_req;
-  edn_pkg::edn_rsp_t [7:0] edn0_edn_rsp;
-  edn_pkg::edn_req_t [7:0] edn1_edn_req;
-  edn_pkg::edn_rsp_t [7:0] edn1_edn_rsp;
+  logic       usbdev_usb_suspend;
+  usbdev_pkg::awk_state_t       pinmux_aon_usb_state_debug;
+  edn_pkg::edn_req_t [6:0] edn0_edn_req;
+  edn_pkg::edn_rsp_t [6:0] edn0_edn_rsp;
+  edn_pkg::edn_req_t [6:0] edn1_edn_req;
+  edn_pkg::edn_rsp_t [6:0] edn1_edn_rsp;
   otp_ctrl_pkg::otbn_otp_key_req_t       otp_ctrl_otbn_otp_key_req;
   otp_ctrl_pkg::otbn_otp_key_rsp_t       otp_ctrl_otbn_otp_key_rsp;
   otp_ctrl_pkg::otp_keymgr_key_t       otp_ctrl_otp_keymgr_key;
   keymgr_pkg::hw_key_req_t       keymgr_aes_key;
   keymgr_pkg::hw_key_req_t       keymgr_kmac_key;
-  keymgr_pkg::otbn_key_req_t       keymgr_otbn_key;
   kmac_pkg::app_req_t [2:0] kmac_app_req;
   kmac_pkg::app_rsp_t [2:0] kmac_app_rsp;
   logic       kmac_en_masking;
-  prim_mubi_pkg::mubi4_t [3:0] clkmgr_aon_idle;
+  logic [4:0] clkmgr_aon_idle;
   jtag_pkg::jtag_req_t       pinmux_aon_lc_jtag_req;
   jtag_pkg::jtag_rsp_t       pinmux_aon_lc_jtag_rsp;
   jtag_pkg::jtag_req_t       pinmux_aon_rv_jtag_req;
@@ -712,8 +700,10 @@ module top_matcha #(
   logic       rv_plic_smc_msip;
   logic       rv_plic_smc_irq;
   logic       rv_dm_debug_req;
-  rv_core_ibex_pkg::cpu_crash_dump_t       rv_core_ibex_sec_crash_dump;
+  logic       rv_core_ibex_sec_rst_cpu_n;
+  ibex_pkg::crash_dump_t       rv_core_ibex_sec_crash_dump;
   pwrmgr_pkg::pwr_cpu_t       rv_core_ibex_sec_pwrmgr;
+  logic       rv_core_ibex_smc_rst_cpu_n;
   lc_ctrl_pkg::lc_tx_t       rv_core_ibex_smc_pwrmgr_cpu_en;
   spi_device_pkg::passthrough_req_t       spi_device_passthrough_req;
   spi_device_pkg::passthrough_rsp_t       spi_device_passthrough_rsp;
@@ -737,12 +727,6 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       rom_ctrl_regs_tl_rsp;
   tlul_pkg::tl_h2d_t       main_tl_peri_req;
   tlul_pkg::tl_d2h_t       main_tl_peri_rsp;
-  tlul_pkg::tl_h2d_t       spi_host0_tl_req;
-  tlul_pkg::tl_d2h_t       spi_host0_tl_rsp;
-  tlul_pkg::tl_h2d_t       spi_host1_tl_req;
-  tlul_pkg::tl_d2h_t       spi_host1_tl_rsp;
-  tlul_pkg::tl_h2d_t       usbdev_tl_req;
-  tlul_pkg::tl_d2h_t       usbdev_tl_rsp;
   tlul_pkg::tl_h2d_t       flash_ctrl_core_tl_req;
   tlul_pkg::tl_d2h_t       flash_ctrl_core_tl_rsp;
   tlul_pkg::tl_h2d_t       flash_ctrl_prim_tl_req;
@@ -801,8 +785,14 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       gpio_tl_rsp;
   tlul_pkg::tl_h2d_t       spi_device_tl_req;
   tlul_pkg::tl_d2h_t       spi_device_tl_rsp;
+  tlul_pkg::tl_h2d_t       spi_host0_tl_req;
+  tlul_pkg::tl_d2h_t       spi_host0_tl_rsp;
+  tlul_pkg::tl_h2d_t       spi_host1_tl_req;
+  tlul_pkg::tl_d2h_t       spi_host1_tl_rsp;
   tlul_pkg::tl_h2d_t       rv_timer_tl_req;
   tlul_pkg::tl_d2h_t       rv_timer_tl_rsp;
+  tlul_pkg::tl_h2d_t       usbdev_tl_req;
+  tlul_pkg::tl_d2h_t       usbdev_tl_rsp;
   tlul_pkg::tl_h2d_t       pwrmgr_aon_tl_req;
   tlul_pkg::tl_d2h_t       pwrmgr_aon_tl_rsp;
   tlul_pkg::tl_h2d_t       rstmgr_aon_tl_req;
@@ -878,13 +868,12 @@ module top_matcha #(
   otp_ctrl_pkg::otp_device_id_t       lc_ctrl_otp_device_id;
   otp_ctrl_pkg::otp_manuf_state_t       lc_ctrl_otp_manuf_state;
   otp_ctrl_pkg::otp_device_id_t       keymgr_otp_device_id;
-  prim_mubi_pkg::mubi8_t       sram_ctrl_main_otp_en_sram_ifetch;
+  otp_ctrl_pkg::otp_en_t       sram_ctrl_main_otp_en_sram_ifetch;
 
   // define mixed connection to port
   assign edn0_edn_req[2] = ast_edn_req_i;
   assign ast_edn_rsp_o = edn0_edn_rsp[2];
   assign ast_lc_dft_en_o = lc_ctrl_lc_dft_en;
-  assign ast_obs_ctrl = obs_ctrl_i;
   assign ast_ram_1p_cfg = ram_1p_cfg_i;
   assign ast_ram_2p_cfg = ram_2p_cfg_i;
   assign ast_rom_cfg = rom_cfg_i;
@@ -896,7 +885,6 @@ module top_matcha #(
   edn_pkg::edn_rsp_t unused_edn1_edn_rsp4;
   edn_pkg::edn_rsp_t unused_edn1_edn_rsp5;
   edn_pkg::edn_rsp_t unused_edn1_edn_rsp6;
-  edn_pkg::edn_rsp_t unused_edn1_edn_rsp7;
 
   // assign partial inter-module tie-off
   assign unused_edn1_edn_rsp1 = edn1_edn_rsp[1];
@@ -905,22 +893,23 @@ module top_matcha #(
   assign unused_edn1_edn_rsp4 = edn1_edn_rsp[4];
   assign unused_edn1_edn_rsp5 = edn1_edn_rsp[5];
   assign unused_edn1_edn_rsp6 = edn1_edn_rsp[6];
-  assign unused_edn1_edn_rsp7 = edn1_edn_rsp[7];
   assign edn1_edn_req[1] = '0;
   assign edn1_edn_req[2] = '0;
   assign edn1_edn_req[3] = '0;
   assign edn1_edn_req[4] = '0;
   assign edn1_edn_req[5] = '0;
   assign edn1_edn_req[6] = '0;
-  assign edn1_edn_req[7] = '0;
 
 
   // OTP HW_CFG Broadcast signals.
   // TODO(#6713): The actual struct breakout and mapping currently needs to
   // be performed by hand.
-  assign csrng_otp_en_csrng_sw_app_read = otp_ctrl_otp_hw_cfg.data.en_csrng_sw_app_read;
-  assign entropy_src_otp_en_entropy_src_fw_read = otp_ctrl_otp_hw_cfg.data.en_entropy_src_fw_read;
-  assign entropy_src_otp_en_entropy_src_fw_over = otp_ctrl_otp_hw_cfg.data.en_entropy_src_fw_over;
+  assign csrng_otp_en_csrng_sw_app_read =
+    prim_mubi_pkg::mubi8_e'(otp_ctrl_otp_hw_cfg.data.en_csrng_sw_app_read);
+  assign entropy_src_otp_en_entropy_src_fw_read =
+    prim_mubi_pkg::mubi8_e'(otp_ctrl_otp_hw_cfg.data.en_entropy_src_fw_read);
+  assign entropy_src_otp_en_entropy_src_fw_over =
+    prim_mubi_pkg::mubi8_e'(otp_ctrl_otp_hw_cfg.data.en_entropy_src_fw_over);
   assign sram_ctrl_main_otp_en_sram_ifetch = otp_ctrl_otp_hw_cfg.data.en_sram_ifetch;
   assign lc_ctrl_otp_device_id = otp_ctrl_otp_hw_cfg.data.device_id;
   assign lc_ctrl_otp_manuf_state = otp_ctrl_otp_hw_cfg.data.manuf_state;
@@ -1014,8 +1003,8 @@ module top_matcha #(
   );
 
   // Wire up alert handler LPGs
-  prim_mubi_pkg::mubi4_t [alert_pkg::NLpg-1:0] lpg_cg_en;
-  prim_mubi_pkg::mubi4_t [alert_pkg::NLpg-1:0] lpg_rst_en;
+  lc_ctrl_pkg::lc_tx_t [alert_pkg::NLpg-1:0] lpg_cg_en;
+  lc_ctrl_pkg::lc_tx_t [alert_pkg::NLpg-1:0] lpg_rst_en;
 
 
   // peri_sys_io_div4_0
@@ -1024,66 +1013,63 @@ module top_matcha #(
   // peri_spi_device_0
   assign lpg_cg_en[1] = clkmgr_aon_cg_en.io_div4_peri;
   assign lpg_rst_en[1] = rstmgr_aon_rst_en.spi_device[rstmgr_pkg::Domain0Sel];
-  // peri_i2c0_0
-  assign lpg_cg_en[2] = clkmgr_aon_cg_en.io_div4_peri;
-  assign lpg_rst_en[2] = rstmgr_aon_rst_en.i2c0[rstmgr_pkg::Domain0Sel];
-  // peri_i2c1_0
-  assign lpg_cg_en[3] = clkmgr_aon_cg_en.io_div4_peri;
-  assign lpg_rst_en[3] = rstmgr_aon_rst_en.i2c1[rstmgr_pkg::Domain0Sel];
-  // peri_i2c2_0
-  assign lpg_cg_en[4] = clkmgr_aon_cg_en.io_div4_peri;
-  assign lpg_rst_en[4] = rstmgr_aon_rst_en.i2c2[rstmgr_pkg::Domain0Sel];
-  // timers_sys_io_div4_0
-  assign lpg_cg_en[5] = clkmgr_aon_cg_en.io_div4_timers;
-  assign lpg_rst_en[5] = rstmgr_aon_rst_en.sys_io_div4[rstmgr_pkg::Domain0Sel];
-  // secure_lc_io_div4_0
-  assign lpg_cg_en[6] = clkmgr_aon_cg_en.io_div4_secure;
-  assign lpg_rst_en[6] = rstmgr_aon_rst_en.lc_io_div4[rstmgr_pkg::Domain0Sel];
   // peri_spi_host0_0
-  assign lpg_cg_en[7] = clkmgr_aon_cg_en.io_peri;
-  assign lpg_rst_en[7] = rstmgr_aon_rst_en.spi_host0[rstmgr_pkg::Domain0Sel];
+  assign lpg_cg_en[2] = clkmgr_aon_cg_en.io_peri;
+  assign lpg_rst_en[2] = rstmgr_aon_rst_en.spi_host0[rstmgr_pkg::Domain0Sel];
   // peri_spi_host1_0
-  assign lpg_cg_en[8] = clkmgr_aon_cg_en.io_div2_peri;
-  assign lpg_rst_en[8] = rstmgr_aon_rst_en.spi_host1[rstmgr_pkg::Domain0Sel];
+  assign lpg_cg_en[3] = clkmgr_aon_cg_en.io_div2_peri;
+  assign lpg_rst_en[3] = rstmgr_aon_rst_en.spi_host1[rstmgr_pkg::Domain0Sel];
+  // peri_i2c0_0
+  assign lpg_cg_en[4] = clkmgr_aon_cg_en.io_div4_peri;
+  assign lpg_rst_en[4] = rstmgr_aon_rst_en.i2c0[rstmgr_pkg::Domain0Sel];
+  // peri_i2c1_0
+  assign lpg_cg_en[5] = clkmgr_aon_cg_en.io_div4_peri;
+  assign lpg_rst_en[5] = rstmgr_aon_rst_en.i2c1[rstmgr_pkg::Domain0Sel];
+  // peri_i2c2_0
+  assign lpg_cg_en[6] = clkmgr_aon_cg_en.io_div4_peri;
+  assign lpg_rst_en[6] = rstmgr_aon_rst_en.i2c2[rstmgr_pkg::Domain0Sel];
+  // timers_sys_io_div4_0
+  assign lpg_cg_en[7] = clkmgr_aon_cg_en.io_div4_timers;
+  assign lpg_rst_en[7] = rstmgr_aon_rst_en.sys_io_div4[rstmgr_pkg::Domain0Sel];
   // peri_usb_0
-  assign lpg_cg_en[9] = clkmgr_aon_cg_en.usb_peri;
-  assign lpg_rst_en[9] = rstmgr_aon_rst_en.usb[rstmgr_pkg::Domain0Sel];
+  assign lpg_cg_en[8] = clkmgr_aon_cg_en.io_div4_peri;
+  assign lpg_rst_en[8] = rstmgr_aon_rst_en.usb[rstmgr_pkg::Domain0Sel];
+  // secure_lc_io_div4_0
+  assign lpg_cg_en[9] = clkmgr_aon_cg_en.io_div4_secure;
+  assign lpg_rst_en[9] = rstmgr_aon_rst_en.lc_io_div4[rstmgr_pkg::Domain0Sel];
   // powerup_por_io_div4_Aon
   assign lpg_cg_en[10] = clkmgr_aon_cg_en.io_div4_powerup;
   assign lpg_rst_en[10] = rstmgr_aon_rst_en.por_io_div4[rstmgr_pkg::DomainAonSel];
-  // powerup_lc_io_div4_Aon
-  assign lpg_cg_en[11] = clkmgr_aon_cg_en.io_div4_powerup;
-  assign lpg_rst_en[11] = rstmgr_aon_rst_en.lc_io_div4[rstmgr_pkg::DomainAonSel];
   // infra_sys_io_div4_Aon
-  assign lpg_cg_en[12] = clkmgr_aon_cg_en.io_div4_infra;
-  assign lpg_rst_en[12] = rstmgr_aon_rst_en.sys_io_div4[rstmgr_pkg::DomainAonSel];
+  assign lpg_cg_en[11] = clkmgr_aon_cg_en.io_div4_infra;
+  assign lpg_rst_en[11] = rstmgr_aon_rst_en.sys_io_div4[rstmgr_pkg::DomainAonSel];
   // peri_sys_io_div4_Aon
-  assign lpg_cg_en[13] = clkmgr_aon_cg_en.io_div4_peri;
-  assign lpg_rst_en[13] = rstmgr_aon_rst_en.sys_io_div4[rstmgr_pkg::DomainAonSel];
+  assign lpg_cg_en[12] = clkmgr_aon_cg_en.io_div4_peri;
+  assign lpg_rst_en[12] = rstmgr_aon_rst_en.sys_io_div4[rstmgr_pkg::DomainAonSel];
   // powerup_sys_io_div4_Aon
-  assign lpg_cg_en[14] = clkmgr_aon_cg_en.io_div4_powerup;
-  assign lpg_rst_en[14] = rstmgr_aon_rst_en.sys_io_div4[rstmgr_pkg::DomainAonSel];
+  assign lpg_cg_en[13] = clkmgr_aon_cg_en.io_div4_powerup;
+  assign lpg_rst_en[13] = rstmgr_aon_rst_en.sys_io_div4[rstmgr_pkg::DomainAonSel];
   // timers_lc_io_div4_Aon
-  assign lpg_cg_en[15] = clkmgr_aon_cg_en.io_div4_timers;
+  assign lpg_cg_en[14] = clkmgr_aon_cg_en.io_div4_timers;
+  assign lpg_rst_en[14] = rstmgr_aon_rst_en.lc_io_div4[rstmgr_pkg::DomainAonSel];
+  // secure_lc_io_div4_Aon
+  assign lpg_cg_en[15] = clkmgr_aon_cg_en.io_div4_secure;
   assign lpg_rst_en[15] = rstmgr_aon_rst_en.lc_io_div4[rstmgr_pkg::DomainAonSel];
-  // secure_sys_io_div4_0
-  assign lpg_cg_en[16] = clkmgr_aon_cg_en.io_div4_secure;
-  assign lpg_rst_en[16] = rstmgr_aon_rst_en.sys_io_div4[rstmgr_pkg::Domain0Sel];
-  // secure_sys_io_div4_Aon
-  assign lpg_cg_en[17] = clkmgr_aon_cg_en.io_div4_secure;
-  assign lpg_rst_en[17] = rstmgr_aon_rst_en.sys_io_div4[rstmgr_pkg::DomainAonSel];
-  // infra_sys_0
-  assign lpg_cg_en[18] = clkmgr_aon_cg_en.main_infra;
-  assign lpg_rst_en[18] = rstmgr_aon_rst_en.sys[rstmgr_pkg::Domain0Sel];
   // infra_lc_0
-  assign lpg_cg_en[19] = clkmgr_aon_cg_en.main_infra;
-  assign lpg_rst_en[19] = rstmgr_aon_rst_en.lc[rstmgr_pkg::Domain0Sel];
+  assign lpg_cg_en[16] = clkmgr_aon_cg_en.main_infra;
+  assign lpg_rst_en[16] = rstmgr_aon_rst_en.lc[rstmgr_pkg::Domain0Sel];
   // secure_sys_0
-  assign lpg_cg_en[20] = clkmgr_aon_cg_en.main_secure;
-  assign lpg_rst_en[20] = rstmgr_aon_rst_en.sys[rstmgr_pkg::Domain0Sel];
+  assign lpg_cg_en[17] = clkmgr_aon_cg_en.main_secure;
+  assign lpg_rst_en[17] = rstmgr_aon_rst_en.sys[rstmgr_pkg::Domain0Sel];
   // trans_sys_0
-  assign lpg_cg_en[21] = clkmgr_aon_cg_en.main_aes;
-  assign lpg_rst_en[21] = rstmgr_aon_rst_en.sys[rstmgr_pkg::Domain0Sel];
+  assign lpg_cg_en[18] = clkmgr_aon_cg_en.main_aes;
+  assign lpg_rst_en[18] = rstmgr_aon_rst_en.sys[rstmgr_pkg::Domain0Sel];
+  // infra_sys_0
+  assign lpg_cg_en[19] = clkmgr_aon_cg_en.main_infra;
+  assign lpg_rst_en[19] = rstmgr_aon_rst_en.sys[rstmgr_pkg::Domain0Sel];
+  // secure_sys_io_div4_0
+  assign lpg_cg_en[20] = clkmgr_aon_cg_en.io_div4_secure;
+  assign lpg_rst_en[20] = rstmgr_aon_rst_en.sys_io_div4[rstmgr_pkg::Domain0Sel];
 
 // tie-off unused connections
     prim_mubi_pkg::mubi4_t unused_cg_en_0;
@@ -1111,13 +1097,15 @@ module top_matcha #(
     prim_mubi_pkg::mubi4_t unused_cg_en_11;
     assign unused_cg_en_11 = clkmgr_aon_cg_en.main_otbn;
     prim_mubi_pkg::mubi4_t unused_cg_en_12;
-    assign unused_cg_en_12 = clkmgr_aon_cg_en.usb_infra;
+    assign unused_cg_en_12 = clkmgr_aon_cg_en.io_div4_otbn;
     prim_mubi_pkg::mubi4_t unused_cg_en_13;
     assign unused_cg_en_13 = clkmgr_aon_cg_en.io_infra;
     prim_mubi_pkg::mubi4_t unused_cg_en_14;
     assign unused_cg_en_14 = clkmgr_aon_cg_en.io_div2_infra;
     prim_mubi_pkg::mubi4_t unused_cg_en_15;
     assign unused_cg_en_15 = clkmgr_aon_cg_en.usb_secure;
+    prim_mubi_pkg::mubi4_t unused_cg_en_16;
+    assign unused_cg_en_16 = clkmgr_aon_cg_en.usb_peri;
     prim_mubi_pkg::mubi4_t unused_rst_en_0;
     assign unused_rst_en_0 = rstmgr_aon_rst_en.por_aon[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_1;
@@ -1131,29 +1119,29 @@ module top_matcha #(
     prim_mubi_pkg::mubi4_t unused_rst_en_5;
     assign unused_rst_en_5 = rstmgr_aon_rst_en.por_io[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_6;
-    assign unused_rst_en_6 = rstmgr_aon_rst_en.por_io_div4[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_6 = rstmgr_aon_rst_en.por_io_div2[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_7;
-    assign unused_rst_en_7 = rstmgr_aon_rst_en.lc[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_7 = rstmgr_aon_rst_en.por_io_div2[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_8;
-    assign unused_rst_en_8 = rstmgr_aon_rst_en.lc_aon[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_8 = rstmgr_aon_rst_en.por_io_div4[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_9;
-    assign unused_rst_en_9 = rstmgr_aon_rst_en.lc_aon[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_9 = rstmgr_aon_rst_en.por_usb[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_10;
-    assign unused_rst_en_10 = rstmgr_aon_rst_en.lc_io[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_10 = rstmgr_aon_rst_en.por_usb[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_11;
-    assign unused_rst_en_11 = rstmgr_aon_rst_en.lc_io[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_11 = rstmgr_aon_rst_en.lc_shadowed[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_12;
-    assign unused_rst_en_12 = rstmgr_aon_rst_en.lc_io_div2[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_12 = rstmgr_aon_rst_en.lc[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_13;
-    assign unused_rst_en_13 = rstmgr_aon_rst_en.lc_io_div2[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_13 = rstmgr_aon_rst_en.lc_shadowed[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_14;
     assign unused_rst_en_14 = rstmgr_aon_rst_en.lc_io_div4_shadowed[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_15;
     assign unused_rst_en_15 = rstmgr_aon_rst_en.lc_io_div4_shadowed[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_16;
-    assign unused_rst_en_16 = rstmgr_aon_rst_en.lc_usb[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_16 = rstmgr_aon_rst_en.lc_aon[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_17;
-    assign unused_rst_en_17 = rstmgr_aon_rst_en.lc_usb[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_17 = rstmgr_aon_rst_en.lc_aon[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_18;
     assign unused_rst_en_18 = rstmgr_aon_rst_en.sys_shadowed[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_19;
@@ -1161,55 +1149,43 @@ module top_matcha #(
     prim_mubi_pkg::mubi4_t unused_rst_en_20;
     assign unused_rst_en_20 = rstmgr_aon_rst_en.sys_shadowed[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_21;
-    assign unused_rst_en_21 = rstmgr_aon_rst_en.sys_io[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_21 = rstmgr_aon_rst_en.sys_aon[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_22;
-    assign unused_rst_en_22 = rstmgr_aon_rst_en.sys_io[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_22 = rstmgr_aon_rst_en.sys_aon[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_23;
-    assign unused_rst_en_23 = rstmgr_aon_rst_en.sys_io_div2[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_23 = rstmgr_aon_rst_en.spi_device[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_24;
-    assign unused_rst_en_24 = rstmgr_aon_rst_en.sys_io_div2[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_24 = rstmgr_aon_rst_en.spi_host0[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_25;
-    assign unused_rst_en_25 = rstmgr_aon_rst_en.sys_usb[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_25 = rstmgr_aon_rst_en.spi_host1[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_26;
-    assign unused_rst_en_26 = rstmgr_aon_rst_en.sys_usb[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_26 = rstmgr_aon_rst_en.usb[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_27;
-    assign unused_rst_en_27 = rstmgr_aon_rst_en.sys_aon[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_27 = rstmgr_aon_rst_en.usbif[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_28;
-    assign unused_rst_en_28 = rstmgr_aon_rst_en.sys_aon[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_28 = rstmgr_aon_rst_en.usbif[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_29;
-    assign unused_rst_en_29 = rstmgr_aon_rst_en.spi_device[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_29 = rstmgr_aon_rst_en.i2c0[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_30;
-    assign unused_rst_en_30 = rstmgr_aon_rst_en.spi_host0[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_30 = rstmgr_aon_rst_en.i2c1[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_31;
-    assign unused_rst_en_31 = rstmgr_aon_rst_en.spi_host1[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_31 = rstmgr_aon_rst_en.i2c2[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_32;
-    assign unused_rst_en_32 = rstmgr_aon_rst_en.usb[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_32 = rstmgr_aon_rst_en.smc_core[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_33;
-    assign unused_rst_en_33 = rstmgr_aon_rst_en.usb_aon[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_33 = rstmgr_aon_rst_en.smc_core[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_34;
-    assign unused_rst_en_34 = rstmgr_aon_rst_en.usb_aon[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_34 = rstmgr_aon_rst_en.vc_top[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_35;
-    assign unused_rst_en_35 = rstmgr_aon_rst_en.i2c0[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_35 = rstmgr_aon_rst_en.vc_top[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_36;
-    assign unused_rst_en_36 = rstmgr_aon_rst_en.i2c1[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_36 = rstmgr_aon_rst_en.smc_fetch_en[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_37;
-    assign unused_rst_en_37 = rstmgr_aon_rst_en.i2c2[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_37 = rstmgr_aon_rst_en.smc_fetch_en[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_38;
-    assign unused_rst_en_38 = rstmgr_aon_rst_en.smc_core[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_38 = rstmgr_aon_rst_en.vp_fetch_en[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_39;
-    assign unused_rst_en_39 = rstmgr_aon_rst_en.smc_core[rstmgr_pkg::Domain0Sel];
-    prim_mubi_pkg::mubi4_t unused_rst_en_40;
-    assign unused_rst_en_40 = rstmgr_aon_rst_en.vc_top[rstmgr_pkg::DomainAonSel];
-    prim_mubi_pkg::mubi4_t unused_rst_en_41;
-    assign unused_rst_en_41 = rstmgr_aon_rst_en.vc_top[rstmgr_pkg::Domain0Sel];
-    prim_mubi_pkg::mubi4_t unused_rst_en_42;
-    assign unused_rst_en_42 = rstmgr_aon_rst_en.smc_fetch_en[rstmgr_pkg::DomainAonSel];
-    prim_mubi_pkg::mubi4_t unused_rst_en_43;
-    assign unused_rst_en_43 = rstmgr_aon_rst_en.smc_fetch_en[rstmgr_pkg::Domain0Sel];
-    prim_mubi_pkg::mubi4_t unused_rst_en_44;
-    assign unused_rst_en_44 = rstmgr_aon_rst_en.vp_fetch_en[rstmgr_pkg::DomainAonSel];
-    prim_mubi_pkg::mubi4_t unused_rst_en_45;
-    assign unused_rst_en_45 = rstmgr_aon_rst_en.vp_fetch_en[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_39 = rstmgr_aon_rst_en.vp_fetch_en[rstmgr_pkg::Domain0Sel];
 
   // Peripheral Instantiation
 
@@ -1342,8 +1318,7 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
   gpio #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[4:4]),
-    .GpioAsyncOn(GpioGpioAsyncOn)
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[4:4])
   ) u_gpio (
 
       // Input
@@ -1382,18 +1357,13 @@ module top_matcha #(
       .cio_sd_en_o      (cio_spi_device_sd_en_d2p),
 
       // Interrupt
-      .intr_generic_rx_full_o          (intr_spi_device_generic_rx_full),
-      .intr_generic_rx_watermark_o     (intr_spi_device_generic_rx_watermark),
-      .intr_generic_tx_watermark_o     (intr_spi_device_generic_tx_watermark),
-      .intr_generic_rx_error_o         (intr_spi_device_generic_rx_error),
-      .intr_generic_rx_overflow_o      (intr_spi_device_generic_rx_overflow),
-      .intr_generic_tx_underflow_o     (intr_spi_device_generic_tx_underflow),
-      .intr_upload_cmdfifo_not_empty_o (intr_spi_device_upload_cmdfifo_not_empty),
-      .intr_upload_payload_not_empty_o (intr_spi_device_upload_payload_not_empty),
-      .intr_upload_payload_overflow_o  (intr_spi_device_upload_payload_overflow),
-      .intr_readbuf_watermark_o        (intr_spi_device_readbuf_watermark),
-      .intr_readbuf_flip_o             (intr_spi_device_readbuf_flip),
-      .intr_tpm_header_not_empty_o     (intr_spi_device_tpm_header_not_empty),
+      .intr_rx_full_o              (intr_spi_device_rx_full),
+      .intr_rx_watermark_o         (intr_spi_device_rx_watermark),
+      .intr_tx_watermark_o         (intr_spi_device_tx_watermark),
+      .intr_rx_error_o             (intr_spi_device_rx_error),
+      .intr_rx_overflow_o          (intr_spi_device_rx_overflow),
+      .intr_tx_underflow_o         (intr_spi_device_tx_underflow),
+      .intr_tpm_header_not_empty_o (intr_spi_device_tpm_header_not_empty),
       // [5]: fatal_fault
       .alert_tx_o  ( alert_tx[5:5] ),
       .alert_rx_i  ( alert_rx[5:5] ),
@@ -1414,8 +1384,72 @@ module top_matcha #(
       .scan_clk_i (clkmgr_aon_clocks.clk_io_div2_peri),
       .rst_ni (rstmgr_aon_resets.rst_spi_device_n[rstmgr_pkg::Domain0Sel])
   );
-  i2c #(
+  spi_host #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[6:6])
+  ) u_spi_host0 (
+
+      // Input
+      .cio_sd_i     (cio_spi_host0_sd_p2d),
+
+      // Output
+      .cio_sck_o    (cio_spi_host0_sck_d2p),
+      .cio_sck_en_o (cio_spi_host0_sck_en_d2p),
+      .cio_csb_o    (cio_spi_host0_csb_d2p),
+      .cio_csb_en_o (cio_spi_host0_csb_en_d2p),
+      .cio_sd_o     (cio_spi_host0_sd_d2p),
+      .cio_sd_en_o  (cio_spi_host0_sd_en_d2p),
+
+      // Interrupt
+      .intr_error_o     (intr_spi_host0_error),
+      .intr_spi_event_o (intr_spi_host0_spi_event),
+      // [6]: fatal_fault
+      .alert_tx_o  ( alert_tx[6:6] ),
+      .alert_rx_i  ( alert_rx[6:6] ),
+
+      // Inter-module signals
+      .passthrough_i(spi_device_passthrough_req),
+      .passthrough_o(spi_device_passthrough_rsp),
+      .tl_i(spi_host0_tl_req),
+      .tl_o(spi_host0_tl_rsp),
+
+      // Clock and reset connections
+      .clk_i (clkmgr_aon_clocks.clk_io_peri),
+      .rst_ni (rstmgr_aon_resets.rst_spi_host0_n[rstmgr_pkg::Domain0Sel])
+  );
+  spi_host #(
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[7:7])
+  ) u_spi_host1 (
+
+      // Input
+      .cio_sd_i     (cio_spi_host1_sd_p2d),
+
+      // Output
+      .cio_sck_o    (cio_spi_host1_sck_d2p),
+      .cio_sck_en_o (cio_spi_host1_sck_en_d2p),
+      .cio_csb_o    (cio_spi_host1_csb_d2p),
+      .cio_csb_en_o (cio_spi_host1_csb_en_d2p),
+      .cio_sd_o     (cio_spi_host1_sd_d2p),
+      .cio_sd_en_o  (cio_spi_host1_sd_en_d2p),
+
+      // Interrupt
+      .intr_error_o     (intr_spi_host1_error),
+      .intr_spi_event_o (intr_spi_host1_spi_event),
+      // [7]: fatal_fault
+      .alert_tx_o  ( alert_tx[7:7] ),
+      .alert_rx_i  ( alert_rx[7:7] ),
+
+      // Inter-module signals
+      .passthrough_i(spi_device_pkg::PASSTHROUGH_REQ_DEFAULT),
+      .passthrough_o(),
+      .tl_i(spi_host1_tl_req),
+      .tl_o(spi_host1_tl_rsp),
+
+      // Clock and reset connections
+      .clk_i (clkmgr_aon_clocks.clk_io_div2_peri),
+      .rst_ni (rstmgr_aon_resets.rst_spi_host1_n[rstmgr_pkg::Domain0Sel])
+  );
+  i2c #(
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[8:8])
   ) u_i2c0 (
 
       // Input
@@ -1445,9 +1479,9 @@ module top_matcha #(
       .intr_acq_overflow_o     (intr_i2c0_acq_overflow),
       .intr_ack_stop_o         (intr_i2c0_ack_stop),
       .intr_host_timeout_o     (intr_i2c0_host_timeout),
-      // [6]: fatal_fault
-      .alert_tx_o  ( alert_tx[6:6] ),
-      .alert_rx_i  ( alert_rx[6:6] ),
+      // [8]: fatal_fault
+      .alert_tx_o  ( alert_tx[8:8] ),
+      .alert_rx_i  ( alert_rx[8:8] ),
 
       // Inter-module signals
       .tl_i(i2c0_tl_req),
@@ -1458,7 +1492,7 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_i2c0_n[rstmgr_pkg::Domain0Sel])
   );
   i2c #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[7:7])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[9:9])
   ) u_i2c1 (
 
       // Input
@@ -1488,9 +1522,9 @@ module top_matcha #(
       .intr_acq_overflow_o     (intr_i2c1_acq_overflow),
       .intr_ack_stop_o         (intr_i2c1_ack_stop),
       .intr_host_timeout_o     (intr_i2c1_host_timeout),
-      // [7]: fatal_fault
-      .alert_tx_o  ( alert_tx[7:7] ),
-      .alert_rx_i  ( alert_rx[7:7] ),
+      // [9]: fatal_fault
+      .alert_tx_o  ( alert_tx[9:9] ),
+      .alert_rx_i  ( alert_rx[9:9] ),
 
       // Inter-module signals
       .tl_i(i2c1_tl_req),
@@ -1501,7 +1535,7 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_i2c1_n[rstmgr_pkg::Domain0Sel])
   );
   i2c #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[8:8])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[10:10])
   ) u_i2c2 (
 
       // Input
@@ -1531,9 +1565,9 @@ module top_matcha #(
       .intr_acq_overflow_o     (intr_i2c2_acq_overflow),
       .intr_ack_stop_o         (intr_i2c2_ack_stop),
       .intr_host_timeout_o     (intr_i2c2_host_timeout),
-      // [8]: fatal_fault
-      .alert_tx_o  ( alert_tx[8:8] ),
-      .alert_rx_i  ( alert_rx[8:8] ),
+      // [10]: fatal_fault
+      .alert_tx_o  ( alert_tx[10:10] ),
+      .alert_rx_i  ( alert_rx[10:10] ),
 
       // Inter-module signals
       .tl_i(i2c2_tl_req),
@@ -1544,7 +1578,7 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_i2c2_n[rstmgr_pkg::Domain0Sel])
   );
   pattgen #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[9:9])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[11:11])
   ) u_pattgen (
 
       // Output
@@ -1560,9 +1594,9 @@ module top_matcha #(
       // Interrupt
       .intr_done_ch0_o (intr_pattgen_done_ch0),
       .intr_done_ch1_o (intr_pattgen_done_ch1),
-      // [9]: fatal_fault
-      .alert_tx_o  ( alert_tx[9:9] ),
-      .alert_rx_i  ( alert_rx[9:9] ),
+      // [11]: fatal_fault
+      .alert_tx_o  ( alert_tx[11:11] ),
+      .alert_rx_i  ( alert_rx[11:11] ),
 
       // Inter-module signals
       .tl_i(pattgen_tl_req),
@@ -1573,14 +1607,14 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
   rv_timer #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[10:10])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[12:12])
   ) u_rv_timer (
 
       // Interrupt
       .intr_timer_expired_hart0_timer0_o (intr_rv_timer_timer_expired_hart0_timer0),
-      // [10]: fatal_fault
-      .alert_tx_o  ( alert_tx[10:10] ),
-      .alert_rx_i  ( alert_rx[10:10] ),
+      // [12]: fatal_fault
+      .alert_tx_o  ( alert_tx[12:12] ),
+      .alert_rx_i  ( alert_rx[12:12] ),
 
       // Inter-module signals
       .tl_i(rv_timer_tl_req),
@@ -1590,12 +1624,83 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_io_div4_timers),
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
+  usbdev #(
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[13:13])
+  ) u_usbdev (
+
+      // Input
+      .cio_sense_i         (cio_usbdev_sense_p2d),
+      .cio_d_i             (cio_usbdev_d_p2d),
+      .cio_dp_i            (cio_usbdev_dp_p2d),
+      .cio_dn_i            (cio_usbdev_dn_p2d),
+
+      // Output
+      .cio_se0_o           (cio_usbdev_se0_d2p),
+      .cio_se0_en_o        (cio_usbdev_se0_en_d2p),
+      .cio_dp_pullup_o     (cio_usbdev_dp_pullup_d2p),
+      .cio_dp_pullup_en_o  (cio_usbdev_dp_pullup_en_d2p),
+      .cio_dn_pullup_o     (cio_usbdev_dn_pullup_d2p),
+      .cio_dn_pullup_en_o  (cio_usbdev_dn_pullup_en_d2p),
+      .cio_tx_mode_se_o    (cio_usbdev_tx_mode_se_d2p),
+      .cio_tx_mode_se_en_o (cio_usbdev_tx_mode_se_en_d2p),
+      .cio_suspend_o       (cio_usbdev_suspend_d2p),
+      .cio_suspend_en_o    (cio_usbdev_suspend_en_d2p),
+      .cio_rx_enable_o     (cio_usbdev_rx_enable_d2p),
+      .cio_rx_enable_en_o  (cio_usbdev_rx_enable_en_d2p),
+      .cio_d_o             (cio_usbdev_d_d2p),
+      .cio_d_en_o          (cio_usbdev_d_en_d2p),
+      .cio_dp_o            (cio_usbdev_dp_d2p),
+      .cio_dp_en_o         (cio_usbdev_dp_en_d2p),
+      .cio_dn_o            (cio_usbdev_dn_d2p),
+      .cio_dn_en_o         (cio_usbdev_dn_en_d2p),
+
+      // Interrupt
+      .intr_pkt_received_o    (intr_usbdev_pkt_received),
+      .intr_pkt_sent_o        (intr_usbdev_pkt_sent),
+      .intr_disconnected_o    (intr_usbdev_disconnected),
+      .intr_host_lost_o       (intr_usbdev_host_lost),
+      .intr_link_reset_o      (intr_usbdev_link_reset),
+      .intr_link_suspend_o    (intr_usbdev_link_suspend),
+      .intr_link_resume_o     (intr_usbdev_link_resume),
+      .intr_av_empty_o        (intr_usbdev_av_empty),
+      .intr_rx_full_o         (intr_usbdev_rx_full),
+      .intr_av_overflow_o     (intr_usbdev_av_overflow),
+      .intr_link_in_err_o     (intr_usbdev_link_in_err),
+      .intr_rx_crc_err_o      (intr_usbdev_rx_crc_err),
+      .intr_rx_pid_err_o      (intr_usbdev_rx_pid_err),
+      .intr_rx_bitstuff_err_o (intr_usbdev_rx_bitstuff_err),
+      .intr_frame_o           (intr_usbdev_frame),
+      .intr_connected_o       (intr_usbdev_connected),
+      .intr_link_out_err_o    (intr_usbdev_link_out_err),
+      // [13]: fatal_fault
+      .alert_tx_o  ( alert_tx[13:13] ),
+      .alert_rx_i  ( alert_rx[13:13] ),
+
+      // Inter-module signals
+      .usb_ref_val_o(usbdev_usb_ref_val_o),
+      .usb_ref_pulse_o(usbdev_usb_ref_pulse_o),
+      .usb_out_of_rst_o(usbdev_usb_out_of_rst),
+      .usb_aon_wake_en_o(usbdev_usb_aon_wake_en),
+      .usb_aon_wake_ack_o(usbdev_usb_aon_wake_ack),
+      .usb_suspend_o(usbdev_usb_suspend),
+      .usb_state_debug_i(pinmux_aon_usb_state_debug),
+      .ram_cfg_i(ast_ram_2p_cfg),
+      .tl_i(usbdev_tl_req),
+      .tl_o(usbdev_tl_rsp),
+
+      // Clock and reset connections
+      .clk_i (clkmgr_aon_clocks.clk_io_div4_peri),
+      .clk_aon_i (clkmgr_aon_clocks.clk_aon_peri),
+      .clk_usb_48mhz_i (clkmgr_aon_clocks.clk_usb_peri),
+      .rst_ni (rstmgr_aon_resets.rst_usb_n[rstmgr_pkg::Domain0Sel]),
+      .rst_aon_ni (rstmgr_aon_resets.rst_sys_aon_n[rstmgr_pkg::Domain0Sel]),
+      .rst_usb_48mhz_ni (rstmgr_aon_resets.rst_usbif_n[rstmgr_pkg::Domain0Sel])
+  );
   otp_ctrl #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[13:11]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[16:14]),
     .MemInitFile(OtpCtrlMemInitFile),
     .RndCnstLfsrSeed(RndCnstOtpCtrlLfsrSeed),
-    .RndCnstLfsrPerm(RndCnstOtpCtrlLfsrPerm),
-    .RndCnstScrmblKeyInit(RndCnstOtpCtrlScrmblKeyInit)
+    .RndCnstLfsrPerm(RndCnstOtpCtrlLfsrPerm)
   ) u_otp_ctrl (
 
       // Output
@@ -1605,11 +1710,11 @@ module top_matcha #(
       // Interrupt
       .intr_otp_operation_done_o (intr_otp_ctrl_otp_operation_done),
       .intr_otp_error_o          (intr_otp_ctrl_otp_error),
-      // [11]: fatal_macro_error
-      // [12]: fatal_check_error
-      // [13]: fatal_bus_integ_error
-      .alert_tx_o  ( alert_tx[13:11] ),
-      .alert_rx_i  ( alert_rx[13:11] ),
+      // [14]: fatal_macro_error
+      // [15]: fatal_check_error
+      // [16]: fatal_bus_integ_error
+      .alert_tx_o  ( alert_tx[16:14] ),
+      .alert_rx_i  ( alert_rx[16:14] ),
 
       // Inter-module signals
       .otp_ext_voltage_h_io(otp_ext_voltage_h_io),
@@ -1638,8 +1743,6 @@ module top_matcha #(
       .otbn_otp_key_i(otp_ctrl_otbn_otp_key_req),
       .otbn_otp_key_o(otp_ctrl_otbn_otp_key_rsp),
       .otp_hw_cfg_o(otp_ctrl_otp_hw_cfg),
-      .obs_ctrl_i(ast_obs_ctrl),
-      .otp_obs_o(otp_obs_o),
       .core_tl_i(otp_ctrl_core_tl_req),
       .core_tl_o(otp_ctrl_core_tl_rsp),
       .prim_tl_i(otp_ctrl_prim_tl_req),
@@ -1655,20 +1758,16 @@ module top_matcha #(
       .rst_edn_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   lc_ctrl #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[16:14]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[19:17]),
     .RndCnstLcKeymgrDivInvalid(RndCnstLcCtrlLcKeymgrDivInvalid),
     .RndCnstLcKeymgrDivTestDevRma(RndCnstLcCtrlLcKeymgrDivTestDevRma),
-    .RndCnstLcKeymgrDivProduction(RndCnstLcCtrlLcKeymgrDivProduction),
-    .RndCnstInvalidTokens(RndCnstLcCtrlInvalidTokens),
-    .ChipGen(LcCtrlChipGen),
-    .ChipRev(LcCtrlChipRev),
-    .IdcodeValue(LcCtrlIdcodeValue)
+    .RndCnstLcKeymgrDivProduction(RndCnstLcCtrlLcKeymgrDivProduction)
   ) u_lc_ctrl (
-      // [14]: fatal_prog_error
-      // [15]: fatal_state_error
-      // [16]: fatal_bus_integ_error
-      .alert_tx_o  ( alert_tx[16:14] ),
-      .alert_rx_i  ( alert_rx[16:14] ),
+      // [17]: fatal_prog_error
+      // [18]: fatal_state_error
+      // [19]: fatal_bus_integ_error
+      .alert_tx_o  ( alert_tx[19:17] ),
+      .alert_rx_i  ( alert_rx[19:17] ),
 
       // Inter-module signals
       .jtag_i(pinmux_aon_lc_jtag_req),
@@ -1706,7 +1805,6 @@ module top_matcha #(
       .lc_keymgr_div_o(lc_ctrl_lc_keymgr_div),
       .otp_device_id_i(lc_ctrl_otp_device_id),
       .otp_manuf_state_i(lc_ctrl_otp_manuf_state),
-      .hw_rev_o(),
       .tl_i(lc_ctrl_tl_req),
       .tl_o(lc_ctrl_tl_rsp),
       .scanmode_i,
@@ -1752,133 +1850,6 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel]),
       .rst_edn_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
-  spi_host #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[17:17])
-  ) u_spi_host0 (
-
-      // Input
-      .cio_sd_i     (cio_spi_host0_sd_p2d),
-
-      // Output
-      .cio_sck_o    (cio_spi_host0_sck_d2p),
-      .cio_sck_en_o (cio_spi_host0_sck_en_d2p),
-      .cio_csb_o    (cio_spi_host0_csb_d2p),
-      .cio_csb_en_o (cio_spi_host0_csb_en_d2p),
-      .cio_sd_o     (cio_spi_host0_sd_d2p),
-      .cio_sd_en_o  (cio_spi_host0_sd_en_d2p),
-
-      // Interrupt
-      .intr_error_o     (intr_spi_host0_error),
-      .intr_spi_event_o (intr_spi_host0_spi_event),
-      // [17]: fatal_fault
-      .alert_tx_o  ( alert_tx[17:17] ),
-      .alert_rx_i  ( alert_rx[17:17] ),
-
-      // Inter-module signals
-      .passthrough_i(spi_device_passthrough_req),
-      .passthrough_o(spi_device_passthrough_rsp),
-      .tl_i(spi_host0_tl_req),
-      .tl_o(spi_host0_tl_rsp),
-
-      // Clock and reset connections
-      .clk_i (clkmgr_aon_clocks.clk_io_peri),
-      .rst_ni (rstmgr_aon_resets.rst_spi_host0_n[rstmgr_pkg::Domain0Sel])
-  );
-  spi_host #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[18:18])
-  ) u_spi_host1 (
-
-      // Input
-      .cio_sd_i     (cio_spi_host1_sd_p2d),
-
-      // Output
-      .cio_sck_o    (cio_spi_host1_sck_d2p),
-      .cio_sck_en_o (cio_spi_host1_sck_en_d2p),
-      .cio_csb_o    (cio_spi_host1_csb_d2p),
-      .cio_csb_en_o (cio_spi_host1_csb_en_d2p),
-      .cio_sd_o     (cio_spi_host1_sd_d2p),
-      .cio_sd_en_o  (cio_spi_host1_sd_en_d2p),
-
-      // Interrupt
-      .intr_error_o     (intr_spi_host1_error),
-      .intr_spi_event_o (intr_spi_host1_spi_event),
-      // [18]: fatal_fault
-      .alert_tx_o  ( alert_tx[18:18] ),
-      .alert_rx_i  ( alert_rx[18:18] ),
-
-      // Inter-module signals
-      .passthrough_i(spi_device_pkg::PASSTHROUGH_REQ_DEFAULT),
-      .passthrough_o(),
-      .tl_i(spi_host1_tl_req),
-      .tl_o(spi_host1_tl_rsp),
-
-      // Clock and reset connections
-      .clk_i (clkmgr_aon_clocks.clk_io_div2_peri),
-      .rst_ni (rstmgr_aon_resets.rst_spi_host1_n[rstmgr_pkg::Domain0Sel])
-  );
-  usbdev #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[19:19]),
-    .RcvrWakeTimeUs(UsbdevRcvrWakeTimeUs)
-  ) u_usbdev (
-
-      // Input
-      .cio_sense_i     (cio_usbdev_sense_p2d),
-      .cio_usb_dp_i    (cio_usbdev_usb_dp_p2d),
-      .cio_usb_dn_i    (cio_usbdev_usb_dn_p2d),
-
-      // Output
-      .cio_usb_dp_o    (cio_usbdev_usb_dp_d2p),
-      .cio_usb_dp_en_o (cio_usbdev_usb_dp_en_d2p),
-      .cio_usb_dn_o    (cio_usbdev_usb_dn_d2p),
-      .cio_usb_dn_en_o (cio_usbdev_usb_dn_en_d2p),
-
-      // Interrupt
-      .intr_pkt_received_o    (intr_usbdev_pkt_received),
-      .intr_pkt_sent_o        (intr_usbdev_pkt_sent),
-      .intr_disconnected_o    (intr_usbdev_disconnected),
-      .intr_host_lost_o       (intr_usbdev_host_lost),
-      .intr_link_reset_o      (intr_usbdev_link_reset),
-      .intr_link_suspend_o    (intr_usbdev_link_suspend),
-      .intr_link_resume_o     (intr_usbdev_link_resume),
-      .intr_av_empty_o        (intr_usbdev_av_empty),
-      .intr_rx_full_o         (intr_usbdev_rx_full),
-      .intr_av_overflow_o     (intr_usbdev_av_overflow),
-      .intr_link_in_err_o     (intr_usbdev_link_in_err),
-      .intr_rx_crc_err_o      (intr_usbdev_rx_crc_err),
-      .intr_rx_pid_err_o      (intr_usbdev_rx_pid_err),
-      .intr_rx_bitstuff_err_o (intr_usbdev_rx_bitstuff_err),
-      .intr_frame_o           (intr_usbdev_frame),
-      .intr_powered_o         (intr_usbdev_powered),
-      .intr_link_out_err_o    (intr_usbdev_link_out_err),
-      // [19]: fatal_fault
-      .alert_tx_o  ( alert_tx[19:19] ),
-      .alert_rx_i  ( alert_rx[19:19] ),
-
-      // Inter-module signals
-      .usb_rx_d_i(usbdev_usb_rx_d_i),
-      .usb_tx_d_o(usbdev_usb_tx_d_o),
-      .usb_tx_se0_o(usbdev_usb_tx_se0_o),
-      .usb_tx_use_d_se0_o(usbdev_usb_tx_use_d_se0_o),
-      .usb_dp_pullup_o(usbdev_usb_dp_pullup),
-      .usb_dn_pullup_o(usbdev_usb_dn_pullup),
-      .usb_rx_enable_o(usbdev_usb_rx_enable_o),
-      .usb_ref_val_o(usbdev_usb_ref_val_o),
-      .usb_ref_pulse_o(usbdev_usb_ref_pulse_o),
-      .usb_aon_suspend_req_o(usbdev_usb_aon_suspend_req),
-      .usb_aon_wake_ack_o(usbdev_usb_aon_wake_ack),
-      .usb_aon_bus_reset_i(usbdev_usb_aon_bus_reset),
-      .usb_aon_sense_lost_i(usbdev_usb_aon_sense_lost),
-      .usb_aon_wake_detect_active_i(pinmux_aon_usbdev_wake_detect_active),
-      .ram_cfg_i(ast_ram_2p_cfg),
-      .tl_i(usbdev_tl_req),
-      .tl_o(usbdev_tl_rsp),
-
-      // Clock and reset connections
-      .clk_i (clkmgr_aon_clocks.clk_usb_peri),
-      .clk_aon_i (clkmgr_aon_clocks.clk_aon_peri),
-      .rst_ni (rstmgr_aon_resets.rst_usb_n[rstmgr_pkg::Domain0Sel]),
-      .rst_aon_ni (rstmgr_aon_resets.rst_usb_aon_n[rstmgr_pkg::Domain0Sel])
-  );
   pwrmgr #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[20:20])
   ) u_pwrmgr_aon (
@@ -1910,8 +1881,6 @@ module top_matcha #(
       .low_power_o(pwrmgr_aon_low_power),
       .rom_ctrl_i(rom_ctrl_pwrmgr_data),
       .fetch_en_o(pwrmgr_aon_fetch_en),
-      .lc_dft_en_i(lc_ctrl_lc_dft_en),
-      .lc_hw_debug_en_i(lc_ctrl_lc_hw_debug_en),
       .sw_rst_req_i(rstmgr_aon_sw_rst_req),
       .tl_i(pwrmgr_aon_tl_req),
       .tl_o(pwrmgr_aon_tl_rsp),
@@ -1926,14 +1895,11 @@ module top_matcha #(
       .rst_slow_ni (rstmgr_aon_resets.rst_por_aon_n[rstmgr_pkg::DomainAonSel])
   );
   rstmgr #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[22:21]),
-    .SecCheck(SecRstmgrAonCheck),
-    .SecMaxSyncDelay(SecRstmgrAonMaxSyncDelay)
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[21:21])
   ) u_rstmgr_aon (
       // [21]: fatal_fault
-      // [22]: fatal_cnsty_fault
-      .alert_tx_o  ( alert_tx[22:21] ),
-      .alert_rx_i  ( alert_rx[22:21] ),
+      .alert_tx_o  ( alert_tx[21:21] ),
+      .alert_rx_i  ( alert_rx[21:21] ),
 
       // Inter-module signals
       .por_n_i(por_n_i),
@@ -1941,6 +1907,7 @@ module top_matcha #(
       .pwr_o(pwrmgr_aon_pwr_rst_rsp),
       .resets_o(rstmgr_aon_resets),
       .rst_en_o(rstmgr_aon_rst_en),
+      .rst_cpu_n_i(rv_core_ibex_smc_rst_cpu_n),
       .ndmreset_req_i(rv_dm_ndmreset_req),
       .alert_dump_i(alert_handler_crashdump),
       .cpu_dump_i(rv_core_ibex_sec_crash_dump),
@@ -1961,30 +1928,25 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_por_io_div4_n[rstmgr_pkg::DomainAonSel])
   );
   clkmgr #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[24:23])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[23:22])
   ) u_clkmgr_aon (
-      // [23]: recov_fault
-      // [24]: fatal_fault
-      .alert_tx_o  ( alert_tx[24:23] ),
-      .alert_rx_i  ( alert_rx[24:23] ),
+      // [22]: recov_fault
+      // [23]: fatal_fault
+      .alert_tx_o  ( alert_tx[23:22] ),
+      .alert_rx_i  ( alert_rx[23:22] ),
 
       // Inter-module signals
       .clocks_o(clkmgr_aon_clocks),
       .cg_en_o(clkmgr_aon_cg_en),
-      .lc_hw_debug_en_i(lc_ctrl_lc_hw_debug_en),
-      .io_clk_byp_req_o(io_clk_byp_req_o),
-      .io_clk_byp_ack_i(io_clk_byp_ack_i),
-      .all_clk_byp_req_o(all_clk_byp_req_o),
-      .all_clk_byp_ack_i(all_clk_byp_ack_i),
-      .hi_speed_sel_o(hi_speed_sel_o),
-      .div_step_down_req_i(div_step_down_req_i),
+      .lc_dft_en_i(lc_ctrl_lc_dft_en),
+      .ast_clk_byp_req_o(ast_clk_byp_req_o),
+      .ast_clk_byp_ack_i(ast_clk_byp_ack_i),
       .lc_clk_byp_req_i(lc_ctrl_lc_clk_byp_req),
       .lc_clk_byp_ack_o(lc_ctrl_lc_clk_byp_ack),
       .jitter_en_o(clk_main_jitter_en_o),
       .pwr_i(pwrmgr_aon_pwr_clk_req),
       .pwr_o(pwrmgr_aon_pwr_clk_rsp),
       .idle_i(clkmgr_aon_idle),
-      .calib_rdy_i(calib_rdy_i),
       .tl_i(clkmgr_aon_tl_req),
       .tl_o(clkmgr_aon_tl_rsp),
       .scanmode_i,
@@ -1995,18 +1957,16 @@ module top_matcha #(
       .clk_io_i (clk_io_i),
       .clk_usb_i (clk_usb_i),
       .clk_aon_i (clk_aon_i),
-      .rst_shadowed_ni (rstmgr_aon_resets.rst_lc_io_div4_shadowed_n[rstmgr_pkg::DomainAonSel]),
-      .rst_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::DomainAonSel]),
-      .rst_aon_ni (rstmgr_aon_resets.rst_lc_aon_n[rstmgr_pkg::DomainAonSel]),
-      .rst_io_ni (rstmgr_aon_resets.rst_lc_io_n[rstmgr_pkg::DomainAonSel]),
-      .rst_io_div2_ni (rstmgr_aon_resets.rst_lc_io_div2_n[rstmgr_pkg::DomainAonSel]),
-      .rst_io_div4_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::DomainAonSel]),
-      .rst_main_ni (rstmgr_aon_resets.rst_lc_n[rstmgr_pkg::DomainAonSel]),
-      .rst_usb_ni (rstmgr_aon_resets.rst_lc_usb_n[rstmgr_pkg::DomainAonSel]),
-      .rst_por_io_ni (rstmgr_aon_resets.rst_por_io_n[rstmgr_pkg::DomainAonSel])
+      .rst_ni (rstmgr_aon_resets.rst_por_io_div4_n[rstmgr_pkg::DomainAonSel]),
+      .rst_main_ni (rstmgr_aon_resets.rst_por_n[rstmgr_pkg::DomainAonSel]),
+      .rst_io_ni (rstmgr_aon_resets.rst_por_io_n[rstmgr_pkg::DomainAonSel]),
+      .rst_usb_ni (rstmgr_aon_resets.rst_por_usb_n[rstmgr_pkg::DomainAonSel]),
+      .rst_io_div2_ni (rstmgr_aon_resets.rst_por_io_div2_n[rstmgr_pkg::DomainAonSel]),
+      .rst_io_div4_ni (rstmgr_aon_resets.rst_por_io_div4_n[rstmgr_pkg::DomainAonSel]),
+      .rst_aon_ni (rstmgr_aon_resets.rst_por_aon_n[rstmgr_pkg::DomainAonSel])
   );
   sysrst_ctrl #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[25:25])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[24:24])
   ) u_sysrst_ctrl_aon (
 
       // Input
@@ -2017,11 +1977,12 @@ module top_matcha #(
       .cio_pwrb_in_i        (cio_sysrst_ctrl_aon_pwrb_in_p2d),
       .cio_lid_open_i       (cio_sysrst_ctrl_aon_lid_open_p2d),
       .cio_ec_rst_l_i       (cio_sysrst_ctrl_aon_ec_rst_l_p2d),
-      .cio_flash_wp_l_i     (cio_sysrst_ctrl_aon_flash_wp_l_p2d),
 
       // Output
       .cio_bat_disable_o    (cio_sysrst_ctrl_aon_bat_disable_d2p),
       .cio_bat_disable_en_o (cio_sysrst_ctrl_aon_bat_disable_en_d2p),
+      .cio_flash_wp_l_o     (cio_sysrst_ctrl_aon_flash_wp_l_d2p),
+      .cio_flash_wp_l_en_o  (cio_sysrst_ctrl_aon_flash_wp_l_en_d2p),
       .cio_key0_out_o       (cio_sysrst_ctrl_aon_key0_out_d2p),
       .cio_key0_out_en_o    (cio_sysrst_ctrl_aon_key0_out_en_d2p),
       .cio_key1_out_o       (cio_sysrst_ctrl_aon_key1_out_d2p),
@@ -2034,14 +1995,12 @@ module top_matcha #(
       .cio_z3_wakeup_en_o   (cio_sysrst_ctrl_aon_z3_wakeup_en_d2p),
       .cio_ec_rst_l_o       (cio_sysrst_ctrl_aon_ec_rst_l_d2p),
       .cio_ec_rst_l_en_o    (cio_sysrst_ctrl_aon_ec_rst_l_en_d2p),
-      .cio_flash_wp_l_o     (cio_sysrst_ctrl_aon_flash_wp_l_d2p),
-      .cio_flash_wp_l_en_o  (cio_sysrst_ctrl_aon_flash_wp_l_en_d2p),
 
       // Interrupt
       .intr_sysrst_ctrl_o (intr_sysrst_ctrl_aon_sysrst_ctrl),
-      // [25]: fatal_fault
-      .alert_tx_o  ( alert_tx[25:25] ),
-      .alert_rx_i  ( alert_rx[25:25] ),
+      // [24]: fatal_fault
+      .alert_tx_o  ( alert_tx[24:24] ),
+      .alert_rx_i  ( alert_rx[24:24] ),
 
       // Inter-module signals
       .wkup_req_o(pwrmgr_aon_wakeups[0]),
@@ -2056,14 +2015,14 @@ module top_matcha #(
       .rst_aon_ni (rstmgr_aon_resets.rst_sys_aon_n[rstmgr_pkg::DomainAonSel])
   );
   adc_ctrl #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[26:26])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[25:25])
   ) u_adc_ctrl_aon (
 
       // Interrupt
       .intr_debug_cable_o (intr_adc_ctrl_aon_debug_cable),
-      // [26]: fatal_fault
-      .alert_tx_o  ( alert_tx[26:26] ),
-      .alert_rx_i  ( alert_rx[26:26] ),
+      // [25]: fatal_fault
+      .alert_tx_o  ( alert_tx[25:25] ),
+      .alert_rx_i  ( alert_rx[25:25] ),
 
       // Inter-module signals
       .adc_o(adc_req_o),
@@ -2079,15 +2038,15 @@ module top_matcha #(
       .rst_aon_ni (rstmgr_aon_resets.rst_sys_aon_n[rstmgr_pkg::DomainAonSel])
   );
   pwm #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[27:27])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[26:26])
   ) u_pwm_aon (
 
       // Output
       .cio_pwm_o    (cio_pwm_aon_pwm_d2p),
       .cio_pwm_en_o (cio_pwm_aon_pwm_en_d2p),
-      // [27]: fatal_fault
-      .alert_tx_o  ( alert_tx[27:27] ),
-      .alert_rx_i  ( alert_rx[27:27] ),
+      // [26]: fatal_fault
+      .alert_tx_o  ( alert_tx[26:26] ),
+      .alert_rx_i  ( alert_rx[26:26] ),
 
       // Inter-module signals
       .tl_i(pwm_aon_tl_req),
@@ -2100,12 +2059,12 @@ module top_matcha #(
       .rst_core_ni (rstmgr_aon_resets.rst_sys_aon_n[rstmgr_pkg::DomainAonSel])
   );
   pinmux #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[28:28]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[27:27]),
     .TargetCfg(PinmuxAonTargetCfg)
   ) u_pinmux_aon (
-      // [28]: fatal_fault
-      .alert_tx_o  ( alert_tx[28:28] ),
-      .alert_rx_i  ( alert_rx[28:28] ),
+      // [27]: fatal_fault
+      .alert_tx_o  ( alert_tx[27:27] ),
+      .alert_rx_i  ( alert_rx[27:27] ),
 
       // Inter-module signals
       .lc_hw_debug_en_i(lc_ctrl_lc_hw_debug_en),
@@ -2121,16 +2080,12 @@ module top_matcha #(
       .sleep_en_i(pwrmgr_aon_low_power),
       .strap_en_i(pwrmgr_aon_strap),
       .pin_wkup_req_o(pwrmgr_aon_wakeups[2]),
-      .usbdev_dppullup_en_i(usbdev_usb_dp_pullup),
-      .usbdev_dnpullup_en_i(usbdev_usb_dn_pullup),
-      .usb_dppullup_en_o(usb_dp_pullup_en_o),
-      .usb_dnpullup_en_o(usb_dn_pullup_en_o),
       .usb_wkup_req_o(pwrmgr_aon_wakeups[3]),
-      .usbdev_suspend_req_i(usbdev_usb_aon_suspend_req),
-      .usbdev_wake_ack_i(usbdev_usb_aon_wake_ack),
-      .usbdev_bus_reset_o(usbdev_usb_aon_bus_reset),
-      .usbdev_sense_lost_o(usbdev_usb_aon_sense_lost),
-      .usbdev_wake_detect_active_o(pinmux_aon_usbdev_wake_detect_active),
+      .usb_out_of_rst_i(usbdev_usb_out_of_rst),
+      .usb_aon_wake_en_i(usbdev_usb_aon_wake_en),
+      .usb_aon_wake_ack_i(usbdev_usb_aon_wake_ack),
+      .usb_suspend_i(usbdev_usb_suspend),
+      .usb_state_debug_o(pinmux_aon_usb_state_debug),
       .tl_i(pinmux_aon_tl_req),
       .tl_o(pinmux_aon_tl_rsp),
 
@@ -2157,19 +2112,19 @@ module top_matcha #(
       // Clock and reset connections
       .clk_i (clkmgr_aon_clocks.clk_io_div4_powerup),
       .clk_aon_i (clkmgr_aon_clocks.clk_aon_powerup),
-      .rst_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::DomainAonSel]),
-      .rst_aon_ni (rstmgr_aon_resets.rst_lc_aon_n[rstmgr_pkg::DomainAonSel])
+      .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::DomainAonSel]),
+      .rst_aon_ni (rstmgr_aon_resets.rst_sys_aon_n[rstmgr_pkg::DomainAonSel])
   );
   aon_timer #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[29:29])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[28:28])
   ) u_aon_timer_aon (
 
       // Interrupt
       .intr_wkup_timer_expired_o (intr_aon_timer_aon_wkup_timer_expired),
       .intr_wdog_timer_bark_o    (intr_aon_timer_aon_wdog_timer_bark),
-      // [29]: fatal_fault
-      .alert_tx_o  ( alert_tx[29:29] ),
-      .alert_rx_i  ( alert_rx[29:29] ),
+      // [28]: fatal_fault
+      .alert_tx_o  ( alert_tx[28:28] ),
+      .alert_rx_i  ( alert_rx[28:28] ),
 
       // Inter-module signals
       .nmi_wdog_timer_bark_o(aon_timer_aon_nmi_wdog_timer_bark),
@@ -2187,20 +2142,16 @@ module top_matcha #(
       .rst_aon_ni (rstmgr_aon_resets.rst_lc_aon_n[rstmgr_pkg::DomainAonSel])
   );
   sensor_ctrl #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[31:30])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[30:29])
   ) u_sensor_ctrl (
 
       // Output
       .cio_ast_debug_out_o    (cio_sensor_ctrl_ast_debug_out_d2p),
       .cio_ast_debug_out_en_o (cio_sensor_ctrl_ast_debug_out_en_d2p),
-
-      // Interrupt
-      .intr_io_status_change_o   (intr_sensor_ctrl_io_status_change),
-      .intr_init_status_change_o (intr_sensor_ctrl_init_status_change),
-      // [30]: recov_alert
-      // [31]: fatal_alert
-      .alert_tx_o  ( alert_tx[31:30] ),
-      .alert_rx_i  ( alert_rx[31:30] ),
+      // [29]: recov_alert
+      // [30]: fatal_alert
+      .alert_tx_o  ( alert_tx[30:29] ),
+      .alert_rx_i  ( alert_rx[30:29] ),
 
       // Inter-module signals
       .ast_alert_i(sensor_ctrl_ast_alert_req_i),
@@ -2215,11 +2166,11 @@ module top_matcha #(
       // Clock and reset connections
       .clk_i (clkmgr_aon_clocks.clk_io_div4_secure),
       .clk_aon_i (clkmgr_aon_clocks.clk_aon_secure),
-      .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::DomainAonSel]),
-      .rst_aon_ni (rstmgr_aon_resets.rst_sys_aon_n[rstmgr_pkg::DomainAonSel])
+      .rst_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::DomainAonSel]),
+      .rst_aon_ni (rstmgr_aon_resets.rst_lc_aon_n[rstmgr_pkg::DomainAonSel])
   );
   sram_ctrl #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[32:32]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[31:31]),
     .RndCnstSramKey(RndCnstSramCtrlRetAonSramKey),
     .RndCnstSramNonce(RndCnstSramCtrlRetAonSramNonce),
     .RndCnstLfsrSeed(RndCnstSramCtrlRetAonLfsrSeed),
@@ -2227,9 +2178,9 @@ module top_matcha #(
     .MemSizeRam(4096),
     .InstrExec(SramCtrlRetAonInstrExec)
   ) u_sram_ctrl_ret_aon (
-      // [32]: fatal_error
-      .alert_tx_o  ( alert_tx[32:32] ),
-      .alert_rx_i  ( alert_rx[32:32] ),
+      // [31]: fatal_error
+      .alert_tx_o  ( alert_tx[31:31] ),
+      .alert_rx_i  ( alert_rx[31:31] ),
 
       // Inter-module signals
       .sram_otp_key_o(otp_ctrl_sram_otp_key_req[1]),
@@ -2237,7 +2188,7 @@ module top_matcha #(
       .cfg_i(ast_ram_1p_cfg),
       .lc_escalate_en_i(lc_ctrl_lc_escalate_en),
       .lc_hw_debug_en_i(lc_ctrl_lc_hw_debug_en),
-      .otp_en_sram_ifetch_i(prim_mubi_pkg::MuBi8False),
+      .otp_en_sram_ifetch_i('0),
       .regs_tl_i(sram_ctrl_ret_aon_regs_tl_req),
       .regs_tl_o(sram_ctrl_ret_aon_regs_tl_rsp),
       .ram_tl_i(sram_ctrl_ret_aon_ram_tl_req),
@@ -2250,14 +2201,11 @@ module top_matcha #(
       .rst_otp_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::DomainAonSel])
   );
   flash_ctrl #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[35:33]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[33:32]),
     .RndCnstAddrKey(RndCnstFlashCtrlAddrKey),
     .RndCnstDataKey(RndCnstFlashCtrlDataKey),
     .RndCnstLfsrSeed(RndCnstFlashCtrlLfsrSeed),
-    .RndCnstLfsrPerm(RndCnstFlashCtrlLfsrPerm),
-    .SecScrambleEn(SecFlashCtrlScrambleEn),
-    .ProgFifoDepth(FlashCtrlProgFifoDepth),
-    .RdFifoDepth(FlashCtrlRdFifoDepth)
+    .RndCnstLfsrPerm(RndCnstFlashCtrlLfsrPerm)
   ) u_flash_ctrl (
 
       // Input
@@ -2276,11 +2224,10 @@ module top_matcha #(
       .intr_rd_lvl_o     (intr_flash_ctrl_rd_lvl),
       .intr_op_done_o    (intr_flash_ctrl_op_done),
       .intr_corr_err_o   (intr_flash_ctrl_corr_err),
-      // [33]: recov_err
-      // [34]: fatal_std_err
-      // [35]: fatal_err
-      .alert_tx_o  ( alert_tx[35:33] ),
-      .alert_rx_i  ( alert_rx[35:33] ),
+      // [32]: recov_err
+      // [33]: fatal_err
+      .alert_tx_o  ( alert_tx[33:32] ),
+      .alert_rx_i  ( alert_rx[33:32] ),
 
       // Inter-module signals
       .otp_o(flash_ctrl_otp_req),
@@ -2303,8 +2250,6 @@ module top_matcha #(
       .rma_seed_i(flash_ctrl_rma_seed),
       .pwrmgr_o(pwrmgr_aon_pwr_flash),
       .keymgr_o(flash_ctrl_keymgr),
-      .obs_ctrl_i(ast_obs_ctrl),
-      .fla_obs_o(flash_obs_o),
       .core_tl_i(flash_ctrl_core_tl_req),
       .core_tl_o(flash_ctrl_core_tl_rsp),
       .prim_tl_i(flash_ctrl_prim_tl_req),
@@ -2318,17 +2263,17 @@ module top_matcha #(
       // Clock and reset connections
       .clk_i (clkmgr_aon_clocks.clk_main_infra),
       .clk_otp_i (clkmgr_aon_clocks.clk_io_div4_infra),
-      .rst_shadowed_ni (rstmgr_aon_resets.rst_sys_shadowed_n[rstmgr_pkg::Domain0Sel]),
-      .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
-      .rst_otp_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
+      .rst_shadowed_ni (rstmgr_aon_resets.rst_lc_shadowed_n[rstmgr_pkg::Domain0Sel]),
+      .rst_ni (rstmgr_aon_resets.rst_lc_n[rstmgr_pkg::Domain0Sel]),
+      .rst_otp_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
   rv_dm #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[36:36]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[34:34]),
     .IdcodeValue(RvDmIdcodeValue)
   ) u_rv_dm (
-      // [36]: fatal_fault
-      .alert_tx_o  ( alert_tx[36:36] ),
-      .alert_rx_i  ( alert_rx[36:36] ),
+      // [34]: fatal_fault
+      .alert_tx_o  ( alert_tx[34:34] ),
+      .alert_rx_i  ( alert_rx[34:34] ),
 
       // Inter-module signals
       .jtag_i(pinmux_aon_rv_jtag_req),
@@ -2352,11 +2297,11 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_lc_n[rstmgr_pkg::Domain0Sel])
   );
   rv_plic #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[37:37])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[35:35])
   ) u_rv_plic (
-      // [37]: fatal_fault
-      .alert_tx_o  ( alert_tx[37:37] ),
-      .alert_rx_i  ( alert_rx[37:37] ),
+      // [35]: fatal_fault
+      .alert_tx_o  ( alert_tx[35:35] ),
+      .alert_rx_i  ( alert_rx[35:35] ),
 
       // Inter-module signals
       .irq_o(rv_plic_irq),
@@ -2371,10 +2316,10 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   aes #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[39:38]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[37:36]),
     .AES192Enable(1'b1),
-    .SecMasking(SecAesMasking),
-    .SecSBoxImpl(SecAesSBoxImpl),
+    .Masking(AesMasking),
+    .SBoxImpl(AesSBoxImpl),
     .SecStartTriggerDelay(SecAesStartTriggerDelay),
     .SecAllowForcingMasks(SecAesAllowForcingMasks),
     .SecSkipPRNGReseeding(SecAesSkipPRNGReseeding),
@@ -2384,10 +2329,10 @@ module top_matcha #(
     .RndCnstMaskingLfsrSeed(RndCnstAesMaskingLfsrSeed),
     .RndCnstMaskingLfsrPerm(RndCnstAesMaskingLfsrPerm)
   ) u_aes (
-      // [38]: recov_ctrl_update_err
-      // [39]: fatal_fault
-      .alert_tx_o  ( alert_tx[39:38] ),
-      .alert_rx_i  ( alert_rx[39:38] ),
+      // [36]: recov_ctrl_update_err
+      // [37]: fatal_fault
+      .alert_tx_o  ( alert_tx[37:36] ),
+      .alert_rx_i  ( alert_rx[37:36] ),
 
       // Inter-module signals
       .idle_o(clkmgr_aon_idle[0]),
@@ -2406,16 +2351,16 @@ module top_matcha #(
       .rst_edn_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   hmac #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[40:40])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[38:38])
   ) u_hmac (
 
       // Interrupt
       .intr_hmac_done_o  (intr_hmac_hmac_done),
       .intr_fifo_empty_o (intr_hmac_fifo_empty),
       .intr_hmac_err_o   (intr_hmac_hmac_err),
-      // [40]: fatal_fault
-      .alert_tx_o  ( alert_tx[40:40] ),
-      .alert_rx_i  ( alert_rx[40:40] ),
+      // [38]: fatal_fault
+      .alert_tx_o  ( alert_tx[38:38] ),
+      .alert_rx_i  ( alert_rx[38:38] ),
 
       // Inter-module signals
       .idle_o(clkmgr_aon_idle[1]),
@@ -2427,24 +2372,21 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   kmac #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[42:41]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[39:39]),
     .EnMasking(KmacEnMasking),
+    .ReuseShare(KmacReuseShare),
     .SecCmdDelay(SecKmacCmdDelay),
     .SecIdleAcceptSwMsg(SecKmacIdleAcceptSwMsg),
-    .RndCnstLfsrSeed(RndCnstKmacLfsrSeed),
-    .RndCnstLfsrPerm(RndCnstKmacLfsrPerm),
-    .RndCnstLfsrFwdPerm(RndCnstKmacLfsrFwdPerm),
-    .RndCnstMsgPerm(RndCnstKmacMsgPerm)
+    .RndCnstLfsrPerm(RndCnstKmacLfsrPerm)
   ) u_kmac (
 
       // Interrupt
       .intr_kmac_done_o  (intr_kmac_kmac_done),
       .intr_fifo_empty_o (intr_kmac_fifo_empty),
       .intr_kmac_err_o   (intr_kmac_kmac_err),
-      // [41]: recov_operation_err
-      // [42]: fatal_fault_err
-      .alert_tx_o  ( alert_tx[42:41] ),
-      .alert_rx_i  ( alert_rx[42:41] ),
+      // [39]: fatal_fault
+      .alert_tx_o  ( alert_tx[39:39] ),
+      .alert_rx_i  ( alert_rx[39:39] ),
 
       // Inter-module signals
       .keymgr_key_i(keymgr_kmac_key),
@@ -2454,32 +2396,31 @@ module top_matcha #(
       .entropy_i(edn0_edn_rsp[3]),
       .idle_o(clkmgr_aon_idle[2]),
       .en_masking_o(kmac_en_masking),
-      .lc_escalate_en_i(lc_ctrl_lc_escalate_en),
       .tl_i(kmac_tl_req),
       .tl_o(kmac_tl_rsp),
 
       // Clock and reset connections
       .clk_i (clkmgr_aon_clocks.clk_main_kmac),
       .clk_edn_i (clkmgr_aon_clocks.clk_main_kmac),
-      .rst_shadowed_ni (rstmgr_aon_resets.rst_sys_shadowed_n[rstmgr_pkg::Domain0Sel]),
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
       .rst_edn_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   otbn #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[44:43]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[41:40]),
     .Stub(OtbnStub),
     .RegFile(OtbnRegFile),
-    .RndCnstUrndPrngSeed(RndCnstOtbnUrndPrngSeed),
+    .RndCnstUrndLfsrSeed(RndCnstOtbnUrndLfsrSeed),
+    .RndCnstUrndChunkLfsrPerm(RndCnstOtbnUrndChunkLfsrPerm),
     .RndCnstOtbnKey(RndCnstOtbnOtbnKey),
     .RndCnstOtbnNonce(RndCnstOtbnOtbnNonce)
   ) u_otbn (
 
       // Interrupt
       .intr_done_o (intr_otbn_done),
-      // [43]: fatal
-      // [44]: recov
-      .alert_tx_o  ( alert_tx[44:43] ),
-      .alert_rx_i  ( alert_rx[44:43] ),
+      // [40]: fatal
+      // [41]: recov
+      .alert_tx_o  ( alert_tx[41:40] ),
+      .alert_rx_i  ( alert_rx[41:40] ),
 
       // Inter-module signals
       .otbn_otp_key_o(otp_ctrl_otbn_otp_key_req),
@@ -2488,23 +2429,23 @@ module top_matcha #(
       .edn_rnd_i(edn1_edn_rsp[0]),
       .edn_urnd_o(edn0_edn_req[6]),
       .edn_urnd_i(edn0_edn_rsp[6]),
-      .idle_o(clkmgr_aon_idle[3]),
+      .idle_o(clkmgr_aon_idle[4]),
+      .idle_otp_o(clkmgr_aon_idle[3]),
       .ram_cfg_i(ast_ram_1p_cfg),
       .lc_escalate_en_i(lc_ctrl_lc_escalate_en),
-      .keymgr_key_i(keymgr_otbn_key),
       .tl_i(otbn_tl_req),
       .tl_o(otbn_tl_rsp),
 
       // Clock and reset connections
       .clk_i (clkmgr_aon_clocks.clk_main_otbn),
-      .clk_edn_i (clkmgr_aon_clocks.clk_main_secure),
-      .clk_otp_i (clkmgr_aon_clocks.clk_io_div4_secure),
+      .clk_edn_i (clkmgr_aon_clocks.clk_main_otbn),
+      .clk_otp_i (clkmgr_aon_clocks.clk_io_div4_otbn),
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
       .rst_edn_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
       .rst_otp_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
   keymgr #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[46:45]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[43:42]),
     .KmacEnMasking(KeymgrKmacEnMasking),
     .RndCnstLfsrSeed(RndCnstKeymgrLfsrSeed),
     .RndCnstLfsrPerm(RndCnstKeymgrLfsrPerm),
@@ -2518,23 +2459,22 @@ module top_matcha #(
     .RndCnstAesSeed(RndCnstKeymgrAesSeed),
     .RndCnstKmacSeed(RndCnstKeymgrKmacSeed),
     .RndCnstOtbnSeed(RndCnstKeymgrOtbnSeed),
-    .RndCnstCdi(RndCnstKeymgrCdi),
     .RndCnstNoneSeed(RndCnstKeymgrNoneSeed)
   ) u_keymgr (
 
       // Interrupt
       .intr_op_done_o (intr_keymgr_op_done),
-      // [45]: recov_operation_err
-      // [46]: fatal_fault_err
-      .alert_tx_o  ( alert_tx[46:45] ),
-      .alert_rx_i  ( alert_rx[46:45] ),
+      // [42]: fatal_fault_err
+      // [43]: recov_operation_err
+      .alert_tx_o  ( alert_tx[43:42] ),
+      .alert_rx_i  ( alert_rx[43:42] ),
 
       // Inter-module signals
       .edn_o(edn0_edn_req[0]),
       .edn_i(edn0_edn_rsp[0]),
       .aes_key_o(keymgr_aes_key),
       .kmac_key_o(keymgr_kmac_key),
-      .otbn_key_o(keymgr_otbn_key),
+      .otbn_key_o(),
       .kmac_data_o(kmac_app_req[0]),
       .kmac_data_i(kmac_app_rsp[0]),
       .otp_key_i(otp_ctrl_otp_keymgr_key),
@@ -2555,7 +2495,7 @@ module top_matcha #(
       .rst_edn_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   csrng #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[48:47]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[45:44]),
     .RndCnstCsKeymgrDivNonProduction(RndCnstCsrngCsKeymgrDivNonProduction),
     .RndCnstCsKeymgrDivProduction(RndCnstCsrngCsKeymgrDivProduction),
     .SBoxImpl(CsrngSBoxImpl)
@@ -2566,10 +2506,10 @@ module top_matcha #(
       .intr_cs_entropy_req_o  (intr_csrng_cs_entropy_req),
       .intr_cs_hw_inst_exc_o  (intr_csrng_cs_hw_inst_exc),
       .intr_cs_fatal_err_o    (intr_csrng_cs_fatal_err),
-      // [47]: recov_alert
-      // [48]: fatal_alert
-      .alert_tx_o  ( alert_tx[48:47] ),
-      .alert_rx_i  ( alert_rx[48:47] ),
+      // [44]: recov_alert
+      // [45]: fatal_alert
+      .alert_tx_o  ( alert_tx[45:44] ),
+      .alert_rx_i  ( alert_rx[45:44] ),
 
       // Inter-module signals
       .csrng_cmd_i(csrng_csrng_cmd_req),
@@ -2588,7 +2528,7 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   entropy_src #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[50:49]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[47:46]),
     .Stub(EntropySrcStub)
   ) u_entropy_src (
 
@@ -2597,10 +2537,10 @@ module top_matcha #(
       .intr_es_health_test_failed_o (intr_entropy_src_es_health_test_failed),
       .intr_es_observe_fifo_ready_o (intr_entropy_src_es_observe_fifo_ready),
       .intr_es_fatal_err_o          (intr_entropy_src_es_fatal_err),
-      // [49]: recov_alert
-      // [50]: fatal_alert
-      .alert_tx_o  ( alert_tx[50:49] ),
-      .alert_rx_i  ( alert_rx[50:49] ),
+      // [46]: recov_alert
+      // [47]: fatal_alert
+      .alert_tx_o  ( alert_tx[47:46] ),
+      .alert_rx_i  ( alert_rx[47:46] ),
 
       // Inter-module signals
       .entropy_src_hw_if_i(csrng_entropy_src_hw_if_req),
@@ -2622,16 +2562,16 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   edn #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[52:51])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[49:48])
   ) u_edn0 (
 
       // Interrupt
       .intr_edn_cmd_req_done_o (intr_edn0_edn_cmd_req_done),
       .intr_edn_fatal_err_o    (intr_edn0_edn_fatal_err),
-      // [51]: recov_alert
-      // [52]: fatal_alert
-      .alert_tx_o  ( alert_tx[52:51] ),
-      .alert_rx_i  ( alert_rx[52:51] ),
+      // [48]: recov_alert
+      // [49]: fatal_alert
+      .alert_tx_o  ( alert_tx[49:48] ),
+      .alert_rx_i  ( alert_rx[49:48] ),
 
       // Inter-module signals
       .csrng_cmd_o(csrng_csrng_cmd_req[0]),
@@ -2646,16 +2586,16 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   edn #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[54:53])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[51:50])
   ) u_edn1 (
 
       // Interrupt
       .intr_edn_cmd_req_done_o (intr_edn1_edn_cmd_req_done),
       .intr_edn_fatal_err_o    (intr_edn1_edn_fatal_err),
-      // [53]: recov_alert
-      // [54]: fatal_alert
-      .alert_tx_o  ( alert_tx[54:53] ),
-      .alert_rx_i  ( alert_rx[54:53] ),
+      // [50]: recov_alert
+      // [51]: fatal_alert
+      .alert_tx_o  ( alert_tx[51:50] ),
+      .alert_rx_i  ( alert_rx[51:50] ),
 
       // Inter-module signals
       .csrng_cmd_o(csrng_csrng_cmd_req[1]),
@@ -2670,7 +2610,7 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   sram_ctrl #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[55:55]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[52:52]),
     .RndCnstSramKey(RndCnstSramCtrlMainSramKey),
     .RndCnstSramNonce(RndCnstSramCtrlMainSramNonce),
     .RndCnstLfsrSeed(RndCnstSramCtrlMainLfsrSeed),
@@ -2678,9 +2618,9 @@ module top_matcha #(
     .MemSizeRam(131072),
     .InstrExec(SramCtrlMainInstrExec)
   ) u_sram_ctrl_main (
-      // [55]: fatal_error
-      .alert_tx_o  ( alert_tx[55:55] ),
-      .alert_rx_i  ( alert_rx[55:55] ),
+      // [52]: fatal_error
+      .alert_tx_o  ( alert_tx[52:52] ),
+      .alert_rx_i  ( alert_rx[52:52] ),
 
       // Inter-module signals
       .sram_otp_key_o(otp_ctrl_sram_otp_key_req[0]),
@@ -2701,15 +2641,15 @@ module top_matcha #(
       .rst_otp_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
   rom_ctrl #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[56:56]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[53:53]),
     .BootRomInitFile(RomCtrlBootRomInitFile),
     .RndCnstScrNonce(RndCnstRomCtrlScrNonce),
     .RndCnstScrKey(RndCnstRomCtrlScrKey),
     .SecDisableScrambling(SecRomCtrlDisableScrambling)
   ) u_rom_ctrl (
-      // [56]: fatal
-      .alert_tx_o  ( alert_tx[56:56] ),
-      .alert_rx_i  ( alert_rx[56:56] ),
+      // [53]: fatal
+      .alert_tx_o  ( alert_tx[53:53] ),
+      .alert_rx_i  ( alert_rx[53:53] ),
 
       // Inter-module signals
       .rom_cfg_i(ast_rom_cfg),
@@ -2727,11 +2667,9 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   rv_core_ibex #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[60:57]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[57:54]),
     .RndCnstLfsrSeed(RndCnstRvCoreIbexSecLfsrSeed),
     .RndCnstLfsrPerm(RndCnstRvCoreIbexSecLfsrPerm),
-    .RndCnstIbexKeyDefault(RndCnstRvCoreIbexSecIbexKeyDefault),
-    .RndCnstIbexNonceDefault(RndCnstRvCoreIbexSecIbexNonceDefault),
     .PMPEnable(RvCoreIbexSecPMPEnable),
     .PMPGranularity(RvCoreIbexSecPMPGranularity),
     .PMPNumRegions(RvCoreIbexSecPMPNumRegions),
@@ -2745,24 +2683,22 @@ module top_matcha #(
     .WritebackStage(RvCoreIbexSecWritebackStage),
     .ICache(RvCoreIbexSecICache),
     .ICacheECC(RvCoreIbexSecICacheECC),
-    .ICacheScramble(RvCoreIbexSecICacheScramble),
     .BranchPredictor(RvCoreIbexSecBranchPredictor),
     .DbgTriggerEn(RvCoreIbexSecDbgTriggerEn),
-    .DbgHwBreakNum(RvCoreIbexSecDbgHwBreakNum),
     .SecureIbex(RvCoreIbexSecSecureIbex),
     .DmHaltAddr(RvCoreIbexSecDmHaltAddr),
     .DmExceptionAddr(RvCoreIbexSecDmExceptionAddr),
     .PipeLine(RvCoreIbexSecPipeLine)
   ) u_rv_core_ibex_sec (
-      // [57]: fatal_sw_err
-      // [58]: recov_sw_err
-      // [59]: fatal_hw_err
-      // [60]: recov_hw_err
-      .alert_tx_o  ( alert_tx[60:57] ),
-      .alert_rx_i  ( alert_rx[60:57] ),
+      // [54]: fatal_sw_err
+      // [55]: recov_sw_err
+      // [56]: fatal_hw_err
+      // [57]: recov_hw_err
+      .alert_tx_o  ( alert_tx[57:54] ),
+      .alert_rx_i  ( alert_rx[57:54] ),
 
       // Inter-module signals
-      .rst_cpu_n_o(),
+      .rst_cpu_n_o(rv_core_ibex_sec_rst_cpu_n),
       .ram_cfg_i(ast_ram_1p_cfg),
       .hart_id_i(rv_core_ibex_sec_hart_id),
       .boot_addr_i(rv_core_ibex_sec_boot_addr),
@@ -2777,11 +2713,6 @@ module top_matcha #(
       .pwrmgr_cpu_en_i(pwrmgr_aon_fetch_en),
       .pwrmgr_o(rv_core_ibex_sec_pwrmgr),
       .nmi_wdog_i(aon_timer_aon_nmi_wdog_timer_bark),
-      .edn_o(edn0_edn_req[7]),
-      .edn_i(edn0_edn_rsp[7]),
-      .icache_otp_key_o(otp_ctrl_sram_otp_key_req[2]),
-      .icache_otp_key_i(otp_ctrl_sram_otp_key_rsp[2]),
-      .fpga_info_i(fpga_info_i),
       .corei_tl_h_o(main_tl_rv_core_ibex_sec__corei_req),
       .corei_tl_h_i(main_tl_rv_core_ibex_sec__corei_rsp),
       .cored_tl_h_o(main_tl_rv_core_ibex_sec__cored_req),
@@ -2793,16 +2724,12 @@ module top_matcha #(
 
       // Clock and reset connections
       .clk_i (clkmgr_aon_clocks.clk_main_infra),
-      .clk_edn_i (clkmgr_aon_clocks.clk_main_infra),
       .clk_esc_i (clkmgr_aon_clocks.clk_io_div4_secure),
-      .clk_otp_i (clkmgr_aon_clocks.clk_io_div4_secure),
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
-      .rst_edn_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
-      .rst_esc_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel]),
-      .rst_otp_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel])
+      .rst_esc_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
   uart #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[61:61])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[58:58])
   ) u_smc_uart (
 
       // Input
@@ -2821,9 +2748,9 @@ module top_matcha #(
       .intr_rx_break_err_o  (intr_smc_uart_rx_break_err),
       .intr_rx_timeout_o    (intr_smc_uart_rx_timeout),
       .intr_rx_parity_err_o (intr_smc_uart_rx_parity_err),
-      // [61]: fatal_fault
-      .alert_tx_o  ( alert_tx[61:61] ),
-      .alert_rx_i  ( alert_rx[61:61] ),
+      // [58]: fatal_fault
+      .alert_tx_o  ( alert_tx[58:58] ),
+      .alert_rx_i  ( alert_rx[58:58] ),
 
       // Inter-module signals
       .tl_i(smc_uart_tl_req),
@@ -2834,14 +2761,14 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
   rv_timer #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[62:62])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[59:59])
   ) u_rv_timer_smc (
 
       // Interrupt
       .intr_timer_expired_hart0_timer0_o (intr_rv_timer_smc_timer_expired_hart0_timer0),
-      // [62]: fatal_fault
-      .alert_tx_o  ( alert_tx[62:62] ),
-      .alert_rx_i  ( alert_rx[62:62] ),
+      // [59]: fatal_fault
+      .alert_tx_o  ( alert_tx[59:59] ),
+      .alert_rx_i  ( alert_rx[59:59] ),
 
       // Inter-module signals
       .tl_i(rv_timer_smc_tl_req),
@@ -2863,7 +2790,7 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
   i2c #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[63:63])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[60:60])
   ) u_cam_i2c (
 
       // Input
@@ -2893,9 +2820,9 @@ module top_matcha #(
       .intr_acq_overflow_o     (intr_cam_i2c_acq_overflow),
       .intr_ack_stop_o         (intr_cam_i2c_ack_stop),
       .intr_host_timeout_o     (intr_cam_i2c_host_timeout),
-      // [63]: fatal_fault
-      .alert_tx_o  ( alert_tx[63:63] ),
-      .alert_rx_i  ( alert_rx[63:63] ),
+      // [60]: fatal_fault
+      .alert_tx_o  ( alert_tx[60:60] ),
+      .alert_rx_i  ( alert_rx[60:60] ),
 
       // Inter-module signals
       .tl_i(cam_i2c_tl_req),
@@ -2926,11 +2853,11 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
   rv_plic_smc #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[64:64])
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[61:61])
   ) u_rv_plic_smc (
-      // [64]: fatal_fault
-      .alert_tx_o  ( alert_tx[64:64] ),
-      .alert_rx_i  ( alert_rx[64:64] ),
+      // [61]: fatal_fault
+      .alert_tx_o  ( alert_tx[61:61] ),
+      .alert_rx_i  ( alert_rx[61:61] ),
 
       // Inter-module signals
       .irq_o(rv_plic_smc_irq),
@@ -2992,7 +2919,7 @@ module top_matcha #(
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   rv_core_smc #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[68:65]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[65:62]),
     .RndCnstLfsrSeed(RndCnstRvCoreIbexSmcLfsrSeed),
     .RndCnstLfsrPerm(RndCnstRvCoreIbexSmcLfsrPerm),
     .RndCnstIbexKeyDefault(RndCnstRvCoreIbexSmcIbexKeyDefault),
@@ -3023,15 +2950,15 @@ module top_matcha #(
     .DTLBEntries(RvCoreIbexSmcDTLBEntries),
     .ASIDWidth(RvCoreIbexSmcASIDWidth)
   ) u_rv_core_ibex_smc (
-      // [65]: fatal_sw_err
-      // [66]: recov_sw_err
-      // [67]: fatal_hw_err
-      // [68]: recov_hw_err
-      .alert_tx_o  ( alert_tx[68:65] ),
-      .alert_rx_i  ( alert_rx[68:65] ),
+      // [62]: fatal_sw_err
+      // [63]: recov_sw_err
+      // [64]: fatal_hw_err
+      // [65]: recov_hw_err
+      .alert_tx_o  ( alert_tx[65:62] ),
+      .alert_rx_i  ( alert_rx[65:62] ),
 
       // Inter-module signals
-      .rst_cpu_n_o(),
+      .rst_cpu_n_o(rv_core_ibex_smc_rst_cpu_n),
       .ram_cfg_i(ast_ram_1p_cfg),
       .hart_id_i(rv_core_ibex_smc_hart_id),
       .boot_addr_i(rv_core_ibex_smc_boot_addr),
@@ -3069,132 +2996,125 @@ module top_matcha #(
 
   // security core interrupt assignments
   assign sec_intr_vector = {
-      intr_mailbox_sec_eirq, // IDs [190 +: 1]
-      intr_mailbox_sec_rtirq, // IDs [189 +: 1]
-      intr_mailbox_sec_wtirq, // IDs [188 +: 1]
-      intr_edn1_edn_fatal_err, // IDs [187 +: 1]
-      intr_edn1_edn_cmd_req_done, // IDs [186 +: 1]
-      intr_edn0_edn_fatal_err, // IDs [185 +: 1]
-      intr_edn0_edn_cmd_req_done, // IDs [184 +: 1]
-      intr_entropy_src_es_fatal_err, // IDs [183 +: 1]
-      intr_entropy_src_es_observe_fifo_ready, // IDs [182 +: 1]
-      intr_entropy_src_es_health_test_failed, // IDs [181 +: 1]
-      intr_entropy_src_es_entropy_valid, // IDs [180 +: 1]
-      intr_csrng_cs_fatal_err, // IDs [179 +: 1]
-      intr_csrng_cs_hw_inst_exc, // IDs [178 +: 1]
-      intr_csrng_cs_entropy_req, // IDs [177 +: 1]
-      intr_csrng_cs_cmd_req_done, // IDs [176 +: 1]
-      intr_keymgr_op_done, // IDs [175 +: 1]
-      intr_otbn_done, // IDs [174 +: 1]
-      intr_kmac_kmac_err, // IDs [173 +: 1]
-      intr_kmac_fifo_empty, // IDs [172 +: 1]
-      intr_kmac_kmac_done, // IDs [171 +: 1]
-      intr_hmac_hmac_err, // IDs [170 +: 1]
-      intr_hmac_fifo_empty, // IDs [169 +: 1]
-      intr_hmac_hmac_done, // IDs [168 +: 1]
-      intr_flash_ctrl_corr_err, // IDs [167 +: 1]
-      intr_flash_ctrl_op_done, // IDs [166 +: 1]
-      intr_flash_ctrl_rd_lvl, // IDs [165 +: 1]
-      intr_flash_ctrl_rd_full, // IDs [164 +: 1]
-      intr_flash_ctrl_prog_lvl, // IDs [163 +: 1]
-      intr_flash_ctrl_prog_empty, // IDs [162 +: 1]
-      intr_sensor_ctrl_init_status_change, // IDs [161 +: 1]
-      intr_sensor_ctrl_io_status_change, // IDs [160 +: 1]
-      intr_aon_timer_aon_wdog_timer_bark, // IDs [159 +: 1]
-      intr_aon_timer_aon_wkup_timer_expired, // IDs [158 +: 1]
-      intr_adc_ctrl_aon_debug_cable, // IDs [157 +: 1]
-      intr_sysrst_ctrl_aon_sysrst_ctrl, // IDs [156 +: 1]
-      intr_pwrmgr_aon_wakeup, // IDs [155 +: 1]
-      intr_usbdev_link_out_err, // IDs [154 +: 1]
-      intr_usbdev_powered, // IDs [153 +: 1]
-      intr_usbdev_frame, // IDs [152 +: 1]
-      intr_usbdev_rx_bitstuff_err, // IDs [151 +: 1]
-      intr_usbdev_rx_pid_err, // IDs [150 +: 1]
-      intr_usbdev_rx_crc_err, // IDs [149 +: 1]
-      intr_usbdev_link_in_err, // IDs [148 +: 1]
-      intr_usbdev_av_overflow, // IDs [147 +: 1]
-      intr_usbdev_rx_full, // IDs [146 +: 1]
-      intr_usbdev_av_empty, // IDs [145 +: 1]
-      intr_usbdev_link_resume, // IDs [144 +: 1]
-      intr_usbdev_link_suspend, // IDs [143 +: 1]
-      intr_usbdev_link_reset, // IDs [142 +: 1]
-      intr_usbdev_host_lost, // IDs [141 +: 1]
-      intr_usbdev_disconnected, // IDs [140 +: 1]
-      intr_usbdev_pkt_sent, // IDs [139 +: 1]
-      intr_usbdev_pkt_received, // IDs [138 +: 1]
-      intr_spi_host1_spi_event, // IDs [137 +: 1]
-      intr_spi_host1_error, // IDs [136 +: 1]
-      intr_spi_host0_spi_event, // IDs [135 +: 1]
-      intr_spi_host0_error, // IDs [134 +: 1]
-      intr_alert_handler_classd, // IDs [133 +: 1]
-      intr_alert_handler_classc, // IDs [132 +: 1]
-      intr_alert_handler_classb, // IDs [131 +: 1]
-      intr_alert_handler_classa, // IDs [130 +: 1]
-      intr_otp_ctrl_otp_error, // IDs [129 +: 1]
-      intr_otp_ctrl_otp_operation_done, // IDs [128 +: 1]
-      intr_rv_timer_timer_expired_hart0_timer0, // IDs [127 +: 1]
-      intr_pattgen_done_ch1, // IDs [126 +: 1]
-      intr_pattgen_done_ch0, // IDs [125 +: 1]
-      intr_i2c2_host_timeout, // IDs [124 +: 1]
-      intr_i2c2_ack_stop, // IDs [123 +: 1]
-      intr_i2c2_acq_overflow, // IDs [122 +: 1]
-      intr_i2c2_tx_overflow, // IDs [121 +: 1]
-      intr_i2c2_tx_nonempty, // IDs [120 +: 1]
-      intr_i2c2_tx_empty, // IDs [119 +: 1]
-      intr_i2c2_trans_complete, // IDs [118 +: 1]
-      intr_i2c2_sda_unstable, // IDs [117 +: 1]
-      intr_i2c2_stretch_timeout, // IDs [116 +: 1]
-      intr_i2c2_sda_interference, // IDs [115 +: 1]
-      intr_i2c2_scl_interference, // IDs [114 +: 1]
-      intr_i2c2_nak, // IDs [113 +: 1]
-      intr_i2c2_rx_overflow, // IDs [112 +: 1]
-      intr_i2c2_fmt_overflow, // IDs [111 +: 1]
-      intr_i2c2_rx_watermark, // IDs [110 +: 1]
-      intr_i2c2_fmt_watermark, // IDs [109 +: 1]
-      intr_i2c1_host_timeout, // IDs [108 +: 1]
-      intr_i2c1_ack_stop, // IDs [107 +: 1]
-      intr_i2c1_acq_overflow, // IDs [106 +: 1]
-      intr_i2c1_tx_overflow, // IDs [105 +: 1]
-      intr_i2c1_tx_nonempty, // IDs [104 +: 1]
-      intr_i2c1_tx_empty, // IDs [103 +: 1]
-      intr_i2c1_trans_complete, // IDs [102 +: 1]
-      intr_i2c1_sda_unstable, // IDs [101 +: 1]
-      intr_i2c1_stretch_timeout, // IDs [100 +: 1]
-      intr_i2c1_sda_interference, // IDs [99 +: 1]
-      intr_i2c1_scl_interference, // IDs [98 +: 1]
-      intr_i2c1_nak, // IDs [97 +: 1]
-      intr_i2c1_rx_overflow, // IDs [96 +: 1]
-      intr_i2c1_fmt_overflow, // IDs [95 +: 1]
-      intr_i2c1_rx_watermark, // IDs [94 +: 1]
-      intr_i2c1_fmt_watermark, // IDs [93 +: 1]
-      intr_i2c0_host_timeout, // IDs [92 +: 1]
-      intr_i2c0_ack_stop, // IDs [91 +: 1]
-      intr_i2c0_acq_overflow, // IDs [90 +: 1]
-      intr_i2c0_tx_overflow, // IDs [89 +: 1]
-      intr_i2c0_tx_nonempty, // IDs [88 +: 1]
-      intr_i2c0_tx_empty, // IDs [87 +: 1]
-      intr_i2c0_trans_complete, // IDs [86 +: 1]
-      intr_i2c0_sda_unstable, // IDs [85 +: 1]
-      intr_i2c0_stretch_timeout, // IDs [84 +: 1]
-      intr_i2c0_sda_interference, // IDs [83 +: 1]
-      intr_i2c0_scl_interference, // IDs [82 +: 1]
-      intr_i2c0_nak, // IDs [81 +: 1]
-      intr_i2c0_rx_overflow, // IDs [80 +: 1]
-      intr_i2c0_fmt_overflow, // IDs [79 +: 1]
-      intr_i2c0_rx_watermark, // IDs [78 +: 1]
-      intr_i2c0_fmt_watermark, // IDs [77 +: 1]
-      intr_spi_device_tpm_header_not_empty, // IDs [76 +: 1]
-      intr_spi_device_readbuf_flip, // IDs [75 +: 1]
-      intr_spi_device_readbuf_watermark, // IDs [74 +: 1]
-      intr_spi_device_upload_payload_overflow, // IDs [73 +: 1]
-      intr_spi_device_upload_payload_not_empty, // IDs [72 +: 1]
-      intr_spi_device_upload_cmdfifo_not_empty, // IDs [71 +: 1]
-      intr_spi_device_generic_tx_underflow, // IDs [70 +: 1]
-      intr_spi_device_generic_rx_overflow, // IDs [69 +: 1]
-      intr_spi_device_generic_rx_error, // IDs [68 +: 1]
-      intr_spi_device_generic_tx_watermark, // IDs [67 +: 1]
-      intr_spi_device_generic_rx_watermark, // IDs [66 +: 1]
-      intr_spi_device_generic_rx_full, // IDs [65 +: 1]
+      intr_mailbox_sec_eirq, // IDs [183 +: 1]
+      intr_mailbox_sec_rtirq, // IDs [182 +: 1]
+      intr_mailbox_sec_wtirq, // IDs [181 +: 1]
+      intr_edn1_edn_fatal_err, // IDs [180 +: 1]
+      intr_edn1_edn_cmd_req_done, // IDs [179 +: 1]
+      intr_edn0_edn_fatal_err, // IDs [178 +: 1]
+      intr_edn0_edn_cmd_req_done, // IDs [177 +: 1]
+      intr_entropy_src_es_fatal_err, // IDs [176 +: 1]
+      intr_entropy_src_es_observe_fifo_ready, // IDs [175 +: 1]
+      intr_entropy_src_es_health_test_failed, // IDs [174 +: 1]
+      intr_entropy_src_es_entropy_valid, // IDs [173 +: 1]
+      intr_csrng_cs_fatal_err, // IDs [172 +: 1]
+      intr_csrng_cs_hw_inst_exc, // IDs [171 +: 1]
+      intr_csrng_cs_entropy_req, // IDs [170 +: 1]
+      intr_csrng_cs_cmd_req_done, // IDs [169 +: 1]
+      intr_keymgr_op_done, // IDs [168 +: 1]
+      intr_otbn_done, // IDs [167 +: 1]
+      intr_kmac_kmac_err, // IDs [166 +: 1]
+      intr_kmac_fifo_empty, // IDs [165 +: 1]
+      intr_kmac_kmac_done, // IDs [164 +: 1]
+      intr_hmac_hmac_err, // IDs [163 +: 1]
+      intr_hmac_fifo_empty, // IDs [162 +: 1]
+      intr_hmac_hmac_done, // IDs [161 +: 1]
+      intr_flash_ctrl_corr_err, // IDs [160 +: 1]
+      intr_flash_ctrl_op_done, // IDs [159 +: 1]
+      intr_flash_ctrl_rd_lvl, // IDs [158 +: 1]
+      intr_flash_ctrl_rd_full, // IDs [157 +: 1]
+      intr_flash_ctrl_prog_lvl, // IDs [156 +: 1]
+      intr_flash_ctrl_prog_empty, // IDs [155 +: 1]
+      intr_aon_timer_aon_wdog_timer_bark, // IDs [154 +: 1]
+      intr_aon_timer_aon_wkup_timer_expired, // IDs [153 +: 1]
+      intr_adc_ctrl_aon_debug_cable, // IDs [152 +: 1]
+      intr_sysrst_ctrl_aon_sysrst_ctrl, // IDs [151 +: 1]
+      intr_pwrmgr_aon_wakeup, // IDs [150 +: 1]
+      intr_alert_handler_classd, // IDs [149 +: 1]
+      intr_alert_handler_classc, // IDs [148 +: 1]
+      intr_alert_handler_classb, // IDs [147 +: 1]
+      intr_alert_handler_classa, // IDs [146 +: 1]
+      intr_otp_ctrl_otp_error, // IDs [145 +: 1]
+      intr_otp_ctrl_otp_operation_done, // IDs [144 +: 1]
+      intr_usbdev_link_out_err, // IDs [143 +: 1]
+      intr_usbdev_connected, // IDs [142 +: 1]
+      intr_usbdev_frame, // IDs [141 +: 1]
+      intr_usbdev_rx_bitstuff_err, // IDs [140 +: 1]
+      intr_usbdev_rx_pid_err, // IDs [139 +: 1]
+      intr_usbdev_rx_crc_err, // IDs [138 +: 1]
+      intr_usbdev_link_in_err, // IDs [137 +: 1]
+      intr_usbdev_av_overflow, // IDs [136 +: 1]
+      intr_usbdev_rx_full, // IDs [135 +: 1]
+      intr_usbdev_av_empty, // IDs [134 +: 1]
+      intr_usbdev_link_resume, // IDs [133 +: 1]
+      intr_usbdev_link_suspend, // IDs [132 +: 1]
+      intr_usbdev_link_reset, // IDs [131 +: 1]
+      intr_usbdev_host_lost, // IDs [130 +: 1]
+      intr_usbdev_disconnected, // IDs [129 +: 1]
+      intr_usbdev_pkt_sent, // IDs [128 +: 1]
+      intr_usbdev_pkt_received, // IDs [127 +: 1]
+      intr_rv_timer_timer_expired_hart0_timer0, // IDs [126 +: 1]
+      intr_pattgen_done_ch1, // IDs [125 +: 1]
+      intr_pattgen_done_ch0, // IDs [124 +: 1]
+      intr_i2c2_host_timeout, // IDs [123 +: 1]
+      intr_i2c2_ack_stop, // IDs [122 +: 1]
+      intr_i2c2_acq_overflow, // IDs [121 +: 1]
+      intr_i2c2_tx_overflow, // IDs [120 +: 1]
+      intr_i2c2_tx_nonempty, // IDs [119 +: 1]
+      intr_i2c2_tx_empty, // IDs [118 +: 1]
+      intr_i2c2_trans_complete, // IDs [117 +: 1]
+      intr_i2c2_sda_unstable, // IDs [116 +: 1]
+      intr_i2c2_stretch_timeout, // IDs [115 +: 1]
+      intr_i2c2_sda_interference, // IDs [114 +: 1]
+      intr_i2c2_scl_interference, // IDs [113 +: 1]
+      intr_i2c2_nak, // IDs [112 +: 1]
+      intr_i2c2_rx_overflow, // IDs [111 +: 1]
+      intr_i2c2_fmt_overflow, // IDs [110 +: 1]
+      intr_i2c2_rx_watermark, // IDs [109 +: 1]
+      intr_i2c2_fmt_watermark, // IDs [108 +: 1]
+      intr_i2c1_host_timeout, // IDs [107 +: 1]
+      intr_i2c1_ack_stop, // IDs [106 +: 1]
+      intr_i2c1_acq_overflow, // IDs [105 +: 1]
+      intr_i2c1_tx_overflow, // IDs [104 +: 1]
+      intr_i2c1_tx_nonempty, // IDs [103 +: 1]
+      intr_i2c1_tx_empty, // IDs [102 +: 1]
+      intr_i2c1_trans_complete, // IDs [101 +: 1]
+      intr_i2c1_sda_unstable, // IDs [100 +: 1]
+      intr_i2c1_stretch_timeout, // IDs [99 +: 1]
+      intr_i2c1_sda_interference, // IDs [98 +: 1]
+      intr_i2c1_scl_interference, // IDs [97 +: 1]
+      intr_i2c1_nak, // IDs [96 +: 1]
+      intr_i2c1_rx_overflow, // IDs [95 +: 1]
+      intr_i2c1_fmt_overflow, // IDs [94 +: 1]
+      intr_i2c1_rx_watermark, // IDs [93 +: 1]
+      intr_i2c1_fmt_watermark, // IDs [92 +: 1]
+      intr_i2c0_host_timeout, // IDs [91 +: 1]
+      intr_i2c0_ack_stop, // IDs [90 +: 1]
+      intr_i2c0_acq_overflow, // IDs [89 +: 1]
+      intr_i2c0_tx_overflow, // IDs [88 +: 1]
+      intr_i2c0_tx_nonempty, // IDs [87 +: 1]
+      intr_i2c0_tx_empty, // IDs [86 +: 1]
+      intr_i2c0_trans_complete, // IDs [85 +: 1]
+      intr_i2c0_sda_unstable, // IDs [84 +: 1]
+      intr_i2c0_stretch_timeout, // IDs [83 +: 1]
+      intr_i2c0_sda_interference, // IDs [82 +: 1]
+      intr_i2c0_scl_interference, // IDs [81 +: 1]
+      intr_i2c0_nak, // IDs [80 +: 1]
+      intr_i2c0_rx_overflow, // IDs [79 +: 1]
+      intr_i2c0_fmt_overflow, // IDs [78 +: 1]
+      intr_i2c0_rx_watermark, // IDs [77 +: 1]
+      intr_i2c0_fmt_watermark, // IDs [76 +: 1]
+      intr_spi_host1_spi_event, // IDs [75 +: 1]
+      intr_spi_host1_error, // IDs [74 +: 1]
+      intr_spi_host0_spi_event, // IDs [73 +: 1]
+      intr_spi_host0_error, // IDs [72 +: 1]
+      intr_spi_device_tpm_header_not_empty, // IDs [71 +: 1]
+      intr_spi_device_tx_underflow, // IDs [70 +: 1]
+      intr_spi_device_rx_overflow, // IDs [69 +: 1]
+      intr_spi_device_rx_error, // IDs [68 +: 1]
+      intr_spi_device_tx_watermark, // IDs [67 +: 1]
+      intr_spi_device_rx_watermark, // IDs [66 +: 1]
+      intr_spi_device_rx_full, // IDs [65 +: 1]
       intr_gpio_gpio, // IDs [33 +: 32]
       intr_uart3_rx_parity_err, // IDs [32 +: 1]
       intr_uart3_rx_timeout, // IDs [31 +: 1]
@@ -3274,14 +3194,8 @@ module top_matcha #(
   xbar_main u_xbar_main (
     .clk_main_i (clkmgr_aon_clocks.clk_main_infra),
     .clk_fixed_i (clkmgr_aon_clocks.clk_io_div4_infra),
-    .clk_usb_i (clkmgr_aon_clocks.clk_usb_infra),
-    .clk_spi_host0_i (clkmgr_aon_clocks.clk_io_infra),
-    .clk_spi_host1_i (clkmgr_aon_clocks.clk_io_div2_infra),
     .rst_main_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
     .rst_fixed_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel]),
-    .rst_usb_ni (rstmgr_aon_resets.rst_sys_usb_n[rstmgr_pkg::Domain0Sel]),
-    .rst_spi_host0_ni (rstmgr_aon_resets.rst_sys_io_n[rstmgr_pkg::Domain0Sel]),
-    .rst_spi_host1_ni (rstmgr_aon_resets.rst_sys_io_div2_n[rstmgr_pkg::Domain0Sel]),
 
     // port: tl_rv_core_ibex_sec__corei
     .tl_rv_core_ibex_sec__corei_i(main_tl_rv_core_ibex_sec__corei_req),
@@ -3314,18 +3228,6 @@ module top_matcha #(
     // port: tl_peri
     .tl_peri_o(main_tl_peri_req),
     .tl_peri_i(main_tl_peri_rsp),
-
-    // port: tl_spi_host0
-    .tl_spi_host0_o(spi_host0_tl_req),
-    .tl_spi_host0_i(spi_host0_tl_rsp),
-
-    // port: tl_spi_host1
-    .tl_spi_host1_o(spi_host1_tl_req),
-    .tl_spi_host1_i(spi_host1_tl_rsp),
-
-    // port: tl_usbdev
-    .tl_usbdev_o(usbdev_tl_req),
-    .tl_usbdev_i(usbdev_tl_rsp),
 
     // port: tl_flash_ctrl__core
     .tl_flash_ctrl__core_o(flash_ctrl_core_tl_req),
@@ -3404,7 +3306,11 @@ module top_matcha #(
   );
   xbar_peri u_xbar_peri (
     .clk_peri_i (clkmgr_aon_clocks.clk_io_div4_infra),
+    .clk_spi_host0_i (clkmgr_aon_clocks.clk_io_infra),
+    .clk_spi_host1_i (clkmgr_aon_clocks.clk_io_div2_infra),
     .rst_peri_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel]),
+    .rst_spi_host0_ni (rstmgr_aon_resets.rst_spi_host0_n[rstmgr_pkg::Domain0Sel]),
+    .rst_spi_host1_ni (rstmgr_aon_resets.rst_spi_host1_n[rstmgr_pkg::Domain0Sel]),
 
     // port: tl_main
     .tl_main_i(main_tl_peri_req),
@@ -3454,9 +3360,21 @@ module top_matcha #(
     .tl_spi_device_o(spi_device_tl_req),
     .tl_spi_device_i(spi_device_tl_rsp),
 
+    // port: tl_spi_host0
+    .tl_spi_host0_o(spi_host0_tl_req),
+    .tl_spi_host0_i(spi_host0_tl_rsp),
+
+    // port: tl_spi_host1
+    .tl_spi_host1_o(spi_host1_tl_req),
+    .tl_spi_host1_i(spi_host1_tl_rsp),
+
     // port: tl_rv_timer
     .tl_rv_timer_o(rv_timer_tl_req),
     .tl_rv_timer_i(rv_timer_tl_rsp),
+
+    // port: tl_usbdev
+    .tl_usbdev_o(usbdev_tl_req),
+    .tl_usbdev_i(usbdev_tl_rsp),
 
     // port: tl_pwrmgr_aon
     .tl_pwrmgr_aon_o(pwrmgr_aon_tl_req),
@@ -3649,7 +3567,6 @@ module top_matcha #(
   assign cio_sysrst_ctrl_aon_key2_in_p2d = mio_p2d[MioInSysrstCtrlAonKey2In];
   assign cio_sysrst_ctrl_aon_pwrb_in_p2d = mio_p2d[MioInSysrstCtrlAonPwrbIn];
   assign cio_sysrst_ctrl_aon_lid_open_p2d = mio_p2d[MioInSysrstCtrlAonLidOpen];
-  assign cio_usbdev_sense_p2d = mio_p2d[MioInUsbdevSense];
 
   // All muxed outputs
   assign mio_d2p[MioOutGpioGpio0] = cio_gpio_gpio_d2p[0];
@@ -3806,10 +3723,8 @@ module top_matcha #(
   assign mio_en_d2p[MioOutSysrstCtrlAonZ3Wakeup] = cio_sysrst_ctrl_aon_z3_wakeup_en_d2p;
 
   // All dedicated inputs
-  logic [19:0] unused_dio_p2d;
+  logic [27:0] unused_dio_p2d;
   assign unused_dio_p2d = dio_p2d;
-  assign cio_usbdev_usb_dp_p2d = dio_p2d[DioUsbdevUsbDp];
-  assign cio_usbdev_usb_dn_p2d = dio_p2d[DioUsbdevUsbDn];
   assign cio_spi_host0_sd_p2d[0] = dio_p2d[DioSpiHost0Sd0];
   assign cio_spi_host0_sd_p2d[1] = dio_p2d[DioSpiHost0Sd1];
   assign cio_spi_host0_sd_p2d[2] = dio_p2d[DioSpiHost0Sd2];
@@ -3820,15 +3735,16 @@ module top_matcha #(
   assign cio_spi_device_sd_p2d[3] = dio_p2d[DioSpiDeviceSd3];
   assign cio_cam_i2c_sda_p2d = dio_p2d[DioCamI2cSda];
   assign cio_cam_i2c_scl_p2d = dio_p2d[DioCamI2cScl];
+  assign cio_usbdev_d_p2d = dio_p2d[DioUsbdevD];
+  assign cio_usbdev_dp_p2d = dio_p2d[DioUsbdevDp];
+  assign cio_usbdev_dn_p2d = dio_p2d[DioUsbdevDn];
   assign cio_sysrst_ctrl_aon_ec_rst_l_p2d = dio_p2d[DioSysrstCtrlAonEcRstL];
-  assign cio_sysrst_ctrl_aon_flash_wp_l_p2d = dio_p2d[DioSysrstCtrlAonFlashWpL];
   assign cio_spi_device_sck_p2d = dio_p2d[DioSpiDeviceSck];
   assign cio_spi_device_csb_p2d = dio_p2d[DioSpiDeviceCsb];
   assign cio_cam_ctrl_cam_int_p2d = dio_p2d[DioCamCtrlCamInt];
+  assign cio_usbdev_sense_p2d = dio_p2d[DioUsbdevSense];
 
     // All dedicated outputs
-  assign dio_d2p[DioUsbdevUsbDp] = cio_usbdev_usb_dp_d2p;
-  assign dio_d2p[DioUsbdevUsbDn] = cio_usbdev_usb_dn_d2p;
   assign dio_d2p[DioSpiHost0Sd0] = cio_spi_host0_sd_d2p[0];
   assign dio_d2p[DioSpiHost0Sd1] = cio_spi_host0_sd_d2p[1];
   assign dio_d2p[DioSpiHost0Sd2] = cio_spi_host0_sd_d2p[2];
@@ -3839,18 +3755,26 @@ module top_matcha #(
   assign dio_d2p[DioSpiDeviceSd3] = cio_spi_device_sd_d2p[3];
   assign dio_d2p[DioCamI2cSda] = cio_cam_i2c_sda_d2p;
   assign dio_d2p[DioCamI2cScl] = cio_cam_i2c_scl_d2p;
+  assign dio_d2p[DioUsbdevD] = cio_usbdev_d_d2p;
+  assign dio_d2p[DioUsbdevDp] = cio_usbdev_dp_d2p;
+  assign dio_d2p[DioUsbdevDn] = cio_usbdev_dn_d2p;
   assign dio_d2p[DioSysrstCtrlAonEcRstL] = cio_sysrst_ctrl_aon_ec_rst_l_d2p;
-  assign dio_d2p[DioSysrstCtrlAonFlashWpL] = cio_sysrst_ctrl_aon_flash_wp_l_d2p;
   assign dio_d2p[DioSpiDeviceSck] = 1'b0;
   assign dio_d2p[DioSpiDeviceCsb] = 1'b0;
   assign dio_d2p[DioCamCtrlCamInt] = 1'b0;
+  assign dio_d2p[DioUsbdevSense] = 1'b0;
   assign dio_d2p[DioSpiHost0Sck] = cio_spi_host0_sck_d2p;
   assign dio_d2p[DioSpiHost0Csb] = cio_spi_host0_csb_d2p;
   assign dio_d2p[DioCamCtrlCamTrig] = cio_cam_ctrl_cam_trig_d2p;
+  assign dio_d2p[DioUsbdevSe0] = cio_usbdev_se0_d2p;
+  assign dio_d2p[DioUsbdevDpPullup] = cio_usbdev_dp_pullup_d2p;
+  assign dio_d2p[DioUsbdevDnPullup] = cio_usbdev_dn_pullup_d2p;
+  assign dio_d2p[DioUsbdevTxModeSe] = cio_usbdev_tx_mode_se_d2p;
+  assign dio_d2p[DioUsbdevSuspend] = cio_usbdev_suspend_d2p;
+  assign dio_d2p[DioUsbdevRxEnable] = cio_usbdev_rx_enable_d2p;
+  assign dio_d2p[DioSysrstCtrlAonFlashWpL] = cio_sysrst_ctrl_aon_flash_wp_l_d2p;
 
   // All dedicated output enables
-  assign dio_en_d2p[DioUsbdevUsbDp] = cio_usbdev_usb_dp_en_d2p;
-  assign dio_en_d2p[DioUsbdevUsbDn] = cio_usbdev_usb_dn_en_d2p;
   assign dio_en_d2p[DioSpiHost0Sd0] = cio_spi_host0_sd_en_d2p[0];
   assign dio_en_d2p[DioSpiHost0Sd1] = cio_spi_host0_sd_en_d2p[1];
   assign dio_en_d2p[DioSpiHost0Sd2] = cio_spi_host0_sd_en_d2p[2];
@@ -3861,14 +3785,24 @@ module top_matcha #(
   assign dio_en_d2p[DioSpiDeviceSd3] = cio_spi_device_sd_en_d2p[3];
   assign dio_en_d2p[DioCamI2cSda] = cio_cam_i2c_sda_en_d2p;
   assign dio_en_d2p[DioCamI2cScl] = cio_cam_i2c_scl_en_d2p;
+  assign dio_en_d2p[DioUsbdevD] = cio_usbdev_d_en_d2p;
+  assign dio_en_d2p[DioUsbdevDp] = cio_usbdev_dp_en_d2p;
+  assign dio_en_d2p[DioUsbdevDn] = cio_usbdev_dn_en_d2p;
   assign dio_en_d2p[DioSysrstCtrlAonEcRstL] = cio_sysrst_ctrl_aon_ec_rst_l_en_d2p;
-  assign dio_en_d2p[DioSysrstCtrlAonFlashWpL] = cio_sysrst_ctrl_aon_flash_wp_l_en_d2p;
   assign dio_en_d2p[DioSpiDeviceSck] = 1'b0;
   assign dio_en_d2p[DioSpiDeviceCsb] = 1'b0;
   assign dio_en_d2p[DioCamCtrlCamInt] = 1'b0;
+  assign dio_en_d2p[DioUsbdevSense] = 1'b0;
   assign dio_en_d2p[DioSpiHost0Sck] = cio_spi_host0_sck_en_d2p;
   assign dio_en_d2p[DioSpiHost0Csb] = cio_spi_host0_csb_en_d2p;
   assign dio_en_d2p[DioCamCtrlCamTrig] = cio_cam_ctrl_cam_trig_en_d2p;
+  assign dio_en_d2p[DioUsbdevSe0] = cio_usbdev_se0_en_d2p;
+  assign dio_en_d2p[DioUsbdevDpPullup] = cio_usbdev_dp_pullup_en_d2p;
+  assign dio_en_d2p[DioUsbdevDnPullup] = cio_usbdev_dn_pullup_en_d2p;
+  assign dio_en_d2p[DioUsbdevTxModeSe] = cio_usbdev_tx_mode_se_en_d2p;
+  assign dio_en_d2p[DioUsbdevSuspend] = cio_usbdev_suspend_en_d2p;
+  assign dio_en_d2p[DioUsbdevRxEnable] = cio_usbdev_rx_enable_en_d2p;
+  assign dio_en_d2p[DioSysrstCtrlAonFlashWpL] = cio_sysrst_ctrl_aon_flash_wp_l_en_d2p;
 
 
   // make sure scanmode_i is never X (including during reset)

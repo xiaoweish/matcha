@@ -9,7 +9,6 @@ OPENTITAN_SRC_DIR  ?= ${ROOTDIR}/hw/opentitan-upstream
 OPENTITAN_UTIL_DIR ?= $(OPENTITAN_SRC_DIR)/util
 REG_OUTPUT_DIR     ?= ${OUT}/matcha/hw/regs-generated
 REG_OUTPUT_DV_DIR  ?= ${REG_OUTPUT_DIR}/dv
-REG_OUTPUT_SW_DIR  ?= ${REG_OUTPUT_DIR}/sw
 
 # Still collect the list IP here for the generated reg output.
 IPS ?= aes           \
@@ -44,7 +43,8 @@ IPS ?= aes           \
        trial1        \
        otbn          \
        uart          \
-       usbdev
+       usbdev        \
+       usbuart
 
 TOPS ?= top_matcha
 
@@ -65,71 +65,27 @@ local_ips := \
 
 # Per-IP targets (all phonies)
 ips_reg        = $(addsuffix _reg, $(local_ips))
-ips_reg_header = $(addsuffix _reg_header, $(local_ips))
-ips_reg_rust   = $(foreach ip,$(local_ips),$(REG_OUTPUT_SW_DIR)/$(ip)_reg_constants.rs)
-
 # Per-top targets (all phonies)
 tops_gen = $(addsuffix _gen,$(TOPS))
 tops_reg = $(addsuffix _reg,$(TOPS))
 
-# Targets for installing files into TOCK_ROOT (empty if TOCK_ROOT is not defined)
-ifneq ($(TOCK_ROOT),)
-tock_rust_destdir    := $(TOCK_ROOT)/chips/lowrisc/src/reg_constants
-ips_reg_rust_install := $(addprefix $(tock_rust_destdir)/,$(notdir $(ips_reg_rust)))
 
-$(tock_rust_destdir):
-	 mkdir -p $@
-endif
-
-.PHONY: $(ips_reg) $(ips_reg_header) $(ips_reg_rust) $(tops_gen) $(tops_reg)
+.PHONY: $(ips_reg) $(tops_gen) $(tops_reg)
 
 all: $(ips_reg) $(tops_gen) $(tops_reg)
 
 regs: $(ips_reg) $(tops_reg)
 
-$(REG_OUTPUT_DV_DIR) $(REG_OUTPUT_SW_DIR): %:
+$(REG_OUTPUT_DV_DIR): %:
 	mkdir -p $@
 
-blk-gen-script = $(OPENTITAN_SRC_DIR)/hw/ip/$*/util/$*_gen.py
 blk-hjson      = $(OPENTITAN_SRC_DIR)/hw/ip/$*/$(dir_hjson)/$*.hjson
 
-
-# If the ip has a local generation script, run it first. This will
-# require all blocks to use a consistent naming. This should be hooked
+# Only generates ip regs here. This should be hooked
 # into ipgen (see #5636) for completeness.
 $(ips_reg): %_reg: | $(REG_OUTPUT_DV_DIR)
-	$(if $(wildcard $(blk-gen-script)),$(blk-gen-script))
 	${OPENTITAN_SRC_DIR}/util/regtool.py ${toolflags} -r $(blk-hjson)
-	${OPENTITAN_SRC_DIR}/util/regtool.py --sec-cm-testplan $(blk-hjson)
 	${OPENTITAN_SRC_DIR}/util/regtool.py -s -t $(REG_OUTPUT_DV_DIR) $(blk-hjson)
-
-# Register generation for otp_ctrl also depends on running gen-otp-mmap.py
-.PHONY: otp-mmap
-$(filter otp_ctrl_reg,$(ips_reg)): otp-mmap
-otp-mmap:
-	cd ${OPENTITAN_SRC_DIR} && ./util/design/gen-otp-mmap.py
-
-# Register generation for lc_ctrl also depends on running gen-lc-state-enc.py
-.PHONY: lc-state-enc
-$(filter lc_ctrl_reg,$(ips_reg)): lc-state-enc
-lc-state-enc:
-	cd ${OPENTITAN_SRC_DIR} && ./util/design/gen-lc-state-enc.py
-
-regs-header: $(ips_reg_header)
-
-$(ips_reg_header): %_reg_header: | $(REG_OUTPUT_SW_DIR)
-	${OPENTITAN_SRC_DIR}/util/regtool.py -D -o $(REG_OUTPUT_SW_DIR)/$*_reg_headers.h $(blk-hjson)
-
-regs-rust: $(ips_reg_rust_install) $(ips_reg_rust)
-
-$(ips_reg_rust): $(REG_OUTPUT_SW_DIR)/%_reg_constants.rs: | $(REG_OUTPUT_SW_DIR)
-	${OPENTITAN_SRC_DIR}/util/regtool.py -R -o $@ $(blk-hjson)
-
-$(ips_reg_rust_install): $(tock_rust_destdir)/%: $(REG_OUTPUT_SW_DIR)/% | $(tock_rust_destdir)
-	cp $< $@
-
-clean-regs-header:
-	rm -r -f ${REG_OUTPUT_SW_DIR}
 
 top-hjson = $(PRJ_DIR)/hw/$*/data/$*.hjson
 

@@ -44,9 +44,8 @@ parameters:
   SYNTHESIS:
     datatype: bool
     paramtype: vlogdefine
-  IBEX_CUSTOM_PMP_RESET_VALUES:
+  AST_BYPASS_CLK:
     datatype: bool
-    default: true
     paramtype: vlogdefine
 
 targets:
@@ -57,14 +56,13 @@ targets:
       - tool_veriblelint ? (files_veriblelint_waiver)
       - files_rtl
     toplevel: chip_matcha_asic
-    parameters:
-      - IBEX_CUSTOM_PMP_RESET_VALUES
 
   lint:
     <<: *default_target
     default_tool: verilator
     parameters:
       - SYNTHESIS=true
+      - AST_BYPASS_CLK=true
     tools:
       verilator:
         mode: lint-only
@@ -79,6 +77,7 @@ targets:
     default_tool: icarus
     parameters:
       - SYNTHESIS=true
+      - AST_BYPASS_CLK=true
     toplevel: chip_matcha_asic
 
   formal:

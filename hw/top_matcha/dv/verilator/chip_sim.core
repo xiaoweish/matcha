@@ -78,11 +78,14 @@ targets:
       - PRIM_DEFAULT_IMPL=prim_pkg::ImplGeneric
       - RVFI=true
       - VERILATOR_MEM_BASE=0x10000000
-      - VERILATOR_TEST_STATUS_ADDR=0x411f0080
+      - VERILATOR_TEST_STATUS_ADDR=0x30000000
       - flashinit
       - rominit
       - otpinit
       - DMIDirectTAP
+      # Always build OTBN with model and RTL. Switch between the two at runtime
+      # by passing "+OTBN_USE_MODEL=1" to the simulation.
+      - OTBN_BUILD_MODEL=true
       - RV_CORE_IBEX_SIM_SRAM=true
     default_tool: verilator
     filesets:

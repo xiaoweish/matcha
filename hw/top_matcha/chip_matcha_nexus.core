@@ -13,7 +13,6 @@ filesets:
       - lowrisc:systems:padring
     files:
       - rtl/clkgen_xilultrascaleplus.sv
-      - rtl/usr_access_xil7series.sv
       - rtl/autogen/chip_matcha_nexus.sv
     file_type: systemVerilogSource
 
@@ -36,14 +35,14 @@ filesets:
 parameters:
   # XXX: This parameter needs to be absolute, or relative to the *.runs/synth_1
   # directory. It's best to pass it as absolute path when invoking fusesoc, e.g.
-  # --BootRomInitFile=$PWD/build-bin/sw/device/lib/testing/test_rom/test_rom_fpga_nexus.scr.39.vmem
+  # --BootRomInitFile=$PWD/build-bin/sw/device/boot_rom/boot_rom_fpga_nexus.scr.39.vmem
   # XXX: The VMEM file should be added to the sources of the Vivado project to
   # make the Vivado dependency tracking work. However this requires changes to
   # fusesoc first.
   BootRomInitFile:
     datatype: str
     description: Scrambled boot ROM initialization file in 40 bit vmem hex format
-    default: "../../../../../../out/opentitan/sw/build-bin/sw/device/lib/testing/test_rom/test_rom_fpga_nexus.scr.39.vmem"
+    default: "../../../../../../out/opentitan/sw/build-bin/sw/device/boot_rom/boot_rom_fpga_nexus.scr.39.vmem"
     paramtype: vlogparam
   OtpCtrlMemInitFile:
     datatype: str
@@ -58,19 +57,12 @@ parameters:
   AST_BYPASS_CLK:
     datatype: bool
     paramtype: vlogdefine
-  IBEX_CUSTOM_PMP_RESET_VALUES:
-    datatype: bool
-    default: true
-    paramtype: vlogdefine
 
 targets:
   default: &default_target
     filesets:
       - files_rtl_nexus
     toplevel: chip_matcha_nexus
-     parameters:
-      - IBEX_CUSTOM_PMP_RESET_VALUES
-      - AST_BYPASS_CLK=true
 
   synth:
     default_tool: vivado
@@ -83,7 +75,6 @@ targets:
       - BootRomInitFile
       - OtpCtrlMemInitFile
       - PRIM_DEFAULT_IMPL=prim_pkg::ImplXilinx
-      - IBEX_CUSTOM_PMP_RESET_VALUES
       - AST_BYPASS_CLK=true
     tools:
       vivado:

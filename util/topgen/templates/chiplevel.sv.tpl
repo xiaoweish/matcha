@@ -71,7 +71,7 @@ unused_im_defs, undriven_im_defs = lib.get_dangling_im_def(top["inter_signal"]["
 module chip_${top["name"]}_${target["name"]} #(
   // Path to a VMEM file containing the contents of the boot ROM, which will be
   // baked into the FPGA bitstream.
-  parameter BootRomInitFile = "test_rom_fpga_${target["name"]}.32.vmem",
+  parameter BootRomInitFile = "boot_rom_fpga_${target["name"]}.32.vmem",
   // Path to a VMEM file containing the contents of the emulated OTP, which will be
   // baked into the FPGA bitstream.
   parameter OtpCtrlMemInitFile = "otp_img_fpga_${target["name"]}.vmem"
@@ -80,35 +80,23 @@ module chip_${top["name"]}_${target["name"]} #(
 module chip_${top["name"]}_${target["name"]} (
 % endif
 <%
-  removed_port_names = []
+
 %>\
   // Dedicated Pads
 % for pad in dedicated_pads:
 <%
   sig = get_dio_sig(pinmux, pad)
-  if pad["name"] in target["pinout"]["remove_ports"]:
-    port_comment = "// Removed port: "
-    removed_port_names.append(pad["name"])
-  else:
-    port_comment = ""
   if sig is not None:
     comment = "// Dedicated Pad for {}".format(sig["name"])
   else:
     comment = "// Manual Pad"
 %>\
-  ${port_comment}inout ${pad["name"]}, ${comment}
+  inout ${pad["name"]}, ${comment}
 % endfor
 
   // Muxed Pads
 % for pad in muxed_pads:
-<%
-  if pad["name"] in target["pinout"]["remove_ports"]:
-    port_comment = "// Removed port: "
-    removed_port_names.append(pad["name"])
-  else:
-    port_comment = ""
-%>\
-  ${port_comment}inout ${pad["name"]}${" " if loop.last else ","} // MIO Pad ${pad["idx"]}
+  inout ${pad["name"]}${" " if loop.last else ","} // MIO Pad ${pad["idx"]}
 % endfor
 );
 
@@ -124,7 +112,7 @@ module chip_${top["name"]}_${target["name"]} (
 <% param_name = (lib.Name.from_snake_case(entry["name"]) +
                  lib.Name(["pad", "idx"])).as_camel_case()
 %>\
-  localparam int ${param_name} = ${entry["idx"]};
+  parameter int ${param_name} = ${entry["idx"]};
   % endfor
 % endif
 
@@ -140,9 +128,10 @@ module chip_${top["name"]}_${target["name"]} (
     dft_strap0_idx:    Dft0PadIdx,
     dft_strap1_idx:    Dft1PadIdx,
     // TODO: check whether there is a better way to pass these USB-specific params
-    usb_dp_idx:        DioUsbdevUsbDp,
-    usb_dn_idx:        DioUsbdevUsbDn,
-    usb_sense_idx:     MioInUsbdevSense,
+    usb_dp_idx:        DioUsbdevDp,
+    usb_dn_idx:        DioUsbdevDn,
+    usb_dp_pullup_idx: DioUsbdevDpPullup,
+    usb_dn_pullup_idx: DioUsbdevDnPullup,
     // Pad types for attribute WARL behavior
     dio_pad_type: {
 <%
@@ -171,13 +160,6 @@ module chip_${top["name"]}_${target["name"]} (
   ////////////////////////
   // Signal definitions //
   ////////////////////////
-
-  % if removed_port_names:
-  // Net definitions for removed ports
-  % endif
-  % for port in removed_port_names:
-  wire ${port};
-  % endfor
 
   pad_attr_t [pinmux_reg_pkg::NMioPads-1:0] mio_attr;
   pad_attr_t [pinmux_reg_pkg::NDioPads-1:0] dio_attr;
@@ -251,7 +233,7 @@ module chip_${top["name"]}_${target["name"]} (
 % if target["name"] == "asic":
   // AST signals needed in padring
   logic scan_rst_n;
-   prim_mubi_pkg::mubi4_t scanmode;
+  lc_ctrl_pkg::lc_tx_t scanmode;
 % endif
 
   padring #(
@@ -302,7 +284,7 @@ module chip_${top["name"]}_${target["name"]} (
     .scanmode_i   ( scanmode              ),
 % else:
     .clk_scan_i   ( 1'b0                  ),
-    .scanmode_i   ( prim_mubi_pkg::MuBi4False ),
+    .scanmode_i   ( lc_ctrl_pkg::Off      ),
   % endif
     .dio_in_raw_o ( ),
     // Chip IOs
@@ -348,106 +330,187 @@ module chip_${top["name"]}_${target["name"]} (
 ## USB for CW305                                                 ##
 ###################################################################
 % if target["name"] == "cw305":
-  logic usb_dp_pullup_en;
-  logic usb_dn_pullup_en;
-  logic usb_rx_d;
-  logic usb_tx_d;
-  logic usb_tx_se0;
-  logic usb_tx_use_d_se0;
-  logic usb_rx_enable;
-
   // Connect the DP pad
-  assign dio_in[DioUsbdevUsbDp] = manual_in_usb_p;
-  assign manual_out_usb_p = dio_out[DioUsbdevUsbDp];
-  assign manual_oe_usb_p = dio_oe[DioUsbdevUsbDp];
-  assign manual_attr_usb_p = dio_attr[DioUsbdevUsbDp];
+  assign dio_in[DioUsbdevDp] = manual_in_usb_p;
+  assign manual_out_usb_p = dio_out[DioUsbdevDp];
+  assign manual_oe_usb_p = dio_oe[DioUsbdevDp];
+  assign manual_attr_usb_p = dio_attr[DioUsbdevDp];
 
   // Connect the DN pad
-  assign dio_in[DioUsbdevUsbDn] = manual_in_usb_n;
-  assign manual_out_usb_n = dio_out[DioUsbdevUsbDn];
-  assign manual_oe_usb_n = dio_oe[DioUsbdevUsbDn];
-  assign manual_attr_usb_n = dio_attr[DioUsbdevUsbDn];
+  assign dio_in[DioUsbdevDn] = manual_in_usb_n;
+  assign manual_out_usb_n = dio_out[DioUsbdevDn];
+  assign manual_oe_usb_n = dio_oe[DioUsbdevDn];
+  assign manual_attr_usb_n = dio_attr[DioUsbdevDn];
+
+  // Connect sense pad
+  assign dio_in[DioUsbdevSense] = manual_in_io_usb_sense0;
+  assign manual_out_io_usb_sense0 = dio_out[DioUsbdevSense];
+  assign manual_oe_io_usb_sense0 = dio_oe[DioUsbdevSense];
+  assign manual_attr_io_sense0 = dio_attr[DioUsbdevSense];
 
   // Connect DN pullup
-  assign manual_out_io_usb_dnpullup0 = usb_dn_pullup_en;
-  assign manual_oe_io_usb_dnpullup0 = 1'b1;
-  assign manual_attr_io_dnpullup0 = '0;
+  assign dio_in[DioUsbdevDnPullup] = manual_in_io_usb_dnpullup0;
+  assign manual_out_io_usb_dnpullup0 = dio_out[DioUsbdevDnPullup];
+  assign manual_oe_io_usb_dnpullup0 = dio_oe[DioUsbdevDnPullup];
+  assign manual_attr_io_dnpullup0 = dio_attr[DioUsbdevDnPullup];
 
   // Connect DP pullup
-  assign manual_out_io_usb_dppullup0 = usb_dp_pullup_en;
-  assign manual_oe_io_usb_dppullup0 = 1'b1;
-  assign manual_attr_io_dppullup0 = '0;
+  assign dio_in[DioUsbdevDpPullup] = manual_in_io_usb_dppullup0;
+  assign manual_out_io_usb_dppullup0 = dio_out[DioUsbdevDpPullup];
+  assign manual_oe_io_usb_dppullup0 = dio_oe[DioUsbdevDpPullup];
+  assign manual_attr_io_dppullup0 = dio_attr[DioUsbdevDpPullup];
 
   // Tie-off unused signals
-  assign usb_rx_d = 1'b0;
-
-% endif
-
-###################################################################
-## USB for Nexus, CW310                                          ##
-###################################################################
-% if target["name"] in ["cw310", "nexus"]:
-
-  // TODO: generalize this USB mux code and align with other tops.
-
-  // Only use the UPHY on CW310, which does not support pin flipping.
-  logic usb_dp_pullup_en;
-  logic usb_dn_pullup_en;
-  logic usb_rx_d;
-  logic usb_tx_d;
-  logic usb_tx_se0;
-  logic usb_rx_enable;
-
-  // DioUsbdevUsbDn
-  assign manual_attr_io_usb_dn_tx = '0;
-  assign manual_out_io_usb_dn_tx = dio_out[DioUsbdevUsbDn];
-  assign manual_oe_io_usb_dn_tx = 1'b1;
-  assign dio_in[DioUsbdevUsbDn] = manual_in_io_usb_dn_rx;
-  // DioUsbdevUsbDp
-  assign manual_attr_io_usb_dp_tx = '0;
-  assign manual_out_io_usb_dp_tx = dio_out[DioUsbdevUsbDp];
-  assign manual_oe_io_usb_dp_tx = 1'b1;
-  assign dio_in[DioUsbdevUsbDp] = manual_in_io_usb_dp_rx;
-
-  assign manual_attr_io_usb_oe_n = '0;
-  assign manual_out_io_usb_oe_n = ~dio_oe[DioUsbdevUsbDp];
-  assign manual_oe_io_usb_oe_n = 1'b1;
-
-  // DioUsbdevD
-  assign manual_attr_io_usb_d_rx = '0;
-  assign usb_rx_d = manual_in_io_usb_d_rx;
-
-  // Pull-up / soft connect pin
-  assign manual_attr_io_usb_connect = '0;
-  assign manual_out_io_usb_connect = usb_dp_pullup_en;
-  assign manual_oe_io_usb_connect = 1'b1;
-
-  // Set SPD to full-speed
-  assign manual_out_io_usb_speed = 1'b1;
-  assign manual_oe_io_usb_speed = 1'b1;
-
-  // TUSB1106 low-power mode
-  assign manual_out_io_usb_suspend = !usb_rx_enable;
-  assign manual_oe_io_usb_suspend = 1'b1;
+  assign dio_in[DioUsbdevSe0] = 1'b0;
+  assign dio_in[DioUsbdevTxModeSe] = 1'b0;
+  assign dio_in[DioUsbdevSuspend] = 1'b0;
 
   logic unused_usb_sigs;
   assign unused_usb_sigs = ^{
-    usb_dn_pullup_en,
-    usb_tx_d,
-    usb_tx_se0,
-    manual_in_io_usb_connect,
-    manual_in_io_usb_oe_n,
-    manual_in_io_usb_speed,
-    manual_in_io_usb_suspend,
-    // DP and DN are broken out into multiple unidirectional pins
-    dio_oe[DioUsbdevUsbDp],
-    dio_oe[DioUsbdevUsbDn],
-    dio_attr[DioUsbdevUsbDp],
-    dio_attr[DioUsbdevUsbDn]
+    // SE0
+    dio_out[DioUsbdevSe0],
+    dio_oe[DioUsbdevSe0],
+    dio_attr[DioUsbdevSe0],
+    // TX Mode
+    dio_out[DioUsbdevTxModeSe],
+    dio_oe[DioUsbdevTxModeSe],
+    dio_attr[DioUsbdevTxModeSe],
+    // Suspend
+    dio_out[DioUsbdevSuspend],
+    dio_oe[DioUsbdevSuspend],
+    dio_attr[DioUsbdevSuspend],
+    // D is used as an input only
+    dio_out[DioUsbdevD],
+    dio_oe[DioUsbdevD],
+    dio_attr[DioUsbdevD]
   };
 
 % endif
 
+###################################################################
+## USB for Nexus, CW310 and Nexysvideo                           ##
+###################################################################
+% if target["name"] in ["cw310", "nexysvideo", "nexus"]:
+
+  /////////////////////
+  // USB Overlay Mux //
+  /////////////////////
+
+  // TODO: generalize this USB mux code and align with other tops.
+
+  // Software can enable the pinflip feature inside usbdev.
+  // The example hello_usbdev does this based on GPIO0 (a switch on the board)
+  //
+  // Here, we use the state of the DN pullup to effectively undo the
+  // swapping such that the PCB always sees the unflipped D+/D-. We
+  // could do the same inside the .xdc file but then two FPGA
+  // bitstreams would be needed for testing.
+  //
+  // dio_in/out/oe map is: PADS <- _padring <- JTAG mux -> _umux -> USB mux -> _core
+
+  // Split out for differential PHY testing
+
+  // Outputs always drive and just copy the value
+  // Let them go to the normal place too because it won't do any harm
+  // and it simplifies the changes needed
+
+  // The output enable for IO_USB_DNPULLUP0 is used to decide whether we need to undo the swapping.
+  logic undo_swap;
+  assign undo_swap = dio_oe[DioUsbdevDnPullup];
+
+  // GPIO[2] = Switch 2 on board is used to select using the UPHY
+  // Keep GPIO[1] for selecting differential in sw
+  logic use_uphy;
+  assign use_uphy = mio_in[MioPadIoa2];
+
+  // DioUsbdevDn
+  assign manual_attr_usb_n = '0;
+  assign manual_attr_io_uphy_dn_tx = '0;
+
+  assign manual_out_io_uphy_dn_tx = manual_out_usb_n;
+  assign manual_out_usb_n = undo_swap ? dio_out[DioUsbdevDp] :
+                                        dio_out[DioUsbdevDn];
+
+  assign manual_oe_io_uphy_dn_tx = manual_oe_usb_n;
+  assign manual_oe_usb_n = undo_swap ? dio_oe[DioUsbdevDp] :
+                                       dio_oe[DioUsbdevDn];
+
+  assign dio_in[DioUsbdevDn] = use_uphy ?
+                               (undo_swap ? manual_in_io_uphy_dp_rx :
+                                            manual_in_io_uphy_dn_rx) :
+                               (undo_swap ? manual_in_usb_p :
+                                            manual_in_usb_n);
+  // DioUsbdevDp
+  assign manual_attr_usb_p = '0;
+  assign manual_attr_io_uphy_dp_tx = '0;
+
+  assign manual_out_io_uphy_dp_tx = manual_out_usb_p;
+  assign manual_out_usb_p = undo_swap ? dio_out[DioUsbdevDn] :
+                                       dio_out[DioUsbdevDp];
+
+  assign manual_oe_io_uphy_dp_tx = manual_oe_usb_p;
+  assign manual_oe_usb_p = undo_swap ? dio_oe[DioUsbdevDn] :
+                                       dio_oe[DioUsbdevDp];
+  assign dio_in[DioUsbdevDp] = use_uphy ?
+                               (undo_swap ? manual_in_io_uphy_dn_rx :
+                                            manual_in_io_uphy_dp_rx) :
+                               (undo_swap ? manual_in_usb_n :
+                                            manual_in_usb_p);
+  // DioUsbdevD
+  // This is not connected at the moment
+  logic unused_out_usb_d;
+  assign unused_out_usb_d = dio_out[DioUsbdevD] ^
+                            dio_oe[DioUsbdevD];
+  assign dio_in[DioUsbdevD] = use_uphy ?
+                              (undo_swap ? ~manual_in_io_uphy_d_rx :
+                                            manual_in_io_uphy_d_rx) :
+                              // This is not connected at the moment
+                              (undo_swap ? 1'b1 : 1'b0);
+  assign manual_out_io_uphy_d_rx = 1'b0;
+  assign manual_oe_io_uphy_d_rx = 1'b0;
+
+  // DioUsbdevDnPullup
+  assign manual_attr_io_usb_dnpullup0 = '0;
+  assign manual_out_io_usb_dnpullup0 = undo_swap ? dio_out[DioUsbdevDpPullup] :
+                                                   dio_out[DioUsbdevDnPullup];
+  assign manual_oe_io_usb_dnpullup0 = undo_swap ? dio_oe[DioUsbdevDpPullup] :
+                                                  dio_oe[DioUsbdevDnPullup];
+  assign dio_in[DioUsbdevDnPullup] = manual_in_io_usb_dnpullup0;
+
+  // DioUsbdevDpPullup
+  assign manual_attr_io_usb_dppullup0 = '0;
+  assign manual_out_io_usb_dppullup0 = undo_swap ? dio_out[DioUsbdevDnPullup] :
+                                                   dio_out[DioUsbdevDpPullup];
+  assign manual_oe_io_usb_dppullup0 = undo_swap ? dio_oe[DioUsbdevDnPullup] :
+                                                  dio_oe[DioUsbdevDpPullup];
+  assign dio_in[DioUsbdevDpPullup] = manual_in_io_usb_dppullup0;
+
+  // DioUsbdevSense
+  assign manual_out_io_usb_sense0 = dio_out[DioUsbdevSense];
+  assign manual_oe_io_usb_sense0  = dio_oe[DioUsbdevSense];
+  assign dio_in[DioUsbdevSense] = use_uphy ? manual_in_io_uphy_sense :
+                                             manual_in_io_usb_sense0;
+  assign manual_out_io_uphy_sense = 1'b0;
+  assign manual_oe_io_uphy_sense = 1'b0;
+
+  // DioUsbdevRxEnable
+  assign dio_in[DioUsbdevRxEnable] = 1'b0;
+
+  // Additional outputs for uphy
+  assign manual_oe_io_uphy_dppullup = 1'b1;
+  assign manual_out_io_uphy_dppullup = manual_out_io_usb_dppullup0 &
+                                       manual_oe_io_usb_dppullup0;
+
+  logic unused_in_io_uphy_dppullup;
+  assign unused_in_io_uphy_dppullup = manual_in_io_uphy_dppullup;
+
+  assign manual_oe_io_uphy_oe_n = 1'b1;
+  assign manual_out_io_uphy_oe_n = ~manual_oe_usb_p;
+
+  logic unused_in_io_uphy_oe_n;
+  assign unused_in_io_uphy_oe_n = manual_in_io_uphy_oe_n;
+
+% endif
 
 ###################################################################
 ## AST For all targets                                           ##
@@ -469,6 +532,8 @@ module chip_${top["name"]}_${target["name"]} (
   tlul_pkg::tl_h2d_t base_ast_bus;
   tlul_pkg::tl_d2h_t ast_base_bus;
 
+  assign ast_base_pwr.main_pok = ast_pwst.main_pok;
+
   // synchronization clocks / rests
   clkmgr_pkg::clkmgr_out_t clkmgr_aon_clocks;
   rstmgr_pkg::rstmgr_out_t rstmgr_aon_resets;
@@ -479,17 +544,9 @@ module chip_${top["name"]}_${target["name"]} (
   // monitored clock
   logic sck_monitor;
 
-  // observe interface
-  logic [7:0] fla_obs;
-  logic [7:0] otp_obs;
-  ast_pkg::ast_obs_ctrl_t obs_ctrl;
-
   // otp power sequence
   otp_ctrl_pkg::otp_ast_req_t otp_ctrl_otp_ast_pwr_seq;
   otp_ctrl_pkg::otp_ast_rsp_t otp_ctrl_otp_ast_pwr_seq_h;
-
-  // otp alert
-  ast_pkg::ast_dif_t otp_alert;
 
   logic usb_ref_pulse;
   logic usb_ref_val;
@@ -513,18 +570,13 @@ module chip_${top["name"]}_${target["name"]} (
   ast_pkg::ast_alert_req_t ast_alert_req;
 
   // Flash connections
-  prim_mubi_pkg::mubi4_t flash_bist_enable;
+  lc_ctrl_pkg::lc_tx_t flash_bist_enable;
   logic flash_power_down_h;
   logic flash_power_ready_h;
-  ast_pkg::ast_dif_t flash_alert;
 
-  // clock bypass req/ack
-  prim_mubi_pkg::mubi4_t io_clk_byp_req;
-  prim_mubi_pkg::mubi4_t io_clk_byp_ack;
-  prim_mubi_pkg::mubi4_t all_clk_byp_req;
-  prim_mubi_pkg::mubi4_t all_clk_byp_ack;
-  prim_mubi_pkg::mubi4_t hi_speed_sel;
-  prim_mubi_pkg::mubi4_t div_step_down_req;
+  // Life cycle clock bypass req/ack
+  lc_ctrl_pkg::lc_tx_t ast_clk_byp_req;
+  lc_ctrl_pkg::lc_tx_t ast_clk_byp_ack;
 
   // DFT connections
   logic scan_en;
@@ -536,7 +588,7 @@ module chip_${top["name"]}_${target["name"]} (
   logic [ast_pkg::Pad2AstInWidth-1:0] pad2ast;
 
   // Jitter enable
-  prim_mubi_pkg::mubi4_t jen;
+  logic jen;
 
   // reset domain connections
   import rstmgr_pkg::PowerDomains;
@@ -603,22 +655,18 @@ module chip_${top["name"]}_${target["name"]} (
 
 % if target["name"] == "asic":
 
-  assign ast_base_pwr.main_pok = ast_pwst.main_pok;
-
   logic [ast_pkg::UsbCalibWidth-1:0] usb_io_pu_cal;
 
   // external clock comes in at a fixed position
   assign ext_clk = mio_in_raw[MioPadIoc6];
 
-  assign pad2ast = { manual_in_ast_misc,
+  assign pad2ast = {
                      mio_in_raw[MioPadIoc3],
-                     mio_in_raw[MioPadIoc2],
-                     mio_in_raw[MioPadIoc1],
+                     mio_in_raw[MioPadIob8],
+                     mio_in_raw[MioPadIob7],
                      mio_in_raw[MioPadIob2],
                      mio_in_raw[MioPadIob1],
-                     mio_in_raw[MioPadIob0],
-                     mio_in_raw[MioPadIoa5],
-                     mio_in_raw[MioPadIoa4]
+                     mio_in_raw[MioPadIob0]
                    };
 
   // AST does not use all clocks / resets forwarded to it
@@ -627,15 +675,15 @@ module chip_${top["name"]}_${target["name"]} (
 
   logic unused_pwr_clamp;
   assign unused_pwr_clamp = base_ast_pwr.pwr_clamp;
+
+  ast_pkg::ast_dif_t flash_alert;
+  ast_pkg::ast_dif_t otp_alert;
   logic ast_init_done;
-  logic usb_diff_rx_obs;
 
 % else:
   // TODO: Hook this up when FPGA pads are updated
   assign ext_clk = '0;
   assign pad2ast = '0;
-
-  assign ast_base_pwr.main_pok = base_ast_pwr.main_pd_n;
 
   logic clk_main, clk_usb_48mhz, clk_aon, rst_n;
 % if target["name"] == "nexus":
@@ -664,12 +712,6 @@ module chip_${top["name"]}_${target["name"]} (
     .rst_no(rst_n)
   );
 % endif
-
-
-  logic [31:0] fpga_info;
-  usr_access_xil7series u_info (
-    .info_o(fpga_info)
-  );
 
   ast_pkg::clks_osc_byp_t clks_osc_byp;
   assign clks_osc_byp = '{
@@ -701,6 +743,8 @@ module chip_${top["name"]}_${target["name"]} (
     .adc_a1_ai             ( CC2 ),
 
     // Direct short to PAD
+    .pad2ast_t0_ai         ( IOA4 ),
+    .pad2ast_t1_ai         ( IOA5 ),
     .ast2pad_t0_ao         ( IOA2 ),
     .ast2pad_t1_ao         ( IOA3 ),
 % else:
@@ -718,6 +762,8 @@ module chip_${top["name"]}_${target["name"]} (
     .adc_a1_ai             ( '0 ),
 
     // Direct short to PAD
+    .pad2ast_t0_ai         ( '0 ),
+    .pad2ast_t1_ai         ( '0 ),
     .ast2pad_t0_ao         (  ),
     .ast2pad_t1_ao         (  ),
 
@@ -770,7 +816,6 @@ module chip_${top["name"]}_${target["name"]} (
     .clk_src_io_en_i       ( base_ast_pwr.io_clk_en ),
     .clk_src_io_o          ( ast_base_clks.clk_io ),
     .clk_src_io_val_o      ( ast_base_pwr.io_clk_val ),
-    .clk_src_io_48m_o      ( div_step_down_req ),
     // usb source clock
     .usb_ref_pulse_i       ( usb_ref_pulse ),
     .usb_ref_val_i         ( usb_ref_val ),
@@ -798,19 +843,11 @@ module chip_${top["name"]}_${target["name"]} (
     // dft
     .dft_strap_test_i      ( dft_strap_test   ),
     .lc_dft_en_i           ( dft_en           ),
-    .fla_obs_i             ( fla_obs ),
-    .otp_obs_i             ( otp_obs ),
-    .otm_obs_i             ( '0 ),
-    .usb_obs_i             ( usb_diff_rx_obs ),
-    .obs_ctrl_o            ( obs_ctrl ),
     // pinmux related
     .padmux2ast_i          ( pad2ast    ),
     .ast2padmux_o          ( ast2pinmux ),
-    .ext_freq_is_96m_i     ( hi_speed_sel ),
-    .all_clk_byp_req_i     ( all_clk_byp_req  ),
-    .all_clk_byp_ack_o     ( all_clk_byp_ack  ),
-    .io_clk_byp_req_i      ( io_clk_byp_req   ),
-    .io_clk_byp_ack_o      ( io_clk_byp_ack   ),
+    .lc_clk_byp_req_i      ( ast_clk_byp_req   ),
+    .lc_clk_byp_ack_o      ( ast_clk_byp_ack   ),
     .flash_bist_en_o       ( flash_bist_enable ),
     // Memory configuration connections
     .dpram_rmf_o           ( ast_ram_2p_fcfg ),
@@ -850,14 +887,6 @@ module chip_${top["name"]}_${target["name"]} (
   // Manual Pad / Signal Tie-offs //
   //////////////////////////////////
 
-  assign manual_out_ast_misc = 1'b0;
-  assign manual_oe_ast_misc = 1'b0;
-  always_comb begin
-    // constantly enable pull-down
-    manual_attr_ast_misc = '0;
-    manual_attr_ast_misc.pull_select = 1'b0;
-    manual_attr_ast_misc.pull_en = 1'b1;
-  end
   assign manual_out_por_n = 1'b0;
   assign manual_oe_por_n = 1'b0;
 
@@ -900,39 +929,79 @@ module chip_${top["name"]}_${target["name"]} (
 
   // TODO: generalize this USB mux code and align with other tops.
 
-  // Connect the D+ pad
-  // Note that we use two pads in parallel for the D+ channel to meet electrical specifications.
-  assign dio_in[DioUsbdevUsbDp] = manual_in_usb_p;
-  assign manual_out_usb_p = dio_out[DioUsbdevUsbDp];
-  assign manual_oe_usb_p = dio_oe[DioUsbdevUsbDp];
-  assign manual_attr_usb_p = dio_attr[DioUsbdevUsbDp];
+  // Connect the DP pad
+  assign dio_in[DioUsbdevDp] = manual_in_usb_p;
+  assign manual_out_usb_p = dio_out[DioUsbdevDp];
+  assign manual_oe_usb_p = dio_oe[DioUsbdevDp];
+  assign manual_attr_usb_p = dio_attr[DioUsbdevDp];
 
-  // Connect the D- pads
-  // Note that we use two pads in parallel for the D- channel to meet electrical specifications.
-  assign dio_in[DioUsbdevUsbDn] = manual_in_usb_n;
-  assign manual_out_usb_n = dio_out[DioUsbdevUsbDn];
-  assign manual_oe_usb_n = dio_oe[DioUsbdevUsbDn];
-  assign manual_attr_usb_n = dio_attr[DioUsbdevUsbDn];
+  // Connect the DN pad
+  assign dio_in[DioUsbdevDn] = manual_in_usb_n;
+  assign manual_out_usb_n = dio_out[DioUsbdevDn];
+  assign manual_oe_usb_n = dio_oe[DioUsbdevDn];
+  assign manual_attr_usb_n = dio_attr[DioUsbdevDn];
 
-  logic usb_rx_d;
+  // Pullups
+  logic usb_pullup_p_en, usb_pullup_n_en;
+  assign usb_pullup_p_en = dio_out[DioUsbdevDpPullup];
+  assign usb_pullup_n_en = dio_out[DioUsbdevDnPullup];
 
-  // Pullups and differential receiver enable
-  logic usb_dp_pullup_en, usb_dn_pullup_en;
   logic usb_rx_enable;
+  assign usb_rx_enable = dio_out[DioUsbdevRxEnable];
 
   prim_usb_diff_rx #(
     .CalibW(ast_pkg::UsbCalibWidth)
   ) u_prim_usb_diff_rx (
-    .input_pi          ( USB_P                 ),
-    .input_ni          ( USB_N                 ),
-    .input_en_i        ( usb_rx_enable         ),
-    .core_pok_h_i      ( ast_pwst_h.aon_pok    ),
-    .pullup_p_en_i     ( usb_dp_pullup_en      ),
-    .pullup_n_en_i     ( usb_dn_pullup_en      ),
-    .calibration_i     ( usb_io_pu_cal         ),
-    .usb_diff_rx_obs_o ( usb_diff_rx_obs       ),
-    .input_o           ( usb_rx_d              )
+    .input_pi      ( USB_P                 ),
+    .input_ni      ( USB_N                 ),
+    .input_en_i    ( usb_rx_enable         ),
+    .core_pok_h_i  ( ast_pwst_h.aon_pok    ),
+    .pullup_p_en_i ( usb_pullup_p_en       ),
+    .pullup_n_en_i ( usb_pullup_n_en       ),
+    .calibration_i ( usb_io_pu_cal         ),
+    .input_o       ( dio_in[DioUsbdevD]    )
   );
+
+  // Tie-off unused signals
+  assign dio_in[DioUsbdevSense] = 1'b0;
+  assign dio_in[DioUsbdevSe0] = 1'b0;
+  assign dio_in[DioUsbdevDpPullup] = 1'b0;
+  assign dio_in[DioUsbdevDnPullup] = 1'b0;
+  assign dio_in[DioUsbdevTxModeSe] = 1'b0;
+  assign dio_in[DioUsbdevSuspend] = 1'b0;
+  assign dio_in[DioUsbdevRxEnable] = 1'b0;
+
+  logic unused_usb_sigs;
+  assign unused_usb_sigs = ^{
+    // Sense
+    dio_out[DioUsbdevSense],
+    dio_oe[DioUsbdevSense],
+    dio_attr[DioUsbdevSense],
+    // SE0
+    dio_out[DioUsbdevSe0],
+    dio_oe[DioUsbdevSe0],
+    dio_attr[DioUsbdevSe0],
+    // TX Mode
+    dio_out[DioUsbdevTxModeSe],
+    dio_oe[DioUsbdevTxModeSe],
+    dio_attr[DioUsbdevTxModeSe],
+    // Suspend
+    dio_out[DioUsbdevSuspend],
+    dio_oe[DioUsbdevSuspend],
+    dio_attr[DioUsbdevSuspend],
+    // Rx enable
+    dio_oe[DioUsbdevRxEnable],
+    dio_attr[DioUsbdevRxEnable],
+    // D is used as an input only
+    dio_out[DioUsbdevD],
+    dio_oe[DioUsbdevD],
+    dio_attr[DioUsbdevD],
+    // Pullup/down
+    dio_oe[DioUsbdevDpPullup],
+    dio_oe[DioUsbdevDnPullup],
+    dio_attr[DioUsbdevDpPullup],
+    dio_attr[DioUsbdevDnPullup]
+  };
 
   //////////////////////
   // Top-level design //
@@ -958,42 +1027,27 @@ module chip_${top["name"]}_${target["name"]} (
     .sensor_ctrl_ast_alert_req_i  ( ast_alert_req              ),
     .sensor_ctrl_ast_alert_rsp_o  ( ast_alert_rsp              ),
     .sensor_ctrl_ast_status_i     ( ast_pwst.io_pok            ),
-    .usb_dp_pullup_en_o           ( usb_dp_pullup_en           ),
-    .usb_dn_pullup_en_o           ( usb_dn_pullup_en           ),
-    .usbdev_usb_rx_d_i            ( usb_rx_d                   ),
-    .usbdev_usb_tx_d_o            (                            ),
-    .usbdev_usb_tx_se0_o          (                            ),
-    .usbdev_usb_tx_use_d_se0_o    (                            ),
-    .usbdev_usb_rx_enable_o       ( usb_rx_enable              ),
-    .usbdev_usb_ref_val_o         ( usb_ref_val                ),
-    .usbdev_usb_ref_pulse_o       ( usb_ref_pulse              ),
+    .usbdev_usb_ref_val_o         ( usb_ref_pulse              ),
+    .usbdev_usb_ref_pulse_o       ( usb_ref_val                ),
     .ast_tl_req_o                 ( base_ast_bus               ),
     .ast_tl_rsp_i                 ( ast_base_bus               ),
     .adc_req_o                    ( adc_req                    ),
     .adc_rsp_i                    ( adc_rsp                    ),
     .ast_edn_req_i                ( ast_edn_edn_req            ),
     .ast_edn_rsp_o                ( ast_edn_edn_rsp            ),
-    .obs_ctrl_i                   ( obs_ctrl                   ),
     .otp_ctrl_otp_ast_pwr_seq_o   ( otp_ctrl_otp_ast_pwr_seq   ),
     .otp_ctrl_otp_ast_pwr_seq_h_i ( otp_ctrl_otp_ast_pwr_seq_h ),
     .otp_alert_o                  ( otp_alert                  ),
-    .otp_obs_o                    ( otp_obs                    ),
     .flash_bist_enable_i          ( flash_bist_enable          ),
     .flash_power_down_h_i         ( flash_power_down_h         ),
     .flash_power_ready_h_i        ( flash_power_ready_h        ),
     .flash_alert_o                ( flash_alert                ),
-    .flash_obs_o                  ( fla_obs                    ),
     .es_rng_req_o                 ( es_rng_req                 ),
     .es_rng_rsp_i                 ( es_rng_rsp                 ),
     .es_rng_fips_o                ( es_rng_fips                ),
-    .io_clk_byp_req_o             ( io_clk_byp_req             ),
-    .io_clk_byp_ack_i             ( io_clk_byp_ack             ),
-    .all_clk_byp_req_o            ( all_clk_byp_req            ),
-    .all_clk_byp_ack_i            ( all_clk_byp_ack            ),
-    .hi_speed_sel_o               ( hi_speed_sel               ),
-    .div_step_down_req_i          ( div_step_down_req          ),
+    .ast_clk_byp_req_o            ( ast_clk_byp_req            ),
+    .ast_clk_byp_ack_i            ( ast_clk_byp_ack            ),
     .ast2pinmux_i                 ( ast2pinmux                 ),
-    .calib_rdy_i                  ( ast_init_done              ),
     .ast_init_done_i              ( ast_init_done              ),
 
     // Flash test mode voltages
@@ -1029,17 +1083,14 @@ module chip_${top["name"]}_${target["name"]} (
     .dft_hold_tap_sel_i           ( '0                         ),
     .scan_rst_ni                  ( scan_rst_n                 ),
     .scan_en_i                    ( scan_en                    ),
-    .scanmode_i                   ( scanmode                   ),
-
-    // FPGA build info
-    .fpga_info_i                  ( '0                         )
+    .scanmode_i                   ( scanmode                   )
   );
 % endif
 
 ###################################################################
 ## FPGA shared                                                   ##
 ###################################################################
-% if target["name"] in ["nexus", "cw310", "cw305"]:
+% if target["name"] in ["nexus", "cw310", "cw305", "nexysvideo"]:
   //////////////////
   // PLL for FPGA //
   //////////////////
@@ -1051,20 +1102,32 @@ module chip_${top["name"]}_${target["name"]} (
   assign manual_out_io_jsrst_n = 1'b0;
   assign manual_oe_io_jsrst_n = 1'b0;
 
-  % if target["name"] == "cw305":
-  // TODO: follow-up later and hardwire all ast connects that do not
-  //       exist for this target
-  assign otp_obs_o = '0;
-  % endif
 
   //////////////////////
   // Top-level design //
   //////////////////////
+  pwrmgr_pkg::pwr_ast_rsp_t ast_base_pwr;
+  ast_pkg::ast_alert_req_t ast_base_alerts;
+  ast_pkg::ast_status_t ast_base_status;
+
+  assign ast_base_pwr.slow_clk_val = 1'b1;
+  assign ast_base_pwr.core_clk_val = 1'b1;
+  assign ast_base_pwr.io_clk_val   = 1'b1;
+  assign ast_base_pwr.usb_clk_val  = 1'b1;
+  assign ast_base_pwr.main_pok     = 1'b1;
+
+  ast_pkg::ast_dif_t silent_alert = '{
+                                       p: 1'b0,
+                                       n: 1'b1
+                                     };
+
+  assign ast_base_alerts.alerts = {ast_pkg::NumAlerts{silent_alert}};
+  assign ast_base_status.io_pok = {ast_pkg::NumIoRails{1'b1}};
 
   // the rst_ni pin only goes to AST
   // the rest of the logic generates reset based on the 'pok' signal.
   // for verilator purposes, make these two the same.
-  prim_mubi_pkg::mubi4_t lc_clk_bypass;
+  lc_ctrl_pkg::lc_tx_t lc_clk_bypass;
 
 // TODO: align this with ASIC version to minimize the duplication.
 // Also need to add AST simulation and FPGA emulation models for things like entropy source -
@@ -1072,8 +1135,8 @@ module chip_${top["name"]}_${target["name"]} (
 // TODO(pbf): double check if any different setting needed for Nexus
   top_${top["name"]} #(
 % if target["name"] == "nexus":
-    .SecAesMasking(1'b1),
-    .SecAesSBoxImpl(aes_pkg::SBoxImplDom),
+    .AesMasking(1'b1),
+    .AesSBoxImpl(aes_pkg::SBoxImplDom),
     .SecAesStartTriggerDelay(40),
     .SecAesAllowForcingMasks(1'b1),
     .SecAesSkipPRNGReseeding(1'b1),
@@ -1084,10 +1147,9 @@ module chip_${top["name"]}_${target["name"]} (
     .CsrngSBoxImpl(aes_pkg::SBoxImplLut),
     .OtbnRegFile(otbn_pkg::RegFileFPGA),
     .OtpCtrlMemInitFile(OtpCtrlMemInitFile),
-    .UsbdevRcvrWakeTimeUs(10000),
 % elif target["name"] == "cw310":
-    .SecAesMasking(1'b1),
-    .SecAesSBoxImpl(aes_pkg::SBoxImplDom),
+    .AesMasking(1'b1),
+    .AesSBoxImpl(aes_pkg::SBoxImplDom),
     .SecAesStartTriggerDelay(40),
     .SecAesAllowForcingMasks(1'b1),
     .SecAesSkipPRNGReseeding(1'b1),
@@ -1098,16 +1160,19 @@ module chip_${top["name"]}_${target["name"]} (
     .CsrngSBoxImpl(aes_pkg::SBoxImplLut),
     .OtbnRegFile(otbn_pkg::RegFileFPGA),
     .OtpCtrlMemInitFile(OtpCtrlMemInitFile),
-    .UsbdevRcvrWakeTimeUs(10000),
 % elif target["name"] == "cw305":
-    .SecAesMasking(1'b1),
-    .SecAesSBoxImpl(aes_pkg::SBoxImplDom),
+    .AesMasking(1'b1),
+    .AesSBoxImpl(aes_pkg::SBoxImplDom),
     .SecAesStartTriggerDelay(40),
     .SecAesAllowForcingMasks(1'b1),
     .SecAesSkipPRNGReseeding(1'b1),
+    .RvCoreIbexICache(0),
+    .RvCoreIbexICacheECC(0),
+    .RvCoreIbexBranchTargetALU(0),
+    .RvCoreIbexWritebackStage(0),
 % else:
-    .SecAesMasking(1'b0),
-    .SecAesSBoxImpl(aes_pkg::SBoxImplLut),
+    .AesMasking(1'b0),
+    .AesSBoxImpl(aes_pkg::SBoxImplLut),
     .KmacEnMasking(1'b0),
     .KeymgrKmacEnMasking(0),
     .SecAesStartTriggerDelay(0),
@@ -1141,30 +1206,16 @@ module chip_${top["name"]}_${target["name"]} (
     .sck_monitor_o                ( sck_monitor           ),
     .pwrmgr_ast_req_o             ( base_ast_pwr          ),
     .pwrmgr_ast_rsp_i             ( ast_base_pwr          ),
-    .usb_dp_pullup_en_o           ( usb_dp_pullup_en      ),
-    .usb_dn_pullup_en_o           ( usb_dn_pullup_en      ),
-    .usbdev_usb_rx_d_i            ( usb_rx_d              ),
-    .usbdev_usb_tx_d_o            ( usb_tx_d              ),
-    .usbdev_usb_tx_se0_o          ( usb_tx_se0            ),
-    .usbdev_usb_tx_use_d_se0_o    ( usb_tx_use_d_se0      ),
-    .usbdev_usb_rx_enable_o       ( usb_rx_enable         ),
-    .usbdev_usb_ref_val_o         ( usb_ref_val           ),
-    .usbdev_usb_ref_pulse_o       ( usb_ref_pulse         ),
+    .usbdev_usb_ref_val_o         ( usb_ref_pulse         ),
+    .usbdev_usb_ref_pulse_o       ( usb_ref_val           ),
     .ast_edn_req_i                ( ast_edn_edn_req       ),
     .ast_edn_rsp_o                ( ast_edn_edn_rsp       ),
-    .obs_ctrl_i                   ( obs_ctrl              ),
-    .flash_bist_enable_i          ( flash_bist_enable     ),
+    .flash_bist_enable_i          ( lc_ctrl_pkg::Off      ),
     .flash_power_down_h_i         ( 1'b0                  ),
     .flash_power_ready_h_i        ( 1'b1                  ),
-    .flash_obs_o                  ( flash_obs             ),
-    .flash_alert_o                ( flash_alert           ),
-    .io_clk_byp_req_o             ( io_clk_byp_req        ),
-    .io_clk_byp_ack_i             ( io_clk_byp_ack        ),
-    .all_clk_byp_req_o            ( all_clk_byp_req       ),
-    .all_clk_byp_ack_i            ( all_clk_byp_ack       ),
-    .hi_speed_sel_o               ( hi_speed_sel          ),
-    .div_step_down_req_i          ( div_step_down_req     ),
-    .fpga_info_i                  ( fpga_info             ),
+    .ast_clk_byp_req_o            ( ast_clk_byp_req       ),
+    .ast_clk_byp_ack_i            ( ast_clk_byp_ack       ),
+
 % if target["name"] != "cw305":
     .ast_tl_req_o                 ( base_ast_bus               ),
     .ast_tl_rsp_i                 ( ast_base_bus               ),
@@ -1173,7 +1224,6 @@ module chip_${top["name"]}_${target["name"]} (
     .otp_ctrl_otp_ast_pwr_seq_o   ( otp_ctrl_otp_ast_pwr_seq   ),
     .otp_ctrl_otp_ast_pwr_seq_h_i ( otp_ctrl_otp_ast_pwr_seq_h ),
     .otp_alert_o                  ( otp_alert                  ),
-    .otp_obs_o                    ( otp_obs                    ),
     .sensor_ctrl_ast_alert_req_i  ( ast_alert_req              ),
     .sensor_ctrl_ast_alert_rsp_o  ( ast_alert_rsp              ),
     .sensor_ctrl_ast_status_i     ( ast_pwst.io_pok            ),
@@ -1181,7 +1231,6 @@ module chip_${top["name"]}_${target["name"]} (
     .es_rng_rsp_i                 ( es_rng_rsp                 ),
     .es_rng_fips_o                ( es_rng_fips                ),
     .ast2pinmux_i                 ( ast2pinmux                 ),
-    .calib_rdy_i                  ( ast_init_done              ),
     .ast_init_done_i              ( ast_init_done              ),
 % endif
 
@@ -1208,7 +1257,7 @@ module chip_${top["name"]}_${target["name"]} (
     .dft_hold_tap_sel_i ( '0               ),
     .scan_rst_ni        ( 1'b1             ),
     .scan_en_i          ( 1'b0             ),
-    .scanmode_i         ( prim_mubi_pkg::MuBi4False )
+    .scanmode_i         ( lc_ctrl_pkg::Off )
   );
 % endif
 
@@ -1261,34 +1310,25 @@ module chip_${top["name"]}_${target["name"]} (
       3'b000:  trigger_sel = clkmgr_pkg::HintMainAes;
       3'b001:  trigger_sel = clkmgr_pkg::HintMainHmac;
       3'b010:  trigger_sel = clkmgr_pkg::HintMainKmac;
+      3'b011:  trigger_sel = clkmgr_pkg::HintIoDiv4Otbn;
       3'b100:  trigger_sel = clkmgr_pkg::HintMainOtbn;
       default: trigger_sel = clkmgr_pkg::HintMainAes;
     endcase;
   end
   % endif
+  logic trigger, trigger_oe;
+  assign trigger = mio_out[MioOutGpioGpio8] & ~top_${top["name"]}.clkmgr_aon_idle[trigger_sel];
+  assign trigger_oe = mio_oe[MioOutGpioGpio8];
 
-  prim_mubi_pkg::mubi4_t clk_trans_idle, manual_in_io_clk_idle;
-  assign clk_trans_idle = top_${top["name"]}.clkmgr_aon_idle[trigger_sel];
-
-  logic clk_io_div4_trigger_en, manual_in_io_clk_trigger_en;
-  logic clk_io_div4_trigger_oe, manual_in_io_clk_trigger_oe;
-  assign clk_io_div4_trigger_en = mio_out[MioOutGpioGpio8];
-  assign clk_io_div4_trigger_oe = mio_oe[MioOutGpioGpio8];
-
-  // Synchronize signals to manual_in_io_clk.
+  // Synchronize trigger to manual_in_io_clk.
   prim_flop_2sync #(
-    .Width ($bits(clk_trans_idle) + 2)
+    .Width ( 2 )
   ) u_sync_trigger (
-    .clk_i (manual_in_io_clk),
-    .rst_ni(manual_in_por_n),
-    .d_i   ({clk_trans_idle,        clk_io_div4_trigger_en,      clk_io_div4_trigger_oe}),
-    .q_o   ({manual_in_io_clk_idle, manual_in_io_clk_trigger_en, manual_in_io_clk_trigger_oe})
+    .clk_i  ( manual_in_io_clk                              ),
+    .rst_ni ( manual_in_por_n                               ),
+    .d_i    ( {trigger,               trigger_oe}           ),
+    .q_o    ( {manual_out_io_trigger, manual_oe_io_trigger} )
   );
-
-  // Generate the actual trigger signal.
-  assign manual_oe_io_trigger  = manual_in_io_clk_trigger_oe;
-  assign manual_out_io_trigger = manual_in_io_clk_trigger_en &
-      prim_mubi_pkg::mubi4_test_false_strict(manual_in_io_clk_idle);
 % endif
 ## This separate UART debugging output is needed for the CW305 only.
 % if target["name"] == "cw305":

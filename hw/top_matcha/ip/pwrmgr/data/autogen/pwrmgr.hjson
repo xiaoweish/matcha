@@ -136,20 +136,6 @@
       package: "lc_ctrl_pkg",
     },
 
-    { struct:  "lc_tx",
-      type:    "uni",
-      name:    "lc_dft_en",
-      act:     "rcv",
-      package: "lc_ctrl_pkg",
-    },
-
-    { struct:  "lc_tx",
-      type:    "uni",
-      name:    "lc_hw_debug_en",
-      act:     "rcv",
-      package: "lc_ctrl_pkg",
-    },
-
     { struct:  "mubi4",
       type:    "uni",
       name:    "sw_rst_req",
@@ -216,51 +202,6 @@
       local: "true"
     },
   ],
-  countermeasures: [
-    { name: "BUS.INTEGRITY",
-      desc: "End-to-end bus integrity scheme."
-    }
-    { name: "LC_CTRL.INTERSIG.MUBI",
-      desc: "life cycle control / debug signals are multibit."
-    }
-    { name: "ROM_CTRL.INTERSIG.MUBI",
-      desc: "rom control done/good signals are multibit."
-    }
-    { name: "RSTMGR.INTERSIG.MUBI",
-      desc: "reset manager software request is multibit."
-    }
-    { name: "ESC_RX.CLK.BKGN_CHK",
-      desc: "Escalation receiver has a background timeout check"
-    }
-    { name: "ESC_RX.CLK.LOCAL_ESC",
-      desc: "Escalation receiver clock timeout has a local reset escalation"
-    }
-    { name: "FSM.SPARSE",
-      desc: "Sparse encoding for slow and fast state machines."
-    }
-    { name: "FSM.TERMINAL",
-      desc: '''
-        When FSMs reach a bad state, go into a terminate state that does not
-        recover without user or external host intervention.
-      '''
-    }
-    { name: "CTRL_FLOW.GLOBAL_ESC",
-      desc: "When global escalation is received, proceed directly to reset."
-    }
-    { name: "MAIN_PD.RST.LOCAL_ESC",
-      desc: "When main power domain reset glitches, proceed directly to reset."
-    }
-    { name: "CTRL.CONFIG.REGWEN",
-      desc: "Main control protected by regwen."
-    }
-    { name: "WAKEUP.CONFIG.REGWEN",
-      desc: "Wakeup configuration protected by regwen."
-    }
-    { name: "RESET.CONFIG.REGWEN",
-      desc: "Reset configuration protected by regwen."
-    }
-
-  ]
 
   regwidth: "32",
   registers: [
@@ -303,10 +244,6 @@
       swaccess: "rw",
       hwaccess: "hro",
       regwen: "CTRL_CFG_REGWEN",
-      tags: [// Turning off USB clock in active state impacts other CSRs
-             // at the chip level (in other blocks, such as clkmgr),
-             // so we exclude writing from this register.
-             "excl:CsrAllTests:CsrExclWrite"]
       fields: [
         { bits: "0",
           hwaccess: "hrw",
@@ -390,10 +327,7 @@
             { value: "1",
               name: "Enabled",
               desc: '''
-                USB clock enabled during low power state.
-
-                However, if !!CONTROL.MAIN_PD_N is 0, USB clock is disabled
-                during low power state.
+                USB clock enabled during low power state
                 '''
             },
           ]
@@ -417,6 +351,9 @@
                 '''
             },
           ]
+          tags: [// Turning off USB clock in active state impacts other CSRs
+                 // at the chip level (in other blocks, such as clkmgr).
+                 "excl:CsrNonInitTests:CsrExclWrite"]
         },
 
         { bits: "8",
@@ -451,7 +388,7 @@
       The configuration registers CONTROL, WAKEUP_EN, RESET_EN are all written in the
       fast clock domain but used in the slow clock domain.
 
-      The configuration are not propagated across the clock boundary until this
+      The configuration are not propogated across the clock boundary until this
       register is triggered and read.  See fields below for more details
       ''',
 
@@ -463,14 +400,14 @@
             the sync completes, this bit then self clears.
 
             Software should write this bit to 1, wait for it to clear, before assuming the slow clock
-            domain has accepted the programmed values.
+            domain has assumed the programmed values.
           ''',
           resval: "0",
         },
       ]
       tags: [// This bit triggers a payload synchronization and self clears when complete.
              // Do not write this bit as there will be side effects and the value will not persist
-             "excl:CsrNonInitTests:CsrExclWrite"]
+             "excl:CsrNonInitTests:CsrExclCheck"]
     },
 
     { name: "WAKEUP_EN_REGWEN",
@@ -662,35 +599,6 @@
       tags: [// This regwen is completely under HW management and thus cannot be manipulated
              // by software.
              "excl:CsrNonInitTests:CsrExclCheck"]
-    },
-
-    { name: "FAULT_STATUS",
-      desc: "A read only register that shows the existing faults",
-      swaccess: "ro",
-      hwaccess: "hrw",
-      resval: "0"
-      fields: [
-        { bits: "0",
-          name: "REG_INTG_ERR",
-          desc: '''
-            When 1, an integrity error has occurred.
-          ''',
-        },
-
-        { bits: "1",
-          name: "ESC_TIMEOUT",
-          desc: '''
-            When 1, an escalation clock / reset timeout has occurred.
-          ''',
-        },
-
-        { bits: "2",
-          name: "MAIN_PD_GLITCH",
-          desc: '''
-            When 1, unexpected power glitch was observed on main PD.
-          ''',
-        },
-      ]
     },
   ]
 }

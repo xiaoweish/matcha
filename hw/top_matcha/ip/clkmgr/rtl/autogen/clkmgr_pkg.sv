@@ -16,7 +16,8 @@ package clkmgr_pkg;
     HintMainAes = 0,
     HintMainHmac = 1,
     HintMainKmac = 2,
-    HintMainOtbn = 3
+    HintIoDiv4Otbn = 3,
+    HintMainOtbn = 4
   } hint_names_e;
 
   // clocks generated and broadcast
@@ -35,9 +36,9 @@ package clkmgr_pkg;
     logic clk_main_hmac;
     logic clk_main_kmac;
     logic clk_main_otbn;
+    logic clk_io_div4_otbn;
     logic clk_io_div4_infra;
     logic clk_main_infra;
-    logic clk_usb_infra;
     logic clk_io_infra;
     logic clk_io_div2_infra;
     logic clk_io_div4_secure;
@@ -66,9 +67,9 @@ package clkmgr_pkg;
     prim_mubi_pkg::mubi4_t main_hmac;
     prim_mubi_pkg::mubi4_t main_kmac;
     prim_mubi_pkg::mubi4_t main_otbn;
+    prim_mubi_pkg::mubi4_t io_div4_otbn;
     prim_mubi_pkg::mubi4_t io_div4_infra;
     prim_mubi_pkg::mubi4_t main_infra;
-    prim_mubi_pkg::mubi4_t usb_infra;
     prim_mubi_pkg::mubi4_t io_infra;
     prim_mubi_pkg::mubi4_t io_div2_infra;
     prim_mubi_pkg::mubi4_t io_div4_secure;
@@ -85,11 +86,11 @@ package clkmgr_pkg;
 
 
   typedef struct packed {
-    logic [4-1:0] idle;
+    logic [5-1:0] idle;
   } clk_hint_status_t;
 
   parameter clk_hint_status_t CLK_HINT_STATUS_DEFAULT = '{
-    idle: {4{1'b1}}
+    idle: {5{1'b1}}
   };
 
 endpackage // clkmgr_pkg

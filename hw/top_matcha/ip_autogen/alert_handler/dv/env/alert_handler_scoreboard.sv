@@ -40,9 +40,6 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
 
   string class_name[] = {"a", "b", "c", "d"};
   bit [TL_DW-1:0] intr_state_val;
-
-  bit [NUM_ALERT_CLASSES-1:0] crashdump_triggered = 0;
-
   // TLM agent fifos
   uvm_tlm_analysis_fifo #(alert_esc_seq_item) alert_fifo[NUM_ALERTS];
   uvm_tlm_analysis_fifo #(alert_esc_seq_item) esc_fifo[NUM_ESCS];
@@ -70,8 +67,6 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
     fork
       process_alert_fifo();
       process_esc_fifo();
-      process_edn_fifos();
-      check_crashdump();
       check_intr_timeout_trigger_esc();
       esc_phase_signal_cnter();
       release_esc_signal();
@@ -81,23 +76,12 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
   virtual task process_alert_fifo();
     foreach (alert_fifo[i]) begin
       automatic int index = i;
-      automatic int lpg_index = alert_handler_reg_pkg::LpgMap[index];
       fork
         forever begin
           bit alert_en, loc_alert_en;
           alert_esc_seq_item act_item;
           alert_fifo[index].get(act_item);
-          alert_en = ral.alert_en_shadowed[index].get_mirrored_value() &&
-              prim_mubi_pkg::mubi4_test_false_loose(cfg.alert_handler_vif.lpg_cg_en[lpg_index]) &&
-              prim_mubi_pkg::mubi4_test_false_loose(cfg.alert_handler_vif.lpg_rst_en[lpg_index]);
-
-          // Check that ping mechanism will only ping alerts that have been enabled and locked.
-          if (act_item.alert_esc_type == AlertEscPingTrans) begin
-            `DV_CHECK(alert_en, $sformatf("alert %0s triggered but not enabled", index))
-            `DV_CHECK((`gmv(ral.alert_regwen[index]) == 0),
-                      $sformatf("alert %0s triggered but not locked", index))
-          end
-
+          alert_en = ral.alert_en_shadowed[index].get_mirrored_value();
           if (alert_en) begin
             // alert detected
             if (act_item.alert_esc_type == AlertEscSigTrans && !act_item.ping_timeout &&
@@ -152,31 +136,6 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
     end
   endtask : process_esc_fifo
 
-  // Alert_handler ping timer design should automatically fetch EDN entropy every 500k clock
-  // cycles. We set the threshold to 600k clock cycles.
-  virtual task process_edn_fifos();
-    fork begin: isolation_fork
-      int num_edn_reqs;
-      forever begin
-        wait (cfg.under_reset == 0);
-        fork
-          begin
-            push_pull_item#(.DeviceDataWidth(EDN_DATA_WIDTH)) edn_item;
-            `DV_SPINWAIT(edn_fifos[0].get(edn_item);,
-                         "Expect to send out EDN request!", cfg.clk_rst_vif.clk_period_ps * 600);
-             num_edn_reqs++;
-            if (cfg.en_cov) cov.num_edn_reqs_cg.sample(num_edn_reqs);
-          end
-          begin
-            wait (cfg.under_reset == 1);
-            num_edn_reqs = 0;
-          end
-        join_any
-        disable fork;
-      end
-    end join
-  endtask
-
   // this task process alert signal by checking if intergrity fail, then classify it to the
   // mapping classes, then check if escalation is triggered by accumulation
   // this task delayed to a negedge clk to avoid updating and checking regs at the same time
@@ -191,18 +150,9 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
           if (!is_int_err) begin
             class_i = `gmv(ral.alert_class_shadowed[alert_i]);
             void'(ral.alert_cause[alert_i].predict(1));
-            if (cfg.en_cov) cov.alert_cause_cg.sample(alert_i, class_i);
           end else begin
             class_i = `gmv(ral.loc_alert_class_shadowed[int'(local_alert_type)]);
-            void'(ral.loc_alert_cause[int'(local_alert_type)].predict(
-                .value(1), .kind(UVM_PREDICT_READ)));
-            if (cfg.en_cov) begin
-              if (local_alert_type inside {LocalAlertPingFail, LocalAlertIntFail}) begin
-                cov.alert_loc_alert_cause_cg.sample(local_alert_type, alert_i, class_i);
-              end else begin
-                cov.esc_loc_alert_cause_cg.sample(local_alert_type, alert_i, class_i);
-              end
-            end
+            void'(ral.loc_alert_cause[int'(local_alert_type)].predict(1));
           end
 
           intr_state_field = intr_state_fields[class_i];
@@ -312,17 +262,15 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
   endfunction
 
   virtual task process_tl_access(tl_seq_item item, tl_channels_e channel, string ral_name);
-    uvm_reg        csr;
-    dv_base_reg    dv_base_csr;
-    bit            do_read_check   = 1'b1;
-    bit            write           = item.is_write();
+    uvm_reg csr;
+    bit     do_read_check   = 1'b1;
+    bit     write           = item.is_write();
     uvm_reg_addr_t csr_addr = {item.a_addr[TL_AW-1:2], 2'b00};
 
     // if access was to a valid csr, get the csr handle
     if (csr_addr inside {cfg.ral_models[ral_name].csr_addrs}) begin
       csr = ral.default_map.get_reg_by_offset(csr_addr);
       `DV_CHECK_NE_FATAL(csr, null)
-      `downcast(dv_base_csr, csr)
     end
     if (csr == null) begin
       // we hit an oob addr - expect error response and return
@@ -333,13 +281,12 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
     if (channel == AddrChannel) begin
       // if incoming access is a write to a valid csr, then make updates right away
       if (write) begin
-        string csr_name = csr.get_name();
         void'(csr.predict(.value(item.a_data), .kind(UVM_PREDICT_WRITE), .be(item.a_mask)));
         // process the csr req
         // for write, update local variable and fifo at address phase
-        case (1)
+        case (csr.get_name())
           // add individual case item for each csr
-          (!uvm_re_match("intr_test", csr_name)): begin
+          "intr_test": begin
             bit [TL_DW-1:0] intr_state_exp = item.a_data | ral.intr_state.get_mirrored_value();
             if (cfg.en_cov) begin
               bit [TL_DW-1:0] intr_en = ral.intr_enable.get_mirrored_value();
@@ -350,7 +297,7 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
             void'(ral.intr_state.predict(.value(intr_state_exp), .kind(UVM_PREDICT_DIRECT)));
           end
           // disable intr_enable or clear intr_state will clear the interrupt timeout cnter
-          (!uvm_re_match("intr_state", csr_name)): begin
+          "intr_state": begin
             fork
               begin
                 // after interrupt is set, it needs one clock cycle to update the value and stop
@@ -370,144 +317,22 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
               end
             join_none
           end
-          (!uvm_re_match("intr_enable", csr_name)): begin
+          "intr_enable": begin
             foreach (under_intr_classes[i]) begin
               if (item.a_data[i] == 0) under_intr_classes[i] = 0;
             end
           end
-          (!uvm_re_match("class*_ctrl_shadowed", csr_name)): begin
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              for (int i = 0; i < NUM_ALERT_CLASSES; i++) begin
-                if (csr_name == $sformatf("class%0s_ctrl_shadowed", class_name[i])) begin
-                  uvm_reg regwen = ral.get_reg_by_name($sformatf("class%s_regwen", class_name[i]));
-                  cov.class_ctrl_regwen_cg_wrap[i].sample(`gmv(regwen));
-                  break;
-                end
-              end
-            end
-          end
-          (!uvm_re_match("class*_accum_thresh_shadowed", csr_name)): begin
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              for (int i = 0; i < NUM_ALERT_CLASSES; i++) begin
-                if (csr_name == $sformatf("class%0s_accum_thresh_shadowed", class_name[i])) begin
-                  uvm_reg regwen = ral.get_reg_by_name($sformatf("class%s_regwen", class_name[i]));
-                  cov.class_accum_thresh_regwen_cg_wrap[i].sample(`gmv(regwen));
-                  break;
-                end
-              end
-            end
-          end
-          (!uvm_re_match("class*_timeout_cyc_shadowed", csr_name)): begin
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              for (int i = 0; i < NUM_ALERT_CLASSES; i++) begin
-                if (csr_name == $sformatf("class%0s_timeout_cyc_shadowed", class_name[i])) begin
-                  uvm_reg regwen = ral.get_reg_by_name($sformatf("class%s_regwen", class_name[i]));
-                  cov.class_timeout_cyc_regwen_cg_wrap[i].sample(`gmv(regwen));
-                  break;
-                end
-              end
-            end
-          end
-           (!uvm_re_match("class*_crashdump_trigger_shadowed", csr_name)): begin
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              for (int i = 0; i < NUM_ALERT_CLASSES; i++) begin
-                if (csr_name == $sformatf("class%0s_crashdump_trigger_shadowed", class_name[i]))
-                    begin
-                  uvm_reg regwen = ral.get_reg_by_name($sformatf("class%s_regwen", class_name[i]));
-                  cov.class_crashdump_trigger_regwen_cg_wrap[i].sample(`gmv(regwen));
-                  break;
-                end
-              end
-            end
-          end
-           (!uvm_re_match("class*_phase_cyc*_shadowed", csr_name)): begin
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              for (int i = 0; i < NUM_ALERT_CLASSES; i++) begin
-                for (int j = 0; j <NUM_ESC_PHASES; j++) begin
-                  if (csr_name == $sformatf("class%0s_phase%0d_cyc_shadowed", class_name[i], j))
-                    begin
-                    uvm_reg regwen = ral.get_reg_by_name($sformatf("class%s_regwen",
-                                                         class_name[i]));
-                    cov.class_phase_cyc_regwen_cg_wrap[i].sample(`gmv(regwen), j);
-                    break;
-                  end
-                end
-              end
-            end
-          end
-         (!uvm_re_match("classa_clr_shadowed", csr_name)): begin
+          "classa_clr_shadowed": begin
             if (ral.classa_clr_regwen.get_mirrored_value()) clr_reset_esc_class(0);
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              cov.class_clr_regwen_cg_wrap[0].sample(`gmv(ral.classa_clr_regwen));
-            end
-         end
-          (!uvm_re_match("classb_clr_shadowed", csr_name)): begin
+          end
+          "classb_clr_shadowed": begin
             if (ral.classb_clr_regwen.get_mirrored_value()) clr_reset_esc_class(1);
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              cov.class_clr_regwen_cg_wrap[0].sample(`gmv(ral.classb_clr_regwen));
-            end
           end
-          (!uvm_re_match("classc_clr_shadowed", csr_name)): begin
+          "classc_clr_shadowed": begin
             if (ral.classc_clr_regwen.get_mirrored_value()) clr_reset_esc_class(2);
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              cov.class_clr_regwen_cg_wrap[0].sample(`gmv(ral.classc_clr_regwen));
-            end
           end
-          (!uvm_re_match("classd_clr_shadowed", csr_name)): begin
+          "classd_clr_shadowed": begin
             if (ral.classd_clr_regwen.get_mirrored_value()) clr_reset_esc_class(3);
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              cov.class_clr_regwen_cg_wrap[0].sample(`gmv(ral.classd_clr_regwen));
-            end
-          end
-          (!uvm_re_match("ping_timeout_cyc_shadowed", csr_name)): begin
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              cov.ping_timeout_cyc_regwen_cg.sample(`gmv(ral.ping_timer_regwen));
-            end
-          end
-          (!uvm_re_match("ping_timer_en_shadowed", csr_name)): begin
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              cov.ping_timer_en_regwen_cg.sample(`gmv(ral.ping_timer_regwen));
-            end
-          end
-          (!uvm_re_match("alert_en_shadowed_*", csr_name)): begin
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              for (int i = 0; i < NUM_ALERTS; i++) begin
-                if (csr_name == $sformatf("alert_en_shadowed_%0d", i)) begin
-                  cov.alert_en_regwen_cg_wrap[i].sample(`gmv(ral.alert_regwen[i]));
-                  break;
-                end
-              end
-            end
-          end
-          (!uvm_re_match("alert_class_shadowed_*", csr_name)): begin
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              for (int i = 0; i < NUM_ALERTS; i++) begin
-                if (csr_name == $sformatf("alert_class_shadowed_%0d", i)) begin
-                  cov.alert_class_regwen_cg_wrap[i].sample(`gmv(ral.alert_regwen[i]));
-                  break;
-                end
-              end
-            end
-          end
-          (!uvm_re_match("loc_alert_en_shadowed_*", csr_name)): begin
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              for (int i = 0; i < NUM_LOCAL_ALERTS; i++) begin
-                if (csr_name == $sformatf("loc_alert_en_shadowed_%0d", i)) begin
-                  cov.loc_alert_en_regwen_cg_wrap[i].sample(`gmv(ral.loc_alert_regwen[i]));
-                  break;
-                end
-              end
-            end
-          end
-          (!uvm_re_match("loc_alert_class_shadowed_*", csr_name)): begin
-            if (cfg.en_cov && shadowed_reg_wr_completed(dv_base_csr)) begin
-              for (int i = 0; i < NUM_LOCAL_ALERTS; i++) begin
-                if (csr_name == $sformatf("loc_alert_class_shadowed_%0d", i)) begin
-                  cov.loc_alert_class_regwen_cg_wrap[i].sample(`gmv(ral.loc_alert_regwen[i]));
-                  break;
-                end
-              end
-            end
           end
           default: begin
             // TODO: align all names with shadow post_fix and re-enable this check.
@@ -563,45 +388,6 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
     end
   endtask
 
-  virtual task check_crashdump();
-    forever begin
-      wait (cfg.under_reset == 0 && cfg.en_scb == 1);
-      @(cfg.crashdump_vif.pins) begin
-        alert_pkg::alert_crashdump_t crashdump_val =
-            alert_pkg::alert_crashdump_t'(cfg.crashdump_vif.sample());
-
-        // Wait two negedge clock cycles to make sure csr mirrored values are updated.
-        `DV_SPINWAIT_EXIT(cfg.clk_rst_vif.wait_n_clks(2);, wait (cfg.under_reset == 1);)
-
-        if (!cfg.under_reset) begin
-          // If crashdump reached the phase programmed at `crashdump_trigger_shadowed`,
-          // `crashdump_o` value should keep stable until reset.
-          if (crashdump_triggered) begin
-            `uvm_fatal(`gfn,
-                       "crashdump value should not change after trigger condition is reached!")
-          end
-
-          foreach (crashdump_val.class_esc_state[i]) begin
-            uvm_reg crashdump_trigger_csr = ral.get_reg_by_name(
-                    $sformatf("class%0s_crashdump_trigger_shadowed", class_name[i]));
-            if (crashdump_val.class_esc_state[i] == (`gmv(crashdump_trigger_csr) + 3'b100)) begin
-              crashdump_triggered[i] = 1;
-              if (cfg.en_cov) cov.crashdump_trigger_cg.sample(`gmv(crashdump_trigger_csr));
-              break;
-             end
-          end
-
-          for (int i = 0; i < NUM_ALERTS; i++) begin
-            `DV_CHECK_EQ(crashdump_val.alert_cause[i], `gmv(ral.alert_cause[i]))
-          end
-          for (int i = 0; i < NUM_LOCAL_ALERTS; i++) begin
-            `DV_CHECK_EQ(crashdump_val.loc_alert_cause[i], `gmv(ral.loc_alert_cause[i]))
-          end
-        end
-      end
-    end
-  endtask
-
   // a counter to count how long each interrupt pins stay high until it is being reset
   // if counter exceeds threshold, call predict_esc() function to calculate related esc
   virtual task check_intr_timeout_trigger_esc();
@@ -628,10 +414,7 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
                     state_per_class[class_i] = EscStateTimeout;
                     while (under_intr_classes[class_i]) begin
                       @(cfg.clk_rst_vif.cbn);
-                      if (intr_cnter_per_class[class_i] >= timeout_cyc) begin
-                        predict_esc(class_i);
-                        if (cfg.en_cov) cov.intr_timeout_cnt_cg.sample(class_i, timeout_cyc);
-                      end
+                      if (intr_cnter_per_class[class_i] >= timeout_cyc) predict_esc(class_i);
                       intr_cnter_per_class[class_i] += 1;
                     end
                   end
@@ -726,28 +509,17 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
     accum_cnter_per_class = '{default:0};
     state_per_class       = '{default:EscStateIdle};
     clr_esc_under_intr    = 0;
-    crashdump_triggered   = 0;
     last_triggered_alert_per_class = '{default:$realtime};
   endfunction
 
   // clear accumulative counters, and escalation counters if they are under escalation
   // interrupt timeout counters cannot be cleared by this
-  task clr_reset_esc_class(int i);
+  task clr_reset_esc_class(int class_i);
     fork
-      automatic int class_i = i;
       begin
         cfg.clk_rst_vif.wait_clks(1);
-        // TODO(#13026): Update `crashdump_triggered`.
-        // crashdump_triggered[class_i] = 0;
-        crashdump_triggered = 0;
-        if (under_intr_classes[class_i]) begin
-          if (cfg.en_cov) cov.clear_intr_cnt_cg.sample(class_i);
-          clr_esc_under_intr[class_i] = 1;
-        end
-        if (under_esc_classes [class_i]) begin
-          if (cfg.en_cov) cov.clear_esc_cnt_cg.sample(class_i);
-          intr_cnter_per_class[class_i] = 0;
-        end
+        if (under_intr_classes[class_i]) clr_esc_under_intr[class_i] = 1;
+        if (under_esc_classes [class_i]) intr_cnter_per_class[class_i] = 0;
         under_esc_classes[class_i] = 0;
         cfg.clk_rst_vif.wait_n_clks(1);
         last_triggered_alert_per_class[class_i] = $realtime;
@@ -785,10 +557,6 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
                                               class_name[class_i]));
     return class_timeout_rg.get_mirrored_value();
   endfunction
-
-  function bit shadowed_reg_wr_completed(dv_base_reg dv_base_reg);
-    return (!dv_base_reg.is_staged() && !dv_base_reg.get_shadow_update_err());
-  endfunction
-
 endclass
+
 `undef ASSIGN_CLASS_PHASE_REGS

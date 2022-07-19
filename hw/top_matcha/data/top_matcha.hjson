@@ -138,36 +138,32 @@
     // likely external or generated from a voltage comparator
     //
     nodes: [
-      { name: "por_aon",        gen: false, type: "top",                    clk: "aon"     }
-      { name: "lc_src",         gen: false, type: "int",                    clk: "io_div4" }
-      { name: "sys_src",        gen: false, type: "int",                    clk: "io_div4" }
-      { name: "por",            gen: true,  type: "top", parent: "por_aon", clk: "main"    }
-      { name: "por_io",         gen: true,  type: "top", parent: "por_aon", clk: "io"      }
-      { name: "por_io_div4",    gen: true , type: "top", parent: "por_aon", clk: "io_div4" }
-      { name: "lc",             gen: true,  type: "top", parent: "lc_src",  clk: "main"    }
-      { name: "lc_aon",         gen: true,  type: "top", parent: "lc_src",  clk: "aon"     }
-      { name: "lc_io",          gen: true,  type: "top", parent: "lc_src",  clk: "io"      }
-      { name: "lc_io_div2",     gen: true,  type: "top", parent: "lc_src",  clk: "io_div2" }
-      { name: "lc_io_div4",     gen: true,  type: "top", parent: "lc_src",  clk: "io_div4" }
-      { name: "lc_usb",         gen: true,  type: "top", parent: "lc_src",  clk: "usb"     }
-      { name: "sys",            gen: true,  type: "top", parent: "sys_src", clk: "main"    }
-      { name: "sys_io",         gen: true,  type: "top", parent: "sys_src", clk: "io"      }
-      { name: "sys_io_div2",    gen: true,  type: "top", parent: "sys_src", clk: "io_div2" }
-      { name: "sys_io_div4",    gen: true,  type: "top", parent: "sys_src", clk: "io_div4" }
-      { name: "sys_usb",        gen: true,  type: "top", parent: "sys_src", clk: "usb"     }
-      { name: "sys_aon",        gen: true,  type: "top", parent: "sys_src", clk: "aon"     }
-      { name: "spi_device",     gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true }
-      { name: "spi_host0",      gen: true,  type: "top", parent: "sys_src", clk: "io",      sw: true }
-      { name: "spi_host1",      gen: true,  type: "top", parent: "sys_src", clk: "io_div2", sw: true }
-      { name: "usb",            gen: true,  type: "top", parent: "sys_src", clk: "usb",     sw: true }
-      { name: "usb_aon",        gen: true,  type: "top", parent: "sys_src", clk: "aon",     sw: true }
-      { name: "i2c0",           gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
-      { name: "i2c1",           gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
-      { name: "i2c2",           gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
-      { name: "smc_core",       gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
-      { name: "vc_top",         gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
-      { name: "smc_fetch_en",   gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
-      { name: "vp_fetch_en",    gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
+      { name: "por_aon",     gen: false, type: "top",                    clk: "aon"     }
+      { name: "lc_src",      gen: false, type: "int",                    clk: "io_div4" }
+      { name: "sys_src",     gen: false, type: "int",                    clk: "io_div4" }
+      { name: "por",         gen: true,  type: "top", parent: "por_aon", clk: "main"    }
+      { name: "por_io",      gen: true,  type: "top", parent: "por_aon", clk: "io"      }
+      { name: "por_io_div2", gen: true,  type: "top", parent: "por_aon", clk: "io_div2" }
+      { name: "por_io_div4", gen: true , type: "top", parent: "por_aon", clk: "io_div4" }
+      { name: "por_usb",     gen: true,  type: "top", parent: "por_aon", clk: "usb"     }
+      { name: "lc",          gen: true,  type: "top", parent: "lc_src",  clk: "main"    }
+      { name: "lc_io_div4",  gen: true,  type: "top", parent: "lc_src",  clk: "io_div4" }
+      { name: "lc_aon",      gen: true,  type: "top", parent: "lc_src",  clk: "aon"     }
+      { name: "sys",         gen: true,  type: "top", parent: "sys_src", clk: "main"    }
+      { name: "sys_io_div4", gen: true,  type: "top", parent: "sys_src", clk: "io_div4" }
+      { name: "sys_aon",     gen: true,  type: "top", parent: "sys_src", clk: "aon"     }
+      { name: "spi_device",  gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true }
+      { name: "spi_host0",   gen: true,  type: "top", parent: "sys_src", clk: "io",      sw: true }
+      { name: "spi_host1",   gen: true,  type: "top", parent: "sys_src", clk: "io_div2", sw: true }
+      { name: "usb",         gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true }
+      { name: "usbif",       gen: true,  type: "top", parent: "sys_src", clk: "usb",     sw: true }
+      { name: "i2c0",        gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
+      { name: "i2c1",        gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
+      { name: "i2c2",        gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
+      { name: "smc_core",    gen: true,  type: "top", parent: "sys_src", clk: "main", sw: true },
+      { name: "vc_top",      gen: true,  type: "top", parent: "sys_src", clk: "main", sw: true },
+      { name: "smc_fetch_en",gen: true,  type: "top", parent: "sys_src", clk: "main", sw: true },
+      { name: "vp_fetch_en", gen: true,  type: "top", parent: "sys_src", clk: "main", sw: true },
     ]
   }
 
@@ -180,12 +176,11 @@
   // attr: There are a few types of modules supported
      //   normal(default): Normal, non-templated modules that will be instantiated
      //   templated:   These modules are templated and must be run through topgen
-     //   ipgen:       These modules are the same as templated but use the new ipgen flow
      //   reggen_top:  These modules are not templated, but need to have reggen run
      //                because they live exclusively in hw/top_* instead of hw/ip_*.
      //                These modules are also instantiated in the top level.
      //   reggen_only: Similar to reggen_top, but are not instantiated in the top level.
-     // intr_to:
+  // intr_to:
      //   smc:         These modules with this parameter will send interrupt to smc core.
      //   sec:         If not defined (or sec), the default interrupt target is security core.
   module: [
@@ -255,9 +250,6 @@
       clock_group: "peri",
       reset_connections: {rst_ni: "sys_io_div4"},
       base_addr: "0x40040000",
-      param_decl: {
-        GpioAsyncOn: "1"
-      }
     }
     { name: "spi_device",
       type: "spi_device",
@@ -265,6 +257,20 @@
       clock_group: "peri",
       reset_connections: {rst_ni: "spi_device"},
       base_addr: "0x40050000",
+    },
+    { name: "spi_host0",
+      type: "spi_host",
+      clock_srcs: {clk_i: "io"},
+      clock_group: "peri",
+      reset_connections: {rst_ni: "spi_host0"},
+      base_addr: "0x40060000",
+    },
+    { name: "spi_host1",
+      type: "spi_host",
+      clock_srcs: {clk_i: "io_div2"},
+      clock_group: "peri",
+      reset_connections: {rst_ni: "spi_host1"},
+      base_addr: "0x40070000",
     },
     { name: "i2c0",
       type: "i2c",
@@ -301,6 +307,13 @@
       reset_connections: {rst_ni: "sys_io_div4"},
       base_addr: "0x40100000",
     },
+    { name: "usbdev",
+      type: "usbdev",
+      clock_srcs: {clk_i: "io_div4", clk_aon_i: "aon", clk_usb_48mhz_i: "usb"},
+      clock_group: "peri",
+      reset_connections: {rst_ni: "usb", rst_aon_ni: "sys_aon", rst_usb_48mhz_ni: "usbif"},
+      base_addr: "0x40110000",
+    },
     { name: "otp_ctrl",
       type: "otp_ctrl",
       clock_srcs: {clk_i: "io_div4", clk_edn_i: "main"},
@@ -314,11 +327,6 @@
       clock_group: "secure",
       reset_connections: {rst_ni: "lc_io_div4", rst_kmac_ni: "sys"},
       base_addr: "0x40140000",
-      param_decl: {
-        ChipGen: "16'h 00000",
-        ChipRev: "16'h 00000",
-        IdcodeValue: "jtag_id_pkg::JTAG_IDCODE",
-      },
     },
     { name: "alert_handler",
       type: "alert_handler",
@@ -326,31 +334,7 @@
       clock_group: "secure",
       reset_connections: {rst_ni: "lc_io_div4", rst_edn_ni: "sys"},
       base_addr: "0x40150000",
-      attr: "ipgen",
-    },
-    { name: "spi_host0",
-      type: "spi_host",
-      clock_srcs: {clk_i: "io"},
-      clock_group: "peri",
-      reset_connections: {rst_ni: "spi_host0"},
-      base_addr: "0x40300000",
-    },
-    { name: "spi_host1",
-      type: "spi_host",
-      clock_srcs: {clk_i: "io_div2"},
-      clock_group: "peri",
-      reset_connections: {rst_ni: "spi_host1"},
-      base_addr: "0x40310000",
-    },
-    { name: "usbdev",
-      type: "usbdev",
-      clock_srcs: {clk_i: "usb", clk_aon_i: "aon"},
-      clock_group: "peri",
-      reset_connections: {rst_ni: "usb", rst_aon_ni: "usb_aon"},
-      base_addr: "0x40320000",
-      param_decl: {
-        RcvrWakeTimeUs: "100"
-      },
+      attr: "templated",
     },
     { name: "pwrmgr_aon",
       type: "pwrmgr",
@@ -391,7 +375,7 @@
       clock_srcs: {clk_i: "io_div4", clk_aon_i: "aon", clk_main_i: "main", clk_io_i: "io", clk_usb_i: "usb",
                    clk_io_div2_i: "io_div2", clk_io_div4_i: "io_div4"},
       clock_group: "powerup",
-      reset_connections: {rst_ni: "por_io_div4"}
+      reset_connections: {rst_ni: "por_io_div4"},
       domain: ["Aon"],
       base_addr: "0x40410000",
       attr: "templated",
@@ -418,14 +402,13 @@
         }
       },
       clock_group: "powerup",
-      reset_connections: {rst_ni: "lc_io_div4",
-                          rst_aon_ni: "lc_aon"
-                          rst_io_ni: "lc_io",
-                          rst_io_div2_ni: "lc_io_div2",
-                          rst_io_div4_ni: "lc_io_div4",
-                          rst_main_ni: "lc",
-                          rst_usb_ni: "lc_usb",
-                          rst_por_io_ni: "por_io",
+      reset_connections: {rst_ni: "por_io_div4",
+                          rst_main_ni: "por",
+                          rst_io_ni: "por_io",
+                          rst_usb_ni: "por_usb",
+                          rst_io_div2_ni: "por_io_div2",
+                          rst_io_div4_ni: "por_io_div4",
+                          rst_aon_ni: "por_aon"
                          },
       domain: ["Aon"],
       base_addr: "0x40420000",
@@ -459,7 +442,7 @@
       type: "pinmux",
       clock_srcs: {clk_i: "io_div4", clk_aon_i: "aon"},
       clock_group: "powerup",
-      reset_connections: {rst_ni: "lc_io_div4", rst_aon_ni: "lc_aon"},
+      reset_connections: {rst_ni: "sys_io_div4", rst_aon_ni: "sys_aon"},
       domain: ["Aon"],
       base_addr: "0x40460000",
       attr: "templated",
@@ -471,6 +454,7 @@
       reset_connections: {rst_ni: "lc_io_div4", rst_aon_ni: "lc_aon"},
       domain: ["Aon"],
       base_addr: "0x40470000",
+      attr: "templated",
     },
     { name: "ast",
       type: "ast",
@@ -485,7 +469,7 @@
       clock_group: "secure",
       reset_connections: {
         rst_ast_tlul_ni: {
-          name: "sys_io_div4",
+          name: "lc_io_div4",
           domain: "0",
         }
         rst_ast_adc_ni: {
@@ -505,7 +489,7 @@
           domain: "0",
         },
         rst_ast_usb_ni: {
-          name: "usb",
+          name: "usbif",
           domain: "0"
         }
       },
@@ -517,7 +501,7 @@
       type: "sensor_ctrl",
       clock_srcs: {clk_i: "io_div4", clk_aon_i: "aon"},
       clock_group: "secure",
-      reset_connections: {rst_ni: "sys_io_div4", rst_aon_ni: "sys_aon"},
+      reset_connections: {rst_ni: "lc_io_div4", rst_aon_ni: "lc_aon"},
       domain: ["Aon"],
       base_addr: "0x40490000",
       attr: "reggen_top",
@@ -526,7 +510,7 @@
       type: "sram_ctrl",
       clock_srcs: {clk_i: "io_div4", clk_otp_i: "io_div4"},
       clock_group: "infra",
-      reset_connections: {rst_ni: "sys_io_div4", rst_otp_ni: "lc_io_div4"}
+      reset_connections: {rst_ni: "sys_io_div4", rst_otp_ni: "lc_io_div4"},
       domain: ["Aon"],
       param_decl: {
         InstrExec: "0",
@@ -538,7 +522,6 @@
         ram: {
           label:    "ram_ret_aon",
           swaccess:   "rw",
-          data_intg_passthru: "true",
           exec:       "True",
           byte_write: "True",
           size:     "0x1000"
@@ -549,16 +532,12 @@
       type: "flash_ctrl",
       clock_srcs: {clk_i: "main", clk_otp_i: "io_div4"},
       clock_group: "infra",
-      reset_connections: {rst_ni: "sys", rst_otp_ni: "sys_io_div4"},
+      reset_connections: {rst_ni: "lc", rst_otp_ni: "lc_io_div4"},
       base_addrs: {core: "0x41000000", prim: "0x41008000", mem: "0x20000000"}
-      param_decl: {
-        ProgFifoDepth: "4",
-      }
       memory: {
         mem: {
           label:      "eflash",
           swaccess:   "ro",
-          data_intg_passthru: "true",
           exec:       "True",
           byte_write: "False",
           config: {
@@ -576,9 +555,6 @@
       clock_srcs: {clk_i: "main"},
       clock_group: "infra",
       reset_connections: {rst_ni: "lc"},
-      param_decl: {
-        IdcodeValue: "jtag_id_pkg::JTAG_IDCODE",
-      }
       // Note that this module also contains a bus host.
       base_addrs: {rom: "0x00010000", regs: "0x41200000"}
     },
@@ -588,7 +564,7 @@
       clock_group: "secure",
       reset_connections: {rst_ni: "sys"},
       base_addr: "0x48000000",
-      attr: "ipgen",
+      attr: "templated",
     },
     { name: "aes",
       type: "aes",
@@ -596,8 +572,8 @@
       clock_group: "trans",
       reset_connections: {rst_ni: "sys", rst_edn_ni: "sys"},
       param_decl: {
-        SecMasking: "1",
-        SecSBoxImpl: "aes_pkg::SBoxImplDom"
+        Masking: "1",
+        SBoxImpl: "aes_pkg::SBoxImplDom"
       }
       base_addr: "0x41100000",
     },
@@ -612,6 +588,7 @@
       type: "kmac",
       param_decl: {
         EnMasking: "1",
+        ReuseShare: "0"
       }
       clock_srcs: {clk_i: "main", clk_edn_i: "main"}
       clock_group: "trans"
@@ -620,20 +597,7 @@
     },
     { name: "otbn",
       type: "otbn",
-      clock_srcs: {
-        clk_i: {
-          clock: "main",
-          group: "trans"
-        },
-        clk_edn_i: {
-          clock: "main",
-          group: "secure"
-        },
-        clk_otp_i: {
-          clock: "io_div4",
-          group: "secure"
-        },
-      },
+      clock_srcs: {clk_i: "main", clk_edn_i: "main", clk_otp_i: "io_div4"},
       clock_group: "trans",
       reset_connections: {rst_ni: "sys", rst_edn_ni: "sys", rst_otp_ni: "lc_io_div4"},
       base_addr: "0x41130000",
@@ -688,7 +652,6 @@
         ram: {
           label:      "ram_main",
           swaccess:   "rw",
-          data_intg_passthru: "true",
           exec:       "True",
           byte_write: "True",
           size:       "0x20000"
@@ -703,13 +666,11 @@
       base_addrs: {rom: "0x00008000", regs: "0x411e0000"}
       memory: {
         rom: {
-          label:              "rom",
-          swaccess:           "ro",
-          data_intg_passthru: "true",
-          exec:               "True",
-          byte_write:         "False",
-          size:               "0x8000"
-          data_intg_passthru: "True"
+          label:      "rom",
+          swaccess:   "ro",
+          exec:       "True",
+          byte_write: "False",
+          size:       "0x8000"
         }
       },
       param_decl: {
@@ -725,16 +686,14 @@
                    MHPMCounterWidth: "32",
                    RV32E: "0",
                    RV32M: "ibex_pkg::RV32MSingleCycle",
-                   RV32B: "ibex_pkg::RV32BOTEarlGrey",
+                   RV32B: "ibex_pkg::RV32BNone",
                    RegFile: "ibex_pkg::RegFileFF",
                    BranchTargetALU: "1",
                    WritebackStage: "1",
                    ICache: "1",
                    ICacheECC: "1",
-                   ICacheScramble: "1",
                    BranchPredictor: "0",
                    DbgTriggerEn: "1",
-                   DbgHwBreakNum: "4",
                    SecureIbex: "1",
                    DmHaltAddr: "tl_main_pkg::ADDR_SPACE_RV_DM__ROM + dm::HaltAddress[31:0]",
                    DmExceptionAddr: "tl_main_pkg::ADDR_SPACE_RV_DM__ROM + dm::ExceptionAddress[31:0]",
@@ -742,21 +701,13 @@
                   },
       clock_srcs: {
         clk_i: "main",
-        clk_edn_i: "main",
         clk_esc_i: {
-          clock: "io_div4",
-          group: "secure",
-        }
-        clk_otp_i: {
           clock: "io_div4",
           group: "secure",
         }
       },
       clock_group: "infra",
-      reset_connections: {rst_ni: "sys",
-                          rst_edn_ni: "sys",
-                          rst_esc_ni: "lc_io_div4",
-                          rst_otp_ni: "lc_io_div4"},
+      reset_connections: {rst_ni: "sys", rst_esc_ni: "lc_io_div4"},
       base_addr: "0x411F0000",
     },
 
@@ -809,7 +760,7 @@
       clock_group: "infra",
       reset_connections: {rst_ni: "sys"},
       base_addr: "0x60000000",  //per smc.repl
-      attr: "ipgen",
+      attr: "templated",
     },
 
     // Second mailbox module is only for reg, interrupt and tlul interface generation only.
@@ -978,15 +929,6 @@
           // what the external module actually needs.
           act:     "rcv"
         }
-
-        { struct: "ast_obs_ctrl",
-          type: "uni",
-          name: "obs_ctrl",
-          // The activity direction for a port inter-signal is "opposite" of
-          // what the external module actually needs.
-          act:  "rcv",
-          package: "ast_pkg",
-        },
       ]
     },
   ]
@@ -999,8 +941,6 @@
   //  e.g flash_ctrl0.flash: [flash_phy0.flash_ctrl]
   inter_module: {
     'connect': {
-      'ast.obs_ctrl'            : ['flash_ctrl.obs_ctrl',
-                                   'otp_ctrl.obs_ctrl']
       'ast.ram_1p_cfg'          : ['otbn.ram_cfg',
                                    'sram_ctrl_main.cfg',
                                    'sram_ctrl_ret_aon.cfg',
@@ -1028,8 +968,7 @@
       'flash_ctrl.rma_ack'      : ['lc_ctrl.lc_flash_rma_ack'],
       'flash_ctrl.rma_seed'     : ['lc_ctrl.lc_flash_rma_seed'],
       'otp_ctrl.sram_otp_key'   : ['sram_ctrl_main.sram_otp_key',
-                                   'sram_ctrl_ret_aon.sram_otp_key',
-                                   'rv_core_ibex_sec.icache_otp_key']
+                                   'sram_ctrl_ret_aon.sram_otp_key']
       'pwrmgr_aon.pwr_flash'    : ['flash_ctrl.pwrmgr'],
       'pwrmgr_aon.pwr_rst'      : ['rstmgr_aon.pwr'],
       'pwrmgr_aon.pwr_clk'      : ['clkmgr_aon.pwr'],
@@ -1046,18 +985,15 @@
       'csrng.entropy_src_hw_if' : ['entropy_src.entropy_src_hw_if'],
 
       // usbdev connection to pinmux
-      'usbdev.usb_dp_pullup'      : ['pinmux_aon.usbdev_dppullup_en'],
-      'usbdev.usb_dn_pullup'      : ['pinmux_aon.usbdev_dnpullup_en'],
-      'usbdev.usb_aon_suspend_req': ['pinmux_aon.usbdev_suspend_req'],
-      'usbdev.usb_aon_wake_ack'   : ['pinmux_aon.usbdev_wake_ack'],
-      'usbdev.usb_aon_bus_reset'  : ['pinmux_aon.usbdev_bus_reset'],
-      'usbdev.usb_aon_sense_lost' : ['pinmux_aon.usbdev_sense_lost'],
-      'pinmux_aon.usbdev_wake_detect_active' : ['usbdev.usb_aon_wake_detect_active'],
+      'usbdev.usb_out_of_rst'   : ['pinmux_aon.usb_out_of_rst'],
+      'usbdev.usb_aon_wake_en'  : ['pinmux_aon.usb_aon_wake_en'],
+      'usbdev.usb_aon_wake_ack' : ['pinmux_aon.usb_aon_wake_ack'],
+      'usbdev.usb_suspend'      : ['pinmux_aon.usb_suspend'],
+      'pinmux_aon.usb_state_debug' : ['usbdev.usb_state_debug'],
 
       // Edn connections
       'edn0.edn'              : ['keymgr.edn', 'otp_ctrl.edn', 'ast.edn', 'kmac.entropy',
-                                 'alert_handler.edn', 'aes.edn', 'otbn.edn_urnd',
-                                 'rv_core_ibex_sec.edn'],
+                                 'alert_handler.edn', 'aes.edn', 'otbn.edn_urnd'],
       'edn1.edn'              : ['otbn.edn_rnd'],
 
       // OTBN OTP scramble key
@@ -1067,7 +1003,6 @@
       'otp_ctrl.otp_keymgr_key' : ['keymgr.otp_key'],
       'keymgr.aes_key'          : ['aes.keymgr_key'],
       'keymgr.kmac_key'         : ['kmac.keymgr_key'],
-      'keymgr.otbn_key'         : ['otbn.keymgr_key'],
 
       // KMAC Application Interface
       'kmac.app'                : ['keymgr.kmac_data',    // Keymgr needs to be at index 0
@@ -1096,20 +1031,17 @@
       'lc_ctrl.lc_dft_en'          : ['otp_ctrl.lc_dft_en',
                                       'pinmux_aon.lc_dft_en',
                                       'ast.lc_dft_en',
-                                      'pwrmgr_aon.lc_dft_en',
+                                      'clkmgr_aon.lc_dft_en'
                                      ],
       'lc_ctrl.lc_nvm_debug_en'    : ['flash_ctrl.lc_nvm_debug_en'],
       'lc_ctrl.lc_hw_debug_en'     : ['sram_ctrl_main.lc_hw_debug_en',
                                       'sram_ctrl_ret_aon.lc_hw_debug_en',
                                       'pinmux_aon.lc_hw_debug_en',
                                       'csrng.lc_hw_debug_en',
-                                      'rv_dm.lc_hw_debug_en',
-                                      'clkmgr_aon.lc_hw_debug_en',
-                                      'pwrmgr_aon.lc_hw_debug_en',],
+                                      'rv_dm.lc_hw_debug_en'],
       'lc_ctrl.lc_cpu_en'          : ['rv_core_ibex_sec.lc_cpu_en'],
       'lc_ctrl.lc_keymgr_en'       : ['keymgr.lc_keymgr_en'],
       'lc_ctrl.lc_escalate_en'     : ['aes.lc_escalate_en',
-                                      'kmac.lc_escalate_en',
                                       'otbn.lc_escalate_en',
                                       'otp_ctrl.lc_escalate_en',
                                       'sram_ctrl_main.lc_escalate_en',
@@ -1146,8 +1078,10 @@
 
 
       // rv core ibex connections
+      'rv_core_ibex_sec.rst_cpu_n'      : ['rstmgr_aon.rst_cpu_n'],
       'rv_core_ibex_sec.crash_dump'     : ['rstmgr_aon.cpu_dump'],
       'rv_core_ibex_sec.pwrmgr'         : ['pwrmgr_aon.pwr_cpu'],
+      'rv_core_ibex_smc.rst_cpu_n'      : ['rstmgr_aon.rst_cpu_n'],
       'rv_core_ibex_smc.pwrmgr_cpu_en'  : ['smc_ctrl.smc_boot_en'],
 
       // spi passthrough connection
@@ -1207,50 +1141,34 @@
         'adc_ctrl_aon.adc'                : 'adc'
         'ast.edn'                         : '',
         'ast.lc_dft_en'                   : '',
-        'ast.obs_ctrl'                    : 'obs_ctrl',
         'ast.ram_1p_cfg'                  : 'ram_1p_cfg',
         'ast.ram_2p_cfg'                  : 'ram_2p_cfg',
         'ast.rom_cfg'                     : 'rom_cfg',
         'clkmgr_aon.jitter_en'            : 'clk_main_jitter_en',
-        'clkmgr_aon.io_clk_byp_req'       : 'io_clk_byp_req',
-        'clkmgr_aon.io_clk_byp_ack'       : 'io_clk_byp_ack',
-        'clkmgr_aon.all_clk_byp_req'      : 'all_clk_byp_req',
-        'clkmgr_aon.all_clk_byp_ack'      : 'all_clk_byp_ack',
-        'clkmgr_aon.hi_speed_sel'         : 'hi_speed_sel',
-        'clkmgr_aon.div_step_down_req'    : 'div_step_down_req',
-        'clkmgr_aon.calib_rdy'            : 'calib_rdy',
+        'clkmgr_aon.ast_clk_byp_req'      : 'ast_clk_byp_req',
+        'clkmgr_aon.ast_clk_byp_ack'      : 'ast_clk_byp_ack',
         'flash_ctrl.flash_alert'          : 'flash_alert',
         'flash_ctrl.flash_bist_enable'    : 'flash_bist_enable',
         'flash_ctrl.flash_power_down_h'   : 'flash_power_down_h',
         'flash_ctrl.flash_power_ready_h'  : 'flash_power_ready_h',
         'flash_ctrl.flash_test_mode_a'    : 'flash_test_mode_a',
-        'flash_ctrl.flash_test_voltage_h' : 'flash_test_voltage_h',
-        'flash_ctrl.fla_obs'              : 'flash_obs',
+        'flash_ctrl.flash_test_voltage_h ': 'flash_test_voltage_h',
         'entropy_src.entropy_src_rng'     : 'es_rng',
         'entropy_src.rng_fips'            : 'es_rng_fips',
         'peri.tl_ast'                     : 'ast_tl',
         'pinmux_aon.dft_strap_test'       : 'dft_strap_test'
         'pinmux_aon.dft_hold_tap_sel'     : 'dft_hold_tap_sel',
-        'pinmux_aon.usb_dppullup_en'      : 'usb_dp_pullup_en',
-        'pinmux_aon.usb_dnpullup_en'      : 'usb_dn_pullup_en',
         'pwrmgr_aon.pwr_ast'              : 'pwrmgr_ast',
         'otp_ctrl.otp_ast_pwr_seq'        : '',
         'otp_ctrl.otp_ast_pwr_seq_h'      : '',
         'otp_ctrl.otp_ext_voltage_h'      : 'otp_ext_voltage_h',
         'otp_ctrl.otp_alert'              : 'otp_alert',
-        'otp_ctrl.otp_obs'                : 'otp_obs',
-        'rstmgr_aon.por_n'                : 'por_n',
-        'rv_core_ibex_sec.fpga_info'      : 'fpga_info',
+        'rstmgr_aon.por_n'                : 'por_n'
         'sensor_ctrl.ast_alert'           : 'sensor_ctrl_ast_alert',
         'sensor_ctrl.ast_status'          : 'sensor_ctrl_ast_status',
         'sensor_ctrl.ast2pinmux'          : 'ast2pinmux',
         'sensor_ctrl.ast_init_done'       : 'ast_init_done',
         'spi_device.sck_monitor'          : 'sck_monitor',
-        'usbdev.usb_rx_d'                 : '',
-        'usbdev.usb_tx_d'                 : '',
-        'usbdev.usb_tx_se0'               : '',
-        'usbdev.usb_tx_use_d_se0'         : '',
-        'usbdev.usb_rx_enable'            : '',
         'usbdev.usb_ref_val'              : '',
         'usbdev.usb_ref_pulse'            : '',
     },
@@ -1261,24 +1179,18 @@
   // Assume xbar.hjson is located in the same directory of top.hjson
   xbar: [
     { name: "main",
-      clock_srcs: {clk_main_i: "main",
-                   clk_fixed_i: "io_div4",
-                   clk_usb_i: "usb",
-                   clk_spi_host0_i: "io",
-                   clk_spi_host1_i: "io_div2"},
+      clock_srcs: {clk_main_i: "main", clk_fixed_i: "io_div4"},
       clock_group: "infra",
       reset: "sys",
-      reset_connections: {rst_main_ni: "sys",
-                          rst_fixed_ni: "sys_io_div4",
-                          rst_usb_ni: "sys_usb",
-                          rst_spi_host0_ni: "sys_io",
-                          rst_spi_host1_ni: "sys_io_div2"}
+      reset_connections: {rst_main_ni: "sys", rst_fixed_ni: "sys_io_div4"}
     },
     { name: "peri",
-      clock_srcs: {clk_peri_i: "io_div4", },
+      clock_srcs: {clk_peri_i: "io_div4", clk_spi_host0_i: "io", clk_spi_host1_i: "io_div2"},
       clock_group: "infra",
       reset: "sys_io_div4",
-      reset_connections: {rst_peri_ni: "sys_io_div4"},
+      reset_connections: {rst_peri_ni:      "sys_io_div4",
+                          rst_spi_host0_ni: "spi_host0",
+                          rst_spi_host1_ni: "spi_host1"},
     },
     { name: "smc",
       clock_srcs: {clk_smc_i: "main", clk_peri_i: "io_div4"},
@@ -1318,17 +1230,17 @@
     // Optionally, each pad can also have a 'desc' field for further description.
     pads: [
       // Special manually connected pads
-      { name: 'POR_N'           , type: 'InputStd',     bank: 'VCC' , connection: 'manual', desc: 'System reset'},
-      { name: 'USB_P'           , type: 'DualBidirTol', bank: 'VCC' , connection: 'manual', desc: 'USB P signal'},
-      { name: 'USB_N'           , type: 'DualBidirTol', bank: 'VCC' , connection: 'manual', desc: 'USB N signal'},
-      { name: 'CC1'             , type: 'InputStd',     bank: 'AVCC', connection: 'manual', desc: 'ADC input 1'},
-      { name: 'CC2'             , type: 'InputStd',     bank: 'AVCC', connection: 'manual', desc: 'ADC input 2'},
-      { name: 'FLASH_TEST_VOLT' , type: 'AnalogIn0',    bank: 'VCC' , connection: 'manual', desc: 'Flash test voltage input'},
-      { name: 'FLASH_TEST_MODE0', type: 'InputStd',     bank: 'VCC' , connection: 'manual', desc: 'Flash test mode signal'},
-      { name: 'FLASH_TEST_MODE1', type: 'InputStd',     bank: 'VCC' , connection: 'manual', desc: 'Flash test mode signal'},
-      { name: 'OTP_EXT_VOLT'    , type: 'AnalogIn1',    bank: 'VCC' , connection: 'manual', desc: 'OTP external voltage input'},
-      { name: 'CAM_SCL'         , type: 'BidirOd',      bank: 'VCC' , connection: 'manual', desc: 'CAM I2C Clock'},
-      { name: 'CAM_SDA'         , type: 'BidirOd',      bank: 'VCC' , connection: 'manual', desc: 'CAM I2C Data'},
+      { name: 'POR_N'           , type: 'InputStd', bank: 'VCC' , connection: 'manual', desc: 'System reset'},
+      { name: 'USB_P'           , type: 'BidirTol', bank: 'VCC' , connection: 'manual', desc: 'USB P signal'},
+      { name: 'USB_N'           , type: 'BidirTol', bank: 'VCC' , connection: 'manual', desc: 'USB N signal'},
+      { name: 'CC1'             , type: 'InputStd', bank: 'AVCC', connection: 'manual', desc: 'ADC input 1'},
+      { name: 'CC2'             , type: 'InputStd', bank: 'AVCC', connection: 'manual', desc: 'ADC input 2'},
+      { name: 'FLASH_TEST_VOLT' , type: 'AnalogIn0',bank: 'VCC' , connection: 'manual', desc: 'Flash test voltage input'},
+      { name: 'FLASH_TEST_MODE0', type: 'InputStd', bank: 'VCC' , connection: 'manual', desc: 'Flash test mode signal'},
+      { name: 'FLASH_TEST_MODE1', type: 'InputStd', bank: 'VCC' , connection: 'manual', desc: 'Flash test mode signal'},
+      { name: 'OTP_EXT_VOLT'    , type: 'AnalogIn1',bank: 'VCC' , connection: 'manual', desc: 'OTP external voltage input'},
+      { name: 'CAM_SCL'         , type: 'BidirTol', bank: 'VCC' , connection: 'manual', desc: 'CAM I2C Clock'},
+      { name: 'CAM_SDA'         , type: 'BidirTol', bank: 'VCC' , connection: 'manual', desc: 'CAM I2C Data'},
       // Dedicated IOs
       { name: 'SPI_HOST_D0'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
       { name: 'SPI_HOST_D1'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
@@ -1439,9 +1351,6 @@
     //         DIO is manual, there is no way to automatically infer the corresponding pad type).
     //
     signals: [
-      // USB
-      { instance: 'usbdev',          port: 'usb_dp',         connection: 'manual', pad: ''             , desc: ''},
-      { instance: 'usbdev',          port: 'usb_dn',         connection: 'manual', pad: ''             , desc: ''},
       // SPI Host0
       { instance: 'spi_host0',       port: 'sck',            connection: 'direct', pad: 'SPI_HOST_CLK' , desc: ''},
       { instance: 'spi_host0',       port: 'csb',            connection: 'direct', pad: 'SPI_HOST_CS_L', desc: ''},
@@ -1463,6 +1372,18 @@
       // Currently use DIO/Manual for cam_i2c instead of MIO in order to shift the UART0 pin assignment from original opentitan.
       { instance: "cam_i2c",         port: '',               connection: 'manual' , pad: ''     ,        desc: ''},
 
+      // USBDEV
+      // TODO: #6043
+      { instance: 'usbdev',          port: 'd',              connection: 'manual', pad: ''             , desc: '', attr: 'BidirTol'},
+      { instance: 'usbdev',          port: 'dp',             connection: 'manual', pad: ''             , desc: '', attr: 'BidirTol'},
+      { instance: 'usbdev',          port: 'dn',             connection: 'manual', pad: ''             , desc: '', attr: 'BidirTol'},
+      { instance: 'usbdev',          port: 'sense',          connection: 'manual', pad: ''             , desc: '', attr: 'BidirTol'},
+      { instance: 'usbdev',          port: 'se0',            connection: 'manual', pad: ''             , desc: '', attr: 'BidirTol'},
+      { instance: 'usbdev',          port: 'dp_pullup',      connection: 'manual', pad: ''             , desc: '', attr: 'BidirTol'},
+      { instance: 'usbdev',          port: 'dn_pullup',      connection: 'manual', pad: ''             , desc: '', attr: 'BidirTol'},
+      { instance: 'usbdev',          port: 'tx_mode_se',     connection: 'manual', pad: ''             , desc: '', attr: 'BidirTol'},
+      { instance: 'usbdev',          port: 'suspend',        connection: 'manual', pad: ''             , desc: '', attr: 'BidirTol'},
+      { instance: 'usbdev',          port: 'rx_enable',      connection: 'manual', pad: ''             , desc: '', attr: 'BidirTol'},
       // MIOs
       { instance: "gpio",            port: '',               connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "uart0",           port: '',               connection: 'muxed' , pad: ''             , desc: ''},
@@ -1494,7 +1415,7 @@
       { instance: "sysrst_ctrl_aon", port: 'pwrb_out',       connection: 'muxed',  pad: ''             , desc: ''},
       { instance: "sysrst_ctrl_aon", port: 'lid_open',       connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "sysrst_ctrl_aon", port: 'z3_wakeup',      connection: 'muxed' , pad: ''             , desc: ''},
-      { instance: 'usbdev',          port: 'sense',          connection: 'muxed' , pad: ''             , desc: ''},
+
     ],
 
     num_wkup_detect: 8
@@ -1518,12 +1439,6 @@
 
       // Pinout Changes.
       pinout: {
-        // This is a list of port names to remove from the chip port list.
-        // The corresponding pad of a removed port will remain instantiated,
-        // and a wire net will be declared inside the chip-level hierarchy so
-        // that it can be manually connected as needed.
-        remove_ports: [],
-
         // This is a list of pad names to remove from the base pinout defined
         // above. Removed pads will be stubbed off such that their inputs
         // signals are driven  with zero. Output signals and output enables
@@ -1536,9 +1451,7 @@
         // configuration above. However, the 'connection' key must always be set
         // to 'manual' as it is not possible to connect these additional pads
         // to the pinmux or peripherals.
-        add_pads: [
-          { name: 'AST_MISC', type: 'InputStd', bank: 'VCC', connection: 'manual', desc: 'Extra infrastructure pad for AST'}
-        ],
+        add_pads: [],
       },
 
       pinmux: {
@@ -1576,20 +1489,20 @@
       }
     },
     // CW310 target is just placeholder for now. Will be delete after Nexus is ready.
-    // Nexysvideo target is removed since its size is too small anyway.
+    // Nexysvideo target is moved since its size is too small anyway.
     { name: 'cw310',
 
       pinout: {
-        remove_ports: [],
         remove_pads: [
           'CC1', 'CC2',
           'SPI_DEV_D2', 'SPI_DEV_D3'
+          'SPI_HOST_CLK', 'SPI_HOST_CS_L',
+          'SPI_HOST_D0', 'SPI_HOST_D1', 'SPI_HOST_D2', 'SPI_HOST_D3',
           'FLASH_TEST_VOLT', 'OTP_EXT_VOLT'
           'FLASH_TEST_MODE0', 'FLASH_TEST_MODE1',
-          'IOB3', 'IOB6', 'IOB7', 'IOB8', 'IOB9', 'IOB10', 'IOB11', 'IOB12',
-          'IOC12',
-          'IOR1', 'IOR2', 'IOR3', 'IOR5', 'IOR6', 'IOR7', 'IOR8', 'IOR9', 'IOR10', 'IOR11', 'IOR12', 'IOR13',
-          'USB_P', 'USB_N'
+          'IOB10', 'IOB11', 'IOB12',
+          'IOC0', 'IOC1', 'IOC12',
+          'IOR0', 'IOR1', 'IOR2', 'IOR3', 'IOR4', 'IOR5', 'IOR6', 'IOR7', 'IOR8', 'IOR9', 'IOR10', 'IOR11', 'IOR12', 'IOR13'
         ],
 
         add_pads: [
@@ -1597,15 +1510,17 @@
           { name: 'IO_CLK',           type: 'InputStd', bank: 'VCC', connection: 'manual', desc: 'Extra clock input for FPGA target'}
           { name: 'IO_JSRST_N',       type: 'InputStd', bank: 'VCC', connection: 'manual', desc: 'Dedicated JTAG system reset input'}
           // Custom USB pads
-          { name: 'IO_USB_CONNECT',  type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_DP_TX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_DN_TX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_D_RX',     type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_DP_RX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_DN_RX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_OE_N',     type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_SPEED',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_SUSPEND',  type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_USB_SENSE0',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB signal for FPGA target'}
+          { name: 'IO_USB_DNPULLUP0', type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB signal for FPGA target'}
+          { name: 'IO_USB_DPPULLUP0', type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB signal for FPGA target'}
+          { name: 'IO_UPHY_DP_TX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_DN_TX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_DP_RX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_DN_RX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_D_RX',     type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_OE_N',     type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_SENSE',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_DPPULLUP', type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
           // ChipWhisperer IO
           { name: 'IO_CLKOUT',        type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual clock output for SCA setup'}
           { name: 'IO_TRIGGER',       type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual trigger output for SCA setup'}
@@ -1615,14 +1530,14 @@
       pinmux: {
         special_signals: [
           // Straps
-          { name: 'tap0',   pad: 'IOC8',         desc: 'TAP strap signal.'                       },
-          { name: 'tap1',   pad: 'IOC5',         desc: 'TAP strap signal.'                       },
-          { name: 'dft0',   pad: 'IOC3',         desc: 'DFT strap signal.'                       },
-          { name: 'dft1',   pad: 'IOC4',         desc: 'DFT strap signal.'                       },
+          { name: 'tap0',   pad: 'IOC0' ,        desc: 'TAP strap signal, maps to a stubbed-off MIO.'  },
+          { name: 'tap1',   pad: 'IOB7',         desc: 'TAP strap signal, maps to MIO pad 16.'         },
+          { name: 'dft0',   pad: 'IOC1' ,        desc: 'DFT strap signal, maps to a stubbed-off MIO.'  },
+          { name: 'dft1',   pad: 'IOC12',        desc: 'DFT strap signal, maps to a stubbed-off MIO.'  },
           // JTAG
           { name: 'tck',    pad: 'SPI_DEV_CLK' , desc: 'JTAG tck signal, overlaid on SPI_DEV.'   },
           { name: 'tms',    pad: 'SPI_DEV_CS_L', desc: 'JTAG tms signal, overlaid on SPI_DEV.'   },
-          { name: 'trst_n', pad: 'IOR4',         desc: 'JTAG trst_n signal.'                     },
+          { name: 'trst_n', pad: 'IOB9'        , desc: 'JTAG trst_n signal, maps to MIO pad 18.' },
           { name: 'tdi',    pad: 'SPI_DEV_D0'  , desc: 'JTAG tdi signal, overlaid on SPI_DEV.'   },
           { name: 'tdo',    pad: 'SPI_DEV_D1'  , desc: 'JTAG tdo signal, overlaid on SPI_DEV.'   },
         ],
@@ -1631,7 +1546,6 @@
     { name: 'nexus',
 
       pinout: {
-        remove_ports: [],
         remove_pads: [
           'CC1', 'CC2',
           'SPI_DEV_D2', 'SPI_DEV_D3'
@@ -1650,15 +1564,20 @@
           { name: 'IO_CLK_N',         type: 'AnalogIn0', bank: 'VCC', connection: 'manual', desc: 'Extra clock input for FPGA target'}
           { name: 'IO_JSRST_N',       type: 'InputStd', bank: 'VCC', connection: 'manual', desc: 'Dedicated JTAG system reset input'}
           // Custom USB pads
-          { name: 'IO_USB_CONNECT',  type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_DP_TX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_DN_TX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_D_RX',     type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_DP_RX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_DN_RX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_OE_N',     type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_SPEED',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
-          { name: 'IO_USB_SUSPEND',  type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_USB_SENSE0',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB signal for FPGA target'}
+          { name: 'IO_USB_DNPULLUP0', type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB signal for FPGA target'}
+          { name: 'IO_USB_DPPULLUP0', type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB signal for FPGA target'}
+          { name: 'IO_UPHY_DP_TX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_DN_TX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_DP_RX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_DN_RX',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_D_RX',     type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_OE_N',     type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_SENSE',    type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          { name: 'IO_UPHY_DPPULLUP', type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual USB UPHY signal for FPGA target'}
+          // Custom cam_i2C pads
+          //{ name: 'IO_CAM_SCL',          type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual CAM I2C  signal for FPGA target'}
+          //{ name: 'IO_CAM_SDA',          type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual CAM I2C  signal for FPGA target'}
           // ChipWhisperer IO
           { name: 'IO_CLKOUT',        type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual clock output for SCA setup'}
           { name: 'IO_TRIGGER',       type: 'BidirStd', bank: 'VCC', connection: 'manual', desc: 'Manual trigger output for SCA setup'}
@@ -1668,10 +1587,10 @@
       pinmux: {
         special_signals: [
           // Straps
-          { name: 'tap0',   pad: 'IOC8',  desc: 'TAP strap signal.'   },
-          { name: 'tap1',   pad: 'IOC5',  desc: 'TAP strap signal.'   },
-          { name: 'dft0',   pad: 'IOC3',  desc: 'DFT strap signal.'   },
-          { name: 'dft1',   pad: 'IOC4',  desc: 'DFT strap signal.'   },
+          { name: 'tap0',   pad: 'IOC0',  desc: 'TAP strap signal, maps to a stubbed-off MIO.'  },
+          { name: 'tap1',   pad: 'IOB7',  desc: 'TAP strap signal, maps to MIO pad 16.'         },
+          { name: 'dft0',   pad: 'IOC1' , desc: 'DFT strap signal, maps to a stubbed-off MIO.'  },
+          { name: 'dft1',   pad: 'IOC12', desc: 'DFT strap signal, maps to a stubbed-off MIO.'  },
           // JTAG
           { name: 'tck',    pad: 'IOR3',  desc: 'JTAG tck signal.'    },
           { name: 'tms',    pad: 'IOR0',  desc: 'JTAG tms signal.'    },

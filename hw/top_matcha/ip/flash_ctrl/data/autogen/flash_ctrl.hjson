@@ -41,9 +41,6 @@
     { name: "recov_err",
       desc: "flash recoverable errors",
     },
-    { name: "fatal_std_err",
-      desc: "flash standard fatal errors"
-    },
     { name: "fatal_err",
       desc: "flash fatal errors"
     },
@@ -65,8 +62,8 @@
       name: "lc_nvm_debug_en"
     },
 
-    { struct: "mubi4"
-      package: "prim_mubi_pkg"
+    { struct: "lc_tx"
+      package: "lc_ctrl_pkg"
       type: "uni"
       act: "rcv"
       name: "flash_bist_enable"
@@ -181,158 +178,7 @@
       package: "flash_ctrl_pkg"
     }
 
-    { struct: "ast_obs_ctrl",
-      type: "uni",
-      name: "obs_ctrl",
-      act: "rcv",
-      package: "ast_pkg"
-    }
-
-    { struct: "logic",
-      type: "uni",
-      name: "fla_obs",
-      act: "req",
-      width: "8",
-      package: ""
-    }
-
   ],
-  countermeasures: [
-    { name: "REG.BUS.INTEGRITY",
-      desc: '''
-        End-to-end bus integrity scheme.
-        Since there are multiple access points for flash, please see
-        Transmission Integrity Faults in the documentation for more details.
-
-        The bus integrity scheme for flash is different from other comportable modules.
-      '''
-    }
-    { name: "HOST.BUS.INTEGRITY",
-      desc: '''
-        End-to-end bus integrity scheme.
-        Since there are multiple access points for flash, please see
-        Transmission Integrity Faults in the documentation for more details.
-
-        The bus integrity scheme for flash is different from other comportable modules.
-      '''
-    }
-    { name: "MEM.BUS.INTEGRITY",
-      desc: '''
-        End-to-end bus integrity scheme.
-        Since there are multiple access points for flash, please see
-        Transmission Integrity Faults in the documentation for more details.
-
-        The bus integrity scheme for flash is different from other comportable modules.
-      '''
-    }
-    { name: "SCRAMBLE.KEY.SIDELOAD",
-      desc: "The scrambling key is sideloaded from OTP and thus unreadable by SW."
-    }
-    { name: "LC_CTRL.INTERSIG.MUBI",
-      desc: '''
-        Life cycle control signals are used control information partition access
-        and flash debug access. See secret information partition, isolated information partitions
-        and jtag connection in documentation for more details.
-      '''
-    }
-    { name: "CTRL.CONFIG.REGWEN",
-      desc: "Configurations cannot be changed when an operation is ongoing."
-    }
-    { name: "DATA_REGIONS.CONFIG.REGWEN",
-      desc: "Each data region has a configurable regwen."
-    }
-    { name: "DATA_REGIONS.CONFIG.SHADOW",
-      desc: "Data region configuration is shadowed."
-    }
-    { name: "INFO_REGIONS.CONFIG.REGWEN",
-      desc: "Each info page of each type in each bank has separate regwen."
-    }
-    { name: "INFO_REGIONS.CONFIG.SHADOW",
-      desc: "Each info page is shadowed."
-    }
-    { name: "BANK.CONFIG.REGWEN",
-      desc: "Each bank has separate regwen for bank erase."
-    }
-    { name: "BANK.CONFIG.SHADOW",
-      desc: "Each bank has separate regwen for bank erase."
-    }
-    { name: "MEM.CTRL.GLOBAL_ESC",
-      desc: "Global escalation causes memory to no longer be accessible."
-    }
-    { name: "MEM.CTRL.LOCAL_ESC",
-      desc: '''
-        A subset of fatal errors cause memory to no longer be accessible.
-        This subset is defined in !!STD_FAULT_STATUS.
-      '''
-    }
-    { name: "MEM_DISABLE.CONFIG.MUBI",
-      desc: '''
-        Software control for flash disable is multibit.
-        The register is !!DIS.
-      '''
-    }
-    { name: "EXEC.CONFIG.REDUN",
-      desc: '''
-        Software control for flash enable is 32-bit constant.
-        The register is !!EXEC.
-      '''
-    }
-    { name: "MEM.SCRAMBLE",
-      desc: '''
-        The flash supports XEX scrambling.
-        The cipher used is PRINCE.
-        The scrambling scheme is enabled by software, please see flash scrambling in documentation for more details.
-      '''
-    }
-    { name: "MEM.INTEGRITY",
-      desc: '''
-        The flash supports two layers of ECC integrity: one layer is for integrity,
-        and the other layer is for reliability.
-        These ECCs are enabled and disabled together by software.
-        Please see Flash ECC in the documentation for more details.
-      '''
-    }
-    { name: "RMA_ENTRY.MEM.SEC_WIPE",
-      desc: "RMA entry entry wipes flash memory with random data."
-    }
-    { name: "CTRL.FSM.SPARSE",
-      desc: '''
-        RMA handling FSMs in flash_ctrl_lcmgr are sparsely encoded.
-        FSM in flash_ctrl_arb is sparsely encoded.
-      '''
-    }
-    { name: "PHY.FSM.SPARSE",
-      desc: "PHY FSMs are sparsely encoded."
-    }
-    { name: "PHY_PROG.FSM.SPARSE",
-      desc: "PHY program FSMs are sparsely encoded."
-    }
-    { name: "CTR.REDUN",
-      desc: '''
-        flash_ctrl_lcmgr handling counters are redundantly encoded.
-        This includes seed count and address count used during seed reading phase,
-        as well as word count, page count and wipe index in RMA entry phase.
-      '''
-    }
-    { name: "PHY_ARBITER.CTRL.REDUN",
-      desc: '''
-        The phy arbiter for controller and host is redundant.
-        The arbiter has two instance underneath that are constantly compared to each other.
-      '''
-    }
-    { name: "PHY_HOST_GRANT.CTRL.CONSISTENCY",
-      desc: '''
-        The host grant is consistency checked.
-        If the host is ever granted with info partition access, it is an error.
-        If the host is ever granted at the same time as a program/erase operation, it is an error.
-      '''
-    }
-    { name: "PHY_ACK.CTRL.CONSISTENCY",
-      desc: '''
-        If the host or controller ever receive an unexpeced transaction acknowledge, it is an error.
-      '''
-    }
-  ]
 
   scan: "true",       // Enable `scanmode_i` port
   scan_en: "true",    // Enable `scan_en_i` port
@@ -382,7 +228,7 @@
     },
 
     { name: "RegBusPgmResBytes",
-      desc: "Program resolution window in bytes",
+      desc: "Number of pages per bank",
       type: "int",
       default: "64",
       local: "true"
@@ -410,13 +256,7 @@
     },
 
     // The following parameters are derived from topgen and should not be
-    // directly modified.
-    { name: "NumInfoTypes",
-      desc: "Number of info partition types",
-      type: "int",
-      default: "3",
-      local: "true"
-    },
+    // direclty modified.
     { name: "NumInfos0",
       desc: "Number of configurable flash info pages for info type 0",
       type: "int",
@@ -463,52 +303,6 @@
       default: "524288",
       local: "true"
     },
-
-    // hex value of 0xa26a38f7
-    { name:      "ExecEn",
-      desc:      "Constant value that enables flash execution",
-      type:      "int unsigned"
-      default:   "2724870391",
-      local:     "true"
-    },
-
-    { name:      "SecScrambleEn",
-      desc:      "Compile-time option to enable flash scrambling",
-      type:      "bit",
-      default:   "1",
-      local:     "false",
-      expose:    "true",
-    },
-
-    // Program FIFO depth
-    { name:      "ProgFifoDepth",
-      desc:      "Depth of program fifo",
-      type:      "int"
-      default:   "16",
-      local:     "false",
-      expose:    "true"
-    },
-
-    { name:      "RdFifoDepth",
-      desc:      "Depth of read fifo",
-      type:      "int"
-      default:   "16",
-      local:     "false",
-      expose:    "true"
-    },
-
-    // Maximum FIFO depth allowed
-    { name:      "MaxFifoDepth",
-      desc:      "Maximum depth for read / program fifos",
-      type:      "int"
-      default:   "16",
-    },
-
-    { name:      "MaxFifoWidth",
-      desc:      "Maximum depth for read / program fifos",
-      type:      "int"
-      default:   "5",
-    },
   ],
 
   regwidth: "32",
@@ -527,13 +321,13 @@
                This is a shortcut mechanism used by the software to completely
                kill flash in case of emergency.
 
-               To disable, set this field to anything other than kMultiBitBool4False.
+               To disable, set this field to anything other than false.
               '''
             resval: false,
+            tags: [// Dont touch disable, it has several side effects on the system
+                   "excl:CsrAllTests:CsrExclWrite"],
           },
         ]
-        tags: [// Dont touch disable, it has several side effects on the system
-               "excl:CsrAllTests:CsrExclWrite"],
       },
 
       { name: "EXEC",
@@ -541,13 +335,14 @@
         swaccess: "rw",
         hwaccess: "hro",
         fields: [
-          { bits: "31:0",
+          { bits: "3:0",
+            mubi: true,
             name: "EN",
             desc: '''
-              A value of 0xa26a38f7 allows flash to be used for code execution.
+              A value of true allows flash to be used for code execution.
               Any other value prevents code execution.
             '''
-            resval: 0
+            resval: false
           },
         ]
       },
@@ -561,13 +356,8 @@
             name: "VAL",
             desc: '''
               Initializes the flash controller.
-
-              During the initialization process, the flash controller requests the address and data
-              scramble keys and reads out the root seeds stored in flash before allowing other usage
-              of the flash controller.
-
-              When the initialization sequence is complete, the flash read buffers are enabled
-              and turned on.
+              During the initialization process, the flash controller reads out the root seeds
+              before allowing other usage of the flash controller.
               '''
             resval: "0"
             tags: [// Dont init flash, it has several side effects on the status bits
@@ -618,8 +408,8 @@
             hwaccess: "hrw",
             name: "START",
             desc: '''
-              Start flash transaction.  This bit shall only be set at the same time or after the other
-              fields of the !!CONTROL register and !!ADDR have been programmed.
+              Start flash transaction.  This bit shall only be set after the other fields of the
+              CONTROL register and ADDR have been programmed
               '''
             resval: "0"
             tags: [// Dont enable flash - it causes several side-effects.
@@ -700,13 +490,14 @@
           { bits: "8",
             name: "PARTITION_SEL",
             desc: '''
-              When doing a read, program or page erase operation, selects either info or data partition for operation.
-              When 0, select data partition - this is the portion of flash that is accessible both by the host and by the controller.
-              When 1, select info partition - this is the portion of flash that is only accessible by the controller.
+              Selects either info or data partition for operation.
 
-              When doing a bank erase operation, selects info partition also for erase.
-              When 0, bank erase only erases data partition.
-              When 1, bank erase erases data partition and info partition.
+              When 0, select data partition - this is the portion of flash that is accessible both
+              by the host and by the controller.
+
+              When 1, select info partition - this is the portion of flash that is only accessible
+              by the controller.
+
             '''
             resval: "0"
           },
@@ -721,10 +512,7 @@
           },
           { bits: "27:16",
             name: "NUM",
-            desc: '''
-	      One fewer than the number of bus words the flash operation should read or program.
-	      For example, to read 10 words, software should program this field with the value 9.
-	    '''
+            desc: "Number of bus words the flash operation should read or program.",
             resval: "0"
           },
         ]
@@ -735,15 +523,13 @@
         hwaccess: "hro",
         resval: "0",
         fields: [
-          { bits: "19:0",
+          { bits: "31:0",
             name: "START",
             desc: '''
-              Start address of a flash transaction.  This is a byte address relative to the flash
-              only.  Ie, an address of 0 will access address 0 of the requested partition.
-
-              For read operations, the flash controller will truncate to the closest, lower word
-              aligned address.  For example, if 0x13 is supplied, the controller will perform a
-              read at address 0x10.
+              Start address of a flash transaction.  Software should supply the full byte address.
+              The flash controller will then truncate the address as needed.  For read operations,
+              the flash controller will truncate to the closest, lower word aligned address.  For
+              example, if 0x13 is supplied, the controller will perform a read at address 0x10.
 
               Program operations behave similarly, the controller does not have read modified write
               support.
@@ -835,164 +621,135 @@
 
       { multireg: {
           cname: "FLASH_CTRL",
-          name: "MP_REGION_CFG",
+          name: "MP_REGION_CFG_SHADOWED",
           desc: "Memory property configuration for data partition",
           count: "NumRegions",
           swaccess: "rw",
           hwaccess: "hro",
           regwen: "REGION_CFG_REGWEN",
           regwen_multi: true,
+          shadowed: "true",
           update_err_alert: "recov_err",
           storage_err_alert: "fatal_err",
           fields: [
-              { bits: "3:0",
+              { bits: "0",
                 name: "EN",
-                mubi: true,
                 desc: '''
-                  Region enabled, following fields apply.
-                  If region is disabled, it is not matched against any incoming transaction.
+                  Region enabled, following fields apply
                 ''',
-                resval: false
+                resval: "0"
               },
-              { bits: "7:4",
+              { bits: "1",
                 name: "RD_EN",
-                mubi: true,
                 desc: '''
                   Region can be read
                 ''',
-                resval: false
+                resval: "0"
               },
-              { bits: "11:8",
+              { bits: "2",
                 name: "PROG_EN",
-                mubi: true,
                 desc: '''
                   Region can be programmed
                 ''',
-                resval: false
+                resval: "0"
               }
-              { bits: "15:12",
+              { bits: "3",
                 name: "ERASE_EN",
-                mubi: true,
                 desc: '''
                   Region can be erased
                 ''',
-                resval: false
+                resval: "0"
               }
-              { bits: "19:16",
+              { bits: "4",
                 name: "SCRAMBLE_EN",
-                mubi: true,
                 desc: '''
                   Region is scramble enabled.
                 ''',
-                resval: false
+                resval: "0"
               }
-              { bits: "23:20",
+              { bits: "5",
                 name: "ECC_EN",
-                mubi: true,
                 desc: '''
-                  Region is ECC enabled (both integrity and reliability ECC).
+                  Region is ECC enabled.
                 ''',
-                resval: false
+                resval: "0"
               }
-              { bits: "27:24",
+              { bits: "6",
                 name: "HE_EN",
-                mubi: true,
                 desc: '''
                   Region is high endurance enabled.
                 ''',
-                resval: false
+                resval: "0"
               }
-          ],
-        },
-      },
-
-      { multireg: {
-          cname: "FLASH_CTRL",
-          name: "MP_REGION",
-          desc: "Memory base and size configuration for data partition",
-          count: "NumRegions",
-          swaccess: "rw",
-          hwaccess: "hro",
-          regwen: "REGION_CFG_REGWEN",
-          regwen_multi: true,
-          update_err_alert: "recov_err",
-          storage_err_alert: "fatal_err",
-          fields: [
-            { bits: "8:0",
-              name: "BASE",
-              desc: '''
-                Region base page. Note the granularity is page, not byte or word
-              ''',
-              resval: "0"
-            },
-            { bits: "18:9",
-              name: "SIZE",
-              desc: '''
-                Region size in number of pages.
-                For example, if base is 0 and size is 1, then the region is defined by page 0.
-                If base is 0 and size is 2, then the region is defined by pages 0 and 1.
-              ''',
-              resval: "0"
-            },
+              { bits: "16:8",
+                name: "BASE",
+                desc: '''
+                  Region base page. Note the granularity is page, not byte or word
+                ''',
+                resval: "0"
+              },
+              { bits: "26:17",
+                name: "SIZE",
+                desc: '''
+                  Region size in number of pages
+                ''',
+                resval: "0"
+              },
           ],
         },
       },
 
       // Default region properties for data partition
-      { name: "DEFAULT_REGION",
+      { name: "DEFAULT_REGION_SHADOWED",
         desc: "Default region properties",
         swaccess: "rw",
         hwaccess: "hro",
+        shadowed: "true",
         update_err_alert: "recov_err",
         storage_err_alert: "fatal_err",
+        resval: "0",
         fields: [
-          { bits: "3:0",
+          { bits: "0",
             name: "RD_EN",
-            mubi: true,
             desc: '''
               Region can be read
             ''',
-            resval: false
+            resval: "0"
           },
-          { bits: "7:4",
+          { bits: "1",
             name: "PROG_EN",
-            mubi: true,
             desc: '''
               Region can be programmed
             ''',
-            resval: false
+            resval: "0"
           }
-          { bits: "11:8",
+          { bits: "2",
             name: "ERASE_EN",
-            mubi: true,
             desc: '''
               Region can be erased
             ''',
-            resval: false
-          }
-          { bits: "15:12",
+            resval: "0"
+          },
+          { bits: "3",
             name: "SCRAMBLE_EN",
-            mubi: true,
             desc: '''
-              Region is scramble enabled.
+              Region is scrambleenabled
             ''',
-            resval: false
+            resval: "0"
           }
-          { bits: "19:16",
+          { bits: "4",
             name: "ECC_EN",
-            mubi: true,
             desc: '''
-              Region is ECC enabled (both integrity and reliability ECC).
+              Region is ECC enabled
             ''',
-            resval: false
+            resval: "0"
           }
-          { bits: "23:20",
+          { bits: "5",
             name: "HE_EN",
-            mubi: true,
             desc: '''
-              Region is high endurance enabled.
+              Region is high endurance enabled
             ''',
-            resval: false
+            resval: "0"
           }
         ]
       },
@@ -1032,7 +789,7 @@
 
       { multireg: {
           cname: "FLASH_CTRL",
-          name: "BANK0_INFO0_PAGE_CFG",
+          name: "BANK0_INFO0_PAGE_CFG_SHADOWED",
           desc: '''
                   Memory property configuration for info partition in bank0,
                   Unlike data partition, each page is individually configured.
@@ -1042,65 +799,59 @@
           hwaccess: "hro",
           regwen: "BANK0_INFO0_REGWEN",
           regwen_multi: true,
+          shadowed: "true",
           update_err_alert: "recov_err",
           storage_err_alert: "fatal_err",
           fields: [
-            { bits: "3:0",
-              name: "EN",
-              mubi: true,
-              desc: '''
-                Region enabled, following fields apply
-              ''',
-              resval: false
-            },
-            { bits: "7:4",
-              name: "RD_EN",
-              mubi: true,
-              desc: '''
-                Region can be read
-              ''',
-              resval: false
-            },
-            { bits: "11:8",
-              name: "PROG_EN",
-              mubi: true,
-              desc: '''
-                Region can be programmed
-              ''',
-              resval: false
-            }
-            { bits: "15:12",
-              name: "ERASE_EN",
-              mubi: true,
-              desc: '''
-                Region can be erased
-              ''',
-              resval: false
-            }
-            { bits: "19:16",
-              name: "SCRAMBLE_EN",
-              mubi: true,
-              desc: '''
-                Region is scramble enabled.
-              ''',
-              resval: false
-            }
-            { bits: "23:20",
-              name: "ECC_EN",
-              mubi: true,
-              desc: '''
-                Region is ECC enabled (both integrity and reliability ECC).
-              ''',
-              resval: false
-            }
-            { bits: "27:24",
-              name: "HE_EN",
-              mubi: true,
-              desc: '''
-                Region is high endurance enabled.
-              ''',
-              resval: false
-            }
+              { bits: "0",
+                name: "EN",
+                desc: '''
+                  Region enabled, following fields apply
+                ''',
+                resval: "0"
+              },
+              { bits: "1",
+                name: "RD_EN",
+                desc: '''
+                  Region can be read
+                ''',
+                resval: "0"
+              },
+              { bits: "2",
+                name: "PROG_EN",
+                desc: '''
+                  Region can be programmed
+                ''',
+                resval: "0"
+              }
+              { bits: "3",
+                name: "ERASE_EN",
+                desc: '''
+                  Region can be erased
+                ''',
+                resval: "0"
+              }
+              { bits: "4",
+                name: "SCRAMBLE_EN",
+                desc: '''
+                  Region is scramble enabled.
+                ''',
+                resval: "0"
+              }
+              { bits: "5",
+                name: "ECC_EN",
+                desc: '''
+                  Region is ECC enabled.
+                ''',
+                resval: "0"
+              }
+              { bits: "6",
+                name: "HE_EN",
+                desc: '''
+                  Region is high endurance enabled.
+                ''',
+                resval: "0"
+              }
           ],
         },
       },
@@ -1138,7 +889,7 @@
 
       { multireg: {
           cname: "FLASH_CTRL",
-          name: "BANK0_INFO1_PAGE_CFG",
+          name: "BANK0_INFO1_PAGE_CFG_SHADOWED",
           desc: '''
                   Memory property configuration for info partition in bank0,
                   Unlike data partition, each page is individually configured.
@@ -1148,65 +899,59 @@
           hwaccess: "hro",
           regwen: "BANK0_INFO1_REGWEN",
           regwen_multi: true,
+          shadowed: "true",
           update_err_alert: "recov_err",
           storage_err_alert: "fatal_err",
           fields: [
-            { bits: "3:0",
-              name: "EN",
-              mubi: true,
-              desc: '''
-                Region enabled, following fields apply
-              ''',
-              resval: false
-            },
-            { bits: "7:4",
-              name: "RD_EN",
-              mubi: true,
-              desc: '''
-                Region can be read
-              ''',
-              resval: false
-            },
-            { bits: "11:8",
-              name: "PROG_EN",
-              mubi: true,
-              desc: '''
-                Region can be programmed
-              ''',
-              resval: false
-            }
-            { bits: "15:12",
-              name: "ERASE_EN",
-              mubi: true,
-              desc: '''
-                Region can be erased
-              ''',
-              resval: false
-            }
-            { bits: "19:16",
-              name: "SCRAMBLE_EN",
-              mubi: true,
-              desc: '''
-                Region is scramble enabled.
-              ''',
-              resval: false
-            }
-            { bits: "23:20",
-              name: "ECC_EN",
-              mubi: true,
-              desc: '''
-                Region is ECC enabled (both integrity and reliability ECC).
-              ''',
-              resval: false
-            }
-            { bits: "27:24",
-              name: "HE_EN",
-              mubi: true,
-              desc: '''
-                Region is high endurance enabled.
-              ''',
-              resval: false
-            }
+              { bits: "0",
+                name: "EN",
+                desc: '''
+                  Region enabled, following fields apply
+                ''',
+                resval: "0"
+              },
+              { bits: "1",
+                name: "RD_EN",
+                desc: '''
+                  Region can be read
+                ''',
+                resval: "0"
+              },
+              { bits: "2",
+                name: "PROG_EN",
+                desc: '''
+                  Region can be programmed
+                ''',
+                resval: "0"
+              }
+              { bits: "3",
+                name: "ERASE_EN",
+                desc: '''
+                  Region can be erased
+                ''',
+                resval: "0"
+              }
+              { bits: "4",
+                name: "SCRAMBLE_EN",
+                desc: '''
+                  Region is scramble enabled.
+                ''',
+                resval: "0"
+              }
+              { bits: "5",
+                name: "ECC_EN",
+                desc: '''
+                  Region is ECC enabled.
+                ''',
+                resval: "0"
+              }
+              { bits: "6",
+                name: "HE_EN",
+                desc: '''
+                  Region is high endurance enabled.
+                ''',
+                resval: "0"
+              }
           ],
         },
       },
@@ -1244,7 +989,7 @@
 
       { multireg: {
           cname: "FLASH_CTRL",
-          name: "BANK0_INFO2_PAGE_CFG",
+          name: "BANK0_INFO2_PAGE_CFG_SHADOWED",
           desc: '''
                   Memory property configuration for info partition in bank0,
                   Unlike data partition, each page is individually configured.
@@ -1254,65 +999,59 @@
           hwaccess: "hro",
           regwen: "BANK0_INFO2_REGWEN",
           regwen_multi: true,
+          shadowed: "true",
           update_err_alert: "recov_err",
           storage_err_alert: "fatal_err",
           fields: [
-            { bits: "3:0",
-              name: "EN",
-              mubi: true,
-              desc: '''
-                Region enabled, following fields apply
-              ''',
-              resval: false
-            },
-            { bits: "7:4",
-              name: "RD_EN",
-              mubi: true,
-              desc: '''
-                Region can be read
-              ''',
-              resval: false
-            },
-            { bits: "11:8",
-              name: "PROG_EN",
-              mubi: true,
-              desc: '''
-                Region can be programmed
-              ''',
-              resval: false
-            }
-            { bits: "15:12",
-              name: "ERASE_EN",
-              mubi: true,
-              desc: '''
-                Region can be erased
-              ''',
-              resval: false
-            }
-            { bits: "19:16",
-              name: "SCRAMBLE_EN",
-              mubi: true,
-              desc: '''
-                Region is scramble enabled.
-              ''',
-              resval: false
-            }
-            { bits: "23:20",
-              name: "ECC_EN",
-              mubi: true,
-              desc: '''
-                Region is ECC enabled (both integrity and reliability ECC).
-              ''',
-              resval: false
-            }
-            { bits: "27:24",
-              name: "HE_EN",
-              mubi: true,
-              desc: '''
-                Region is high endurance enabled.
-              ''',
-              resval: false
-            }
+              { bits: "0",
+                name: "EN",
+                desc: '''
+                  Region enabled, following fields apply
+                ''',
+                resval: "0"
+              },
+              { bits: "1",
+                name: "RD_EN",
+                desc: '''
+                  Region can be read
+                ''',
+                resval: "0"
+              },
+              { bits: "2",
+                name: "PROG_EN",
+                desc: '''
+                  Region can be programmed
+                ''',
+                resval: "0"
+              }
+              { bits: "3",
+                name: "ERASE_EN",
+                desc: '''
+                  Region can be erased
+                ''',
+                resval: "0"
+              }
+              { bits: "4",
+                name: "SCRAMBLE_EN",
+                desc: '''
+                  Region is scramble enabled.
+                ''',
+                resval: "0"
+              }
+              { bits: "5",
+                name: "ECC_EN",
+                desc: '''
+                  Region is ECC enabled.
+                ''',
+                resval: "0"
+              }
+              { bits: "6",
+                name: "HE_EN",
+                desc: '''
+                  Region is high endurance enabled.
+                ''',
+                resval: "0"
+              }
           ],
         },
       },
@@ -1350,7 +1089,7 @@
 
       { multireg: {
           cname: "FLASH_CTRL",
-          name: "BANK1_INFO0_PAGE_CFG",
+          name: "BANK1_INFO0_PAGE_CFG_SHADOWED",
           desc: '''
                   Memory property configuration for info partition in bank1,
                   Unlike data partition, each page is individually configured.
@@ -1360,65 +1099,59 @@
           hwaccess: "hro",
           regwen: "BANK1_INFO0_REGWEN",
           regwen_multi: true,
+          shadowed: "true",
           update_err_alert: "recov_err",
           storage_err_alert: "fatal_err",
           fields: [
-            { bits: "3:0",
-              name: "EN",
-              mubi: true,
-              desc: '''
-                Region enabled, following fields apply
-              ''',
-              resval: false
-            },
-            { bits: "7:4",
-              name: "RD_EN",
-              mubi: true,
-              desc: '''
-                Region can be read
-              ''',
-              resval: false
-            },
-            { bits: "11:8",
-              name: "PROG_EN",
-              mubi: true,
-              desc: '''
-                Region can be programmed
-              ''',
-              resval: false
-            }
-            { bits: "15:12",
-              name: "ERASE_EN",
-              mubi: true,
-              desc: '''
-                Region can be erased
-              ''',
-              resval: false
-            }
-            { bits: "19:16",
-              name: "SCRAMBLE_EN",
-              mubi: true,
-              desc: '''
-                Region is scramble enabled.
-              ''',
-              resval: false
-            }
-            { bits: "23:20",
-              name: "ECC_EN",
-              mubi: true,
-              desc: '''
-                Region is ECC enabled (both integrity and reliability ECC).
-              ''',
-              resval: false
-            }
-            { bits: "27:24",
-              name: "HE_EN",
-              mubi: true,
-              desc: '''
-                Region is high endurance enabled.
-              ''',
-              resval: false
-            }
+              { bits: "0",
+                name: "EN",
+                desc: '''
+                  Region enabled, following fields apply
+                ''',
+                resval: "0"
+              },
+              { bits: "1",
+                name: "RD_EN",
+                desc: '''
+                  Region can be read
+                ''',
+                resval: "0"
+              },
+              { bits: "2",
+                name: "PROG_EN",
+                desc: '''
+                  Region can be programmed
+                ''',
+                resval: "0"
+              }
+              { bits: "3",
+                name: "ERASE_EN",
+                desc: '''
+                  Region can be erased
+                ''',
+                resval: "0"
+              }
+              { bits: "4",
+                name: "SCRAMBLE_EN",
+                desc: '''
+                  Region is scramble enabled.
+                ''',
+                resval: "0"
+              }
+              { bits: "5",
+                name: "ECC_EN",
+                desc: '''
+                  Region is ECC enabled.
+                ''',
+                resval: "0"
+              }
+              { bits: "6",
+                name: "HE_EN",
+                desc: '''
+                  Region is high endurance enabled.
+                ''',
+                resval: "0"
+              }
           ],
         },
       },
@@ -1456,7 +1189,7 @@
 
       { multireg: {
           cname: "FLASH_CTRL",
-          name: "BANK1_INFO1_PAGE_CFG",
+          name: "BANK1_INFO1_PAGE_CFG_SHADOWED",
           desc: '''
                   Memory property configuration for info partition in bank1,
                   Unlike data partition, each page is individually configured.
@@ -1466,65 +1199,59 @@
           hwaccess: "hro",
           regwen: "BANK1_INFO1_REGWEN",
           regwen_multi: true,
+          shadowed: "true",
           update_err_alert: "recov_err",
           storage_err_alert: "fatal_err",
           fields: [
-            { bits: "3:0",
-              name: "EN",
-              mubi: true,
-              desc: '''
-                Region enabled, following fields apply
-              ''',
-              resval: false
-            },
-            { bits: "7:4",
-              name: "RD_EN",
-              mubi: true,
-              desc: '''
-                Region can be read
-              ''',
-              resval: false
-            },
-            { bits: "11:8",
-              name: "PROG_EN",
-              mubi: true,
-              desc: '''
-                Region can be programmed
-              ''',
-              resval: false
-            }
-            { bits: "15:12",
-              name: "ERASE_EN",
-              mubi: true,
-              desc: '''
-                Region can be erased
-              ''',
-              resval: false
-            }
-            { bits: "19:16",
-              name: "SCRAMBLE_EN",
-              mubi: true,
-              desc: '''
-                Region is scramble enabled.
-              ''',
-              resval: false
-            }
-            { bits: "23:20",
-              name: "ECC_EN",
-              mubi: true,
-              desc: '''
-                Region is ECC enabled (both integrity and reliability ECC).
-              ''',
-              resval: false
-            }
-            { bits: "27:24",
-              name: "HE_EN",
-              mubi: true,
-              desc: '''
-                Region is high endurance enabled.
-              ''',
-              resval: false
-            }
+              { bits: "0",
+                name: "EN",
+                desc: '''
+                  Region enabled, following fields apply
+                ''',
+                resval: "0"
+              },
+              { bits: "1",
+                name: "RD_EN",
+                desc: '''
+                  Region can be read
+                ''',
+                resval: "0"
+              },
+              { bits: "2",
+                name: "PROG_EN",
+                desc: '''
+                  Region can be programmed
+                ''',
+                resval: "0"
+              }
+              { bits: "3",
+                name: "ERASE_EN",
+                desc: '''
+                  Region can be erased
+                ''',
+                resval: "0"
+              }
+              { bits: "4",
+                name: "SCRAMBLE_EN",
+                desc: '''
+                  Region is scramble enabled.
+                ''',
+                resval: "0"
+              }
+              { bits: "5",
+                name: "ECC_EN",
+                desc: '''
+                  Region is ECC enabled.
+                ''',
+                resval: "0"
+              }
+              { bits: "6",
+                name: "HE_EN",
+                desc: '''
+                  Region is high endurance enabled.
+                ''',
+                resval: "0"
+              }
           ],
         },
       },
@@ -1562,7 +1289,7 @@
 
       { multireg: {
           cname: "FLASH_CTRL",
-          name: "BANK1_INFO2_PAGE_CFG",
+          name: "BANK1_INFO2_PAGE_CFG_SHADOWED",
           desc: '''
                   Memory property configuration for info partition in bank1,
                   Unlike data partition, each page is individually configured.
@@ -1572,65 +1299,59 @@
           hwaccess: "hro",
           regwen: "BANK1_INFO2_REGWEN",
           regwen_multi: true,
+          shadowed: "true",
           update_err_alert: "recov_err",
           storage_err_alert: "fatal_err",
           fields: [
-            { bits: "3:0",
-              name: "EN",
-              mubi: true,
-              desc: '''
-                Region enabled, following fields apply
-              ''',
-              resval: false
-            },
-            { bits: "7:4",
-              name: "RD_EN",
-              mubi: true,
-              desc: '''
-                Region can be read
-              ''',
-              resval: false
-            },
-            { bits: "11:8",
-              name: "PROG_EN",
-              mubi: true,
-              desc: '''
-                Region can be programmed
-              ''',
-              resval: false
-            }
-            { bits: "15:12",
-              name: "ERASE_EN",
-              mubi: true,
-              desc: '''
-                Region can be erased
-              ''',
-              resval: false
-            }
-            { bits: "19:16",
-              name: "SCRAMBLE_EN",
-              mubi: true,
-              desc: '''
-                Region is scramble enabled.
-              ''',
-              resval: false
-            }
-            { bits: "23:20",
-              name: "ECC_EN",
-              mubi: true,
-              desc: '''
-                Region is ECC enabled (both integrity and reliability ECC).
-              ''',
-              resval: false
-            }
-            { bits: "27:24",
-              name: "HE_EN",
-              mubi: true,
-              desc: '''
-                Region is high endurance enabled.
-              ''',
-              resval: false
-            }
+              { bits: "0",
+                name: "EN",
+                desc: '''
+                  Region enabled, following fields apply
+                ''',
+                resval: "0"
+              },
+              { bits: "1",
+                name: "RD_EN",
+                desc: '''
+                  Region can be read
+                ''',
+                resval: "0"
+              },
+              { bits: "2",
+                name: "PROG_EN",
+                desc: '''
+                  Region can be programmed
+                ''',
+                resval: "0"
+              }
+              { bits: "3",
+                name: "ERASE_EN",
+                desc: '''
+                  Region can be erased
+                ''',
+                resval: "0"
+              }
+              { bits: "4",
+                name: "SCRAMBLE_EN",
+                desc: '''
+                  Region is scramble enabled.
+                ''',
+                resval: "0"
+              }
+              { bits: "5",
+                name: "ECC_EN",
+                desc: '''
+                  Region is ECC enabled.
+                ''',
+                resval: "0"
+              }
+              { bits: "6",
+                name: "HE_EN",
+                desc: '''
+                  Region is high endurance enabled.
+                ''',
+                resval: "0"
+              }
           ],
         },
       },
@@ -1672,7 +1393,7 @@
           regwen: "BANK_CFG_REGWEN",
           shadowed: "true",
           update_err_alert: "recov_err",
-          storage_err_alert: "fatal_std_err",
+          storage_err_alert: "fatal_err",
           fields: [
               { bits: "0",
                 name: "ERASE_EN",
@@ -1706,25 +1427,7 @@
           { bits: "1",    name: "rd_empty",   desc: "Flash read FIFO empty", resval: "1"},
           { bits: "2",    name: "prog_full",  desc: "Flash program FIFO full"},
           { bits: "3",    name: "prog_empty", desc: "Flash program FIFO empty, software must provide data", resval: "1"},
-          { bits: "4",    name: "init_wip",   desc: "Flash controller undergoing init, inclusive of phy init"
-            tags: [ // Bit changes immediately after start from reset value to 1b1 due to initialization
-            "excl:CsrAllTests:CsrExclAll"]
-          },
-        ]
-      },
-
-      { name: "DEBUG_STATE",
-        desc: "Current flash fsm state",
-        swaccess: "ro",
-        hwaccess: "hwo",
-        hwext: "true"
-        fields: [
-          { bits: "10:0",
-            name: "lcmgr_state",
-            desc: "Current lcmgr interface staet ",
-            tags: [ // Bit changes immediately after start from reset value to 1b1 due to initialization
-            "excl:CsrAllTests:CsrExclAll"]
-          }
+          { bits: "4",    name: "init_wip",   desc: "Flash controller undergoing init, inclusive of phy init"},
         ]
       },
 
@@ -1742,10 +1445,10 @@
         hwaccess: "hwo",
         fields: [
           { bits: "0",
-            name: "op_err",
+            name: "oob_err",
             desc: '''
-              Software has supplied an undefined operation.
-              See !!CONTROL.OP for list of valid operations.
+              The supplied address !!ADDR is invalid and out of bounds.
+              This is a synchronous error.
             '''
           },
           { bits: "1",
@@ -1759,119 +1462,38 @@
           { bits: "2",
             name: "rd_err",
             desc: '''
-              Flash read has an error.
-              This could be a reliability ECC error or an storage integrity error
-              encountered during a software issued controller read, see !!STD_FAULT_STATUS.
-              See !!ERR_ADDR for exact address.
+              Flash read has an uncorrectable data error.
+              Please see !!ERR_ADDR for exact address.
               This is a synchronous error.
             '''
           },
           { bits: "3",
-            name: "prog_err",
+            name: "prog_win_err",
             desc: '''
-              Flash program has an error.
-              This could be a program integrity error, see !!STD_FAULT_STATUS.
+              Flash program has a window resolution error.  Ie, the start of program
+              and end of program are in different windows.  Please check !!ADDR.
               This is a synchronous error.
             '''
           },
           { bits: "4",
-            name: "prog_win_err",
-            desc: '''
-              Flash program has a window resolution error.  Ie, the start of program
-              and end of program are in different windows.  Please check !!ERR_ADDR.
-              This is a synchronous error.
-            '''
-          },
-          { bits: "5",
             name: "prog_type_err",
             desc: '''
               Flash program selected unavailable type, see !!PROG_TYPE_EN.
               This is a synchronous error.
             '''
           },
-          { bits: "6",
-            name: "flash_macro_err",
+          { bits: "5",
+            name: "flash_phy_err",
             desc: '''
-              The flash access encountered a native flash macro error.
+              The flash access encountered a native flash error.
               Please check the vendor specs for details of the error.
               This is a synchronous error.
             '''
           },
-          { bits: "7",
+          { bits: "6",
             name: "update_err",
             desc: '''
               A shadow register encountered an update error.
-              This is an asynchronous error.
-            '''
-          },
-        ]
-      },
-
-      { name: "STD_FAULT_STATUS",
-        desc: '''
-          This register tabulates standard fault status of the flash.
-
-          These represent errors that occur in the standard structures of the design.
-          For example fsm integrity, counter integrity and tlul integrity.
-        '''
-        swaccess: "ro",
-        hwaccess: "hrw",
-        fields: [
-          { bits: "0",
-            name: "reg_intg_err",
-            desc: '''
-              The flash controller encountered a register integrity error.
-            '''
-          },
-          { bits: "1",
-            name: "prog_intg_err",
-            desc: '''
-              The flash controller encountered a program data transmission integrity error.
-            '''
-          },
-          { bits: "2",
-            name: "lcmgr_err",
-            desc: '''
-              The life cycle management interface has encountered a fatal error.
-              The error is either an FSM sparse encoding error or a count error.
-              '''
-          },
-          { bits: "3",
-            name: "lcmgr_intg_err",
-            desc: '''
-              The life cycle management interface has encountered a transmission
-              integrity error.  This is an integrity error on the generated integrity
-              during a life cycle management interface read.
-            '''
-          },
-          { bits: "4",
-            name: "arb_fsm_err",
-            desc: '''
-              The arbiter fsm has encountered a sparse encoding error.
-              '''
-          },
-          { bits: "5",
-            name: "storage_err",
-            desc: '''
-              A shadow register encountered a storage error.
-            '''
-          },
-          { bits: "6",
-            name: "phy_fsm_err",
-            desc: '''
-              A flash phy fsm has encountered a sparse encoding error.
-            '''
-          },
-          { bits: "7",
-            name: "ctrl_cnt_err",
-            desc: '''
-              Flash ctrl read/prog has encountered a count error.
-            '''
-          },
-          { bits: "8",
-            name: "fifo_err",
-            desc: '''
-              Flash primitive fifo's have encountered a count error.
             '''
           },
         ]
@@ -1879,7 +1501,8 @@
 
       { name: "FAULT_STATUS",
         desc: '''
-          This register tabulates customized fault status of the flash.
+          Flash fault status register.
+          This register tabulates detailed fault status of the flash.
 
           These are errors that are impossible to have been caused by software or unrecoverable
           in nature.
@@ -1888,86 +1511,64 @@
         hwaccess: "hrw",
         fields: [
           { bits: "0",
-            name: "op_err",
+            name: "oob_err",
             desc: '''
-              The flash life cycle management interface has supplied an undefined operation.
-              See !!CONTROL.OP for list of valid operations.
+              The flash hardware interface supplied an out of bound value.
             '''
           },
           { bits: "1",
             name: "mp_err",
             desc: '''
-              The flash life cycle management interface encountered a memory permission error.
+              The flash hardware interface encountered a memory permission error.
             '''
           },
           { bits: "2",
             name: "rd_err",
             desc: '''
-              The flash life cycle management interface encountered a read error.
-              This could be a reliability ECC error or an integrity ECC error
-              encountered during a read, see !!STD_FAULT_STATUS for more details.
+              The flash hardware interface encountered a read data error.
             '''
           },
           { bits: "3",
-            name: "prog_err",
+            name: "prog_win_err",
             desc: '''
-              The flash life cycle management interface encountered a program error.
-              This could be a program integirty eror, see !!STD_FAULT_STATUS for more details.
+              The flash hardware interface encountered a program resolution error.
             '''
           },
           { bits: "4",
-            name: "prog_win_err",
+            name: "prog_type_err",
             desc: '''
-              The flash life cycle management interface encountered a program resolution error.
+              The flash hardware interface encountered a program type error.
             '''
           },
           { bits: "5",
-            name: "prog_type_err",
+            name: "flash_phy_err",
             desc: '''
-              The flash life cycle management interface encountered a program type error.
-              A program type not supported by the flash macro was issued.
+              The flash hardware interface encountered a native flash error.
             '''
           },
           { bits: "6",
-            name: "flash_macro_err",
+            name: "reg_intg_err",
             desc: '''
-              The flash life cycle management interface encountered a native flash macro error.
+              The flash controller encountered a register integrity error.
             '''
           },
           { bits: "7",
-            name: "seed_err",
+            name: "phy_intg_err",
             desc: '''
-              The seed reading process encountered an unexpected error.
+              The flash memory encountered a register integrity error.
             '''
           },
           { bits: "8",
-            name: "phy_relbl_err",
+            name: "lcmgr_err",
             desc: '''
-              The flash macro encountered a storage reliability ECC error.
-            '''
+              The life cycle management interface has encountered a fatal error.
+              There is an error with the RMA state machine or counts.
+              '''
           },
           { bits: "9",
-            name: "phy_storage_err",
+            name: "storage_err",
             desc: '''
-              The flash macro encountered a storage integrity ECC error.
-            '''
-          },
-          { bits: "10",
-            name: "spurious_ack",
-            desc: '''
-              The flash emitted an unexpected acknowledgement.
-            '''
-          },
-          { bits: "11",
-            name: "arb_err",
-            desc: '''
-              The phy arbiter encountered inconsistent results.
-            '''
-          },
-          { bits: "12",
-            name: "host_gnt_err",
-            desc: '''
-              A host transaction was granted with illegal properties.
+              A shadow register encountered a storage fault.
             '''
           },
         ]
@@ -1978,7 +1579,7 @@
         swaccess: "ro",
         hwaccess: "hwo",
         fields: [
-          { bits: "19:0",
+          { bits: "31:0",
             resval: 0,
           },
         ]
@@ -2007,7 +1608,6 @@
           count: "RegNumBanks",
           swaccess: "ro",
           hwaccess: "hwo",
-          compact: false,
           fields: [
             { bits: "19:0",
               desc: "Latest single error address for this bank",
@@ -2016,6 +1616,54 @@
           ]
         }
       }
+
+      { name: "PHY_ERR_CFG_REGWEN",
+        swaccess: "rw0c",
+        hwaccess: "none",
+        desc: '''
+        Controls the configurability of the !!PHY_ERR_CFG register.
+        ''',
+
+        fields: [
+          { bits: "0",
+            name: "EN",
+            desc: '''
+              Configuration enable.
+            ''',
+            resval: "1",
+          },
+        ]
+      },
+
+      { name: "PHY_ERR_CFG",
+        regwen: "PHY_ERR_CFG_REGWEN",
+        desc: "Phy error configuration",
+        swaccess: "rw",
+        hwaccess: "hro",
+        fields: [
+          { bits: "0",
+            name: "ECC_MULTI_ERR_DATA_EN",
+            desc: '''
+              Transaction error response for ECC multi bit errors in data type transactions.
+              When set to 1, the error response is propagated to the source.
+              When set to 0, the error response is silenced.
+
+              Note this register only controls whether an error response is generated to the source
+              for data transactions.  It does not control whether !!ERR_CODE and its associated error
+              status register collects error information.
+
+              This can be used by software to dictate whether a multi-bit error should be reflected as a
+              bus error to bus hosts or the flash controller.
+
+              The reason this may not be desired is because software may want to triage the actual bit change,
+              and that would not be possible if an error response is always generated.  The hosts may simply
+              react on the error and discard the data.
+            '''
+          },
+        ]
+        tags: [ // alert triggers should be tested by directed tests
+               "excl:CsrAllTests:CsrExclWrite"]
+      },
 
       { name: "PHY_ALERT_CFG",
         desc: "Phy alert configuration",
@@ -2043,8 +1691,6 @@
           { bits: "0",
             name: "init_wip",
             desc: "Flash phy controller initializing"
-            tags: [ // Bit changes immediately after start from reset value to 1b1 due to initialization
-            "excl:CsrAllTests:CsrExclAll"]
           },
           { bits: "1",
             name: "prog_normal_avail",
@@ -2108,29 +1754,6 @@
           },
         ]
       },
-
-      { name: "CURR_FIFO_LVL",
-        desc: "Current program and read fifo depth",
-        swaccess: "ro",
-        hwaccess: "hwo",
-        hwext: "true",
-        fields: [
-          { bits: "4:0",
-            name: "PROG",
-            desc: '''
-              Current program fifo depth
-              '''
-            resval: "0x0"
-          },
-          { bits: "12:8",
-            name: "RD",
-            desc: '''
-              Current read fifo depth
-              '''
-            resval: "0x0"
-          },
-        ]
-      }
 
       { window: {
           name: "prog_fifo",

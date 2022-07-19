@@ -275,3 +275,4 @@ package rv_core_smc_reg_pkg;
   };
 
 endpackage
+

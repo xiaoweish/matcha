@@ -7,28 +7,27 @@ class chip_sw_lc_ctrl_transition_vseq extends chip_sw_base_vseq;
 
   `uvm_object_new
 
-  rand bit [7:0] lc_exit_token[TokenWidthByte];
-  rand bit [7:0] lc_unlock_token[TokenWidthByte];
+  // LC sends two 64-bit msg as input token.
+  localparam uint ExitTokenWidthBit  = kmac_pkg::MsgWidth * 2;
+  localparam uint ExitTokenWidthByte = ExitTokenWidthBit / 8;
+
+  rand bit [7:0] lc_exit_token[ExitTokenWidthByte];
 
   constraint num_trans_c {
-    num_trans inside {[1:2]};
+    num_trans inside {[2:3]};
   }
 
-  // Reassign `select_jtag` variable to drive LC JTAG tap at start,
-  // because LC_CTRL's TestLock state can only sample strap once at boot.
-  virtual task pre_start();
-    select_jtag = SelectLCJtagTap;
-    super.pre_start();
-  endtask
-
   virtual function void backdoor_override_otp();
-    // Override the LC partition to TestLocked1 state.
-    cfg.mem_bkdr_util_h[Otp].otp_write_lc_partition_state(LcStTestLocked1);
+    bit [otp_ctrl_reg_pkg::TestUnlockTokenSize-1:0] rand_unlock_token;
+    `DV_CHECK_STD_RANDOMIZE_FATAL(rand_unlock_token)
+
+    // Override the LC partition to TestUnlocked2.
+    cfg.mem_bkdr_util_h[Otp].otp_write_lc_partition(lc_ctrl_state_pkg::LcStTestUnlocked2);
 
     // Override the test exit token to match SW test's input token.
     cfg.mem_bkdr_util_h[Otp].otp_write_secret0_partition(
-        .unlock_token(dec_otp_token_from_lc_csrs(lc_unlock_token)),
-        .exit_token(dec_otp_token_from_lc_csrs(lc_exit_token)));
+        .unlock_token(rand_unlock_token),
+        .exit_token(get_otp_exit_token(lc_exit_token)));
   endfunction
 
   virtual task dut_init(string reset_kind = "HARD");
@@ -36,17 +35,32 @@ class chip_sw_lc_ctrl_transition_vseq extends chip_sw_base_vseq;
     backdoor_override_otp();
   endtask
 
+  // This function takes the token value from LC_CTRL token CSRs, then runs through cshake128 to
+  // get a 768-bit XORed token output.
+  // The first 128 bits of the decoded token should match the OTP's secret9 paritition's
+  // descrambled exit token value.
+  virtual function bit [ExitTokenWidthBit-1:0] get_otp_exit_token(
+      bit [7:0] token_in[ExitTokenWidthByte]);
+
+    bit [7:0]                      dpi_digest[kmac_pkg::AppDigestW/8];
+    bit [kmac_pkg::AppDigestW-1:0] digest_bits;
+
+    digestpp_dpi_pkg::c_dpi_cshake128(token_in, "", "LC_CTRL", ExitTokenWidthByte,
+                                      kmac_pkg::AppDigestW/8, dpi_digest);
+
+    digest_bits = {<< byte {dpi_digest}};
+    return (digest_bits[ExitTokenWidthBit-1:0]);
+  endfunction
+
   virtual task body();
-    bit io_ext_clk_done = 1'b0;
     super.body();
 
     for (int trans_i = 1; trans_i <= num_trans; trans_i++) begin
-      // sw_symbol_backdoor_overwrite takes an array as the input.
+      // sw_symbol_backdoor_overwrite takes an array as the input
       bit [7:0] trans_i_array[] = {trans_i};
-      bit [TL_DW-1:0] ext_clock_en;
       sw_symbol_backdoor_overwrite("kTestIterationCount", trans_i_array);
 
-      if (trans_i > 1) begin
+      if (trans_i > 0) begin
         apply_reset();
         backdoor_override_otp();
       end
@@ -54,47 +68,28 @@ class chip_sw_lc_ctrl_transition_vseq extends chip_sw_base_vseq;
       // Override the C test kLcExitToken with random data.
       sw_symbol_backdoor_overwrite("kLcExitToken", lc_exit_token);
 
-      // In this test, LC_CTRL will enter the TestLocked state which only allows TAP selection once
-      // per boot. Because testbench does not know the exact time when TAP selection happens, we
-      // continuously issue LC JTAG read until it returns valid value.
-      // In the meantime, TAP selection could happen in between a transaction and might return an
-      // error. This error is permitted and can be ignored.
-      wait_lc_ready(.allow_err(1));
-
-      jtag_lc_state_transition(DecLcStTestLocked1, DecLcStTestUnlocked2, {<<8{lc_unlock_token}});
-
-      // LC state transition requires a chip reset.
-      apply_reset();
-
       // Wait for SW to finish power on set up.
       wait (cfg.sw_logger_vif.printed_log == "Start LC_CTRL transition test.");
 
-      fork begin : isolation_fork
-        // Detect windows when the AST selects ext_clk to drive the io_clk, to verify the external
-        // clock, and not the io oscillator, is actually used for these lc_ctrl transitions.
-        fork begin
-          cfg.ast_ext_clk_vif.detect_io_active_window();
-          io_ext_clk_done = 1'b1;
-        end join_none
+      // Select LC jtag.
+      cfg.tap_straps_vif.drive(SelectLCJtagTap);
 
-        // Wait for LC_CTRL state trasition finish from TLUL interface.
-        wait_lc_status(LcTransitionSuccessful);
-
-        // JTAG read out if LC_CTRL is configured to use external clock.
-        jtag_riscv_agent_pkg::jtag_read_csr(ral.lc_ctrl.transition_ctrl.get_offset(),
+      while(1) begin
+        bit [TL_DW-1:0]  status_val;
+        lc_ctrl_status_e dummy;
+        cfg.clk_rst_vif.wait_clks($urandom_range(0, 10));
+        jtag_riscv_agent_pkg::jtag_read_csr(ral.lc_ctrl.status.get_offset(),
                                             p_sequencer.jtag_sequencer_h,
-                                            ext_clock_en);
+                                            status_val);
 
-        // LC_CTRL state transition requires a chip reset.
-        apply_reset();
-        `uvm_info(`gfn, "Second apply_reset done", UVM_MEDIUM)
+        // Ensure that none of the other status bits are set.
+        `DV_CHECK_EQ(status_val >> dummy.num(), 0,
+                     $sformatf("Unexpected status error %0h", status_val))
+        if (status_val[LcTransitionSuccessful]) break;
+      end
 
-        `DV_CHECK(io_ext_clk_done == ext_clock_en,
-                  $sformatf("External clock should be %0s", ext_clock_en ? "on" : "off"));
-        io_ext_clk_done = 1'b0;
-
-        disable fork;
-      end join
+      // LC state transition requires a chip reset.
+      apply_reset();
 
       // Wait for SW test finishes with a pass/fail status.
       wait (cfg.sw_test_status_vif.sw_test_status inside {SwTestStatusPassed,

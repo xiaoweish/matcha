@@ -14,7 +14,6 @@ filesets:
     depend:
       - lowrisc:dv:ralgen
       - lowrisc:dv:alert_handler_tb
-      - lowrisc:dv:alert_handler_cov
       - lowrisc:opentitan:top_matcha_alert_handler_sva:0.1
     file_type: systemVerilogSource
 

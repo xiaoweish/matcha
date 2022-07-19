@@ -13,16 +13,18 @@
 
 package flash_ctrl_pkg;
 
+  // End address of flash
+  parameter logic [top_pkg::TL_AW-1:0] EndAddr = 'h20100000;
+
   // design parameters that can be altered through topgen
   parameter int unsigned NumBanks        = flash_ctrl_reg_pkg::RegNumBanks;
   parameter int unsigned PagesPerBank    = flash_ctrl_reg_pkg::RegPagesPerBank;
   parameter int unsigned BusPgmResBytes  = flash_ctrl_reg_pkg::RegBusPgmResBytes;
-  // How many types of info per bank
-  parameter int InfoTypes                = flash_ctrl_reg_pkg::NumInfoTypes;
 
   // fixed parameters of flash derived from topgen parameters
   parameter int DataWidth       = 64;
   parameter int MetaDataWidth   = 12;
+  parameter int InfoTypes       = 3; // How many types of info per bank
 
 // The following hard-wired values are there to work-around verilator.
 // For some reason if the values are assigned through parameters verilator thinks
@@ -39,10 +41,8 @@ package flash_ctrl_pkg;
   });
   parameter int WordsPerPage    = 256; // Number of flash words per page
   parameter int BusWidth        = top_pkg::TL_DW;
-  parameter int BusIntgWidth    = tlul_pkg::DataIntgWidth;
-  parameter int BusFullWidth    = BusWidth + BusIntgWidth;
   parameter int MpRegions       = 8;  // flash controller protection regions
-  //parameter int FifoDepth       = 16; // rd / prog fifos
+  parameter int FifoDepth       = 16; // rd / prog fifos
   parameter int InfoTypesWidth  = prim_util_pkg::vbits(InfoTypes);
 
   // flash phy parameters
@@ -66,12 +66,11 @@ package flash_ctrl_pkg;
   parameter int BusWordsPerPage = WordsPerPage * WidthMultiple;
   parameter int BusWordW        = prim_util_pkg::vbits(BusWordsPerPage);
   parameter int BusAddrW        = BankW + PageW + BusWordW;
-  parameter int BusAddrByteW    = BusAddrW + BusByteWidth;
   parameter int BusBankAddrW    = PageW + BusWordW;
   parameter int PhyAddrStart    = BusWordW - WordW;
 
   // fifo parameters
-  //parameter int FifoDepthW      = prim_util_pkg::vbits(FifoDepth+1);
+  parameter int FifoDepthW      = prim_util_pkg::vbits(FifoDepth+1);
 
   // The end address in bus words for each kind of partition in each bank
   parameter logic [PageW-1:0] DataPartitionEndAddr = PageW'(PagesPerBank - 1);
@@ -85,17 +84,6 @@ package flash_ctrl_pkg;
     PageW'(InfoTypeSize[1] - 1),
     PageW'(InfoTypeSize[2] - 1)
   };
-
-  // Flash Disable usage
-  typedef enum logic [2:0] {
-    PhyDisableIdx,
-    ArbFsmDisableIdx,
-    LcMgrDisableIdx,
-    MpDisableIdx,
-    HostDisableIdx,
-    IFetchDisableIdx,
-    FlashDisableLast
-  } flash_disable_pos_e;
 
   ////////////////////////////
   // All memory protection, seed related parameters
@@ -132,48 +120,74 @@ package flash_ctrl_pkg;
   } flash_lcmgr_phase_e;
 
   import flash_ctrl_reg_pkg::flash_ctrl_reg2hw_mp_bank_cfg_shadowed_mreg_t;
-  import flash_ctrl_reg_pkg::flash_ctrl_reg2hw_mp_region_mreg_t;
-  import flash_ctrl_reg_pkg::flash_ctrl_reg2hw_mp_region_cfg_mreg_t;
-  import flash_ctrl_reg_pkg::flash_ctrl_reg2hw_bank0_info0_page_cfg_mreg_t;
-  import flash_ctrl_reg_pkg::flash_ctrl_reg2hw_default_region_reg_t;
+  import flash_ctrl_reg_pkg::flash_ctrl_reg2hw_mp_region_cfg_shadowed_mreg_t;
+  import flash_ctrl_reg_pkg::flash_ctrl_reg2hw_bank0_info0_page_cfg_shadowed_mreg_t;
+  import flash_ctrl_reg_pkg::flash_ctrl_reg2hw_default_region_shadowed_reg_t;
 
   typedef flash_ctrl_reg2hw_mp_bank_cfg_shadowed_mreg_t sw_bank_cfg_t;
-  typedef flash_ctrl_reg2hw_mp_region_mreg_t sw_region_t;
-  typedef flash_ctrl_reg2hw_mp_region_cfg_mreg_t sw_region_cfg_t;
-  typedef flash_ctrl_reg2hw_default_region_reg_t sw_default_cfg_t;
-  typedef flash_ctrl_reg2hw_bank0_info0_page_cfg_mreg_t sw_info_cfg_t;
+  typedef flash_ctrl_reg2hw_mp_region_cfg_shadowed_mreg_t sw_region_cfg_t;
+  typedef flash_ctrl_reg2hw_default_region_shadowed_reg_t sw_default_cfg_t;
+  typedef flash_ctrl_reg2hw_bank0_info0_page_cfg_shadowed_mreg_t sw_info_cfg_t;
 
   // alias for super long reg_pkg typedef
   typedef struct packed {
     logic        q;
   } bank_cfg_t;
 
-  import prim_mubi_pkg::mubi4_t;
-  import prim_mubi_pkg::MuBi4True;
-  import prim_mubi_pkg::MuBi4False;
-
   // This is identical to the reg structures but do not have err_updates / storage
   typedef struct packed {
-    mubi4_t en;
-    mubi4_t rd_en;
-    mubi4_t prog_en;
-    mubi4_t erase_en;
-    mubi4_t scramble_en;
-    mubi4_t ecc_en;
-    mubi4_t he_en;
+    struct packed {
+      logic        q;
+    } en;
+    struct packed {
+      logic        q;
+    } rd_en;
+    struct packed {
+      logic        q;
+    } prog_en;
+    struct packed {
+      logic        q;
+    } erase_en;
+    struct packed {
+      logic        q;
+    } scramble_en;
+    struct packed {
+      logic        q;
+    } ecc_en;
+    struct packed {
+      logic        q;
+    } he_en;
   } info_page_cfg_t;
 
   // This is identical to the reg structures but do not have err_updates / storage
   typedef struct packed {
-    mubi4_t en;
-    mubi4_t rd_en;
-    mubi4_t prog_en;
-    mubi4_t erase_en;
-    mubi4_t scramble_en;
-    mubi4_t ecc_en;
-    mubi4_t he_en;
-    logic [8:0] base;
-    logic [9:0] size;
+    struct packed {
+      logic        q;
+    } en;
+    struct packed {
+      logic        q;
+    } rd_en;
+    struct packed {
+      logic        q;
+    } prog_en;
+    struct packed {
+      logic        q;
+    } erase_en;
+    struct packed {
+      logic        q;
+    } scramble_en;
+    struct packed {
+      logic        q;
+    } ecc_en;
+    struct packed {
+      logic        q;
+    } he_en;
+    struct packed {
+      logic [8:0]  q;
+    } base;
+    struct packed {
+      logic [9:0] q;
+    } size;
   } mp_region_cfg_t;
 
   // memory protection specific structs
@@ -230,33 +244,23 @@ package flash_ctrl_pkg;
   parameter int HwDataRules = 1;
 
   parameter info_page_cfg_t CfgAllowRead = '{
-    en:          MuBi4True,
-    rd_en:       MuBi4True,
-    prog_en:     MuBi4False,
-    erase_en:    MuBi4False,
-    scramble_en: MuBi4False,
-    ecc_en:      MuBi4False, // TODO, update to 1 once tb supports ECC
-    he_en:       MuBi4True
+    en:          1'b1,
+    rd_en:       1'b1,
+    prog_en:     1'b0,
+    erase_en:    1'b0,
+    scramble_en: 1'b0,
+    ecc_en:      1'b0, // TBD, update to 1 once tb supports ECC
+    he_en:       1'b1
   };
 
   parameter info_page_cfg_t CfgAllowReadProgErase = '{
-    en:          MuBi4True,
-    rd_en:       MuBi4True,
-    prog_en:     MuBi4True,
-    erase_en:    MuBi4True,
-    scramble_en: MuBi4True,
-    ecc_en:      MuBi4True,
-    he_en:       MuBi4True   // HW assumes high endurance
-  };
-
-  parameter info_page_cfg_t CfgInfoDisable = '{
-    en:          MuBi4False,
-    rd_en:       MuBi4False,
-    prog_en:     MuBi4False,
-    erase_en:    MuBi4False,
-    scramble_en: MuBi4False,
-    ecc_en:      MuBi4False,
-    he_en:       MuBi4False
+    en:          1'b1,
+    rd_en:       1'b1,
+    prog_en:     1'b1,
+    erase_en:    1'b1,
+    scramble_en: 1'b1,
+    ecc_en:      1'b1,
+    he_en:       1'b1   // HW assumes high endurance
   };
 
   parameter info_page_attr_t HwInfoPageAttr[HwInfoRules] = '{
@@ -295,15 +299,15 @@ package flash_ctrl_pkg;
     '{
        phase: PhaseRma,
        cfg:   '{
-                 en:          MuBi4True,
-                 rd_en:       MuBi4True,
-                 prog_en:     MuBi4True,
-                 erase_en:    MuBi4True,
-                 scramble_en: MuBi4True,
-                 ecc_en:      MuBi4True,
-                 he_en:       MuBi4True, // HW assumes high endurance
+                 en:          1'b1,
+                 rd_en:       1'b1,
+                 prog_en:     1'b1,
+                 erase_en:    1'b1,
+                 scramble_en: 1'b1,
+                 ecc_en:      1'b1,
+                 he_en:       1'b1, // HW assumes high endurance
                  base:        '0,
-                 size:        NumBanks * PagesPerBank
+                 size:        '1
                 }
      }
   };
@@ -368,6 +372,7 @@ package flash_ctrl_pkg;
     logic                 ecc_en;
     logic                 he_en;
     logic                 rd_buf_en;
+    logic                 ecc_multi_err_en;
     logic                 rd;
     logic                 prog;
     logic                 pg_erase;
@@ -376,7 +381,7 @@ package flash_ctrl_pkg;
     flash_part_e          part;
     logic [InfoTypesWidth-1:0] info_sel;
     logic [BusAddrW-1:0]  addr;
-    logic [BusFullWidth-1:0] prog_data;
+    logic [BusWidth-1:0]  prog_data;
     logic                 prog_last;
     flash_prog_e          prog_type;
     mp_region_cfg_t [MpRegions:0] region_cfgs;
@@ -387,7 +392,8 @@ package flash_ctrl_pkg;
     logic                 alert_trig;
     logic                 alert_ack;
     jtag_pkg::jtag_req_t  jtag_req;
-    prim_mubi_pkg::mubi4_t flash_disable;
+    logic                 intg_err;
+    prim_mubi_pkg::mubi4_e flash_disable;
   } flash_req_t;
 
   // default value of flash_req_t (for dangling ports)
@@ -397,6 +403,7 @@ package flash_ctrl_pkg;
     ecc_en:        '0,
     he_en:         '0,
     rd_buf_en:     1'b0,
+    ecc_multi_err_en: '0,
     rd:            '0,
     prog:          '0,
     pg_erase:      '0,
@@ -416,30 +423,24 @@ package flash_ctrl_pkg;
     alert_trig:    1'b0,
     alert_ack:     1'b0,
     jtag_req:      '0,
+    intg_err:      '0,
     flash_disable: prim_mubi_pkg::MuBi4False
   };
 
   // memory to flash controller
   typedef struct packed {
-    logic [ProgTypes-1:0]    prog_type_avail;
-    logic                    rd_done;
-    logic                    prog_done;
-    logic                    erase_done;
-    logic                    rd_err;
-    logic [BusFullWidth-1:0] rd_data;
-    logic                    init_busy;
-    logic                    macro_err;
-    logic [NumBanks-1:0]     ecc_single_err;
+    logic [ProgTypes-1:0] prog_type_avail;
+    logic                rd_done;
+    logic                prog_done;
+    logic                erase_done;
+    logic                rd_err;
+    logic [BusWidth-1:0] rd_data;
+    logic                init_busy;
+    logic                flash_err;
+    logic [NumBanks-1:0] ecc_single_err;
     logic [NumBanks-1:0][BusAddrW-1:0] ecc_addr;
-    jtag_pkg::jtag_rsp_t     jtag_rsp;
-    logic                    prog_intg_err;
-    logic                    storage_relbl_err;
-    logic                    storage_intg_err;
-    logic                    fsm_err;
-    logic                    spurious_ack;
-    logic                    arb_err;
-    logic                    host_gnt_err;
-    logic                    fifo_err;
+    jtag_pkg::jtag_rsp_t jtag_rsp;
+    logic                intg_err;
   } flash_rsp_t;
 
   // default value of flash_rsp_t (for dangling ports)
@@ -451,18 +452,11 @@ package flash_ctrl_pkg;
     rd_err:             '0,
     rd_data:            '0,
     init_busy:          1'b0,
-    macro_err:          1'b0,
+    flash_err:          1'b0,
     ecc_single_err:     '0,
     ecc_addr:           '0,
     jtag_rsp:           '0,
-    prog_intg_err:      '0,
-    storage_relbl_err:  '0,
-    storage_intg_err:   '0,
-    fsm_err:            '0,
-    spurious_ack:       '0,
-    arb_err:            '0,
-    host_gnt_err:       '0,
-    fifo_err:           '0
+    intg_err:           '0
   };
 
   // RMA entries
@@ -543,14 +537,12 @@ package flash_ctrl_pkg;
 
   // Error bit positioning
   typedef struct packed {
-    logic invalid_op_err;
     logic oob_err;
     logic mp_err;
     logic rd_err;
-    logic prog_err;
     logic prog_win_err;
     logic prog_type_err;
-    logic macro_err;
+    logic phy_err;
   } flash_ctrl_err_t;
 
   // interrupt bit positioning
@@ -598,37 +590,15 @@ package flash_ctrl_pkg;
   // Minimum Hamming weight: 3
   // Maximum Hamming weight: 6
   //
-  localparam int RmaStateWidth = 11;
+  localparam int RmaStateWidth = 10;
   typedef enum logic [RmaStateWidth-1:0] {
-    StRmaIdle        = 11'b11110001010,
-    StRmaPageSel     = 11'b10111100111,
-    StRmaErase       = 11'b11000010111,
-    StRmaEraseWait   = 11'b01010100110,
-    StRmaWordSel     = 11'b00010011001,
-    StRmaProgram     = 11'b11011111101,
-    StRmaProgramWait = 11'b00111110000,
-    StRmaRdVerify    = 11'b00101001100,
-    StRmaDisabled    = 11'b01001011010,
-    StRmaInvalid     = 11'b10100111011
+    StRmaIdle        = 10'b1000000111,
+    StRmaPageSel     = 10'b0110100101,
+    StRmaErase       = 10'b0100011100,
+    StRmaWordSel     = 10'b1011110010,
+    StRmaProgram     = 10'b0000111011,
+    StRmaProgramWait = 10'b0011001000,
+    StRmaRdVerify    = 10'b1101101001
   } rma_state_e;
-
-
-  // find the max number pages among info types
-  function automatic info_page_cfg_t info_cfg_qual(info_page_cfg_t in_cfg,
-                                                   info_page_cfg_t qual_cfg);
-
-    info_page_cfg_t out_cfg;
-    out_cfg = '{
-      en:          prim_mubi_pkg::mubi4_and_hi(in_cfg.en,          qual_cfg.en),
-      rd_en:       prim_mubi_pkg::mubi4_and_hi(in_cfg.rd_en,       qual_cfg.rd_en),
-      prog_en:     prim_mubi_pkg::mubi4_and_hi(in_cfg.prog_en,     qual_cfg.prog_en),
-      erase_en:    prim_mubi_pkg::mubi4_and_hi(in_cfg.erase_en,    qual_cfg.erase_en),
-      scramble_en: prim_mubi_pkg::mubi4_and_hi(in_cfg.scramble_en, qual_cfg.scramble_en),
-      ecc_en:      prim_mubi_pkg::mubi4_and_hi(in_cfg.ecc_en,      qual_cfg.ecc_en),
-      he_en :      prim_mubi_pkg::mubi4_and_hi(in_cfg.he_en,       qual_cfg.he_en)
-    };
-
-    return out_cfg;
-  endfunction // max_info_banks
 
 endpackage : flash_ctrl_pkg

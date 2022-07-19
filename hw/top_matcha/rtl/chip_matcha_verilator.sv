@@ -27,7 +27,9 @@ module chip_matcha_verilator (
   // communication with USB
   input cio_usbdev_sense_p2d_i,
   output logic cio_usbdev_dp_pullup_d2p_o,
+  output logic cio_usbdev_dp_pullup_en_d2p_o,
   output logic cio_usbdev_dn_pullup_d2p_o,
+  output logic cio_usbdev_dn_pullup_en_d2p_o,
   input cio_usbdev_dp_p2d_i,
   output logic cio_usbdev_dp_d2p_o,
   output logic cio_usbdev_dp_en_d2p_o,
@@ -38,8 +40,9 @@ module chip_matcha_verilator (
   output logic cio_usbdev_d_d2p_o,
   output logic cio_usbdev_d_en_d2p_o,
   output logic cio_usbdev_se0_d2p_o,
-  output logic cio_usbdev_rx_enable_d2p_o,
-  output logic cio_usbdev_tx_use_d_se0_d2p_o
+  output logic cio_usbdev_se0_en_d2p_o,
+  output logic cio_usbdev_tx_mode_se_d2p_o,
+  output logic cio_usbdev_tx_mode_se_en_d2p_o
 );
 
   import top_matcha_pkg::*;
@@ -48,63 +51,56 @@ module chip_matcha_verilator (
   logic IO_JTCK, IO_JTMS, IO_JTRST_N, IO_JTDI, IO_JTDO;
 
   // TODO: instantiate padring and route these signals through that module
-  logic [pinmux_reg_pkg::NDioPads-1:0] dio_in;
-  logic [pinmux_reg_pkg::NDioPads-1:0] dio_out;
-  logic [pinmux_reg_pkg::NDioPads-1:0] dio_oe;
+  logic [pinmux_pkg::NDioPads-1:0] dio_in;
+  logic [pinmux_pkg::NDioPads-1:0] dio_out;
+  logic [pinmux_pkg::NDioPads-1:0] dio_oe;
 
   always_comb begin : assign_dio_in
     dio_in = '0;
     dio_in[DioSpiDeviceSck] = cio_spi_device_sck_p2d_i;
     dio_in[DioSpiDeviceCsb] = cio_spi_device_csb_p2d_i;
     dio_in[DioSpiDeviceSd0] = cio_spi_device_sdi_p2d_i;
-    dio_in[DioUsbdevUsbDp] = cio_usbdev_dp_p2d_i;
-    dio_in[DioUsbdevUsbDn] = cio_usbdev_dn_p2d_i;
+    dio_in[DioUsbdevSense] = cio_usbdev_sense_p2d_i;
+    dio_in[DioUsbdevD] = cio_usbdev_d_p2d_i;
+    dio_in[DioUsbdevDp] = cio_usbdev_dp_p2d_i;
+    dio_in[DioUsbdevDn] = cio_usbdev_dn_p2d_i;
   end
 
-  // USB
-  logic usb_dp_pullup;
-  logic usb_dn_pullup;
-  logic usb_rx_d;
-  logic usb_tx_d;
-  logic usb_tx_se0;
-  logic usb_tx_use_d_se0;
-  logic usb_rx_enable;
-
-  assign usb_rx_d = cio_usbdev_d_p2d_i;
-  assign cio_usbdev_d_d2p_o  = usb_tx_d;
-  assign cio_usbdev_d_en_d2p_o = dio_oe[DioUsbdevUsbDp];
-  assign cio_usbdev_dn_pullup_d2p_o = usb_dn_pullup;
-  assign cio_usbdev_dp_pullup_d2p_o = usb_dp_pullup;
-  assign cio_usbdev_se0_d2p_o = usb_tx_se0;
-  assign cio_usbdev_rx_enable_d2p_o = usb_rx_enable;
-  assign cio_usbdev_tx_use_d_se0_d2p_o = usb_tx_use_d_se0;
-
-  assign cio_usbdev_dp_d2p_o = dio_out[DioUsbdevUsbDp];
-  assign cio_usbdev_dp_en_d2p_o = dio_oe[DioUsbdevUsbDp];
-  assign cio_usbdev_dn_d2p_o = dio_out[DioUsbdevUsbDn];
-  assign cio_usbdev_dn_en_d2p_o = dio_oe[DioUsbdevUsbDn];
-
+  assign cio_usbdev_dn_d2p_o = dio_out[DioUsbdevDn];
+  assign cio_usbdev_dp_d2p_o = dio_out[DioUsbdevDp];
+  assign cio_usbdev_d_d2p_o  = dio_out[DioUsbdevD];
+  assign cio_usbdev_suspend_d2p_o = dio_out[DioUsbdevSuspend];
+  assign cio_usbdev_tx_mode_se_d2p_o = dio_out[DioUsbdevTxModeSe];
+  assign cio_usbdev_dn_pullup_d2p_o = dio_out[DioUsbdevDnPullup];
+  assign cio_usbdev_dp_pullup_d2p_o = dio_out[DioUsbdevDpPullup];
+  assign cio_usbdev_se0_d2p_o = dio_out[DioUsbdevSe0];
   assign cio_spi_device_sdo_d2p_o = dio_out[DioSpiDeviceSd1];
+
+  assign cio_usbdev_dn_en_d2p_o = dio_oe[DioUsbdevDn];
+  assign cio_usbdev_dp_en_d2p_o = dio_oe[DioUsbdevDp];
+  assign cio_usbdev_d_en_d2p_o  = dio_oe[DioUsbdevD];
+  assign cio_usbdev_suspend_en_d2p_o = dio_oe[DioUsbdevSuspend];
+  assign cio_usbdev_tx_mode_se_en_d2p_o = dio_oe[DioUsbdevTxModeSe];
+  assign cio_usbdev_dn_pullup_en_d2p_o = dio_oe[DioUsbdevDnPullup];
+  assign cio_usbdev_dp_pullup_en_d2p_o = dio_oe[DioUsbdevDpPullup];
+  assign cio_usbdev_se0_en_d2p_o = dio_oe[DioUsbdevSe0];
   assign cio_spi_device_sdo_en_d2p_o = dio_oe[DioSpiDeviceSd1];
 
-  logic [pinmux_reg_pkg::NMioPads-1:0] mio_in;
-  logic [pinmux_reg_pkg::NMioPads-1:0] mio_out;
-  logic [pinmux_reg_pkg::NMioPads-1:0] mio_oe;
+  logic [pinmux_pkg::NMioPads-1:0] mio_in;
+  logic [pinmux_pkg::NMioPads-1:0] mio_out;
+  logic [pinmux_pkg::NMioPads-1:0] mio_oe;
 
   always_comb begin : assign_mio_in
     mio_in = '0;
+    mio_in[32] = cio_uart_rx_p2d_i;
     mio_in[31:0] = cio_gpio_p2d_i;
-    mio_in[25] = cio_uart_rx_p2d_i;
-    mio_in[35] = cio_usbdev_sense_p2d_i;
-    mio_in[36] = cio_usbdev_sense_p2d_i;
   end
 
-  assign cio_gpio_d2p_o[25:0]       = mio_out[25:0];
-  assign cio_gpio_en_d2p_o[25:0]    = mio_oe[25:0];
-  assign cio_gpio_d2p_o[31:27]      = mio_out[31:27];
-  assign cio_gpio_en_d2p_o[31:27]   = mio_oe[31:27];
-  assign cio_uart_tx_d2p_o    = mio_out[26];
-  assign cio_uart_tx_en_d2p_o = mio_oe[26];
+  assign cio_gpio_d2p_o       = mio_out[31:0];
+  assign cio_gpio_en_d2p_o    = mio_oe[31:0];
+  assign cio_uart_tx_d2p_o    = mio_out[33];
+  assign cio_uart_tx_en_d2p_o = mio_oe[33];
+
 
   ////////////////////////////////
   // AST - Custom for Verilator //
@@ -154,22 +150,6 @@ module chip_matcha_verilator (
   // AST - Common with other platforms //
   ///////////////////////////////////////
 
-  // platform specific supply manipulation to create POR
-  logic [3:0] cnt;
-  logic vcc_supp;
-
-  // keep incrementing until saturation
-  always_ff @(posedge clk_aon) begin
-    if (cnt < 4'hf) begin
-      cnt <= cnt + 1'b1;
-    end
-  end
-
-  // create fake por condition
-  assign vcc_supp = cnt < 4'h4 ? 1'b0 :
-                    cnt < 4'h8 ? 1'b1 :
-                    cnt < 4'hc ? 1'b0 : 1'b1;
-
   // TLUL interface
   tlul_pkg::tl_h2d_t base_ast_bus;
   tlul_pkg::tl_d2h_t ast_base_bus;
@@ -209,17 +189,13 @@ module chip_matcha_verilator (
   ast_pkg::ast_alert_req_t ast_alert_req;
 
   // Flash connections
-  prim_mubi_pkg::mubi4_t flash_bist_enable;
+  lc_ctrl_pkg::lc_tx_t flash_bist_enable;
   logic flash_power_down_h;
   logic flash_power_ready_h;
 
   // Life cycle clock bypass req/ack
-  prim_mubi_pkg::mubi4_t all_clk_byp_req;
-  prim_mubi_pkg::mubi4_t all_clk_byp_ack;
-  prim_mubi_pkg::mubi4_t io_clk_byp_req;
-  prim_mubi_pkg::mubi4_t io_clk_byp_ack;
-  prim_mubi_pkg::mubi4_t div_step_down_req;
-  logic hi_speed_sel;
+  lc_ctrl_pkg::lc_tx_t ast_clk_byp_req;
+  lc_ctrl_pkg::lc_tx_t ast_clk_byp_ack;
 
   // DFT connections
   logic scan_en;
@@ -266,6 +242,8 @@ module chip_matcha_verilator (
     .adc_a0_ai             ( '0 ),
     .adc_a1_ai             ( '0 ),
     // Direct short to PAD
+    .pad2ast_t0_ai         ( '0 ),
+    .pad2ast_t1_ai         ( '0 ),
     .ast2pad_t0_ao         (  ),
     .ast2pad_t1_ao         (  ),
     // Memory configuration connections
@@ -299,10 +277,10 @@ module chip_matcha_verilator (
     .rst_ast_alert_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel]),
     .rst_ast_es_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
     .rst_ast_rng_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
-    .rst_ast_usb_ni (rstmgr_aon_resets.rst_usb_n[rstmgr_pkg::Domain0Sel]),
+    .rst_ast_usb_ni (rstmgr_aon_resets.rst_usbif_n[rstmgr_pkg::Domain0Sel]),
 
     // pok test for FPGA
-    .vcc_supp_i            ( vcc_supp ),
+    .vcc_supp_i            ( 1'b1 ),
     .vcaon_supp_i          ( 1'b1 ),
     .vcmain_supp_i         ( 1'b1 ),
     .vioa_supp_i           ( 1'b1 ),
@@ -331,7 +309,6 @@ module chip_matcha_verilator (
     .clk_src_io_en_i       ( base_ast_pwr.io_clk_en ),
     .clk_src_io_o          ( ast_base_clks.clk_io ),
     .clk_src_io_val_o      ( ast_base_pwr.io_clk_val ),
-    .clk_src_io_48m_o      ( div_step_down_req ),
     // usb source clock
     .usb_ref_pulse_i       ( usb_ref_pulse ),
     .usb_ref_val_i         ( usb_ref_val ),
@@ -359,19 +336,11 @@ module chip_matcha_verilator (
     // dft
     .dft_strap_test_i      ( dft_strap_test   ),
     .lc_dft_en_i           ( dft_en           ),
-    .fla_obs_i             ( '0 ),
-    .otp_obs_i             ( '0 ),
-    .otm_obs_i             ( '0 ),
-    .usb_obs_i             ( '0 ),
-    .obs_ctrl_o            (  ),
     // pinmux related
     .padmux2ast_i          ( pad2ast    ),
     .ast2padmux_o          ( ast2pinmux ),
-    .ext_freq_is_96m_i     ( hi_speed_sel ),
-    .all_clk_byp_req_i     ( ast_clk_byp_req ),
-    .all_clk_byp_ack_o     ( ast_clk_byp_ack ),
-    .io_clk_byp_req_i      ( io_clk_byp_req   ),
-    .io_clk_byp_ack_o      ( io_clk_byp_ack   ),
+    .lc_clk_byp_req_i      ( ast_clk_byp_req   ),
+    .lc_clk_byp_ack_o      ( ast_clk_byp_ack   ),
     .flash_bist_en_o       ( flash_bist_enable ),
     // scan
     .dft_scan_md_o         ( scanmode ),
@@ -399,15 +368,16 @@ module chip_matcha_verilator (
     dft_strap0_idx: 21, // MIO 21
     dft_strap1_idx: 22, // MIO 22
     // TODO: check whether there is a better way to pass these USB-specific params
-    usb_dp_idx:        DioUsbdevUsbDp,
-    usb_dn_idx:        DioUsbdevUsbDn,
-    usb_sense_idx:     MioInUsbdevSense,
+    usb_dp_idx:        DioUsbdevDp,
+    usb_dn_idx:        DioUsbdevDn,
+    usb_dp_pullup_idx: DioUsbdevDpPullup,
+    usb_dn_pullup_idx: DioUsbdevDnPullup,
     // TODO: connect these once the verilator chip-level has been merged with the chiplevel.sv.tpl
     dio_pad_type: {pinmux_reg_pkg::NDioPads{prim_pad_wrapper_pkg::BidirStd}},
     mio_pad_type: {pinmux_reg_pkg::NMioPads{prim_pad_wrapper_pkg::BidirStd}}
   };
 
-  prim_mubi_pkg::mubi4_t lc_clk_bypass;
+  lc_ctrl_pkg::lc_tx_t lc_clk_bypass;
 
 
   // Top-level design
@@ -436,8 +406,8 @@ module chip_matcha_verilator (
     .sensor_ctrl_ast_alert_req_i  ( ast_alert_req    ),
     .sensor_ctrl_ast_alert_rsp_o  ( ast_alert_rsp    ),
     .sensor_ctrl_ast_status_i     ( ast_pwst.io_pok  ),
-    .usbdev_usb_ref_val_o         ( usb_ref_val      ),
-    .usbdev_usb_ref_pulse_o       ( usb_ref_pulse    ),
+    .usbdev_usb_ref_val_o         ( usb_ref_pulse    ),
+    .usbdev_usb_ref_pulse_o       ( usb_ref_val      ),
     .ast_tl_req_o                 ( base_ast_bus     ),
     .ast_tl_rsp_i                 ( ast_base_bus     ),
     .adc_req_o                    ( adc_req          ),
@@ -454,24 +424,10 @@ module chip_matcha_verilator (
     .es_rng_req_o                 ( es_rng_req                 ),
     .es_rng_rsp_i                 ( es_rng_rsp                 ),
     .es_rng_fips_o                ( es_rng_fips                ),
-    .all_clk_byp_req_o            ( all_clk_byp_req            ),
-    .all_clk_byp_ack_i            ( all_clk_byp_ack            ),
-    .io_clk_byp_req_o             ( io_clk_byp_req             ),
-    .io_clk_byp_ack_i             ( io_clk_byp_ack             ),
-    .hi_speed_sel_o               ( hi_speed_sel               ),
-    .div_step_down_req_i          ( div_step_down_req          ),
+    .ast_clk_byp_req_o            ( ast_clk_byp_req            ),
+    .ast_clk_byp_ack_i            ( ast_clk_byp_ack            ),
     .ast2pinmux_i                 ( ast2pinmux                 ),
-    .calib_rdy_i                  ( ast_init_done              ),
     .ast_init_done_i              ( ast_init_done              ),
-
-    // USB signals
-    .usb_dp_pullup_en_o           (usb_dp_pullup),
-    .usb_dn_pullup_en_o           (usb_dn_pullup),
-    .usbdev_usb_rx_d_i            (usb_rx_d),
-    .usbdev_usb_tx_d_o            (usb_tx_d),
-    .usbdev_usb_tx_se0_o          (usb_tx_se0),
-    .usbdev_usb_tx_use_d_se0_o    (usb_tx_use_d_se0),
-    .usbdev_usb_rx_enable_o       (usb_rx_enable),
 
     // Flash test mode voltages
     .flash_test_mode_a_io         ( ),

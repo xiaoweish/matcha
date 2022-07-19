@@ -1,4 +1,4 @@
-// Copyright lowRISC contributors.
+// Copyright Google Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 // clang-format off
@@ -11,25 +11,26 @@ def args(p):
     extra_arg = ", kHart" if p.name == "rv_timer" else ""
     return f"&{p.inst_name}{extra_arg}"
 %>\
-#include <limits.h>
 
+#include "sw/device/lib/base/freestanding/limits.h"
 #include "sw/device/lib/base/mmio.h"
 % for n in sorted(irq_peripheral_names + ["rv_plic"]):
 #include "sw/device/lib/dif/dif_${n}.h"
 % endfor
+#include "sw/device/lib/handler.h"
 #include "sw/device/lib/irq.h"
 #include "sw/device/lib/runtime/log.h"
-#include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/check.h"
 #include "sw/device/lib/testing/rv_plic_testutils.h"
-#include "sw/device/lib/testing/test_framework/ottf_main.h"
-#include "sw/device/lib/testing/test_framework/status.h"
-#include "hw/top_${top["name"]}/sw/autogen/top_${top["name"]}.h"
+#include "sw/device/lib/testing/test_framework/test_main.h"
+#include "sw/device/lib/testing/test_framework/test_status.h"
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
 
 % for p in helper.irq_peripherals:
 static dif_${p.name}_t ${p.inst_name};
 % endfor
 static dif_rv_plic_t plic;
-static const top_${top["name"]}_plic_target_t kHart = kTop${top["name"].capitalize()}PlicTargetIbex0;
+static const top_matcha_plic_target_t kHart = kTopMatchaPlicTargetIbex0;
 
 /**
  * Flag indicating which peripheral is under test.
@@ -37,7 +38,7 @@ static const top_${top["name"]}_plic_target_t kHart = kTop${top["name"].capitali
  * Declared volatile because it is referenced in the main program flow as well
  * as the ISR.
  */
-static volatile top_${top["name"]}_plic_peripheral_t peripheral_expected;
+static volatile top_matcha_plic_peripheral_t peripheral_expected;
 
 /**
  * Flags indicating the IRQ expected to have triggered and serviced within the
@@ -54,7 +55,8 @@ static volatile dif_${n}_irq_t ${n}_irq_serviced;
 /**
  * Provides external IRQ handling for this test.
  *
- * This function overrides the default OTTF external ISR.
+ * This function overrides the default external IRQ handler in
+ * `sw/device/lib/handler.h`.
  *
  * For each IRQ, it performs the following:
  * 1. Claims the IRQ fired (finds PLIC IRQ index).
@@ -64,12 +66,12 @@ static volatile dif_${n}_irq_t ${n}_irq_serviced;
  * 4. Clears the IRQ at the peripheral.
  * 5. Completes the IRQ service at PLIC.
  */
-void ottf_external_isr(void) {
+void handler_irq_external(void) {
   dif_rv_plic_irq_id_t plic_irq_id;
   CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic, kHart, &plic_irq_id));
 
-  top_${top["name"]}_plic_peripheral_t peripheral = (top_${top["name"]}_plic_peripheral_t)
-      top_${top["name"]}_plic_interrupt_for_peripheral[plic_irq_id];
+  top_matcha_plic_peripheral_t peripheral = (top_matcha_plic_peripheral_t)
+      top_matcha_plic_interrupt_for_peripheral[plic_irq_id];
   CHECK(peripheral == peripheral_expected,
         "Interrupt from incorrect peripheral: exp = %d, obs = %d",
         peripheral_expected, peripheral);
@@ -117,7 +119,7 @@ static void peripherals_init(void) {
   CHECK_DIF_OK(dif_${p.name}_init(base_addr, &${p.inst_name}));
 
   % endfor
-  base_addr = mmio_region_from_addr(TOP_${top["name"].upper()}_RV_PLIC_BASE_ADDR);
+  base_addr = mmio_region_from_addr(TOP_MATCHA_RV_PLIC_BASE_ADDR);
   CHECK_DIF_OK(dif_rv_plic_init(base_addr, &plic));
 }
 
@@ -146,22 +148,8 @@ static void peripheral_irqs_enable(void) {
 <%
   if p.name == "aon_timer": continue
 %>\
-<%
-  indent = ""
-%>\
-  % if p.inst_name == "uart0":
-<%
-  indent = "  "
-%>\
-  // lowrisc/opentitan#8656: Skip UART0 in non-DV setups due to interference
-  // from the logging facility.
-  if (kDeviceType == kDeviceSimDV) {
-  % endif
-  ${indent}CHECK_DIF_OK(
-  ${indent}    dif_${p.name}_irq_restore_all(${args(p)}, &${p.name}_irqs));
-  % if p.inst_name == "uart0":
-  }
-  % endif
+  CHECK_DIF_OK(
+      dif_${p.name}_irq_restore_all(${args(p)}, &${p.name}_irqs));
   % endfor
 }
 
@@ -176,44 +164,30 @@ static void peripheral_irqs_enable(void) {
  */
 static void peripheral_irqs_trigger(void) {
   % for p in helper.irq_peripherals:
-<%
-  indent = ""
-%>\
-  % if p.inst_name == "uart0":
-<%
-  indent = "  "
-%>\
-  // lowrisc/opentitan#8656: Skip UART0 in non-DV setups due to interference
-  // from the logging facility.
-  if (kDeviceType == kDeviceSimDV) {
-  % endif
-  ${indent}peripheral_expected = ${p.plic_name};
-  ${indent}for (dif_${p.name}_irq_t irq = ${p.start_irq};
-  ${indent}     irq <= ${p.end_irq}; ++irq) {
-  ${indent}  ${p.name}_irq_expected = irq;
-  ${indent}  LOG_INFO("Triggering ${p.inst_name} IRQ %d.", irq);
-  ${indent}  CHECK_DIF_OK(dif_${p.name}_irq_force(&${p.inst_name}, irq));
+  peripheral_expected = ${p.plic_name};
+  for (dif_${p.name}_irq_t irq = ${p.start_irq};
+       irq <= ${p.end_irq}; ++irq) {
+    ${p.name}_irq_expected = irq;
+    LOG_INFO("Triggering ${p.inst_name} IRQ %d.", irq);
+    CHECK_DIF_OK(dif_${p.name}_irq_force(&${p.inst_name}, irq));
 
-  ${indent}  CHECK(${p.name}_irq_serviced == irq,
-  ${indent}        "Incorrect ${p.inst_name} IRQ serviced: exp = %d, obs = %d", irq,
-  ${indent}        ${p.name}_irq_serviced);
-  ${indent}  LOG_INFO("IRQ %d from ${p.inst_name} is serviced.", irq);
-  ${indent}}
-  % if p.inst_name == "uart0":
+    CHECK(${p.name}_irq_serviced == irq,
+          "Incorrect ${p.inst_name} IRQ serviced: exp = %d, obs = %d", irq,
+          ${p.name}_irq_serviced);
+    LOG_INFO("IRQ %d from ${p.inst_name} is serviced.", irq);
   }
-  % endif
 ${"" if loop.last else "\n"}\
   % endfor
 }
 
-OTTF_DEFINE_TEST_CONFIG();
+const test_config_t kTestConfig;
 
 bool test_main(void) {
   irq_global_ctrl(true);
   irq_external_ctrl(true);
   peripherals_init();
   rv_plic_testutils_irq_range_enable(
-      &plic, kHart, kTop${top["name"].capitalize()}PlicIrqIdNone + 1, kTop${top["name"].capitalize()}PlicIrqIdLast);
+      &plic, kHart, kTopMatchaPlicIrqIdNone + 1, kTopMatchaPlicIrqIdLast);
   peripheral_irqs_clear();
   peripheral_irqs_enable();
   peripheral_irqs_trigger();

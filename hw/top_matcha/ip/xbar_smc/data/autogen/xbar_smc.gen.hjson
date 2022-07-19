@@ -77,8 +77,7 @@
       pipeline: "false"
       stub: false
       inst_type: ""
-      req_fifo_pass: true
-      rsp_fifo_pass: true
+      pipeline_byp: "true"
     }
     {
       name: rv_core_ibex_smc.corei
@@ -89,8 +88,7 @@
       xbar: false
       stub: false
       inst_type: ""
-      req_fifo_pass: true
-      rsp_fifo_pass: true
+      pipeline_byp: "true"
     }
     {
       name: rv_core_ibex_smc.cored
@@ -101,8 +99,7 @@
       xbar: false
       stub: false
       inst_type: ""
-      req_fifo_pass: true
-      rsp_fifo_pass: true
+      pipeline_byp: "true"
     }
     {
       name: rv_plic_smc
@@ -120,8 +117,7 @@
       ]
       xbar: false
       stub: false
-      pipeline: true
-      req_fifo_pass: true
+      pipeline: "true"
     }
     {
       name: rv_core_ibex_smc.cfg
@@ -139,8 +135,7 @@
       ]
       xbar: false
       stub: false
-      pipeline: true
-      req_fifo_pass: true
+      pipeline: "true"
     }
     {
       name: ram_smc
@@ -158,7 +153,7 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline_byp: "true"
     }
     {
       name: smc_uart
@@ -176,7 +171,7 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline_byp: "true"
     }
     {
       name: rv_timer_smc
@@ -194,7 +189,7 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline_byp: "true"
     }
     {
       name: mailbox_smc
@@ -212,7 +207,7 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline_byp: "true"
     }
     {
       name: smc_ctrl
@@ -230,7 +225,7 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline_byp: "true"
     }
     {
       name: cam_i2c
@@ -248,7 +243,7 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline_byp: "true"
     }
     {
       name: cam_ctrl
@@ -266,7 +261,7 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline_byp: "true"
     }
     {
       name: vc_top.imem
@@ -284,7 +279,7 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline_byp: "true"
     }
     {
       name: vc_top.dmem
@@ -302,7 +297,7 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline_byp: "true"
     }
     {
       name: vc_top.core
@@ -320,7 +315,7 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline_byp: "true"
     }
   ]
   clock: clk_smc_i

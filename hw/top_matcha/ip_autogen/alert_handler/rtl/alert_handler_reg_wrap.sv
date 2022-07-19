@@ -41,8 +41,6 @@ module alert_handler_reg_wrap import alert_pkg::*; (
     .tl_o,
     .reg2hw,
     .hw2reg,
-    .shadowed_storage_err_o(reg2hw_wrap.shadowed_err_storage),
-    .shadowed_update_err_o(reg2hw_wrap.shadowed_err_update),
     .intg_err_o(fatal_integ_alert_o),
     .devmode_i(1'b1)
   );
@@ -175,7 +173,7 @@ module alert_handler_reg_wrap import alert_pkg::*; (
   for (genvar k = 0; k < NAlerts; k++) begin : gen_alert_en_class
     // we only ping enabled alerts that are locked
     assign reg2hw_wrap.alert_ping_en[k] = reg2hw.alert_en_shadowed[k].q &
-                                          ~reg2hw.alert_regwen[k].q;
+                                          reg2hw.alert_regwen[k].q;
     assign reg2hw_wrap.alert_en[k]      = reg2hw.alert_en_shadowed[k].q;
     assign reg2hw_wrap.alert_class[k]   = reg2hw.alert_class_shadowed[k].q;
   end
@@ -339,12 +337,9 @@ module alert_handler_reg_wrap import alert_pkg::*; (
       // is that during escalation, certain alert senders may start to trigger due to FSMs being
       // moved into escalation mode - thereby masking the actual alert reasons exposed in the cause
       // registers. Note that the alert handler only captures the crashdump once upon first
-      // assertion of this signal, and needs to be cleared or reset to re-arm the crashdump latching
+      // assertion of this signal, and needs to be reset to re-arm the crashdump latching
       // mechanism.
-      if (|reg2hw_wrap.class_clr) begin
-        crashump_latched_q <= 1'b0;
-        crashdump_q <= '0;
-      end else if (latch_crashdump_i && !crashump_latched_q) begin
+      if (latch_crashdump_i && !crashump_latched_q) begin
         crashump_latched_q <= 1'b1;
         crashdump_q <= crashdump_d;
       end
@@ -354,5 +349,226 @@ module alert_handler_reg_wrap import alert_pkg::*; (
   // As long as the crashdump has not been latched yet, we output the current alert handler state.
   // Once it has been latched, we switch to the latched snapshot.
   assign crashdump_o = (crashump_latched_q) ? crashdump_q : crashdump_d;
+
+  /////////////////////////////
+  // aggregate shadow errors //
+  /////////////////////////////
+
+  always_comb begin : p_gather_shadow_errs
+    reg2hw_wrap.shadowed_err_update = 1'b0;
+    reg2hw_wrap.shadowed_err_storage = 1'b0;
+    reg2hw_wrap.shadowed_err_update |= reg2hw.ping_timer_en_shadowed.err_update;
+    reg2hw_wrap.shadowed_err_storage |= reg2hw.ping_timer_en_shadowed.err_storage;
+
+    for (int k = 0; k < NAlerts; k++) begin
+      reg2hw_wrap.shadowed_err_update |= |{
+        reg2hw.alert_en_shadowed[k].err_update,
+        reg2hw.alert_class_shadowed[k].err_update
+      };
+      reg2hw_wrap.shadowed_err_storage |= |{
+        reg2hw.alert_en_shadowed[k].err_storage,
+        reg2hw.alert_class_shadowed[k].err_storage
+      };
+    end
+
+    for (int k = 0; k < N_LOC_ALERT; k++) begin
+      reg2hw_wrap.shadowed_err_update |= |{
+        reg2hw.loc_alert_en_shadowed[k].err_update,
+        reg2hw.loc_alert_class_shadowed[k].err_update
+      };
+      reg2hw_wrap.shadowed_err_storage |= |{
+        reg2hw.loc_alert_en_shadowed[k].err_storage,
+        reg2hw.loc_alert_class_shadowed[k].err_storage
+      };
+    end
+
+    reg2hw_wrap.shadowed_err_update |= |{
+      reg2hw.ping_timeout_cyc_shadowed.err_update,
+
+      reg2hw.classa_ctrl_shadowed.en.err_update,
+      reg2hw.classb_ctrl_shadowed.en.err_update,
+      reg2hw.classc_ctrl_shadowed.en.err_update,
+      reg2hw.classd_ctrl_shadowed.en.err_update,
+
+      reg2hw.classa_ctrl_shadowed.lock.err_update,
+      reg2hw.classb_ctrl_shadowed.lock.err_update,
+      reg2hw.classc_ctrl_shadowed.lock.err_update,
+      reg2hw.classd_ctrl_shadowed.lock.err_update,
+
+      reg2hw.classa_ctrl_shadowed.en_e0.err_update,
+      reg2hw.classa_ctrl_shadowed.en_e1.err_update,
+      reg2hw.classa_ctrl_shadowed.en_e2.err_update,
+      reg2hw.classa_ctrl_shadowed.en_e3.err_update,
+
+      reg2hw.classb_ctrl_shadowed.en_e0.err_update,
+      reg2hw.classb_ctrl_shadowed.en_e1.err_update,
+      reg2hw.classb_ctrl_shadowed.en_e2.err_update,
+      reg2hw.classb_ctrl_shadowed.en_e3.err_update,
+
+      reg2hw.classc_ctrl_shadowed.en_e0.err_update,
+      reg2hw.classc_ctrl_shadowed.en_e1.err_update,
+      reg2hw.classc_ctrl_shadowed.en_e2.err_update,
+      reg2hw.classc_ctrl_shadowed.en_e3.err_update,
+
+      reg2hw.classd_ctrl_shadowed.en_e0.err_update,
+      reg2hw.classd_ctrl_shadowed.en_e1.err_update,
+      reg2hw.classd_ctrl_shadowed.en_e2.err_update,
+      reg2hw.classd_ctrl_shadowed.en_e3.err_update,
+
+      reg2hw.classa_ctrl_shadowed.map_e0.err_update,
+      reg2hw.classa_ctrl_shadowed.map_e1.err_update,
+      reg2hw.classa_ctrl_shadowed.map_e2.err_update,
+      reg2hw.classa_ctrl_shadowed.map_e3.err_update,
+
+      reg2hw.classb_ctrl_shadowed.map_e0.err_update,
+      reg2hw.classb_ctrl_shadowed.map_e1.err_update,
+      reg2hw.classb_ctrl_shadowed.map_e2.err_update,
+      reg2hw.classb_ctrl_shadowed.map_e3.err_update,
+
+      reg2hw.classc_ctrl_shadowed.map_e0.err_update,
+      reg2hw.classc_ctrl_shadowed.map_e1.err_update,
+      reg2hw.classc_ctrl_shadowed.map_e2.err_update,
+      reg2hw.classc_ctrl_shadowed.map_e3.err_update,
+
+      reg2hw.classd_ctrl_shadowed.map_e0.err_update,
+      reg2hw.classd_ctrl_shadowed.map_e1.err_update,
+      reg2hw.classd_ctrl_shadowed.map_e2.err_update,
+      reg2hw.classd_ctrl_shadowed.map_e3.err_update,
+
+      reg2hw.classa_accum_thresh_shadowed.err_update,
+      reg2hw.classb_accum_thresh_shadowed.err_update,
+      reg2hw.classc_accum_thresh_shadowed.err_update,
+      reg2hw.classd_accum_thresh_shadowed.err_update,
+
+      reg2hw.classa_timeout_cyc_shadowed.err_update,
+      reg2hw.classb_timeout_cyc_shadowed.err_update,
+      reg2hw.classc_timeout_cyc_shadowed.err_update,
+      reg2hw.classd_timeout_cyc_shadowed.err_update,
+
+      reg2hw.classa_phase0_cyc_shadowed.err_update,
+      reg2hw.classa_phase1_cyc_shadowed.err_update,
+      reg2hw.classa_phase2_cyc_shadowed.err_update,
+      reg2hw.classa_phase3_cyc_shadowed.err_update,
+
+      reg2hw.classb_phase0_cyc_shadowed.err_update,
+      reg2hw.classb_phase1_cyc_shadowed.err_update,
+      reg2hw.classb_phase2_cyc_shadowed.err_update,
+      reg2hw.classb_phase3_cyc_shadowed.err_update,
+
+      reg2hw.classc_phase0_cyc_shadowed.err_update,
+      reg2hw.classc_phase1_cyc_shadowed.err_update,
+      reg2hw.classc_phase2_cyc_shadowed.err_update,
+      reg2hw.classc_phase3_cyc_shadowed.err_update,
+
+      reg2hw.classd_phase0_cyc_shadowed.err_update,
+      reg2hw.classd_phase1_cyc_shadowed.err_update,
+      reg2hw.classd_phase2_cyc_shadowed.err_update,
+      reg2hw.classd_phase3_cyc_shadowed.err_update,
+
+      reg2hw.classa_crashdump_trigger_shadowed.err_update,
+      reg2hw.classb_crashdump_trigger_shadowed.err_update,
+      reg2hw.classc_crashdump_trigger_shadowed.err_update,
+      reg2hw.classd_crashdump_trigger_shadowed.err_update,
+
+      reg2hw.classa_clr_shadowed.err_update,
+      reg2hw.classb_clr_shadowed.err_update,
+      reg2hw.classc_clr_shadowed.err_update,
+      reg2hw.classd_clr_shadowed.err_update
+    };
+
+    reg2hw_wrap.shadowed_err_storage |= |{
+      reg2hw.ping_timeout_cyc_shadowed.err_storage,
+
+      reg2hw.classa_ctrl_shadowed.en.err_storage,
+      reg2hw.classb_ctrl_shadowed.en.err_storage,
+      reg2hw.classc_ctrl_shadowed.en.err_storage,
+      reg2hw.classd_ctrl_shadowed.en.err_storage,
+
+      reg2hw.classa_ctrl_shadowed.lock.err_storage,
+      reg2hw.classb_ctrl_shadowed.lock.err_storage,
+      reg2hw.classc_ctrl_shadowed.lock.err_storage,
+      reg2hw.classd_ctrl_shadowed.lock.err_storage,
+
+      reg2hw.classa_ctrl_shadowed.en_e0.err_storage,
+      reg2hw.classa_ctrl_shadowed.en_e1.err_storage,
+      reg2hw.classa_ctrl_shadowed.en_e2.err_storage,
+      reg2hw.classa_ctrl_shadowed.en_e3.err_storage,
+
+      reg2hw.classb_ctrl_shadowed.en_e0.err_storage,
+      reg2hw.classb_ctrl_shadowed.en_e1.err_storage,
+      reg2hw.classb_ctrl_shadowed.en_e2.err_storage,
+      reg2hw.classb_ctrl_shadowed.en_e3.err_storage,
+
+      reg2hw.classc_ctrl_shadowed.en_e0.err_storage,
+      reg2hw.classc_ctrl_shadowed.en_e1.err_storage,
+      reg2hw.classc_ctrl_shadowed.en_e2.err_storage,
+      reg2hw.classc_ctrl_shadowed.en_e3.err_storage,
+
+      reg2hw.classd_ctrl_shadowed.en_e0.err_storage,
+      reg2hw.classd_ctrl_shadowed.en_e1.err_storage,
+      reg2hw.classd_ctrl_shadowed.en_e2.err_storage,
+      reg2hw.classd_ctrl_shadowed.en_e3.err_storage,
+
+      reg2hw.classa_ctrl_shadowed.map_e0.err_storage,
+      reg2hw.classa_ctrl_shadowed.map_e1.err_storage,
+      reg2hw.classa_ctrl_shadowed.map_e2.err_storage,
+      reg2hw.classa_ctrl_shadowed.map_e3.err_storage,
+
+      reg2hw.classb_ctrl_shadowed.map_e0.err_storage,
+      reg2hw.classb_ctrl_shadowed.map_e1.err_storage,
+      reg2hw.classb_ctrl_shadowed.map_e2.err_storage,
+      reg2hw.classb_ctrl_shadowed.map_e3.err_storage,
+
+      reg2hw.classc_ctrl_shadowed.map_e0.err_storage,
+      reg2hw.classc_ctrl_shadowed.map_e1.err_storage,
+      reg2hw.classc_ctrl_shadowed.map_e2.err_storage,
+      reg2hw.classc_ctrl_shadowed.map_e3.err_storage,
+
+      reg2hw.classd_ctrl_shadowed.map_e0.err_storage,
+      reg2hw.classd_ctrl_shadowed.map_e1.err_storage,
+      reg2hw.classd_ctrl_shadowed.map_e2.err_storage,
+      reg2hw.classd_ctrl_shadowed.map_e3.err_storage,
+
+      reg2hw.classa_accum_thresh_shadowed.err_storage,
+      reg2hw.classb_accum_thresh_shadowed.err_storage,
+      reg2hw.classc_accum_thresh_shadowed.err_storage,
+      reg2hw.classd_accum_thresh_shadowed.err_storage,
+
+      reg2hw.classa_timeout_cyc_shadowed.err_storage,
+      reg2hw.classb_timeout_cyc_shadowed.err_storage,
+      reg2hw.classc_timeout_cyc_shadowed.err_storage,
+      reg2hw.classd_timeout_cyc_shadowed.err_storage,
+
+      reg2hw.classa_phase0_cyc_shadowed.err_storage,
+      reg2hw.classa_phase1_cyc_shadowed.err_storage,
+      reg2hw.classa_phase2_cyc_shadowed.err_storage,
+      reg2hw.classa_phase3_cyc_shadowed.err_storage,
+
+      reg2hw.classb_phase0_cyc_shadowed.err_storage,
+      reg2hw.classb_phase1_cyc_shadowed.err_storage,
+      reg2hw.classb_phase2_cyc_shadowed.err_storage,
+      reg2hw.classb_phase3_cyc_shadowed.err_storage,
+
+      reg2hw.classc_phase0_cyc_shadowed.err_storage,
+      reg2hw.classc_phase1_cyc_shadowed.err_storage,
+      reg2hw.classc_phase2_cyc_shadowed.err_storage,
+      reg2hw.classc_phase3_cyc_shadowed.err_storage,
+
+      reg2hw.classd_phase0_cyc_shadowed.err_storage,
+      reg2hw.classd_phase1_cyc_shadowed.err_storage,
+      reg2hw.classd_phase2_cyc_shadowed.err_storage,
+      reg2hw.classd_phase3_cyc_shadowed.err_storage,
+
+      reg2hw.classa_crashdump_trigger_shadowed.err_storage,
+      reg2hw.classb_crashdump_trigger_shadowed.err_storage,
+      reg2hw.classc_crashdump_trigger_shadowed.err_storage,
+      reg2hw.classd_crashdump_trigger_shadowed.err_storage,
+
+      reg2hw.classa_clr_shadowed.err_storage,
+      reg2hw.classb_clr_shadowed.err_storage,
+      reg2hw.classc_clr_shadowed.err_storage,
+      reg2hw.classd_clr_shadowed.err_storage
+    };
+  end
 
 endmodule : alert_handler_reg_wrap
