@@ -979,19 +979,20 @@ module top_matcha #(
     .Outstanding(2)
   ) u_tl_adapter_ram_smc (
     .clk_i   (clkmgr_aon_clocks.clk_main_infra),
-    .rst_ni   (sys),
-    .tl_i     (ram_smc_tl_req),
-    .tl_o     (ram_smc_tl_rsp),
+    .rst_ni  (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
+    .tl_i       (ram_smc_tl_req),
+    .tl_o       (ram_smc_tl_rsp),
+    .en_ifetch_i(prim_mubi_pkg::MuBi4True),
 
-    .req_o    (ram_smc_req),
-    .gnt_i    (1'b1), // Always grant as only one requester exists
-    .we_o     (ram_smc_we),
-    .addr_o   (ram_smc_addr),
-    .wdata_o  (ram_smc_wdata),
-    .wmask_o  (ram_smc_wmask),
-    .rdata_i  (ram_smc_rdata),
-    .rvalid_i (ram_smc_rvalid),
-    .rerror_i (ram_smc_rerror)
+    .req_o      (ram_smc_req),
+    .gnt_i      (1'b1), // Always grant as only one requester exists
+    .we_o       (ram_smc_we),
+    .addr_o     (ram_smc_addr),
+    .wdata_o    (ram_smc_wdata),
+    .wmask_o    (ram_smc_wmask),
+    .rdata_i    (ram_smc_rdata),
+    .rvalid_i   (ram_smc_rvalid),
+    .rerror_i   (ram_smc_rerror)
   );
   prim_ram_1p_adv #(
     .Width(32),
@@ -1001,7 +1002,7 @@ module top_matcha #(
     .EnableParity(0)
   ) u_ram1p_ram_smc (
     .clk_i   (clkmgr_aon_clocks.clk_main_infra),
-    .rst_ni   (sys),
+    .rst_ni  (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
     .req_i    (ram_smc_req),
     .write_i  (ram_smc_we),
     .addr_i   (ram_smc_addr),
