@@ -68,7 +68,7 @@ targets:
     filesets:
       - files_rtl_nexus
     toplevel: chip_matcha_nexus
-     parameters:
+    parameters:
       - IBEX_CUSTOM_PMP_RESET_VALUES
       - AST_BYPASS_CLK=true
 
