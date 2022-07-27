@@ -61,14 +61,15 @@
         count: "NumCoreBootEn",
         swaccess: "rw",
         hwaccess: "hrw",
-        hwext: "true",
-        hwqe: "true",
+        // TODO(hoangm): Re-enable once system sw is ready to write to smc_ctrl.
+        // hwext: "true",
+        // hwqe: "true",
         fields: [
           {
             bits: "0",
             name: "VAL",
             desc: "Software boot enable.",
-            resval: "0",
+            resval: "1",
           },
         ],
       }

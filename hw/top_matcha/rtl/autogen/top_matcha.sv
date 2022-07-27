@@ -3043,7 +3043,7 @@ module top_matcha #(
       .esc_rx_o(),
       .debug_req_i(rv_dm_debug_req),
       .crash_dump_o(),
-      .lc_cpu_en_i(lc_ctrl_pkg::LC_TX_DEFAULT),
+      .lc_cpu_en_i(lc_ctrl_lc_cpu_en),
       .pwrmgr_cpu_en_i(rv_core_ibex_smc_pwrmgr_cpu_en),
       .pwrmgr_o(),
       .nmi_wdog_i('0),

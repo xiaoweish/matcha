@@ -1112,7 +1112,8 @@
                                       'rv_dm.lc_hw_debug_en',
                                       'clkmgr_aon.lc_hw_debug_en',
                                       'pwrmgr_aon.lc_hw_debug_en',],
-      'lc_ctrl.lc_cpu_en'          : ['rv_core_ibex_sec.lc_cpu_en'],
+      'lc_ctrl.lc_cpu_en'          : ['rv_core_ibex_sec.lc_cpu_en',
+                                      'rv_core_ibex_smc.lc_cpu_en'],
       'lc_ctrl.lc_keymgr_en'       : ['keymgr.lc_keymgr_en'],
       'lc_ctrl.lc_escalate_en'     : ['aes.lc_escalate_en',
                                       'kmac.lc_escalate_en',
@@ -1154,6 +1155,8 @@
       // rv core ibex connections
       'rv_core_ibex_sec.crash_dump'     : ['rstmgr_aon.cpu_dump'],
       'rv_core_ibex_sec.pwrmgr'         : ['pwrmgr_aon.pwr_cpu'],
+
+      // smc core connections
       'rv_core_ibex_smc.pwrmgr_cpu_en'  : ['smc_ctrl.smc_boot_en'],
 
       // spi passthrough connection

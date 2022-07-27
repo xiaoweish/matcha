@@ -22,31 +22,27 @@ package smc_ctrl_reg_pkg;
 
   typedef struct packed {
     logic        q;
-    logic        qe;
   } smc_ctrl_reg2hw_smc_boot_en_ctrl_mreg_t;
 
   typedef struct packed {
     logic        d;
+    logic        de;
   } smc_ctrl_hw2reg_smc_boot_en_ctrl_mreg_t;
 
   // Register -> HW type
   typedef struct packed {
-    smc_ctrl_reg2hw_smc_boot_en_regwen_mreg_t [0:0] smc_boot_en_regwen; // [2:2]
-    smc_ctrl_reg2hw_smc_boot_en_ctrl_mreg_t [0:0] smc_boot_en_ctrl; // [1:0]
+    smc_ctrl_reg2hw_smc_boot_en_regwen_mreg_t [0:0] smc_boot_en_regwen; // [1:1]
+    smc_ctrl_reg2hw_smc_boot_en_ctrl_mreg_t [0:0] smc_boot_en_ctrl; // [0:0]
   } smc_ctrl_reg2hw_t;
 
   // HW -> register type
   typedef struct packed {
-    smc_ctrl_hw2reg_smc_boot_en_ctrl_mreg_t [0:0] smc_boot_en_ctrl; // [0:0]
+    smc_ctrl_hw2reg_smc_boot_en_ctrl_mreg_t [0:0] smc_boot_en_ctrl; // [1:0]
   } smc_ctrl_hw2reg_t;
 
   // Register offsets
   parameter logic [BlockAw-1:0] SMC_CTRL_SMC_BOOT_EN_REGWEN_OFFSET = 3'h 0;
   parameter logic [BlockAw-1:0] SMC_CTRL_SMC_BOOT_EN_CTRL_OFFSET = 3'h 4;
-
-  // Reset values for hwext registers and their fields
-  parameter logic [0:0] SMC_CTRL_SMC_BOOT_EN_CTRL_RESVAL = 1'h 0;
-  parameter logic [0:0] SMC_CTRL_SMC_BOOT_EN_CTRL_VAL_0_RESVAL = 1'h 0;
 
   // Register index
   typedef enum int {
