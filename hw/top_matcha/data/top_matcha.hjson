@@ -912,7 +912,13 @@
     { name: "ram_smc",
       clock_srcs: {clk_i: "main"},
       clock_group: "infra",
-      reset_connections: {rst_ni: "sys"},
+      reset_connections: {
+        rst_ni:
+        {
+          name: "sys"
+          domain: "0"
+        }
+      }
       type: "ram_1p",
       base_addr: "0x50000000",
       size: "0x400000",

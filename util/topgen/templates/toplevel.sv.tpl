@@ -353,21 +353,22 @@ module top_${top["name"]} #(
     % for key in clocks:
     .${key}   (${clocks[key]}),
     % endfor
-    % for key, value in resets.items():
-    .${key}   (${value}),
+    % for port, reset in resets.items():
+    .${port}  (${lib.get_reset_path(top, reset)}),
     % endfor
-    .tl_i     (${m["name"]}_tl_req),
-    .tl_o     (${m["name"]}_tl_rsp),
+    .tl_i       (${m["name"]}_tl_req),
+    .tl_o       (${m["name"]}_tl_rsp),
+    .en_ifetch_i(prim_mubi_pkg::MuBi4True),
 
-    .req_o    (${m["name"]}_req),
-    .gnt_i    (1'b1), // Always grant as only one requester exists
-    .we_o     (${m["name"]}_we),
-    .addr_o   (${m["name"]}_addr),
-    .wdata_o  (${m["name"]}_wdata),
-    .wmask_o  (${m["name"]}_wmask),
-    .rdata_i  (${m["name"]}_rdata),
-    .rvalid_i (${m["name"]}_rvalid),
-    .rerror_i (${m["name"]}_rerror)
+    .req_o      (${m["name"]}_req),
+    .gnt_i      (1'b1), // Always grant as only one requester exists
+    .we_o       (${m["name"]}_we),
+    .addr_o     (${m["name"]}_addr),
+    .wdata_o    (${m["name"]}_wdata),
+    .wmask_o    (${m["name"]}_wmask),
+    .rdata_i    (${m["name"]}_rdata),
+    .rvalid_i   (${m["name"]}_rvalid),
+    .rerror_i   (${m["name"]}_rerror)
   );
   prim_ram_1p_adv #(
     .Width(${data_width}),
@@ -379,8 +380,8 @@ module top_${top["name"]} #(
     % for key in clocks:
     .${key}   (${clocks[key]}),
     % endfor
-     % for key, value in resets.items():
-    .${key}   (${value}),
+    % for port, reset in resets.items():
+    .${port}  (${lib.get_reset_path(top, reset)}),
     % endfor
     .req_i    (${m["name"]}_req),
     .write_i  (${m["name"]}_we),
