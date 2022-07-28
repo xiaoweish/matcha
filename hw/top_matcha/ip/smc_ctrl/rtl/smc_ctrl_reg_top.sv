@@ -124,7 +124,6 @@ module smc_ctrl_reg_top (
   logic smc_boot_en_regwen_we;
   logic smc_boot_en_regwen_qs;
   logic smc_boot_en_regwen_wd;
-  logic smc_boot_en_ctrl_re;
   logic smc_boot_en_ctrl_we;
   logic smc_boot_en_ctrl_qs;
   logic smc_boot_en_ctrl_wd;
@@ -159,24 +158,31 @@ module smc_ctrl_reg_top (
 
 
   // Subregister 0 of Multireg smc_boot_en_ctrl
-  // R[smc_boot_en_ctrl]: V(True)
-  logic smc_boot_en_ctrl_qe;
-  logic [0:0] smc_boot_en_ctrl_flds_we;
-  assign smc_boot_en_ctrl_qe = &smc_boot_en_ctrl_flds_we;
-  prim_subreg_ext #(
-    .DW    (1)
+  // R[smc_boot_en_ctrl]: V(False)
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
   ) u_smc_boot_en_ctrl (
-    .re     (smc_boot_en_ctrl_re),
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
     .we     (smc_boot_en_ctrl_we),
     .wd     (smc_boot_en_ctrl_wd),
+
+    // from internal hardware
+    .de     (hw2reg.smc_boot_en_ctrl[0].de),
     .d      (hw2reg.smc_boot_en_ctrl[0].d),
-    .qre    (),
-    .qe     (smc_boot_en_ctrl_flds_we[0]),
+
+    // to internal hardware
+    .qe     (),
     .q      (reg2hw.smc_boot_en_ctrl[0].q),
     .ds     (),
+
+    // to register interface (read)
     .qs     (smc_boot_en_ctrl_qs)
   );
-  assign reg2hw.smc_boot_en_ctrl[0].qe = smc_boot_en_ctrl_qe;
 
 
 
@@ -200,7 +206,6 @@ module smc_ctrl_reg_top (
   assign smc_boot_en_regwen_we = addr_hit[0] & reg_we & !reg_error;
 
   assign smc_boot_en_regwen_wd = reg_wdata[0];
-  assign smc_boot_en_ctrl_re = addr_hit[1] & reg_re & !reg_error;
   assign smc_boot_en_ctrl_we = addr_hit[1] & reg_we & !reg_error;
 
   assign smc_boot_en_ctrl_wd = reg_wdata[0];

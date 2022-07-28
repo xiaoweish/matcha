@@ -43,6 +43,7 @@ module smc_ctrl
   ////////////////////////////////////////////////////
   logic [NumCoreBootEn-1:0] smc_boot_en;
 
+  // TODO(hoangm): Re-enable once system sw is ready to write to smc_ctrl.
   for (genvar i=0; i < NumCoreBootEn; i++) begin : gen_smc_boot_en_ext_regs
     prim_subreg #(
       .DW(1),
@@ -51,11 +52,12 @@ module smc_ctrl
     ) u_smc_boot_ctrl_reg (
       .clk_i,
       .rst_ni,
-      .we(reg2hw.smc_boot_en_ctrl[i].qe & reg2hw.smc_boot_en_regwen[i]),
+      //.we(reg2hw.smc_boot_en_ctrl[i].qe & reg2hw.smc_boot_en_regwen[i]),
+      .we(reg2hw.smc_boot_en_regwen[i]),
       .wd(reg2hw.smc_boot_en_ctrl[i].q),
       .de('0),
       .d('0),
-      .qe(),
+      //.qe(),
       .q(smc_boot_en[i]),
       .qs(hw2reg.smc_boot_en_ctrl[i].d)
     );
