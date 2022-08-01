@@ -23,6 +23,7 @@ filesets:
       - lowrisc:prim:lc_sender
       - lowrisc:prim:mubi
       - lowrisc:tlul:adapter_host
+      - google:shodan:tluh_adapter_host
 
     files:
       - rtl/rv_core_smc_reg_pkg.sv

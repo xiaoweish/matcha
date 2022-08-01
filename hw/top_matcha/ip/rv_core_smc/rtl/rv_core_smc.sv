@@ -584,26 +584,22 @@ module rv_core_smc
     .addr_o(data_addr_trans)
   );
 
-  // SddEC_CddM: BUS.INTEGRITY
-  tlul_adapter_host #(
-    .MAX_REQS(2),
-    .EnableDataIntgGen(~SecureIbex)
+  tluh_adapter_host #(
+    .MAX_REQS(2)
   ) tl_adapter_host_d_ibex (
     .clk_i,
     .rst_ni,
     .req_i        (data_req),
-    .instr_type_i (prim_mubi_pkg::MuBi4False),
+    .instr_type_i (prim_mubi_pkg::MuBi4True),
+
     .gnt_o        (data_gnt),
     .addr_i       (data_addr_trans),
     .we_i         (data_we),
     .wdata_i      (data_wdata),
-    .wdata_intg_i (data_wdata_intg),
     .be_i         (data_be),
     .valid_o      (data_rvalid),
     .rdata_o      (data_rdata),
-    .rdata_intg_o (data_rdata_intg),
     .err_o        (data_err),
-    .intg_err_o   (dbus_intg_err),
     .tl_o         (tl_d_ibex2fifo),
     .tl_i         (tl_d_fifo2ibex)
   );
