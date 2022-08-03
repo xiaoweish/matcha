@@ -11,7 +11,6 @@ filesets:
       - lowrisc:constants:top_pkg
       - lowrisc:ip:tlul
       - lowrisc:prim:mubi
-      - google:shodan:tluh_pkg
 
     files:
       - rtl/tluh_adapter_host.sv
