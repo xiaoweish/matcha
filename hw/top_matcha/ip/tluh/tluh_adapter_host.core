@@ -1,0 +1,26 @@
+CAPI=2:
+# Copyright 2022 Google LLC.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "google:shodan:tluh_adapter_host"
+description: "TLUH Controller for Ibex"
+
+filesets:
+  files_sv:
+    depend:
+      - lowrisc:constants:top_pkg
+      - lowrisc:ip:tlul
+      - lowrisc:prim:mubi
+      - google:shodan:tluh_pkg
+
+    files:
+      - rtl/tluh_adapter_host.sv
+    file_type: systemVerilogSource
+
+parameters:
+
+targets:
+  default:
+    filesets:
+      - files_sv
+

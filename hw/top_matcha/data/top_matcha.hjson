@@ -869,7 +869,6 @@
       attr: "reggen_top",
       intr_to: "smc",
     },
-    // Will point to new SMC core once Michael's MMU feature is ready.
     { name: "rv_core_ibex_smc",
       type: "rv_core_smc",
       param_decl: {PMPEnable: "0",

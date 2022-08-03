@@ -10,7 +10,7 @@
             ],
   bus_interfaces: [
     { protocol: "tlul", direction: "host",   name: "corei" }
-    { protocol: "tlul", direction: "host",   name: "cored" }
+    { protocol: "tluh", direction: "host",   name: "cored" }
     { protocol: "tlul", direction: "device", name: "cfg" }
   ],
   scan: "true",       // Enable `scanmode_i` port
