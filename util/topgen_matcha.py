@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2022 Google.
+# Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 r"""Top Module Generator
@@ -54,7 +55,8 @@ genhdr = """// Copyright 2022 Google Inc.
 // SPDX-License-Identifier: Apache-2.0
 """ + warnhdr
 
-GENCMD = ("// util/topgen_matcha.py -t hw/top_{topname}/data/top_{topname}.hjson\n"
+GENCMD = ("// util/topgen_matcha.py "
+          "-t hw/top_{topname}/data/top_{topname}.hjson\n"
           "// -o {out_path}}")
 
 SRCTREE_TOP = Path(__file__).parent.parent.resolve()
@@ -68,7 +70,7 @@ TOPGEN_TEMPLATE_MATCHA_PATH = Path(__file__).parent / "topgen/templates"
 
 
 def is_intr_to_smc(module):
-    """Returns an indication where a particular module whose interrupt to SMC core.
+    """Return whether a particular module whose interrupt to SMC core.
     """
     if "intr_to" not in module:
         return False
@@ -79,7 +81,7 @@ def is_intr_to_smc(module):
 
 
 def ipgen_render(template_name: str, topname: str, params: Dict,
-                 out_path: Path, plic_core = "sec"):
+                 out_path: Path):
     """ Render an IP template for a specific toplevel using ipgen.
 
     The generated IP block is placed in the "ip_autogen" directory of the
@@ -119,7 +121,8 @@ def generate_top(top, name_to_block, tpl_filename, **kwargs):
 
 def generate_xbars(top, out_path):
     topname = top["name"]
-    gencmd = ("// util/topgen_matcha.py -t hw/top_{topname}/data/top_{topname}.hjson "
+    gencmd = ("// util/topgen_matcha.py "
+              "-t hw/top_{topname}/data/top_{topname}.hjson "
               "-o hw/top_{topname}/\n\n".format(topname=topname))
 
     for obj in top["xbar"]:
@@ -239,17 +242,20 @@ def generate_plic(top, out_path, plic_core, gen_doc=False):
     if plic_core == "sec":
         # Count number of interrupts
         # Interrupt source 0 is tied to 0 to conform RISC-V PLIC spec.
-        # So, total number of interrupts are the number of entries in the list + 1
-        params["src"] = sum(
-            [x["width"] if "width" in x else 1 for x in top["sec_interrupt"]]) + 1
+        # So, total number of interrupts are the number of entries in the list
+        # + 1
+        params["src"] = sum([
+            x["width"] if "width" in x else 1 for x in top["sec_interrupt"]
+        ]) + 1
         params["target"] = int(top["num_cores"], 0) if "num_cores" in top else 1
     else: # smc case
-        params["src"] = sum(
-            [x["width"] if "width" in x else 1 for x in top["smc_interrupt"]]) + 1
+        params["src"] = sum([
+            x["width"] if "width" in x else 1 for x in top["smc_interrupt"]
+        ]) + 1
         params["target"] = 1
         params["module_instance_name"] = "rv_plic_smc"
 
-    ipgen_render("rv_plic", topname, params, out_path, plic_core)
+    ipgen_render("rv_plic", topname, params, out_path)
 
     if not gen_doc:
         shutil.rmtree(out_path / "ip_autogen/rv_plic/doc", ignore_errors=True)
@@ -275,6 +281,7 @@ def generate_regfile_from_path(hjson_path: Path,
     obj.check_cm_annotations(rtl_names, str(hjson_path))
     gen_rtl.gen_rtl(obj, str(generated_rtl_path))
     gen_sec_cm_testplan.gen_sec_cm_testplan(obj, hjson_path.parent)
+
 
 def generate_pinmux(top, out_path):
 
@@ -353,7 +360,8 @@ def generate_pinmux(top, out_path):
     original_rtl_path = OPENTITAN_TOP / "hw/ip/pinmux/rtl"
 
     # Generate register package and RTLs
-    gencmd = ("// util/topgen_matcha.py -t hw/top_{topname}/data/top_{topname}.hjson "
+    gencmd = ("// util/topgen_matcha.py "
+              "-t hw/top_{topname}/data/top_{topname}.hjson "
               "-o hw/top_{topname}/\n\n".format(topname=topname))
 
     hjson_gen_path = data_path / "pinmux.hjson"
@@ -498,9 +506,11 @@ def generate_pwrmgr(top, out_path):
     # Generate reg files
     generate_regfile_from_path(hjson_path, rtl_path, original_rtl_path)
 
+
 def get_rst_ni(top):
     rstmgrs = [m for m in top['module'] if m['type'] == 'rstmgr']
     return rstmgrs[0]["reset_connections"]
+
 
 # generate rstmgr
 def generate_rstmgr(topcfg, out_path):
@@ -639,6 +649,7 @@ def generate_flash(topcfg, out_path):
     # Generate reg files
     hjson_path = outputs[0]
     generate_regfile_from_path(hjson_path, rtl_path, original_rtl_path)
+
 
 def generate_top_only(top_only_dict, out_path, topname, alt_hjson_path):
     log.info("Generating top only modules")
@@ -947,8 +958,10 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
 
     completecfg = merge_top(topcfg, name_to_block, xbar_objs)
 
-    # amend to topcfg with separate interrupt lists for both security core and smc core.
-    completecfg = amend_separate_interrupt(topcfg, name_to_block, intr_to_smc_list)
+    # amend to topcfg with separate interrupt lists for both security core and
+    # smc core.
+    completecfg = amend_separate_interrupt(topcfg, name_to_block,
+                                           intr_to_smc_list)
 
     # Generate flash controller and flash memory
     generate_flash(topcfg, out_path)
@@ -1012,8 +1025,11 @@ def main():
 
     parser.add_argument("--dump_gen_hjson", action="store_true",
         help="Dump complete top config hjson file")
-    parser.add_argument("--gen_ip_doc", action="store_true",
-        help="Generate ip_autogen ip's doc (copy from Open Titan hw/ip_template")
+    parser.add_argument(
+        "--gen_ip_doc",
+        action="store_true",
+        help="Generate ip_autogen ip's doc (copy from Open Titan hw/ip_template"
+    )
 
     # Generator options: 'no' series. cannot combined with 'only' series
     parser.add_argument(
@@ -1201,7 +1217,8 @@ def main():
         # Generate top.gen.hjson right before rendering
         genhjson_dir = out_path / "data/autogen"
         genhjson_dir.mkdir(parents=True, exist_ok=True)
-        genhjson_path = genhjson_dir / ("top_%s.gen.hjson" % completecfg["name"])
+        genhjson_path = genhjson_dir / ("top_%s.gen.hjson" %
+                                        completecfg["name"])
 
         # Header for HJSON
         gencmd = """//
