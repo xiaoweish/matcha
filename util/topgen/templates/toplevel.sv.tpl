@@ -345,10 +345,9 @@ module top_${top["name"]} #(
   logic ${lib.bitarray(1,          max_char)} ${m["name"]}_rvalid;
   logic ${lib.bitarray(2,          max_char)} ${m["name"]}_rerror;
 
-  tlul_adapter_sram #(
-    .SramAw(${addr_width}),
-    .SramDw(${data_width}),
-    .Outstanding(2)
+  tluh_adapter_sram #(
+    .MemLatency(1),
+    .MaxBurstSize(1)
   ) u_tl_adapter_${m["name"]} (
     % for key in clocks:
     .${key}   (${clocks[key]}),
@@ -358,7 +357,6 @@ module top_${top["name"]} #(
     % endfor
     .tl_i       (${m["name"]}_tl_req),
     .tl_o       (${m["name"]}_tl_rsp),
-    .en_ifetch_i(prim_mubi_pkg::MuBi4True),
 
     .req_o      (${m["name"]}_req),
     .gnt_i      (1'b1), // Always grant as only one requester exists
@@ -368,8 +366,9 @@ module top_${top["name"]} #(
     .wmask_o    (${m["name"]}_wmask),
     .rdata_i    (${m["name"]}_rdata),
     .rvalid_i   (${m["name"]}_rvalid),
-    .rerror_i   (${m["name"]}_rerror)
+    .err_i      (${m["name"]}_rerror)
   );
+
   prim_ram_1p_adv #(
     .Width(${data_width}),
     .Depth(${sram_depth}),

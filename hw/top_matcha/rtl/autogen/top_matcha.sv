@@ -973,16 +973,14 @@ module top_matcha #(
   logic        ram_smc_rvalid;
   logic [1:0]  ram_smc_rerror;
 
-  tlul_adapter_sram #(
-    .SramAw(20),
-    .SramDw(32),
-    .Outstanding(2)
+  tluh_adapter_sram #(
+    .MemLatency(1),
+    .MaxBurstSize(1)
   ) u_tl_adapter_ram_smc (
     .clk_i   (clkmgr_aon_clocks.clk_main_infra),
     .rst_ni  (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
     .tl_i       (ram_smc_tl_req),
     .tl_o       (ram_smc_tl_rsp),
-    .en_ifetch_i(prim_mubi_pkg::MuBi4True),
 
     .req_o      (ram_smc_req),
     .gnt_i      (1'b1), // Always grant as only one requester exists
@@ -992,8 +990,9 @@ module top_matcha #(
     .wmask_o    (ram_smc_wmask),
     .rdata_i    (ram_smc_rdata),
     .rvalid_i   (ram_smc_rvalid),
-    .rerror_i   (ram_smc_rerror)
+    .err_i      (ram_smc_rerror)
   );
+
   prim_ram_1p_adv #(
     .Width(32),
     .Depth(1048576),

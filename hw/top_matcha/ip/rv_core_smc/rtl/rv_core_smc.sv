@@ -151,7 +151,7 @@ module rv_core_smc
   logic        data_req;
   logic        data_gnt;
   logic        data_rvalid;
-  logic        data_we;
+  logic [4:0]  data_we;
   logic [3:0]  data_be;
   logic [31:0] data_addr;
   logic [31:0] data_wdata;
@@ -370,6 +370,7 @@ module rv_core_smc
     .RV32E                    ( RV32E                    ),
     .RV32M                    ( RV32M                    ),
     .RV32B                    ( RV32B                    ),
+    .RV32A                    ( RV32A                    ),
     .RegFile                  ( RegFile                  ),
     .BranchTargetALU          ( BranchTargetALU          ),
     .WritebackStage           ( WritebackStage           ),
@@ -394,7 +395,9 @@ module rv_core_smc
     .RndCnstIbexKey           ( RndCnstIbexKeyDefault    ),
     .RndCnstIbexNonce         ( RndCnstIbexNonceDefault  ),
     .DmHaltAddr               ( DmHaltAddr               ),
-    .DmExceptionAddr          ( DmExceptionAddr          )
+    .DmExceptionAddr          ( DmExceptionAddr          ),
+    .ITLBEntries              ( ITLBEntries              ),
+    .DTLBEntries              ( DTLBEntries              )
   ) u_core (
     .clk_i,
     .rst_ni,

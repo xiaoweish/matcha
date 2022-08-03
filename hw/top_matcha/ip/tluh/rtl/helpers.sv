@@ -1,3 +1,7 @@
+// Copyright 2022 Google LLC.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+
 /* verilator lint_off DECLFILENAME */
 
 // compressortree42_WxN_2      W-bit N-input compressor tree built from 4-2 compressors
