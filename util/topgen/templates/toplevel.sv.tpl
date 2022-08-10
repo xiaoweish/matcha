@@ -347,7 +347,7 @@ module top_${top["name"]} #(
 
   tluh_adapter_sram #(
     .MemLatency(1),
-    .MaxBurstSize(1)
+    .MaxBurstSize(2)
   ) u_tl_adapter_${m["name"]} (
     % for key in clocks:
     .${key}   (${clocks[key]}),
@@ -359,7 +359,7 @@ module top_${top["name"]} #(
     .tl_o       (${m["name"]}_tl_rsp),
 
     .req_o      (${m["name"]}_req),
-    .gnt_i      (1'b1), // Always grant as only one requester exists
+    .gnt_i      (${m["name"]}_req),  // Grant when requests occur
     .we_o       (${m["name"]}_we),
     .addr_o     (${m["name"]}_addr),
     .wdata_o    (${m["name"]}_wdata),

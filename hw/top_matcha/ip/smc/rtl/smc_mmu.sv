@@ -31,7 +31,7 @@ module smc_mmu #(
     input logic                  data_err_i,
 
     output logic [31:0]          data_addr_o,
-    output smc_pkg::data_cmd_e  data_we_o,
+    output smc_pkg::data_cmd_e   data_we_o,
     output logic [3:0]           data_be_o,
     output logic [31:0]          data_wdata_o,
     input logic [31:0]           data_rdata_i,
@@ -43,7 +43,7 @@ module smc_mmu #(
     output logic                 mmu_data_err_o,
 
     input logic [31:0]           mmu_data_addr_i,
-    input smc_pkg::data_cmd_e   mmu_data_we_i,
+    input smc_pkg::data_cmd_e    mmu_data_we_i,
     input logic [3:0]            mmu_data_be_i,
     input logic [31:0]           mmu_data_wdata_i,
     output logic [31:0]          mmu_data_rdata_o,
@@ -53,8 +53,8 @@ module smc_mmu #(
     input logic                  lsu_req_in_dec_i,
 
     // General Control Signals
-    input smc_pkg::priv_lvl_e   priv_lvl_if_i,
-    input smc_pkg::priv_lvl_e   priv_lvl_lsu_i,
+    input smc_pkg::priv_lvl_e    priv_lvl_if_i,
+    input smc_pkg::priv_lvl_e    priv_lvl_lsu_i,
 
     output logic                 ptw_active_o,
     output logic                 ptw_instr_walk_o,
@@ -67,7 +67,7 @@ module smc_mmu #(
     // CSRs
     input logic                  mstatus_mxr_i,
     input logic                  mstatus_sum_i,
-    input smc_pkg::satp_t       satp_i,
+    input smc_pkg::satp_t        satp_i,
 
     // SFENCE
     input logic                  tlb_flush_i,
@@ -137,7 +137,6 @@ module smc_mmu #(
 
   // We use lsu_req_in_dec_i to ensure that dtlb hits only occur during
   // load/stores since DMEM address always updates
-  // TODO(hoangm): Determine if it's better to flop lsu_req_i instead
   assign dtlb_hit_lsu_op = (dtlb_hit && lsu_req_in_dec_i);
 
   assign dtlb_ptw_active = ~itlb_ptw_active && ptw_active_o;
@@ -271,19 +270,12 @@ module smc_mmu #(
   assign ptw_if_flush_o = ptw_spec_iwalk_o & !legal_boundary_d;
 
 
-  // Determine if DMEM or IMEM is interfacing PTW
+  // Both ITLB and DTLB misses cause a PTW into DMEM
   always_comb begin
-    if (ptw_instr_walk_o) begin
-      mem_in_gnt    = instr_gnt_i;
-      mem_in_rvalid = instr_rvalid_i;
-      mem_in_rdata  = instr_rdata_i;
-      mem_in_err    = instr_err_i;
-    end else begin
-      mem_in_gnt = data_gnt_i;
-      mem_in_rvalid = data_rvalid_i;
-      mem_in_rdata  = data_rdata_i;
-      mem_in_err    = data_err_i;
-    end
+    mem_in_gnt    = data_gnt_i;
+    mem_in_rvalid = data_rvalid_i;
+    mem_in_rdata  = data_rdata_i;
+    mem_in_err    = data_err_i;
   end
 
 
@@ -295,7 +287,7 @@ module smc_mmu #(
     if (paging_en && itlb_hit) begin
       instr_addr_o        = itlb_superpage ? {itlb_pte_content.ppn[21:12], mmu_instr_addr_i[21:0]} :
                                              {itlb_pte_content.ppn[21:2],  mmu_instr_addr_i[11:0]};
-      instr_req_o         = 1'b1;
+      instr_req_o         = mmu_instr_req_i;
 
       mmu_instr_rvalid_o  = instr_rvalid_i;
       mmu_instr_rdata_o   = instr_rdata_i;
@@ -305,10 +297,20 @@ module smc_mmu #(
 
     // ITLB miss
     end else if (paging_en && ptw_active_o) begin
-      instr_addr_o        = mem_out.addr;
-      instr_req_o         = mem_out.req;
+      data_addr_o        = mem_out.addr;
+      data_req_o         = mem_out.req;
+      data_we            = mem_out.data_we;
+      data_be_o          = mem_out.data_be;
+      data_wdata_o       = '0;
 
-      mmu_instr_rvalid_o  = 1'b0;
+      mmu_data_rvalid_o  = mmu_data_rvalid;
+      mmu_data_rdata_o   = '0;
+      mmu_data_gnt_o     = 1'b1;
+
+
+      // Stall IF while PTW occurs through DMEM
+      instr_req_o         = '0;
+      mmu_instr_rvalid_o  = 1'b1;
       mmu_instr_rdata_o   = '0;
       mmu_instr_gnt_o     = 1'b1;
 

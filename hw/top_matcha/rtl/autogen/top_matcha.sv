@@ -975,7 +975,7 @@ module top_matcha #(
 
   tluh_adapter_sram #(
     .MemLatency(1),
-    .MaxBurstSize(1)
+    .MaxBurstSize(2)
   ) u_tl_adapter_ram_smc (
     .clk_i   (clkmgr_aon_clocks.clk_main_infra),
     .rst_ni  (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
@@ -983,7 +983,7 @@ module top_matcha #(
     .tl_o       (ram_smc_tl_rsp),
 
     .req_o      (ram_smc_req),
-    .gnt_i      (1'b1), // Always grant as only one requester exists
+    .gnt_i      (ram_smc_req),  // Grant when requests occur
     .we_o       (ram_smc_we),
     .addr_o     (ram_smc_addr),
     .wdata_o    (ram_smc_wdata),

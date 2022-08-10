@@ -122,8 +122,7 @@ module smc_controller #(
   input logic                   ptw_finished_i,
   input logic                   mmu_legal_boundary_i,
   output logic                  ptw_pc_change_instr_o,
-  output logic                  tlb_flush_o,
-  output logic                  pc_set_mmu_o
+  output logic                  tlb_flush_o
 );
   import smc_pkg::*;
 
@@ -530,7 +529,6 @@ module smc_controller #(
     ptw_pc_mux_d           = ptw_pc_mux_q;
     ptw_exc_cause_d        = ptw_exc_cause_q;
     tlb_flush_o            = 1'b0;
-    pc_set_mmu_o           = 1'b0;
 
     unique case (ctrl_fsm_cs)
       RESET: begin
@@ -804,7 +802,6 @@ module smc_controller #(
       PAGING_IF: begin
         flush_id         = 1'b1;
         pc_set_o         = mmu_legal_boundary_i ? 1'b0 : 1'b1;
-        pc_set_mmu_o     = 1'b1;
         controller_run_o = 1'b1;
         // TODO(hoangm): Need more generalization similar to pc changes
         // for next state (SLEEP, IRQ, etc). One possible alternative is

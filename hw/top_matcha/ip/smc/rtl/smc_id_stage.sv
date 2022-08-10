@@ -204,7 +204,6 @@ module smc_id_stage #(
   input logic                        mmu_legal_boundary_i,
   output logic                       ptw_pc_change_instr_o,
   output logic                       tlb_flush_o,
-  output logic                       pc_set_mmu_o,
   output logic                       lsu_req_in_dec_o,
 
   output logic [31:0]                sfence_rs1_vaddr_o,
@@ -735,8 +734,7 @@ module smc_id_stage #(
     .ptw_finished_i       (ptw_finished_i),
     .mmu_legal_boundary_i (mmu_legal_boundary_i),
     .ptw_pc_change_instr_o(ptw_pc_change_instr_o),
-    .tlb_flush_o          (tlb_flush_o),
-    .pc_set_mmu_o         (pc_set_mmu_o)
+    .tlb_flush_o          (tlb_flush_o)
   );
 
   ////////////////////////
