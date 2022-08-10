@@ -1,0 +1,38 @@
+CAPI=2:
+# Copyright 2022 Google LLC.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "google:shodan:tluh_adapter_sram"
+description: "TLUH SRAM Memory Controller"
+
+filesets:
+  files_bridge_sv:
+    depend:
+      - google:shodan:tluh_adapter_sram_pkg
+      - lowrisc:constants:top_pkg
+      - lowrisc:tlul:headers
+    files:
+      - rtl/tluh_mem_bridge_alu.sv
+      - rtl/tluh_mem_bridge_decoder.sv
+      - rtl/tluh_mem_bridge.sv
+      - rtl/tluh_adapter_sram.sv
+      - rtl/tl_interface.sv
+    file_type: systemVerilogSource
+
+parameters:
+
+  MemLatency:
+    datatype: int
+    default: 1
+    paramtype: vlogparam
+
+  Latency:
+    datatype: int
+    default: 1
+    paramtype: vlogparam
+
+targets:
+  default:
+    filesets:
+      - files_bridge_sv
+

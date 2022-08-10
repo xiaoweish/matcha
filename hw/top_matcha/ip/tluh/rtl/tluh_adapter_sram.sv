@@ -1,0 +1,113 @@
+// Copyright 2022 Google LLC.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Wrapper for TLUH SRAM Memory Controller that translates tluh req/rsp
+// into a controller compatible format.
+
+module tluh_adapter_sram
+  import tlul_pkg::*;
+  import tl_package::*;
+  import smc_pkg::*;
+#(
+  parameter int unsigned MemLatency = 1,
+  parameter int unsigned MaxBurstSize = 1
+) (
+
+  input                               clk_i,
+  input                               rst_ni,
+
+  // TL-UH Interface
+  input  tl_h2d_t                     tl_i,
+  output tl_d2h_t                     tl_o,
+
+  // Memory Interface
+  output logic                        req_o,
+  input logic                         gnt_i,
+
+  output  logic [top_pkg::TL_AW-1:0]  addr_o,
+  output  logic                       we_o,
+  output  logic [top_pkg::TL_DW-1:0]  wdata_o,
+
+  output  logic [top_pkg::TL_DW-1:0]  wmask_o,
+
+  input logic                         rvalid_i,
+  input logic [top_pkg::TL_DW-1:0]    rdata_i,
+  input logic                         err_i
+
+);
+
+  logic [top_pkg::TL_DBW-1:0] mem_ble_int;
+  logic                       mem_re_int;
+
+  tlu_interface #(
+      .TLAddressWidth(top_pkg::TL_AW),
+      .TLDataWidth   (top_pkg::TL_DW),
+      .TLIDWidth     (top_pkg::TL_DBW)
+  ) tluh_if;
+
+
+  always_comb begin
+    for (int unsigned i=0; i < top_pkg::TL_DBW; i++) begin
+      wmask_o[8*i+:8] = {8{mem_ble_int[i]}};
+    end
+  end
+
+
+  // XBAR -> SRAM Controller
+  assign tluh_if.ac.opcode  = a_opcode_e'(tl_i.a_opcode);
+  assign tluh_if.ac.param   = tl_i.a_param;
+  assign tluh_if.ac.size    = tl_i.a_size;
+  assign tluh_if.ac.source  = tl_i.a_source;
+  assign tluh_if.ac.address = tl_i.a_address;
+
+  assign tluh_if.ad.mask    = tl_i.a_mask;
+  assign tluh_if.ad.data    = tl_i.a_data;
+  assign tluh_if.ad.corrupt = 1'b0;
+
+  assign tluh_if.av         = tl_i.a_valid;
+  assign tluh_if.dr         = tl_i.d_ready;
+
+
+  // SRAM Controller -> XBAR
+  assign tl_o.d_opcode      = tluh_if.dc.opcode;
+  assign tl_o.d_size        = tluh_if.dc.size;
+  assign tl_o.d_source      = tluh_if.dc.source;
+
+  assign tl_o.d_data        = tluh_if.dd.data;
+  assign tl_o.d_error       = tluh_if.dd.corrupt || err_i;
+
+  assign tl_o.d_valid       = tluh_if.dv;
+  assign tl_o.a_ready       = tluh_if.ar;
+
+
+  assign req_o              = mem_re_int || we_o;
+
+  tluh_mem_bridge #(
+  ) mem_bridge (
+      .clk  (clk_i),
+      .arst (~rst_ni),
+
+      .tlu_port  (tluh_if.target),
+
+      .mem_address(addr_o),
+      .mem_we(we_o),
+      .mem_wdata(wdata_o),
+      .mem_ble(mem_ble_int),
+      .mem_re(mem_re_int),
+
+      .mem_rdata(rdata_i)
+);
+
+  // Tie off unused signals
+  logic unused_rvalid;
+  logic unused_gnt;
+  tl_a_user_t unused_a_user;
+  tl_d_user_t unused_d_user;
+
+  assign unused_rvalid = rvalid_i;
+  assign unused_gnt    = gnt_i;  // SRAM controller has a fixed latency stall
+  assign unused_a_user = tl_i.a_user;
+  assign unused_d_user = tl_o.d_user;
+
+endmodule
