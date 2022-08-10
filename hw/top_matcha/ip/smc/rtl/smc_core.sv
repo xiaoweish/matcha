@@ -403,7 +403,6 @@ module smc_core import smc_pkg::*; #(
   logic                  lsu_req_in_dec;
 
   logic                  mmu_tlb_flush;
-  logic                  pc_set_mmu;
   logic [31:0]           sfence_rs1_vaddr;
   logic [ASIDWidth-1:0]  sfence_rs2_asid;
 
@@ -521,8 +520,7 @@ module smc_core import smc_pkg::*; #(
     .ptw_instr_walk_i     (mmu_ptw_instr_walk),
     .ptw_spec_iwalk_i     (mmu_ptw_spec_iwalk),
     .ptw_if_flush_i       (mmu_ptw_if_flush),
-    .ptw_pc_change_instr_i(ptw_pc_change_instr),
-    .pc_set_mmu_i         (pc_set_mmu)
+    .ptw_pc_change_instr_i(ptw_pc_change_instr)
   );
 
   // Core is waiting for the ISide when ID/EX stage is ready for a new instruction but none are
@@ -733,7 +731,6 @@ module smc_core import smc_pkg::*; #(
 
      // SFENCE
     .tlb_flush_o       (mmu_tlb_flush),
-    .pc_set_mmu_o      (pc_set_mmu),
     .sfence_rs1_vaddr_o(sfence_rs1_vaddr),
     .sfence_rs2_asid_o (sfence_rs2_asid),
 

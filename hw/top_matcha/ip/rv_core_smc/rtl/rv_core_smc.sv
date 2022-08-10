@@ -593,7 +593,7 @@ module rv_core_smc
     .clk_i,
     .rst_ni,
     .req_i        (data_req),
-    .instr_type_i (prim_mubi_pkg::MuBi4True),
+    .instr_type_i (prim_mubi_pkg::MuBi4False),
 
     .gnt_o        (data_gnt),
     .addr_i       (data_addr_trans),

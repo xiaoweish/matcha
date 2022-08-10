@@ -41,8 +41,7 @@ module smc_prefetch_buffer #(
   // MMU
   input logic         ptw_instr_walk_i,
   input logic         ptw_spec_iwalk_i,
-  input logic         ptw_if_flush_i,
-  input logic         pc_set_mmu_i
+  input logic         ptw_if_flush_i
 );
 
   localparam int unsigned NUM_REQS  = 2;
@@ -213,14 +212,12 @@ module smc_prefetch_buffer #(
       // A request becomes outstanding once granted, and is cleared once the rvalid is received.
       // Outstanding requests shift down the queue towards entry 0.
       assign rdata_outstanding_n[i] = ((valid_req & instr_gnt_i) |
-                                      rdata_outstanding_q[i]) & 
-                                      ~pc_set_mmu_i;
+                                      rdata_outstanding_q[i]);
       // If a branch is received at any point while a request is outstanding, it must be tracked
       // to ensure we discard the data once received
       assign branch_discard_n[i]    = ((valid_req & instr_gnt_i & discard_req_d) |
                                       (fifo_clear & rdata_outstanding_q[i]) |
-                                      branch_discard_q[i]) &
-                                      ~pc_set_mmu_i;
+                                      branch_discard_q[i]);
 
     end else begin : g_reqtop
     // Entries > 0 consider the FIFO fill state to calculate their next state (by checking
@@ -228,13 +225,11 @@ module smc_prefetch_buffer #(
 
       assign rdata_outstanding_n[i] = ((valid_req & instr_gnt_i &
                                        rdata_outstanding_q[i-1]) |
-                                      rdata_outstanding_q[i]) &
-                                      ~pc_set_mmu_i;
+                                      rdata_outstanding_q[i]);
       assign branch_discard_n[i]    = ((valid_req & instr_gnt_i & discard_req_d &
                                        rdata_outstanding_q[i-1]) |
                                       (fifo_clear & rdata_outstanding_q[i]) |
-                                      branch_discard_q[i]) &
-                                      ~pc_set_mmu_i;
+                                      branch_discard_q[i]);
     end
   end
 

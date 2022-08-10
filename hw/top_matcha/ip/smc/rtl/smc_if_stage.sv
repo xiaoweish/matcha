@@ -120,8 +120,7 @@ module smc_if_stage import smc_pkg::*; #(
   input logic                         ptw_instr_walk_i,
   input logic                         ptw_spec_iwalk_i,
   input logic                         ptw_if_flush_i,
-  input logic                         ptw_pc_change_instr_i,
-  input logic                         pc_set_mmu_i
+  input logic                         ptw_pc_change_instr_i
 );
 
   logic              instr_valid_id_d, instr_valid_id_q;
@@ -362,8 +361,7 @@ module smc_if_stage import smc_pkg::*; #(
 
         .ptw_instr_walk_i    ( ptw_instr_walk_i           ),
         .ptw_spec_iwalk_i    ( ptw_spec_iwalk_i           ),
-        .ptw_if_flush_i      ( ptw_if_flush_i             ),
-        .pc_set_mmu_i        ( pc_set_mmu_i               )
+        .ptw_if_flush_i      ( ptw_if_flush_i             )
     );
     // ICache tieoffs
     logic                   unused_icen, unused_icinv, unused_scr_key_valid;
