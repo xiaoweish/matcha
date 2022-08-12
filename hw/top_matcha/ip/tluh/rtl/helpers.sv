@@ -19,7 +19,7 @@ module compressortree42_WxN_2 #(
   localparam int subN = N / 2;
   if (N == 1) begin
     assign out[1] = '0;
-    assign out[0] = in;
+    assign out[0] = in[0];
   end else if (N == 2) begin
     assign out = in;
   end else if (N == 3) begin

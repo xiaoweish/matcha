@@ -401,7 +401,7 @@ module smc_mmu #(
 
   // Pass along AMO op information and prevent accidental writes during
   // hardware exception requests as they trap to M mode and disable paging
-  assign data_we_o = {mmu_data_we_i[4:1], (data_we & (!store_page_fault_d && !store_page_fault_q))};
+  assign data_we_o = data_cmd_e'({mmu_data_we_i[4:1], (data_we & (!store_page_fault_d && !store_page_fault_q))});
 
   assign store_page_fault_o = store_page_fault_q;
   assign load_page_fault_o = load_page_fault_q;

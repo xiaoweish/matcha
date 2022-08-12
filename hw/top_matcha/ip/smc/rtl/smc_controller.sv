@@ -50,12 +50,12 @@ module smc_controller #(
   // to prefetcher
   output logic                  instr_req_o,             // start fetching instructions
   output logic                  pc_set_o,                // jump to address set by pc_mux
-  output smc_pkg::pc_sel_e     pc_mux_o,                // IF stage fetch address selector
+  output smc_pkg::pc_sel_e      pc_mux_o,                // IF stage fetch address selector
                                                          // (boot, normal, exception...)
   output logic                  nt_branch_mispredict_o,  // Not-taken branch in ID/EX was
                                                          // mispredicted (predicted taken)
-  output smc_pkg::exc_pc_sel_e exc_pc_mux_o,            // IF stage selector for exception PC
-  output smc_pkg::exc_cause_t  exc_cause_o,             // for IF stage, CSRs
+  output smc_pkg::exc_pc_sel_e  exc_pc_mux_o,            // IF stage selector for exception PC
+  output smc_pkg::exc_cause_t   exc_cause_o,             // for IF stage, CSRs
 
   // LSU
   input  logic [31:0]           lsu_addr_last_i,         // for mtval
@@ -76,14 +76,14 @@ module smc_controller #(
   input  logic                  csr_mstatus_sie_i,       // S-mode interrupt enable bit
   input  logic                  irq_pending_i,           // interrupt request pending
   input  logic                  irq_s_pending_i,         // S-mode interrupt request pending
-  input  smc_pkg::irqs_t       irqs_i,                  // interrupt requests qualified with
+  input  smc_pkg::irqs_t        irqs_i,                  // interrupt requests qualified with
                                                          // mie CSR
   input  logic                  irq_nm_ext_i,            // non-maskeable interrupt
   output logic                  nmi_mode_o,              // core executing NMI handler
 
   // debug signals
   input  logic                  debug_req_i,
-  output smc_pkg::dbg_cause_e  debug_cause_o,
+  output smc_pkg::dbg_cause_e   debug_cause_o,
   output logic                  debug_csr_save_o,
   output logic                  debug_mode_o,
   input  logic                  debug_single_step_i,
@@ -100,7 +100,7 @@ module smc_controller #(
   output logic                  csr_restore_dret_id_o,
   output logic                  csr_save_cause_o,
   output logic [31:0]           csr_tval_o,
-  input  smc_pkg::priv_lvl_e   priv_mode_i,
+  input  smc_pkg::priv_lvl_e    priv_mode_i,
 
   // stall & flush signals
   input  logic                  stall_id_i,
@@ -172,7 +172,7 @@ module smc_controller #(
   logic                     irq_nm;
   logic                     irq_nm_int;
   logic [31:0]              irq_nm_int_mtval;
-  smc_pkg::nmi_int_cause_e irq_nm_int_cause;
+  smc_pkg::nmi_int_cause_e  irq_nm_int_cause;
 
 
   logic [3:0] mfip_id;
@@ -1021,7 +1021,7 @@ module smc_controller #(
       exc_req_q               <= 1'b0;
       illegal_insn_q          <= 1'b0;
       ptw_pc_change_instr_q   <= 1'b0;
-      ptw_pc_mux_q            <= '0;
+      ptw_pc_mux_q            <= PC_BOOT;
       ptw_exc_cause_q         <= '0;
     end else begin
       ctrl_fsm_cs             <= ctrl_fsm_ns;
