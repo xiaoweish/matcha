@@ -709,25 +709,27 @@ module smc_cs_registers #(
     mhpmcounterh_we  = '0;
 
     // Supervisor mode update
-    scounteren_d     = scounteren_q;
-    scounteren_en    = 1'b0;
-    sip_en           = 1'b0;
-    sscratch_d       = sscratch_q;
-    sscratch_en      = 1'b0;
-    sepc_d           = {csr_wdata_int[31:1], 1'b0};
-    sepc_en          = 1'b0;
-    scause_d         = scause_q;
-    scause_en        = 1'b0;
-    stval_d          = stval_q;
-    stval_en         = 1'b0;
-    stvec_d          = {csr_wdata_int[31:2], 1'b0, csr_wdata_int[0]}; // allow direct or vectored
-    stvec_en         = 1'b0;
-    satp_d           = satp_q;
-    satp_en          = 1'b0;
+    scounteren_d       = scounteren_q;
+    scounteren_en      = 1'b0;
+    sip_en             = 1'b0;
+    sscratch_d         = sscratch_q;
+    sscratch_en        = 1'b0;
+    sepc_d             = {csr_wdata_int[31:1], 1'b0};
+    sepc_en            = 1'b0;
+    scause_d           = scause_q;
+    scause_en          = 1'b0;
+    stval_d            = stval_q;
+    stval_en           = 1'b0;
+    stvec_d            = {csr_wdata_int[31:2], 1'b0, csr_wdata_int[0]}; // allow direct or vectored
+    stvec_en           = 1'b0;
+    satp_d             = satp_q;
+    satp_en            = 1'b0;
+    illegal_satp_write = 1'b1;
 
-    cpuctrl_we       = 1'b0;
-    cpuctrl_d        = cpuctrl_q;
-    mask             = '0;
+    cpuctrl_we         = 1'b0;
+    cpuctrl_d          = cpuctrl_q;
+    mask               = '0;
+    priv_lvl_trap      = PRIV_LVL_M;
 
     double_fault_seen_o = 1'b0;
 
@@ -966,7 +968,6 @@ module smc_cs_registers #(
 
         // Debug mode causes exception to be taken in M-mode.
         // Determine priviledge mode and update cause, pc, and tval registers.
-        priv_lvl_trap = PRIV_LVL_M;
 
         if (debug_csr_save_i) begin
           // All interrupts are masked.

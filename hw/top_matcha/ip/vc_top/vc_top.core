@@ -15,8 +15,6 @@ filesets:
       - rtl/vc_pkg.sv
       - rtl/vc_top_reg_pkg.sv
       - rtl/vc_top_core_reg_top.sv
-      - rtl/vc_top_imem_reg_top.sv
-      - rtl/vc_top_dmem_reg_top.sv
       - rtl/ram_1rw.sv
       - rtl/rv32iv_alu.sv
       - rtl/rv32iv_id.sv

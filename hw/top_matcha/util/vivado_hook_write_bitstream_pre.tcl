@@ -20,7 +20,7 @@ send_msg "Designtask 1-1" INFO "Dumping Boot ROM MMI"
 set workroot [file dirname [info script]]
 set filename "${workroot}/rom.mmi"
 set fileout [open $filename "w"]
-set brams [split [get_cells -hierarchical -filter { PRIMITIVE_TYPE =~ BMEM.bram.* && NAME =~ *u_rom_ctrl*}] " "]
+set brams [split [get_cells -hierarchical -filter { PRIMITIVE_TYPE =~ BLOCKRAM.BRAM.* && NAME =~ *u_rom_ctrl*}] " "]
 
 # Calculate the overall address space.
 set space 0

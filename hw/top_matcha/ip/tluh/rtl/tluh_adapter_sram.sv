@@ -44,7 +44,7 @@ module tluh_adapter_sram
       .TLAddressWidth(top_pkg::TL_AW),
       .TLDataWidth   (top_pkg::TL_DW),
       .TLIDWidth     (top_pkg::TL_DBW)
-  ) tluh_if;
+  ) tluh_if();
 
 
   always_comb begin

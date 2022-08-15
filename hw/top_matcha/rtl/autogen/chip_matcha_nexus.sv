@@ -38,15 +38,6 @@ module chip_matcha_nexus #(
   inout IO_CLK, // Manual Pad
   inout IO_CLK_N, // Manual Pad
   inout IO_JSRST_N, // Manual Pad
-  inout IO_USB_CONNECT, // Manual Pad
-  inout IO_USB_DP_TX, // Manual Pad
-  inout IO_USB_DN_TX, // Manual Pad
-  inout IO_USB_D_RX, // Manual Pad
-  inout IO_USB_DP_RX, // Manual Pad
-  inout IO_USB_DN_RX, // Manual Pad
-  inout IO_USB_OE_N, // Manual Pad
-  inout IO_USB_SPEED, // Manual Pad
-  inout IO_USB_SUSPEND, // Manual Pad
   inout IO_CLKOUT, // Manual Pad
   inout IO_TRIGGER, // Manual Pad
 
@@ -220,15 +211,6 @@ module chip_matcha_nexus #(
   logic manual_in_io_clk, manual_out_io_clk, manual_oe_io_clk;
   logic manual_in_io_clk_n, manual_out_io_clk_n, manual_oe_io_clk_n;
   logic manual_in_io_jsrst_n, manual_out_io_jsrst_n, manual_oe_io_jsrst_n;
-  logic manual_in_io_usb_connect, manual_out_io_usb_connect, manual_oe_io_usb_connect;
-  logic manual_in_io_usb_dp_tx, manual_out_io_usb_dp_tx, manual_oe_io_usb_dp_tx;
-  logic manual_in_io_usb_dn_tx, manual_out_io_usb_dn_tx, manual_oe_io_usb_dn_tx;
-  logic manual_in_io_usb_d_rx, manual_out_io_usb_d_rx, manual_oe_io_usb_d_rx;
-  logic manual_in_io_usb_dp_rx, manual_out_io_usb_dp_rx, manual_oe_io_usb_dp_rx;
-  logic manual_in_io_usb_dn_rx, manual_out_io_usb_dn_rx, manual_oe_io_usb_dn_rx;
-  logic manual_in_io_usb_oe_n, manual_out_io_usb_oe_n, manual_oe_io_usb_oe_n;
-  logic manual_in_io_usb_speed, manual_out_io_usb_speed, manual_oe_io_usb_speed;
-  logic manual_in_io_usb_suspend, manual_out_io_usb_suspend, manual_oe_io_usb_suspend;
   logic manual_in_io_clkout, manual_out_io_clkout, manual_oe_io_clkout;
   logic manual_in_io_trigger, manual_out_io_trigger, manual_oe_io_trigger;
 
@@ -240,15 +222,6 @@ module chip_matcha_nexus #(
   pad_attr_t manual_attr_io_clk;
   pad_attr_t manual_attr_io_clk_n;
   pad_attr_t manual_attr_io_jsrst_n;
-  pad_attr_t manual_attr_io_usb_connect;
-  pad_attr_t manual_attr_io_usb_dp_tx;
-  pad_attr_t manual_attr_io_usb_dn_tx;
-  pad_attr_t manual_attr_io_usb_d_rx;
-  pad_attr_t manual_attr_io_usb_dp_rx;
-  pad_attr_t manual_attr_io_usb_dn_rx;
-  pad_attr_t manual_attr_io_usb_oe_n;
-  pad_attr_t manual_attr_io_usb_speed;
-  pad_attr_t manual_attr_io_usb_suspend;
   pad_attr_t manual_attr_io_clkout;
   pad_attr_t manual_attr_io_trigger;
 
@@ -316,20 +289,11 @@ module chip_matcha_nexus #(
   padring #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
-    .NDioPads(31),
+    .NDioPads(22),
     .NMioPads(34),
     .DioPadType ({
       BidirStd, // IO_TRIGGER
       BidirStd, // IO_CLKOUT
-      BidirStd, // IO_USB_SUSPEND
-      BidirStd, // IO_USB_SPEED
-      BidirStd, // IO_USB_OE_N
-      BidirStd, // IO_USB_DN_RX
-      BidirStd, // IO_USB_DP_RX
-      BidirStd, // IO_USB_D_RX
-      BidirStd, // IO_USB_DN_TX
-      BidirStd, // IO_USB_DP_TX
-      BidirStd, // IO_USB_CONNECT
       InputStd, // IO_JSRST_N
       AnalogIn0, // IO_CLK_N
       AnalogIn0, // IO_CLK
@@ -396,15 +360,6 @@ module chip_matcha_nexus #(
     .dio_pad_io ({
       IO_TRIGGER,
       IO_CLKOUT,
-      IO_USB_SUSPEND,
-      IO_USB_SPEED,
-      IO_USB_OE_N,
-      IO_USB_DN_RX,
-      IO_USB_DP_RX,
-      IO_USB_D_RX,
-      IO_USB_DN_TX,
-      IO_USB_DP_TX,
-      IO_USB_CONNECT,
       IO_JSRST_N,
       IO_CLK_N,
       IO_CLK,
@@ -468,15 +423,6 @@ module chip_matcha_nexus #(
     .dio_in_o ({
         manual_in_io_trigger,
         manual_in_io_clkout,
-        manual_in_io_usb_suspend,
-        manual_in_io_usb_speed,
-        manual_in_io_usb_oe_n,
-        manual_in_io_usb_dn_rx,
-        manual_in_io_usb_dp_rx,
-        manual_in_io_usb_d_rx,
-        manual_in_io_usb_dn_tx,
-        manual_in_io_usb_dp_tx,
-        manual_in_io_usb_connect,
         manual_in_io_jsrst_n,
         manual_in_io_clk_n,
         manual_in_io_clk,
@@ -501,15 +447,6 @@ module chip_matcha_nexus #(
     .dio_out_i ({
         manual_out_io_trigger,
         manual_out_io_clkout,
-        manual_out_io_usb_suspend,
-        manual_out_io_usb_speed,
-        manual_out_io_usb_oe_n,
-        manual_out_io_usb_dn_rx,
-        manual_out_io_usb_dp_rx,
-        manual_out_io_usb_d_rx,
-        manual_out_io_usb_dn_tx,
-        manual_out_io_usb_dp_tx,
-        manual_out_io_usb_connect,
         manual_out_io_jsrst_n,
         manual_out_io_clk_n,
         manual_out_io_clk,
@@ -534,15 +471,6 @@ module chip_matcha_nexus #(
     .dio_oe_i ({
         manual_oe_io_trigger,
         manual_oe_io_clkout,
-        manual_oe_io_usb_suspend,
-        manual_oe_io_usb_speed,
-        manual_oe_io_usb_oe_n,
-        manual_oe_io_usb_dn_rx,
-        manual_oe_io_usb_dp_rx,
-        manual_oe_io_usb_d_rx,
-        manual_oe_io_usb_dn_tx,
-        manual_oe_io_usb_dp_tx,
-        manual_oe_io_usb_connect,
         manual_oe_io_jsrst_n,
         manual_oe_io_clk_n,
         manual_oe_io_clk,
@@ -567,15 +495,6 @@ module chip_matcha_nexus #(
     .dio_attr_i ({
         manual_attr_io_trigger,
         manual_attr_io_clkout,
-        manual_attr_io_usb_suspend,
-        manual_attr_io_usb_speed,
-        manual_attr_io_usb_oe_n,
-        manual_attr_io_usb_dn_rx,
-        manual_attr_io_usb_dp_rx,
-        manual_attr_io_usb_d_rx,
-        manual_attr_io_usb_dn_tx,
-        manual_attr_io_usb_dp_tx,
-        manual_attr_io_usb_connect,
         manual_attr_io_jsrst_n,
         manual_attr_io_clk_n,
         manual_attr_io_clk,
@@ -626,65 +545,6 @@ module chip_matcha_nexus #(
   );
 
 
-
-
-  // TODO: generalize this USB mux code and align with other tops.
-
-  // Only use the UPHY on CW310, which does not support pin flipping.
-  logic usb_dp_pullup_en;
-  logic usb_dn_pullup_en;
-  logic usb_rx_d;
-  logic usb_tx_d;
-  logic usb_tx_se0;
-  logic usb_rx_enable;
-
-  // DioUsbdevUsbDn
-  assign manual_attr_io_usb_dn_tx = '0;
-  assign manual_out_io_usb_dn_tx = dio_out[DioUsbdevUsbDn];
-  assign manual_oe_io_usb_dn_tx = 1'b1;
-  assign dio_in[DioUsbdevUsbDn] = manual_in_io_usb_dn_rx;
-  // DioUsbdevUsbDp
-  assign manual_attr_io_usb_dp_tx = '0;
-  assign manual_out_io_usb_dp_tx = dio_out[DioUsbdevUsbDp];
-  assign manual_oe_io_usb_dp_tx = 1'b1;
-  assign dio_in[DioUsbdevUsbDp] = manual_in_io_usb_dp_rx;
-
-  assign manual_attr_io_usb_oe_n = '0;
-  assign manual_out_io_usb_oe_n = ~dio_oe[DioUsbdevUsbDp];
-  assign manual_oe_io_usb_oe_n = 1'b1;
-
-  // DioUsbdevD
-  assign manual_attr_io_usb_d_rx = '0;
-  assign usb_rx_d = manual_in_io_usb_d_rx;
-
-  // Pull-up / soft connect pin
-  assign manual_attr_io_usb_connect = '0;
-  assign manual_out_io_usb_connect = usb_dp_pullup_en;
-  assign manual_oe_io_usb_connect = 1'b1;
-
-  // Set SPD to full-speed
-  assign manual_out_io_usb_speed = 1'b1;
-  assign manual_oe_io_usb_speed = 1'b1;
-
-  // TUSB1106 low-power mode
-  assign manual_out_io_usb_suspend = !usb_rx_enable;
-  assign manual_oe_io_usb_suspend = 1'b1;
-
-  logic unused_usb_sigs;
-  assign unused_usb_sigs = ^{
-    usb_dn_pullup_en,
-    usb_tx_d,
-    usb_tx_se0,
-    manual_in_io_usb_connect,
-    manual_in_io_usb_oe_n,
-    manual_in_io_usb_speed,
-    manual_in_io_usb_suspend,
-    // DP and DN are broken out into multiple unidirectional pins
-    dio_oe[DioUsbdevUsbDp],
-    dio_oe[DioUsbdevUsbDn],
-    dio_attr[DioUsbdevUsbDp],
-    dio_attr[DioUsbdevUsbDn]
-  };
 
 
 

@@ -384,9 +384,9 @@ module chip_${top["name"]}_${target["name"]} (
 % endif
 
 ###################################################################
-## USB for Nexus, CW310                                          ##
+## USB for CW310                                                 ##
 ###################################################################
-% if target["name"] in ["cw310", "nexus"]:
+% if target["name"] in ["cw310"]:
 
   // TODO: generalize this USB mux code and align with other tops.
 

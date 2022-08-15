@@ -283,6 +283,7 @@ module smc_mmu #(
   always_comb begin: imem_addr_translate
     instr_page_fault_o     = 1'b0;
 
+
     // ITLB hit
     if (paging_en && itlb_hit) begin
       instr_addr_o        = itlb_superpage ? {itlb_pte_content.ppn[21:12], mmu_instr_addr_i[21:0]} :
@@ -297,18 +298,9 @@ module smc_mmu #(
 
     // ITLB miss
     end else if (paging_en && ptw_active_o) begin
-      data_addr_o        = mem_out.addr;
-      data_req_o         = mem_out.req;
-      data_we            = mem_out.data_we;
-      data_be_o          = mem_out.data_be;
-      data_wdata_o       = '0;
-
-      mmu_data_rvalid_o  = mmu_data_rvalid;
-      mmu_data_rdata_o   = '0;
-      mmu_data_gnt_o     = 1'b1;
-
 
       // Stall IF while PTW occurs through DMEM
+      instr_addr_o        = mmu_instr_addr_i;
       instr_req_o         = '0;
       mmu_instr_rvalid_o  = 1'b1;
       mmu_instr_rdata_o   = '0;
@@ -361,7 +353,7 @@ module smc_mmu #(
       mmu_data_gnt_o     = data_gnt_i;
 
     // DTLB miss
-    end else if (paging_en_lsu) begin
+    end else if (paging_en || paging_en_lsu) begin
 
       if (ptw_error && dtlb_ptw_active) begin
         if (is_write) begin
