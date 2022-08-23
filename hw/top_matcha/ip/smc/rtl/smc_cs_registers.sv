@@ -724,7 +724,7 @@ module smc_cs_registers #(
     stvec_en           = 1'b0;
     satp_d             = satp_q;
     satp_en            = 1'b0;
-    illegal_satp_write = 1'b1;
+    illegal_satp_write = 1'b0;
 
     cpuctrl_we         = 1'b0;
     cpuctrl_d          = cpuctrl_q;
