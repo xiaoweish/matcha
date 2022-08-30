@@ -14,3 +14,39 @@ new_local_repository(
     build_file = "third_party/toolchain/BUILD",
     path = "../../cache/toolchain",
 )
+
+# Bazel Embedded; Bazel platform configuration for embedded environments.
+load("@lowrisc_opentitan//third_party/bazel_embedded:repos.bzl", "bazel_embedded_repos")
+
+bazel_embedded_repos()
+
+load("@lowrisc_opentitan//third_party/bazel_embedded:deps.bzl", "bazel_embedded_deps")
+
+bazel_embedded_deps()
+
+# The lowRISC LLVM Toolchain
+load("@lowrisc_opentitan//third_party/lowrisc_toolchain:repos.bzl", "lowrisc_toolchain_repos")
+
+lowrisc_toolchain_repos()
+
+load("@lowrisc_opentitan//third_party/lowrisc_toolchain:deps.bzl", "lowrisc_toolchain_deps")
+
+lowrisc_toolchain_deps()
+
+# C/C++ Library Dependencies
+load("@lowrisc_opentitan//third_party/cc:repos.bzl", "cc_repos")
+
+cc_repos()
+
+# Python Toolchain + PIP Dependencies
+load("@lowrisc_opentitan//third_party/python:repos.bzl", "python_repos")
+
+python_repos()
+
+load("@lowrisc_opentitan//third_party/python:deps.bzl", "python_deps")
+
+python_deps()
+
+load("@lowrisc_opentitan//third_party/python:pip.bzl", "pip_deps")
+
+pip_deps()
