@@ -1,3 +1,4 @@
+// Copyright 2022 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -30,7 +31,7 @@
             Choosing the max supported baud rate for the UART is sufficient.
 
             Verify each UART instance at the chip level independently. Verify there is no aliasing
-            on all UART ports across the instances.
+            on all UART ports across the instances, including SMC_UART.
             '''
       milestone: V1
       tests: ["chip_sw_uart_tx_rx"]
@@ -44,7 +45,7 @@
             ignores the received the data to allow the RX overflow interrupt to assert.
 
             Verify each UART instance at the chip level independently. Verify there is no aliasing
-            on all UART ports across the instances.
+            on all UART ports across the instances, including SMC_UART.
             '''
       milestone: V1
       tests: ["chip_sw_uart_tx_rx", "chip_sw_uart_tx_rx_idx1", "chip_sw_uart_tx_rx_idx2",
@@ -263,7 +264,20 @@
       milestone: V2
       tests: []
     }
+    {
+      name: chip_sw_cam_i2c_host_tx_rx
+      desc: '''Verify the transmission of data over the chip's CAM_I2C host interface.
 
+            - Program the CAM_I2C to be in host mode.
+            - The SW test writes a known payload over the chip's CAM_I2C host interface, which is
+              received and verified by the testbench for correctness.
+            - SW validates the reception of interrupts for "FMT watermark" and "trans complete".
+            - Verify the virtual / true open drain capability.
+            Verify  CAM_I2C in the chip.
+            '''
+      milestone: V2
+      tests: []
+    }
     // USB (pre-verified IP) integration tests:
     {
       name: chip_sw_usb_fs_tx_rx
@@ -456,8 +470,8 @@
 
     //////////////////////////////////////////////////////////////////////////////////////
     // System Peripherals                                                               //
-    // XBAR, RV_DM, RV_TIMER, AON_TIMER, PLIC, CLK/RST/PWR MGR, ALERT_HANDLER, LC_CTRL, //
-    // ADC_CTRL, SYSRST_CTRL                                                            //
+    // XBAR, RV_DM, RV_TIMER, AON_TIMER, SC_PLIC, CLK/RST/PWR MGR, ALERT_HANDLER,       //
+    // LC_CTRL, ADC_CTRL, SYSRST_CTRL, SMC_CTRL, CAM_CTRL, SMC_PLIC, MAILBOX            //
     //////////////////////////////////////////////////////////////////////////////////////
 
     // XBAR (pre-verified IP) tests:
@@ -492,6 +506,8 @@
             - Read all CSRs back and check their values for correctness while adhering to the CSR's
               access policies.
             - Accesses to CSRs external to `rv_dm` go through RV_DM SBA interface into the `xbar`.
+            - TO-DO: Enhance Opentitan csr_rw test to include new blocks in SMC and ML subsystem.
+              fork it to our own top_matcha/sw/device/tests/.
             '''
       milestone: V2
       tests: ["chip_jtag_csr_rw"]
@@ -502,7 +518,7 @@
             Verify accessibility of all the memories in the chip over JTAG.
 
             This test will target the following memories in the chip:
-              sram_main, sram_ret, otbn i|dmem, ROM
+              sram_main, sram_ret, otbn i|dmem, ROM, SMC_RAM, ML_RAM
 
             - Shuffle the list of memories first to remove the effect of ordering.
             - Write a location in a randomly chosen set of addresses within each memory via JTAG
@@ -512,6 +528,7 @@
             - Read the previously written addresses in the memories back again and check the read
               value for correctness. Pick some random addresses to verify in case of read-only
               memories.
+            - TO-DO: enhance opentitan mem_access test to include smc_ram and ml_ram.
             '''
       milestone: V2
       tests: ["chip_jtag_mem_access"]
@@ -608,7 +625,19 @@
       milestone: V2
       tests: ["chip_sw_rv_timer_irq"]
     }
+    {
+      name: chip_sw_smc_timer
+      desc: '''Verify the timeout interrupt assertion.
 
+            - Configure the SMC_TIMER to generate interrupt after a set timeout.
+            - Issue a WFI to wait for the interrupt to trigger.
+            - Service the interrupt when it triggers; verify that it came from smc_timer.
+            - Verify that the interrupt triggered only after the timeout elapsed.
+            - TO-DO: tests to be added, and should run from SMC core.
+            '''
+      milestone: V2
+      tests: []
+    }
     // AON_TIMER (pre-verified IP) integration tests:
     {
       name: chip_sw_aon_timer_wakeup_irq
@@ -762,7 +791,45 @@
       milestone: V2
       tests: []
     }
+    {
+      name: chip_sw_smc_plic_all_irqs
+      desc: '''Verify all interrupts from all SMC_peripherals aggregated at the SMC_PLIC.
 
+            The automated SW test enables all interrupts at the PLIC to interrupt the core. It uses
+            the `intr_test` CSR in each peripheral to mock assert an interrupt, looping through all
+            available interrupts in that peripheral. The ISR verifies that the right interrupt
+            occurred. This is used as a catch-all interrupt test for all peripheral integration
+            testing within which functionally asserting an interrupt is hard to achieve or not of
+            high value.
+            -TO-DO
+            '''
+      milestone: V2
+      tests: []
+    }
+    {
+      name: chip_sw_smc_plic_sw_irq
+      desc: '''Verify the SW interrupt to the SMC_CPU.
+
+            Enable all SMC_peripheral interrupts at SMC_PLIC. Enable all types of interrupt at 
+            the CPU core.
+            Write to the MSIP CSR to generate a SW interrupt to the CPU. Verify that the only
+            interrupt that is seen is the SW interrupt.
+            -TO-DO
+            '''
+      milestone: V2
+      tests: []
+    }
+    {
+      name: chip_sw_smc_plic_nmi_irq
+      desc: '''Verify the NMI interrupt to the SMC_CPU and correctness of the cause.
+
+            TBD if multiple NMI irqs are OR-ed into the CPU (example - NMI from alert handler and
+            the watchdog bark), then map each test to this testpoint.
+            - TO-DO
+            '''
+      milestone: V2
+      tests: []
+    }
     // CLKMGR tests:
     {
       name: chip_sw_clkmgr_idle_trans
@@ -984,7 +1051,8 @@
             This verifies ALL reset sources.
             - 7 resets are generated randomly with normal sleeps
             - POR (HW PAD) reset, SW POR, sysrst, wdog timer reset, esc rst, SW req
-            - esc reset is followed by normal mode and cleared by reset because it does not work with sleep mode
+            - esc reset is followed by normal mode and cleared by reset because it does not work
+              with sleep mode
             '''
       milestone: V2
       tests: ["chip_sw_pwrmgr_normal_sleep_all_reset_reqs"]
@@ -993,8 +1061,8 @@
       name: chip_sw_pwrmgr_wdog_reset
       desc: '''Verify that the chip can be reset by watchdog timer reset source.
 
-            This verifies watchdog timer reset source. This also verifies that the pwrmgr sequencing is
-            working correctly as expected. X-ref'ed with all individual IP tests. Similar to
+            This verifies watchdog timer reset source. This also verifies that the pwrmgr sequencing
+            is working correctly as expected. X-ref'ed with all individual IP tests. Similar to
             chip_pwrmgr_sleep_all_reset_reqs, except the chip is not put in low power mode.
             '''
       milestone: V2
@@ -1043,9 +1111,9 @@
       name: chip_sw_pwrmgr_sleep_power_glitch_reset
       desc: '''Verify the effect of a glitch in main power rail in shallow sleep.
 
-            The vcmain_supp_i AST input is forced to drop after putting the chip in shallow sleep. This
-            triggers a MainPwr reset request, which is checked reading the reset_info CSR when the
-            test restarts and the POR bit is not set.
+            The vcmain_supp_i AST input is forced to drop after putting the chip in shallow sleep.
+            This triggers a MainPwr reset request, which is checked reading the reset_info CSR when
+            the test restarts and the POR bit is not set.
             '''
       milestone: V2
       tests: ["chip_sw_pwrmgr_sleep_power_glitch_reset"]
@@ -1067,8 +1135,8 @@
 
             - Read the reset cause register in rstmgr to confirm that the SW is in the POR reset
               phase.
-            - After sysrst reset is generated by forcing, read the reset cause register in rstmgr to confirm that the SW is now in
-              the sysrst reset phase.
+            - After sysrst reset is generated by forcing, read the reset cause register in rstmgr
+              to confirm that the SW is now in the sysrst reset phase.
             - Generate sysrst by driving input PAD.
             - After reset, read the reset cause register in rstmgr to confirm that the SW is now in
               the sysrst reset phase.
@@ -1733,7 +1801,46 @@
       milestone: V2
       tests: ["chip_sw_adc_ctrl_sleep_debug_cable_wakeup"]
     }
+    // SMC_CTRL (pre-verified IP) integration tests:
+    {
+      name: chip_sw_smc_ctrl
+      desc: '''Verify that the smc_ctrl can enable smc core to boot.
 
+            - Program the smc_ctrl register to enable SMC core to boot.
+            '''
+      milestone: V2
+      tests: []
+    }
+    // CAM_CTRL (pre-verified IP) integration tests:
+    {
+      name: chip_sw_cam_ctrl
+      desc: '''Verify that the cam_ctrl can control himax cam sensor.
+
+            - Program the cam_ctrl to driver the trigger output to sensor.
+            - Program testbench to generate interrupt from cam_sensor, to verify if cam_ctrl
+              generate interrupt to host's PLIC (SMC core).
+            - TO-DO:  test to be added.
+            '''
+      milestone: V2
+      tests: []
+    }
+    // Mailbox (pre-verified IP) integration tests:
+    {
+      name: chip_sw_mailbox_test
+      desc: '''Verify that the mailbox can send info between security core and SMC core.
+
+            - Security core SW write data into mailbox till it exceed threshould, and verify if SMC
+              core receive the interrupt.
+            - SMC core side read out the data from mailbox, and make sure the interrupt un-asserted.
+            - SMC core SW write data into mailbox till it exceed threshould, and verify if Security
+              core receive the interrupt.
+            - Security core  read out the data from mailbox, and make sure the interrupt un-asserted.
+            - 
+            - TO-DO: test to be aadded.
+            '''
+      milestone: V2
+      tests: []
+    }
     ///////////////////////////////////////////////////////
     // Security Peripherals                              //
     // AES, HMAC, KMAC, CSRNG, ENTROPY_SRC, KEYMGR, OTBN //
@@ -2886,6 +2993,24 @@
               "chip_sw_rstmgr_smoketest",
               "chip_sw_sram_ctrl_smoketest",
               "chip_sw_uart_smoketest",
+              "chip_sw_i2c_host_smoketest",
+              "chip_sw_i2c_device_smoketest",
+              "chip_sw_spi_host_smoketest",
+              "chip_sw_spi_device_smoketest",
+              "chip_sw_mailbox_smoketest",
+              "chip_sw_smc_i2c_device_smoketest",
+              "chip_sw_smc_sram_smoketest",
+              "chip_sw_smc_plic_smoketest",
+              "chip_sw_smc_ctrl_smoketest",
+              "chip_sw_smc_cam_ctrl_smoketest",
+              "chip_sw_smc_cam_i2c_host_smoketest",
+              "chip_sw_smc_isp_ctrl_smoketest",
+              "chip_sw_smc_isp_dma_smoketest",
+              "chip_sw_smc_timer_smoketest",
+              "chip_sw_smc_mailbox_smoketest",
+              "chip_sw_smc_gpio_smoketest",
+              "chip_sw_smc_ml_sram_smoketest",
+              "chip_sw_ml_sram_smoketest",
             ]
     }
     {
@@ -2904,7 +3029,11 @@
       name: chip_sw_coremark
       desc: '''Run the coremark benchmark on the full chip.'''
       milestone: V2
-      tests: ["chip_sw_coremark"]
+      tests: [
+                "chip_sw_sc_coremark",
+                "chip_sw_smc_coremark",
+                "chip_sw_ml_coremark",
+             ]
     }
     {
       name: chip_sw_boot
@@ -2969,6 +3098,87 @@
             '''
       milestone: V2
       tests: []
+    }
+    {
+      name: chip_sw_boot_i2c
+      desc: '''Verify the full security core image download with bootstrap signal set.
+
+            - SW puts the i2c device in firmware mode
+            - Load security core firmware image (bootstrap) through i2c input pin to the
+              security core memory.
+            - SW decrypt the message based on OTP.
+            - SW verifies the integrity of the image based on OTP.
+            - Continue boot and ensure the image is executed correctly
+            - TODO: Ask Austin to confirm.
+             '''
+      milestone: V2
+      tests: ["chip_sw_i2c_boot"]
+    }
+    {
+      name: chip_sw_boot_smc
+      desc: '''Verify the full SMC core image download with bootstrap signal set.
+
+            - SW puts the QSPI host in firmware mode
+            - Load a firmware image (bootstrap) through QSPI input pin to the SMC memory.
+            - SW decrypt the message based on OTP.
+            - SW verifies the integrity of the image.
+            - Security core enable the SMC boot and ensure the image is executed correctly
+             '''
+      milestone: V2
+      tests: ["chip_sw_boot_smc"]
+    }
+    {
+      name: chip_sw_boot_ml_kevin_core
+      desc: '''Verify the full Kelvin core image download with bootstrap signal set.
+
+            - SW puts the QSPI host in firmware mode
+            - Load a Kelvin core hello_world image through QSPI input pin to the ML memory.
+            - SW decrypt the message by reading the ML memory.
+            - SW verifies the integrity of the image upon reception by reading ML memory.
+            - SMC core enable the Kelvin core boot and ensure the image is executed correctly
+             '''
+      milestone: V2
+      tests: ["chip_sw_boot_ml_kelvin_core"]
+    }
+    {
+      name: chip_sw_boot_ml_malamute_core
+      desc: '''Verify the full malamute core image download with bootstrap signal set.
+
+            - SW puts the QSPI host in firmware mode
+            - Load a Malamute core hello_world image through QSPI input pin to the ML memory.
+            - SW decrypt the message by reading the ML memory.
+            - SW verifies the integrity of the image upon reception by reading ML memory.
+            - SMC core enable the Malamute core boot and ensure the image is executed correctly
+             '''
+      milestone: V2
+      tests: ["chip_sw_boot_ml_malamute_core"]
+    }
+    {
+      name: chip_sw_video_pipe
+      desc: '''Verify the video pipeline from image sensor to ML memory.
+
+            - SW configure the camera sensor through CAM_I2C interface.
+            - SW configure the ISP ctrl register.
+            - SW configure the ISP DMA to set destination memory location.
+            - SW enable both camera and ISP to grab one frame of image.
+            - Ensure the image is written into correct memory location.
+            - SW can be run from Security core or SMC core.
+             '''
+      milestone: V2
+      tests: ["chip_sw_video_pipe"]
+    }
+    {
+      name: chip_sw_run_ml_workload
+      desc: '''Verify the launch ML workload at ml core at either Kelvin or Malamute.
+
+            - SW download ML exe binary from external QSPI Flash to ML memory.
+            - SW download ML model from external QSPI Flash to ML memory.
+            - SW enable both camera and ISP to grab one frame of image.
+            - SW enable the ML core to run one inference and verify the result.
+              workload.
+             '''
+      milestone: V2
+      tests: ["chip_sw_run_ml_workload"]
     }
   ]
 }

@@ -50,6 +50,8 @@
             - sram_main
             - sram_retention
             - rom
+            - smc_ram
+            - ml_ram
             '''
       milestone: V2
       tests: ["ast_dft_otbn_imem_ram_1p_cfg",
@@ -60,7 +62,11 @@
               "ast_dft_rv_core_ibex_data1_ram_1p_cfg",
               "ast_dft_sram_main_ram_1p_cfg",
               "ast_dft_sram_ret_ram_1p_cfg",
-              "ast_dft_rom_cfg"]
+              "ast_dft_rom_cfg",
+              "ast_dft_smc_ram_1p_cfg",
+              "ast_dft_ml_ram_1p_cfg"
+              ],
+
       tags: ["conn"]
     }
 
