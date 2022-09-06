@@ -63,7 +63,9 @@ void _ottf_main(void) {
   CHECK_DIF_OK(
       dif_gpio_init(mmio_region_from_addr(TOP_MATCHA_GPIO_BASE_ADDR), &gpio));
   // Enable GPIO: 0-7 is output; 8-11 is input.
-  CHECK_DIF_OK(dif_gpio_output_set_enabled_all(&gpio, 0x000FF));
+  // TODO(ykwang): Apply AntMicro's LED fix for now. Need to revert this and
+  // apply the upstream change in the next codebase upleveling.
+  CHECK_DIF_OK(dif_gpio_output_set_enabled_all(&gpio, 0x0FF00));
 
   // Add DATE and TIME because I keep fooling myself with old versions
   LOG_INFO("Hello World!");
