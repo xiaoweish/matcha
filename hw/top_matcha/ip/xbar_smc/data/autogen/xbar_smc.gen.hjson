@@ -199,8 +199,8 @@
     {
       name: mailbox_smc
       type: device
-      clock: clk_peri_i
-      reset: rst_peri_ni
+      clock: clk_smc_i
+      reset: rst_smc_ni
       pipeline: "false"
       inst_type: mailbox
       addr_range:
@@ -235,8 +235,8 @@
     {
       name: cam_i2c
       type: device
-      clock: clk_smc_i
-      reset: rst_smc_ni
+      clock: clk_peri_i
+      reset: rst_peri_ni
       pipeline: "false"
       inst_type: i2c
       addr_range:
@@ -253,8 +253,8 @@
     {
       name: cam_ctrl
       type: device
-      clock: clk_smc_i
-      reset: rst_smc_ni
+      clock: clk_peri_i
+      reset: rst_peri_ni
       pipeline: "false"
       inst_type: cam_ctrl
       addr_range:
@@ -307,8 +307,8 @@
     {
       name: vc_top.core
       type: device
-      clock: clk_peri_i
-      reset: rst_peri_ni
+      clock: clk_smc_i
+      reset: rst_smc_ni
       pipeline: "false"
       inst_type: vc_top
       addr_range:

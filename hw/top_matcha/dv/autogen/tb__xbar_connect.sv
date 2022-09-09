@@ -97,13 +97,13 @@ tl_if rv_core_ibex_smc__cfg_tl_if(clk_main, rst_n);
 tl_if ram_smc_tl_if(clk_main, rst_n);
 tl_if smc_uart_tl_if(clk_io_div4, rst_n);
 tl_if rv_timer_smc_tl_if(clk_io_div4, rst_n);
-tl_if mailbox_smc_tl_if(clk_io_div4, rst_n);
+tl_if mailbox_smc_tl_if(clk_main, rst_n);
 tl_if smc_ctrl_tl_if(clk_main, rst_n);
-tl_if cam_i2c_tl_if(clk_main, rst_n);
-tl_if cam_ctrl_tl_if(clk_main, rst_n);
+tl_if cam_i2c_tl_if(clk_io_div4, rst_n);
+tl_if cam_ctrl_tl_if(clk_io_div4, rst_n);
 tl_if vc_top__imem_tl_if(clk_main, rst_n);
 tl_if vc_top__dmem_tl_if(clk_main, rst_n);
-tl_if vc_top__core_tl_if(clk_io_div4, rst_n);
+tl_if vc_top__core_tl_if(clk_main, rst_n);
 
 initial begin
   bit xbar_mode;

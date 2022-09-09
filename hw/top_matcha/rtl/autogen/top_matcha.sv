@@ -2860,7 +2860,7 @@ module top_matcha #(
 
       // Clock and reset connections
       .clk_i (clkmgr_aon_clocks.clk_main_secure),
-      .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
+      .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   i2c #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[63:63])
