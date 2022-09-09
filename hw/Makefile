@@ -55,6 +55,12 @@ ifeq ($(VERBOSE),1)
   toolflags      += -v
 endif
 
+ip-regen ?= 0
+mode ?= new
+ifeq ($(ip-regen),1)
+  mode      = regen
+endif
+
 dir_hjson = data
 
 hjson_for_ip = ${OPENTITAN_SRC_DIR}/hw/ip/$(1)/$(dir_hjson)/$(1).hjson
@@ -71,6 +77,7 @@ ips_reg_rust   = $(foreach ip,$(local_ips),$(REG_OUTPUT_SW_DIR)/$(ip)_reg_consta
 # Per-top targets (all phonies)
 tops_gen = $(addsuffix _gen,$(TOPS))
 tops_reg = $(addsuffix _reg,$(TOPS))
+tops_dif = $(addsuffix _dif,$(TOPS))
 
 # Targets for installing files into TOCK_ROOT (empty if TOCK_ROOT is not defined)
 ifneq ($(TOCK_ROOT),)
@@ -81,7 +88,7 @@ $(tock_rust_destdir):
 	 mkdir -p $@
 endif
 
-.PHONY: $(ips_reg) $(ips_reg_header) $(ips_reg_rust) $(tops_gen) $(tops_reg)
+.PHONY: $(ips_reg) $(ips_reg_header) $(ips_reg_rust) $(tops_gen) $(tops_reg) $(tops_dif)
 
 all: $(ips_reg) $(tops_gen) $(tops_reg)
 
@@ -140,5 +147,13 @@ $(tops_gen): %_gen:
 $(tops_reg): %_reg:
 	mkdir -p ${REG_OUTPUT_DV_DIR}/$*
 	PYTHONPATH=$(OPENTITAN_UTIL_DIR) ${PRJ_DIR}/util/topgen_matcha.py -t $(top-hjson) -r -o ${REG_OUTPUT_DV_DIR}/$* ${toolflags}
+
+# Create DIF files for new Shodan HW IP
+# Usage: make dif-ip ip-name=<new IP matching hjson file> ip-desc="<new IP description>" [ip-regen=1]
+# Note that ip-regen is optional and will only regenerate auto-generated files.
+.PHONY: dif-ip
+dif-ip: $(tops_dif)
+$(tops_dif): %_dif:
+	PYTHONPATH=$(OPENTITAN_UTIL_DIR) ${PRJ_DIR}/util/make_new_dif.py --ip-name-snake=$(ip-name) --ip-name-long="$(ip-desc)" --mode=$(mode) --top-name=$*
 
 .PHONY: all

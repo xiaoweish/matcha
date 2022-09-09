@@ -37,32 +37,6 @@ module smc_ctrl
     .devmode_i  (1'b1)
   );
 
-
-  ////////////////////////////////////////////////////
-  // Software controls external reg                 //
-  ////////////////////////////////////////////////////
-  logic [NumCoreBootEn-1:0] smc_boot_en;
-
-  // TODO(hoangm): Re-enable once system sw is ready to write to smc_ctrl.
-  for (genvar i=0; i < NumCoreBootEn; i++) begin : gen_smc_boot_en_ext_regs
-    prim_subreg #(
-      .DW(1),
-      .SwAccess(prim_subreg_pkg::SwAccessRW),
-      .RESVAL(0)
-    ) u_smc_boot_ctrl_reg (
-      .clk_i,
-      .rst_ni,
-      //.we(reg2hw.smc_boot_en_ctrl[i].qe & reg2hw.smc_boot_en_regwen[i]),
-      .we(reg2hw.smc_boot_en_regwen[i]),
-      .wd(reg2hw.smc_boot_en_ctrl[i].q),
-      .de('0),
-      .d('0),
-      //.qe(),
-      .q(smc_boot_en[i]),
-      .qs(hw2reg.smc_boot_en_ctrl[i].d)
-    );
-  end
-
-assign smc_boot_en_o = smc_boot_en[0];
+assign smc_boot_en_o = reg2hw.smc_boot_en_ctrl.q;
 
 endmodule

@@ -22,6 +22,25 @@ opentitan_flash_binary(
     ],
 )
 
+opentitan_flash_binary(
+    name = "hello_world_smc_ctrl",
+    srcs = [
+        "hello_world_smc_ctrl.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+        # Disable the date-time warning only for the hello world program.
+        "-Wno-date-time",
+    ],
+    deps = [
+        ":hello_world_lib",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+        "//sw/device/lib/dif:smc_ctrl",
+    ],
+)
+
 cc_library(
     name = "hello_world_lib",
     target_compatible_with = [OPENTITAN_CPU],

@@ -129,7 +129,6 @@ module smc_ctrl_reg_top (
   logic smc_boot_en_ctrl_wd;
 
   // Register instances
-  // Subregister 0 of Multireg smc_boot_en_regwen
   // R[smc_boot_en_regwen]: V(False)
   prim_subreg #(
     .DW      (1),
@@ -149,7 +148,7 @@ module smc_ctrl_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.smc_boot_en_regwen[0].q),
+    .q      (reg2hw.smc_boot_en_regwen.q),
     .ds     (),
 
     // to register interface (read)
@@ -157,27 +156,29 @@ module smc_ctrl_reg_top (
   );
 
 
-  // Subregister 0 of Multireg smc_boot_en_ctrl
   // R[smc_boot_en_ctrl]: V(False)
+  // Create REGWEN-gated WE signal
+  logic smc_boot_en_ctrl_gated_we;
+  assign smc_boot_en_ctrl_gated_we = smc_boot_en_ctrl_we & smc_boot_en_regwen_qs;
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h1)
+    .RESVAL  (1'h0)
   ) u_smc_boot_en_ctrl (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (smc_boot_en_ctrl_we),
+    .we     (smc_boot_en_ctrl_gated_we),
     .wd     (smc_boot_en_ctrl_wd),
 
     // from internal hardware
-    .de     (hw2reg.smc_boot_en_ctrl[0].de),
-    .d      (hw2reg.smc_boot_en_ctrl[0].d),
+    .de     (hw2reg.smc_boot_en_ctrl.de),
+    .d      (hw2reg.smc_boot_en_ctrl.d),
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.smc_boot_en_ctrl[0].q),
+    .q      (reg2hw.smc_boot_en_ctrl.q),
     .ds     (),
 
     // to register interface (read)
@@ -214,7 +215,7 @@ module smc_ctrl_reg_top (
   always_comb begin
     reg_we_check = '0;
     reg_we_check[0] = smc_boot_en_regwen_we;
-    reg_we_check[1] = smc_boot_en_ctrl_we;
+    reg_we_check[1] = smc_boot_en_ctrl_gated_we;
   end
 
   // Read data return
