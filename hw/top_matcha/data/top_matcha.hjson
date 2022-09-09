@@ -780,9 +780,9 @@
     },
     { name: "smc_ctrl",
       type: "smc_ctrl",
-      clock_srcs: {clk_i: "io_div4"},
+      clock_srcs: {clk_i: "main"},
       clock_group: "secure",
-      reset_connections: {rst_ni: "sys_io_div4"},
+      reset_connections: {rst_ni: "sys"},
       base_addr: "0x54020000",
       attr: "reggen_top",
     }
