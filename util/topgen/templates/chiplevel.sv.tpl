@@ -344,44 +344,6 @@ module chip_${top["name"]}_${target["name"]} (
   );
 
 
-###################################################################
-## USB for CW305                                                 ##
-###################################################################
-% if target["name"] == "cw305":
-  logic usb_dp_pullup_en;
-  logic usb_dn_pullup_en;
-  logic usb_rx_d;
-  logic usb_tx_d;
-  logic usb_tx_se0;
-  logic usb_tx_use_d_se0;
-  logic usb_rx_enable;
-
-  // Connect the DP pad
-  assign dio_in[DioUsbdevUsbDp] = manual_in_usb_p;
-  assign manual_out_usb_p = dio_out[DioUsbdevUsbDp];
-  assign manual_oe_usb_p = dio_oe[DioUsbdevUsbDp];
-  assign manual_attr_usb_p = dio_attr[DioUsbdevUsbDp];
-
-  // Connect the DN pad
-  assign dio_in[DioUsbdevUsbDn] = manual_in_usb_n;
-  assign manual_out_usb_n = dio_out[DioUsbdevUsbDn];
-  assign manual_oe_usb_n = dio_oe[DioUsbdevUsbDn];
-  assign manual_attr_usb_n = dio_attr[DioUsbdevUsbDn];
-
-  // Connect DN pullup
-  assign manual_out_io_usb_dnpullup0 = usb_dn_pullup_en;
-  assign manual_oe_io_usb_dnpullup0 = 1'b1;
-  assign manual_attr_io_dnpullup0 = '0;
-
-  // Connect DP pullup
-  assign manual_out_io_usb_dppullup0 = usb_dp_pullup_en;
-  assign manual_oe_io_usb_dppullup0 = 1'b1;
-  assign manual_attr_io_dppullup0 = '0;
-
-  // Tie-off unused signals
-  assign usb_rx_d = 1'b0;
-
-% endif
 
 ###################################################################
 ## USB for CW310                                                 ##
@@ -1039,7 +1001,7 @@ module chip_${top["name"]}_${target["name"]} (
 ###################################################################
 ## FPGA shared                                                   ##
 ###################################################################
-% if target["name"] in ["nexus", "cw310", "cw305"]:
+% if target["name"] in ["nexus", "cw310", "vsiv6"]:
   //////////////////
   // PLL for FPGA //
   //////////////////
@@ -1051,11 +1013,6 @@ module chip_${top["name"]}_${target["name"]} (
   assign manual_out_io_jsrst_n = 1'b0;
   assign manual_oe_io_jsrst_n = 1'b0;
 
-  % if target["name"] == "cw305":
-  // TODO: follow-up later and hardwire all ast connects that do not
-  //       exist for this target
-  assign otp_obs_o = '0;
-  % endif
 
   //////////////////////
   // Top-level design //
@@ -1085,6 +1042,20 @@ module chip_${top["name"]}_${target["name"]} (
     .OtbnRegFile(otbn_pkg::RegFileFPGA),
     .OtpCtrlMemInitFile(OtpCtrlMemInitFile),
     .UsbdevRcvrWakeTimeUs(10000),
+% elif target["name"] == "vsiv6":
+    .SecAesMasking(1'b1),
+    .SecAesSBoxImpl(aes_pkg::SBoxImplDom),
+    .SecAesStartTriggerDelay(40),
+    .SecAesAllowForcingMasks(1'b1),
+    .SecAesSkipPRNGReseeding(1'b1),
+    .KmacEnMasking(0),
+    .SecKmacCmdDelay(40),
+    .SecKmacIdleAcceptSwMsg(1'b1),
+    .KeymgrKmacEnMasking(0),
+    .CsrngSBoxImpl(aes_pkg::SBoxImplLut),
+    .OtbnRegFile(otbn_pkg::RegFileFPGA),
+    .OtpCtrlMemInitFile(OtpCtrlMemInitFile),
+    .UsbdevRcvrWakeTimeUs(10000),
 % elif target["name"] == "cw310":
     .SecAesMasking(1'b1),
     .SecAesSBoxImpl(aes_pkg::SBoxImplDom),
@@ -1099,12 +1070,6 @@ module chip_${top["name"]}_${target["name"]} (
     .OtbnRegFile(otbn_pkg::RegFileFPGA),
     .OtpCtrlMemInitFile(OtpCtrlMemInitFile),
     .UsbdevRcvrWakeTimeUs(10000),
-% elif target["name"] == "cw305":
-    .SecAesMasking(1'b1),
-    .SecAesSBoxImpl(aes_pkg::SBoxImplDom),
-    .SecAesStartTriggerDelay(40),
-    .SecAesAllowForcingMasks(1'b1),
-    .SecAesSkipPRNGReseeding(1'b1),
 % else:
     .SecAesMasking(1'b0),
     .SecAesSBoxImpl(aes_pkg::SBoxImplLut),
@@ -1165,7 +1130,6 @@ module chip_${top["name"]}_${target["name"]} (
     .hi_speed_sel_o               ( hi_speed_sel          ),
     .div_step_down_req_i          ( div_step_down_req     ),
     .fpga_info_i                  ( fpga_info             ),
-% if target["name"] != "cw305":
     .ast_tl_req_o                 ( base_ast_bus               ),
     .ast_tl_rsp_i                 ( ast_base_bus               ),
     .adc_req_o                    ( adc_req                    ),
@@ -1183,7 +1147,6 @@ module chip_${top["name"]}_${target["name"]} (
     .ast2pinmux_i                 ( ast2pinmux                 ),
     .calib_rdy_i                  ( ast_init_done              ),
     .ast_init_done_i              ( ast_init_done              ),
-% endif
 
     // Multiplexed I/O
     .mio_in_i        ( mio_in   ),
@@ -1213,9 +1176,9 @@ module chip_${top["name"]}_${target["name"]} (
 % endif
 
 ###################################################################
-## CW310/305 capture board interface                             ##
+## CW310 capture board interface                             ##
 ###################################################################
-% if target["name"] in ["cw310", "cw305"]:
+% if target["name"] in ["cw310"]:
 
   /////////////////////////////////////////////////////
   // ChipWhisperer CW310/305 Capture Board Interface //
@@ -1224,11 +1187,7 @@ module chip_${top["name"]}_${target["name"]} (
   // 20-pin connector. This is used for SCA/FI experiments only.
 
   logic unused_inputs;
-  % if target["name"] == "cw305":
-  assign unused_inputs = manual_in_io_clkout ^ manual_in_io_trigger ^ manual_in_io_utx_debug;
-  % else:
   assign unused_inputs = manual_in_io_clkout ^ manual_in_io_trigger;
-  % endif
 
   // Synchronous clock output to capture board.
   assign manual_out_io_clkout = manual_in_io_clk;
@@ -1252,10 +1211,6 @@ module chip_${top["name"]}_${target["name"]} (
   // On the CW305, GPIO[9,8] are connected to LED[5,7].
 
   clkmgr_pkg::hint_names_e trigger_sel;
-  % if target["name"] == "cw305":
-  assign trigger_sel = mio_out[MioOutGpioGpio9] ? clkmgr_pkg::HintMainHmac :
-                                                  clkmgr_pkg::HintMainAes;
-  % else:
   always_comb begin : trigger_sel_mux
     unique case ({mio_out[MioOutGpioGpio11], mio_out[MioOutGpioGpio10], mio_out[MioOutGpioGpio9]})
       3'b000:  trigger_sel = clkmgr_pkg::HintMainAes;
@@ -1265,7 +1220,6 @@ module chip_${top["name"]}_${target["name"]} (
       default: trigger_sel = clkmgr_pkg::HintMainAes;
     endcase;
   end
-  % endif
 
   prim_mubi_pkg::mubi4_t clk_trans_idle, manual_in_io_clk_idle;
   assign clk_trans_idle = top_${top["name"]}.clkmgr_aon_idle[trigger_sel];
@@ -1289,13 +1243,6 @@ module chip_${top["name"]}_${target["name"]} (
   assign manual_oe_io_trigger  = manual_in_io_clk_trigger_oe;
   assign manual_out_io_trigger = manual_in_io_clk_trigger_en &
       prim_mubi_pkg::mubi4_test_false_strict(manual_in_io_clk_idle);
-% endif
-## This separate UART debugging output is needed for the CW305 only.
-% if target["name"] == "cw305":
-
-  // UART Tx for debugging. The UART itself is connected to the capture board.
-  assign manual_out_io_utx_debug = top_${top["name"]}.cio_uart0_tx_d2p;
-  assign manual_oe_io_utx_debug = 1'b1;
 % endif
 
 endmodule : chip_${top["name"]}_${target["name"]}

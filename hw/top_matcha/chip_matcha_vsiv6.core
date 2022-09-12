@@ -2,25 +2,28 @@ CAPI=2:
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
-name: "lowrisc:systems:chip_matcha_nexysvideo:0.1"
-description: "Matcha toplevel for the Nexys Video board"
+# Note: use the same clkgen_xil7series for VSI V6, since it has single end refclk input (FPGA_CLKIN0)
+# and clk generator MMCME2_ADV still can be targeted to UltraScal device.
+name: "google:systems:chip_matcha_vsiv6:0.1"
+description: "Matcha toplevel for the VSI V6 FPGA board"
 filesets:
-  files_rtl_nexysvideo:
+  files_rtl_vsiv6:
     depend:
       - lowrisc:systems:top_matcha:0.1
       - lowrisc:systems:top_matcha_pkg
-      - lowrisc:systems:padring
       - lowrisc:systems:ast
-      - lowrisc:tool:chip_matcha_nexysvideo_size_check
+      - lowrisc:systems:padring
     files:
       - rtl/clkgen_xil7series.sv
-      - rtl/autogen/chip_matcha_nexysvideo.sv
+      - rtl/usr_access_xil7series.sv
+      - rtl/autogen/chip_matcha_vsiv6.sv
     file_type: systemVerilogSource
 
   files_constraints:
     files:
       - data/clocks.xdc
-      - data/pins_nexysvideo.xdc
+      - data/pins_vsiv6.xdc
+      - data/placement.xdc
     file_type: xdc
 
   files_tcl:
@@ -35,46 +38,59 @@ filesets:
 parameters:
   # XXX: This parameter needs to be absolute, or relative to the *.runs/synth_1
   # directory. It's best to pass it as absolute path when invoking fusesoc, e.g.
-  # --BootRomInitFile=$PWD/build-bin/sw/device/boot_rom/boot_rom_fpga_nexysvideo.scr.39.vmem
+  # --BootRomInitFile=$PWD/build-bin/sw/device/lib/testing/test_rom/test_rom_fpga_nexus.scr.39.vmem
   # XXX: The VMEM file should be added to the sources of the Vivado project to
   # make the Vivado dependency tracking work. However this requires changes to
   # fusesoc first.
+  # Here use the same vmem file shared with Nexus target
   BootRomInitFile:
     datatype: str
     description: Scrambled boot ROM initialization file in 40 bit vmem hex format
-    default: "../../../../../build-bin/sw/device/boot_rom/boot_rom_fpga_nexysvideo.scr.39.vmem"
+    default: "../../../../../../out/matcha/hw/rom_splices/test_rom_fpga_nexus.scr.39.vmem"
     paramtype: vlogparam
   OtpCtrlMemInitFile:
     datatype: str
     description: OTP initialization file in vmem hex format
-    default: "../../../../../build-bin/sw/device/otp_img/otp_img_fpga_nexysvideo.vmem"
+    default: "../../../../../../out/matcha/hw/rom_splices/otp_img_fpga_nexus.vmem"
     paramtype: vlogparam
   # For value definition, please see ip/prim/rtl/prim_pkg.sv
   PRIM_DEFAULT_IMPL:
     datatype: str
     paramtype: vlogdefine
     description: Primitives implementation to use, e.g. "prim_pkg::ImplGeneric".
+  AST_BYPASS_CLK:
+    datatype: bool
+    paramtype: vlogdefine
+  IBEX_CUSTOM_PMP_RESET_VALUES:
+    datatype: bool
+    default: true
+    paramtype: vlogdefine
 
 targets:
   default: &default_target
     filesets:
-      - files_rtl_nexysvideo
-    toplevel: chip_matcha_nexysvideo
+      - files_rtl_vsiv6
+    toplevel: chip_matcha_vsiv6
+    parameters:
+      - IBEX_CUSTOM_PMP_RESET_VALUES
+      - AST_BYPASS_CLK=true
 
   synth:
     default_tool: vivado
     filesets:
-      - files_rtl_nexysvideo
+      - files_rtl_vsiv6
       - files_constraints
       - files_tcl
-    toplevel: chip_matcha_nexysvideo
+    toplevel: chip_matcha_vsiv6
     parameters:
       - BootRomInitFile
       - OtpCtrlMemInitFile
       - PRIM_DEFAULT_IMPL=prim_pkg::ImplXilinx
+      - IBEX_CUSTOM_PMP_RESET_VALUES
+      - AST_BYPASS_CLK=true
     tools:
       vivado:
-        part: "xc7a200tsbg484-1" # Nexys Video
+        part: "xcvu440-flga2892-1-c" # vsiv6 with XCVU440-FLGA2892-1-c (double check)
 
   lint:
     <<: *default_target
