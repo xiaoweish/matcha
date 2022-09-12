@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "sw/device/lib/arch/device.h"
+#include "sw/device/lib/dif/dif_cam_ctrl.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/runtime/hart.h"
 #include "sw/device/lib/runtime/log.h"
@@ -10,15 +11,12 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 
-#include "sw/device/lib/dif/dif_smc_ctrl.h"
-
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
-
 
 OTTF_DEFINE_TEST_CONFIG();
 
 static dif_uart_t uart;
-static dif_smc_ctrl_t smc_ctrl;
+static dif_cam_ctrl_t cam_ctrl;
 
 void _ottf_main(void) {
 
@@ -37,33 +35,24 @@ void _ottf_main(void) {
 
   LOG_INFO("Hello Shodan!");
 
-  CHECK_DIF_OK(dif_smc_ctrl_init(mmio_region_from_addr(TOP_MATCHA_SMC_CTRL_BASE_ADDR), &smc_ctrl));
+  CHECK_DIF_OK(dif_cam_ctrl_init(mmio_region_from_addr(TOP_MATCHA_CAM_CTRL_BASE_ADDR ), &cam_ctrl));
 
-  CHECK_DIF_OK(dif_smc_ctrl_read_en(&smc_ctrl, &en_result));
-  LOG_INFO("CTRL_EN - Expected: 0 | Actual: %d", en_result);
+  CHECK_DIF_OK(dif_cam_ctrl_read_en(&cam_ctrl, &en_result));
+  LOG_INFO("CAM_CTRL - Expected: 0 | Actual: %d", en_result);
 
-  CHECK_DIF_OK(dif_smc_ctrl_set_en(&smc_ctrl));
-  LOG_INFO("Set CTRL_EN.");
+  CHECK_DIF_OK(dif_cam_ctrl_set_en(&cam_ctrl));
+  LOG_INFO("Set CAM_CTRL.");
 
-  CHECK_DIF_OK(dif_smc_ctrl_read_en(&smc_ctrl, &en_result));
-  LOG_INFO("CTRL_EN - Expected: 1 | Actual: %d", en_result);
+  CHECK_DIF_OK(dif_cam_ctrl_read_en(&cam_ctrl, &en_result));
+  LOG_INFO("CAM_CTRL - Expected: 1 | Actual: %d", en_result);
 
-  CHECK_DIF_OK(dif_smc_ctrl_read_regwen(&smc_ctrl, &regwen_result));
-  LOG_INFO("REGWEN - Expected: 1 | Actual: %d", regwen_result);
+  CHECK_DIF_OK(dif_cam_ctrl_clear_en(&cam_ctrl));
+  LOG_INFO("Tried clearing CAM_CTRL.");
 
-  CHECK_DIF_OK(dif_smc_ctrl_clear_regwen(&smc_ctrl));
-  LOG_INFO("Cleared REGWEN.");
+  CHECK_DIF_OK(dif_cam_ctrl_read_en(&cam_ctrl, &en_result));
+  LOG_INFO("CAM_CTRL - Expected: 0 | Actual: %d", en_result);
 
-  CHECK_DIF_OK(dif_smc_ctrl_read_regwen(&smc_ctrl, &regwen_result));
-  LOG_INFO("REGWEN - Expected: 0 | Actual: %d", regwen_result);
-
-  CHECK_DIF_OK(dif_smc_ctrl_clear_en(&smc_ctrl));
-  LOG_INFO("Tried clearing CTRL_EN with REGWEN as 0.");
-
-  CHECK_DIF_OK(dif_smc_ctrl_read_en(&smc_ctrl, &en_result));
-  LOG_INFO("CTRL_EN - Expected: 1 | Actual: %d", en_result);
-
-  LOG_INFO("End of hello_world_smc_ctrl.");
+  LOG_INFO("End of hello_world_cam_ctrl.");
 
   while (true) {};
 

@@ -43,6 +43,8 @@
     [
       ram_smc
       smc_ctrl
+      cam_i2c
+      cam_ctrl
       vc_top.imem
       vc_top.dmem
       vc_top.core

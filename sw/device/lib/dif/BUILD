@@ -4,7 +4,6 @@
 
 package(default_visibility = ["//visibility:public"])
 
-
 cc_library(
     name = "smc_ctrl",
     srcs = [
@@ -17,24 +16,30 @@ cc_library(
     ],
     deps = [
         "//hw/top_matcha/ip/smc_ctrl/data:smc_ctrl_regs",
-        "@lowrisc_opentitan//sw/device/lib/dif:base",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
     ],
 )
 
-#cc_test(
-#    name = "adc_ctrl_unittest",
-#    srcs = [
-#        "autogen/dif_adc_ctrl_autogen_unittest.cc",
-#        "dif_adc_ctrl_unittest.cc",
-#    ],
-#    deps = [
-#        ":adc_ctrl",
-#        ":test_base",
-#        "@googletest//:gtest_main",
-#    ],
-#)
-
+cc_library(
+    name = "cam_ctrl",
+    srcs = [
+        "autogen/dif_cam_ctrl_autogen.c",
+        "autogen/dif_cam_ctrl_autogen.h",
+        "dif_cam_ctrl.c",
+    ],
+    hdrs = [
+        "dif_cam_ctrl.h",
+    ],
+    deps = [
+        "//hw/top_matcha/ip/cam_ctrl/data:cam_ctrl_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+    ],
+)
