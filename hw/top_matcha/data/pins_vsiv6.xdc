@@ -5,8 +5,8 @@
 ## VSI V6 FPGA Board.
 ## TO-DO (Stefan): need change all of the package pin for the FPGA in VSI V6 board.
 
-## Clock Signal: 100Mhz REFCLK (Pin U13 and T13 at Bank 72)
-set_property -dict { PACKAGE_PIN U13 IOSTANDARD LVCMOS18 } [get_ports { IO_CLK }]; # FPGA_A_CLKIN0
+## Clock Signal: 50Mhz REFCLK (Pin AR48 at Bank 42) global clock
+set_property -dict { PACKAGE_PIN AR48 IOSTANDARD LVCMOS18 } [get_ports { IO_CLK }]; # FPGA_A_OSCCLKIN1
 
 ## Clock constraints
 ## set via clocks.xdc
