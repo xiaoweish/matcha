@@ -49,6 +49,8 @@ tl_host_t xbar_hosts[$] = '{
     '{"main", 0, '{
         "ram_smc",
         "smc_ctrl",
+        "cam_i2c",
+        "cam_ctrl",
         "vc_top__imem",
         "vc_top__dmem",
         "vc_top__core"}}
