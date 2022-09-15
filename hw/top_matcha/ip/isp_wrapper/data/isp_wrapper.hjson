@@ -1,0 +1,224 @@
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+{
+    name: "isp_wrapper",
+    clocking: [
+      {clock: "clk_i", reset: "rst_ni", primary: true},
+      {clock: "clk_core_i"},
+      {clock: "clk_axi_i"},
+    ],
+
+    bus_interfaces: [
+      { protocol: "tlul", direction: "device" }
+    ],
+
+    available_input_list: [
+      { name: "s_pclk", desc: "clk from sensor" },
+      { name: "s_data", width: 8, desc: "data from sensor" },
+      { name: "s_hsync", desc: "hsync from sensor" },
+      { name: "s_vsync", desc: "vsync from sensor" },
+    ],
+
+    //scan: "true",       // Enable `scanmode_i` port
+
+    inter_signal_list: [
+      { name: "axi",
+        struct: "axi",
+        package: "axi_pkg",
+        type: "req_rsp",
+        act: "req",
+      },
+      { name:  "disable_isp",
+        package: "",
+        struct:  "logic",
+        act:     "rcv"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:   "scanmode",
+        package: "",
+        struct:  "logic",
+        act:     "rcv"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_y_r_frame_start",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_y_r_frame_end",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_y_r_line_start",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_y_r_line_end",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cb_g_frame_start",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cb_g_frame_end",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cb_g_line_start",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cb_g_line_end",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cr_b_frame_start",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cr_b_frame_end",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cr_b_line_start",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cr_b_line_end",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_y_r_ack_stream",
+        package: "",
+        struct:  "logic",
+        act:     "rcv"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cb_g_ack_stream",
+        package: "",
+        struct:  "logic",
+        act:     "rcv"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cr_b_ack_stream",
+        package: "",
+        struct:  "logic",
+        act:     "rcv"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_y_r_val_stream",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_y_r_data_stream",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "8"
+     }
+     { name:  "out_cb_g_val_stream",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cb_g_data_stream",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "8"
+     }
+     { name:  "out_cr_b_val_stream",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cr_b_data_stream",
+        package: "",
+        struct:  "logic",
+        act:     "req"
+        type:    "uni",
+        width:   "8"
+     }
+    ],
+
+    param_list: [
+      { name:    "AhbLiteDataWidth",
+        desc:    "Width of ahb data",
+        type:    "int",
+        default: "32",
+        local:   "false", 
+        expose:  "true",
+      },
+      { name:    "TimeoutLimit",  
+        desc:    "Width of id",
+        type:    "int",      
+        default: "65535",       
+        local:   "false",    
+        expose:  "true",     
+      },   
+    ]
+
+    interrupt_list: [
+      { name: "isp",
+        desc: "ISP interrupt"
+      },
+      { name: "mi",
+        desc: "Memory Interface interrupt"
+      },
+    ]
+      
+    regwidth: "32", // standard register width
+    registers: [
+      // Register information...
+    ],  
+}

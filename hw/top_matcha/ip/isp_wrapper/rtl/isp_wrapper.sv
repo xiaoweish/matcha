@@ -1,0 +1,163 @@
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+module isp_wrapper #(
+  parameter  int AhbLiteDataWidth = 32,
+  parameter  int TimeoutLimit     = 65535
+) (
+  input  clk_i,      //tlul/ahb clk
+  input  clk_core_i, //isp core clk
+  input  clk_axi_i,  //axi clk
+  input  rst_ni, 
+  //tlul bus
+  input  tlul_pkg::tl_h2d_t tl_i,
+  output tlul_pkg::tl_d2h_t tl_o,
+  //axi bus
+  input  axi_pkg::axi_rsp_t axi_i,
+  output axi_pkg::axi_req_t axi_o,
+  //sensor signal
+  input  cio_s_pclk_i, //sensor clk
+  input  [7:0] cio_s_data_i,
+  input  cio_s_hsync_i,
+  input  cio_s_vsync_i,
+  //interrupt signal
+  output intr_mi_o,
+  output intr_isp_o,
+  //debug signals
+  output out_y_r_frame_start_o,
+  output out_y_r_frame_end_o,
+  output out_y_r_line_start_o,
+  output out_y_r_line_end_o,
+  output out_cb_g_frame_start_o,
+  output out_cb_g_frame_end_o,
+  output out_cb_g_line_start_o,
+  output out_cb_g_line_end_o,
+  output out_cr_b_frame_start_o,
+  output out_cr_b_frame_end_o,
+  output out_cr_b_line_start_o,
+  output out_cr_b_line_end_o,
+  output out_y_r_val_stream_o,
+  output out_y_r_data_stream_o,
+  output out_cb_g_val_stream_o,
+  output out_cb_g_data_stream_o,
+  output out_cr_b_val_stream_o,
+  output out_cr_b_data_stream_o,
+  input  out_y_r_ack_stream_i,
+  input  out_cb_g_ack_stream_i,
+  input  out_cr_b_ack_stream_i,
+  //the others
+  input  disable_isp_i,
+  input  scanmode_i
+);
+
+  ahb_pkg::ahb_h2d_t ahb_h2d;
+  ahb_pkg::ahb_d2h_t ahb_d2h;
+
+  tlul2ahblite #(
+    .TlulDataWidth(top_pkg::TL_DW),
+    .AhbLiteDataWidth(AhbLiteDataWidth),
+    .IdWidth(top_pkg::TL_AIW),
+    .SizeWidth(top_pkg::TL_SZW),
+    .TimeoutLimit(TimeoutLimit)
+  ) u_tlul2ahblite (
+    // Outputs
+    .a_ready           (tl_o.a_ready),
+    .d_error           (tl_o.d_error),
+    .d_source          (tl_o.d_source),
+    .d_opcode          (tl_o.d_opcode),
+    .d_size            (tl_o.d_size),
+    .d_valid           (tl_o.d_valid),
+    .d_data            (tl_o.d_data),
+    .haddr             (ahb_h2d.haddr),
+    .hburst            (ahb_h2d.hburst),
+    .hready            (ahb_h2d.hready),
+    .hsel              (ahb_h2d.hsel),
+    .hsize             (ahb_h2d.hsize),
+    .htrans            (ahb_h2d.htrans),
+    .hwdata            (ahb_h2d.hwdata),
+    .hwrite            (ahb_h2d.hwrite),
+     // Inputs
+    .clk               (clk_i),
+    .rstn              (rst_ni),
+    .a_opcode          (tl_i.a_opcode),
+    .a_size            (tl_i.a_size),
+    .a_source          (tl_i.a_source),
+    .a_address         (tl_i.a_address),
+    .a_mask            (tl_i.a_mask),
+    .a_data            (tl_i.a_data),
+    .a_valid           (tl_i.a_valid),
+    .d_ready           (tl_i.d_ready),
+    .hrdata            (ahb_d2h.hrdata),
+    .hreadyout         (ahb_d2h.hready),
+    .hresp             (ahb_d2h.hresp)
+  );
+
+  VSISP_PICO_MARVIN_TOP_X u_isp
+  (/*AUTOINST*/
+    // Outputs
+    .axi_m1_marvin_awvalid              (axi_o.awvalid),
+    .axi_m1_marvin_awaddr               (axi_o.awaddr[31:3]),
+    .axi_m1_marvin_awlen                (axi_o.awlen[3:0]),
+    .axi_m1_marvin_awsize               (axi_o.awsize[2:0]),
+    .axi_m1_marvin_awburst              (axi_o.awburst[1:0]),
+    .axi_m1_marvin_awlock               (axi_o.awlock[1:0]),
+    .axi_m1_marvin_awcache              (axi_o.awcache[3:0]),
+    .axi_m1_marvin_awprot               (axi_o.awprot[2:0]),
+    .axi_m1_marvin_awid                 (axi_o.awid[3:0]),
+    .axi_m1_marvin_wvalid               (axi_o.wvalid),
+    .axi_m1_marvin_wlast                (axi_o.wlast),
+    .axi_m1_marvin_wdata                (axi_o.wdata[63:0]),
+    .axi_m1_marvin_wstrb                (axi_o.wstrb[7:0]),
+    .axi_m1_marvin_wid                  (axi_o.wid[3:0]),
+    .axi_m1_marvin_bready               (axi_o.bready),
+    .hrdata_s                           (ahb_d2h.hrdata),
+    .hresp_s                            (ahb_d2h.hresp),
+    .hready_s                           (ahb_d2h.hready),
+    .mi_irq                             (intr_mi_o),
+    .isp_irq                            (intr_isp_o),
+    .out_y_r_frame_start                (out_y_r_frame_start_o),
+    .out_y_r_frame_end                  (out_y_r_frame_end_o),
+    .out_y_r_line_start                 (out_y_r_line_start_o),
+    .out_y_r_line_end                   (out_y_r_line_end_o),
+    .out_cb_g_frame_start               (out_cb_g_frame_start_o),
+    .out_cb_g_frame_end                 (out_cb_g_frame_end_o),
+    .out_cb_g_line_start                (out_cb_g_line_start_o),
+    .out_cb_g_line_end                  (out_cb_g_line_end_o),
+    .out_cr_b_frame_start               (out_cr_b_frame_start_o),
+    .out_cr_b_frame_end                 (out_cr_b_frame_end_o),
+    .out_cr_b_line_start                (out_cr_b_line_start_o),
+    .out_cr_b_line_end                  (out_cr_b_line_end_o),
+    .out_y_r_val_stream                 (out_y_r_val_stream_o),
+    .out_y_r_data_stream                (out_y_r_data_stream_o),
+    .out_cb_g_val_stream                (out_cb_g_val_stream_o),
+    .out_cb_g_data_stream               (out_cb_g_data_stream_o),
+    .out_cr_b_val_stream                (out_cr_b_val_stream_o),
+    .out_cr_b_data_stream               (out_cr_b_data_stream_o),
+    // Inputs
+    .clk                                (clk_core_i),
+    .reset_n                            (rst_ni),
+    .sclk                               (cio_s_pclk_i),
+    .s_hclk                             (clk_i),
+    .m_hclk                             (clk_axi_i),
+    .axi_m1_marvin_awready              (axi_i.awready),
+    .axi_m1_marvin_wready               (axi_i.wready),
+    .axi_m1_marvin_bvalid               (axi_i.bvalid),
+    .axi_m1_marvin_bresp                (axi_i.bresp[1:0]),
+    .axi_m1_marvin_bid                  (axi_i.bid[3:0]),
+    .hsel_s                             (ahb_h2d.hsel),
+    .haddr_s                            (ahb_h2d.haddr),
+    .htrans_s                           (ahb_h2d.htrans),
+    .hwrite_s                           (ahb_h2d.hwrite),
+    .hwdata_s                           (ahb_h2d.hwdata),
+    .s_data                             ({4'h0,cio_s_data_i}),
+    .s_hsync                            (cio_s_hsync_i),
+    .s_vsync                            (cio_s_vsync_i),
+    .s_valid                            (cio_s_hsync_i),
+    .disable_isp                        (disable_isp_i),
+    .scan_mode                          (scanmode_i),
+    .out_y_r_ack_stream                 (out_y_r_ack_stream_i),
+    .out_cb_g_ack_stream                (out_cb_g_ack_stream_i),
+    .out_cr_b_ack_stream                (out_cr_b_ack_stream_i)); 
+
+
+
+  endmodule
