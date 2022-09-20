@@ -15,6 +15,12 @@ new_local_repository(
     path = "../../cache/toolchain",
 )
 
+new_local_repository(
+    name = "vendor",
+    build_file = "third_party/vendor/BUILD",
+    path = "../../hw/ip",
+)
+
 # Bazel Embedded; Bazel platform configuration for embedded environments.
 load("@lowrisc_opentitan//third_party/bazel_embedded:repos.bzl", "bazel_embedded_repos")
 
@@ -50,3 +56,8 @@ python_deps()
 load("@lowrisc_opentitan//third_party/python:pip.bzl", "pip_deps")
 
 pip_deps()
+
+# The nonhermetic_repo imports environment variables needed to run vivado.
+load("@lowrisc_opentitan//rules:nonhermetic.bzl", "nonhermetic_repo")
+
+nonhermetic_repo(name = "nonhermetic")

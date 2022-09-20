@@ -4,7 +4,7 @@
 
 package(default_visibility = ["//visibility:public"])
 
-load("//rules:autogen.bzl", "autogen_hjson_header")
+load("@lowrisc_opentitan//rules:autogen.bzl", "autogen_hjson_header")
 
 autogen_hjson_header(
     name = "rv_plic_regs",
@@ -12,12 +12,14 @@ autogen_hjson_header(
         "ip_autogen/rv_plic/data/rv_plic.hjson",
     ],
 )
+
 autogen_hjson_header(
     name = "rv_plic_smc_regs",
     srcs = [
         "ip_autogen/rv_plic_smc/data/rv_plic_smc.hjson",
     ],
 )
+
 autogen_hjson_header(
     name = "alert_handler_regs",
     srcs = [
