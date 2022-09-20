@@ -803,6 +803,17 @@
       attr: "reggen_top",
       intr_to: "smc",
     }
+     //add isp
+    { name: "isp_wrapper",
+      type: "isp_wrapper",
+      //TODO(pbf): connect like this at first, to be confirmed later
+      clock_srcs: {clk_i: "main", clk_core_i: "main", clk_axi_i: "main
+      clock_group: "infra",
+      reset_connections: {rst_ni: "sys"},
+      base_addr: "0x54060000",
+      attr: "reggen_top",
+      intr_to: "smc",
+    }
     { name: "rv_plic_smc",
       type: "rv_plic_smc",
       clock_srcs: {clk_i: "main"},
@@ -1350,6 +1361,17 @@
       { name: 'SPI_DEV_D3'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device data'},
       { name: 'SPI_DEV_CLK'     , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device clock'},
       { name: 'SPI_DEV_CS_L'    , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device chip select'},
+      { name: 'ISP_DVP_PCLK'    , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR CLK'},
+      { name: 'ISP_DVP_D0'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      { name: 'ISP_DVP_D1'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      { name: 'ISP_DVP_D2'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      { name: 'ISP_DVP_D3'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      { name: 'ISP_DVP_D4'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      { name: 'ISP_DVP_D5'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      { name: 'ISP_DVP_D6'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      { name: 'ISP_DVP_D7'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      { name: 'ISP_DVP_HSYNC'   , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR HSYNC'},
+      { name: 'ISP_DVP_VSYNC'   , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR VSYNC'},
       { name: 'CAM_TRIG'        , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'CAM trigger'},
       { name: 'CAM_INT'         , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'CAM Interrupt'},
 
@@ -1464,6 +1486,18 @@
       { instance: 'spi_device',      port: 'sd[1]',          connection: 'direct', pad: 'SPI_DEV_D1'   , desc: ''},
       { instance: 'spi_device',      port: 'sd[2]',          connection: 'direct', pad: 'SPI_DEV_D2'   , desc: ''},
       { instance: 'spi_device',      port: 'sd[3]',          connection: 'direct', pad: 'SPI_DEV_D3'   , desc: ''},
+      // ISP
+      { instance: 'isp_wrapper',     port: 's_pclk',         connection: 'direct', pad: 'ISP_DVP_PCLK'   , desc: ''},
+      { instance: 'isp_wrapper',     port: 's_data[0]',      connection: 'direct', pad: 'ISP_DVP_D0'    , desc: ''},
+      { instance: 'isp_wrapper',     port: 's_data[1]',      connection: 'direct', pad: 'ISP_DVP_D1'    , desc: ''},
+      { instance: 'isp_wrapper',     port: 's_data[2]',      connection: 'direct', pad: 'ISP_DVP_D2'    , desc: ''},
+      { instance: 'isp_wrapper',     port: 's_data[3]',      connection: 'direct', pad: 'ISP_DVP_D3'    , desc: ''},
+      { instance: 'isp_wrapper',     port: 's_data[4]',      connection: 'direct', pad: 'ISP_DVP_D4'    , desc: ''},
+      { instance: 'isp_wrapper',     port: 's_data[5]',      connection: 'direct', pad: 'ISP_DVP_D5'    , desc: ''},
+      { instance: 'isp_wrapper',     port: 's_data[6]',      connection: 'direct', pad: 'ISP_DVP_D6'    , desc: ''},
+      { instance: 'isp_wrapper',     port: 's_data[7]',      connection: 'direct', pad: 'ISP_DVP_D7'    , desc: ''},
+      { instance: 'isp_wrapper',     port: 's_hsync',        connection: 'direct', pad: 'ISP_DVP_HSYNC' , desc: ''},
+      { instance: 'isp_wrapper',     port: 's_vsync',        connection: 'direct', pad: 'ISP_DVP_VSYNC' , desc: ''},
       // CAM Ctrl
       { instance: "cam_ctrl",        port: 'cam_trig',       connection: 'direct' , pad: 'CAM_TRIG'    , desc: ''},
       { instance: "cam_ctrl",        port: 'cam_int',        connection: 'direct' , pad: 'CAM_INT'     , desc: ''},
@@ -1695,7 +1729,7 @@
 
         add_pads: [
           // Additional infrastructure pads
-          // IO_CLK is using AnalogIO0 now to bypass the IBUF in he prim_xilinx_pad_wrapper.sv. It use the IBUFDS in
+          // IO_CLK and IO_CLK_N are using AnalogIO0 now to bypass the IBUF in he prim_xilinx_pad_wrapper.sv. It use the IBUFDS in
           // the clkgen_xilultrascaleplus.sv instead.
           { name: 'IO_CLK',           type: 'AnalogIn0', bank: 'VCC', connection: 'manual', desc: 'Extra clock input for FPGA target'}
           { name: 'IO_JSRST_N',       type: 'InputStd', bank: 'VCC', connection: 'manual', desc: 'Dedicated JTAG system reset input'}
@@ -1722,4 +1756,4 @@
       }
     }
   ]
-}
+

@@ -1029,6 +1029,23 @@
  */
 #define TOP_MATCHA_CAM_CTRL_SIZE_BYTES 0x1000
 /**
+ * Peripheral base address for isp_wrapper in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_ISP_WRAPPER_BASE_ADDR 0x54060000
+
+/**
+ * Peripheral size for isp_wrapper in top matcha.
+ *
+ * This is the size (in bytes) of the peripheral's reserved memory area. All
+ * memory-mapped registers associated with this peripheral should have an
+ * address between #TOP_MATCHA_ISP_WRAPPER_BASE_ADDR and
+ * `TOP_MATCHA_ISP_WRAPPER_BASE_ADDR + TOP_MATCHA_ISP_WRAPPER_SIZE_BYTES`.
+ */
+#define TOP_MATCHA_ISP_WRAPPER_SIZE_BYTES 0x1000
+/**
  * Peripheral base address for rv_plic_smc in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped

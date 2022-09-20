@@ -42,6 +42,9 @@ tl_device_t xbar_devices[$] = '{
     }},
     '{"vc_top__core", '{
         '{32'h5c000000, 32'h5c000fff}
+    }},
+    '{"isp_wrapper", '{
+        '{32'h54060000, 32'h54060fff}
 }}};
 
   // List of Xbar hosts
@@ -68,5 +71,6 @@ tl_host_t xbar_hosts[$] = '{
         "cam_ctrl",
         "vc_top__imem",
         "vc_top__dmem",
-        "vc_top__core"}}
+        "vc_top__core",
+        "isp_wrapper"}}
 };

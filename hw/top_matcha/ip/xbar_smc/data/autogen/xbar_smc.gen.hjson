@@ -66,6 +66,7 @@
       vc_top.imem
       vc_top.dmem
       vc_top.core
+      isp_wrapper
     ]
   }
   nodes:
@@ -317,6 +318,24 @@
       [
         {
           base_addr: 0x5c000000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      req_fifo_pass: true
+    }
+    {
+      name: isp_wrapper
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      inst_type: isp_wrapper
+      addr_range:
+      [
+        {
+          base_addr: 0x54060000
           size_byte: 0x1000
         }
       ]
