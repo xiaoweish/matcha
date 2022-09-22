@@ -15,10 +15,11 @@ new_local_repository(
     path = "../../cache/toolchain",
 )
 
+# TODO(b/248356571): Replace isp with vendor.
 new_local_repository(
-    name = "vendor",
+    name = "isp",
     build_file = "third_party/vendor/BUILD",
-    path = "../../hw/ip",
+    path = "../../hw/ip/isp",
 )
 
 # Bazel Embedded; Bazel platform configuration for embedded environments.

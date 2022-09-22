@@ -14,6 +14,7 @@ filegroup(
         "@lowrisc_opentitan//hw/ip:BUILD",
         "@lowrisc_opentitan//hw/lint:BUILD",
         "@lowrisc_opentitan//hw/vendor:BUILD",
-        # TODO(ykwang): Add vendor target once it is ready
+        # TODO(b/248356571): Replace with @vendor//:BUILD
+        "@isp//:BUILD",
     ],
 )
