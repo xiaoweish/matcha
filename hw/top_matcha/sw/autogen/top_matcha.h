@@ -1016,6 +1016,24 @@ extern "C" {
 #define TOP_MATCHA_CAM_CTRL_SIZE_BYTES 0x1000u
 
 /**
+ * Peripheral base address for isp_wrapper in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_ISP_WRAPPER_BASE_ADDR 0x54060000u
+
+/**
+ * Peripheral size for isp_wrapper in top matcha.
+ *
+ * This is the size (in bytes) of the peripheral's reserved memory area. All
+ * memory-mapped registers associated with this peripheral should have an
+ * address between #TOP_MATCHA_ISP_WRAPPER_BASE_ADDR and
+ * `TOP_MATCHA_ISP_WRAPPER_BASE_ADDR + TOP_MATCHA_ISP_WRAPPER_SIZE_BYTES`.
+ */
+#define TOP_MATCHA_ISP_WRAPPER_SIZE_BYTES 0x1000u
+
+/**
  * Peripheral base address for rv_plic_smc in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
@@ -1261,9 +1279,10 @@ typedef enum top_matcha_plic_peripheral_smc {
   kTopMatchaPlicPeripheralRvTimerSmc = 2, /**< rv_timer_smc */
   kTopMatchaPlicPeripheralCamI2c = 3, /**< cam_i2c */
   kTopMatchaPlicPeripheralCamCtrl = 4, /**< cam_ctrl */
-  kTopMatchaPlicPeripheralMailboxSmc = 5, /**< mailbox_smc */
-  kTopMatchaPlicPeripheralVcTop = 6, /**< vc_top */
-  kTopMatchaPlicPeripheralLastSmc = 6, /**< \internal Final PLIC peripheral */
+  kTopMatchaPlicPeripheralIspWrapper = 5, /**< isp_wrapper */
+  kTopMatchaPlicPeripheralMailboxSmc = 6, /**< mailbox_smc */
+  kTopMatchaPlicPeripheralVcTop = 7, /**< vc_top */
+  kTopMatchaPlicPeripheralLastSmc = 7, /**< \internal Final PLIC peripheral */
 } top_matcha_plic_peripheral_smc_t;
 
 /**
@@ -1495,14 +1514,16 @@ typedef enum top_matcha_plic_irq_id_smc {
   kTopMatchaPlicIrqIdCamI2cAckStop = 24, /**< cam_i2c_ack_stop */
   kTopMatchaPlicIrqIdCamI2cHostTimeout = 25, /**< cam_i2c_host_timeout */
   kTopMatchaPlicIrqIdCamCtrlCamMotionDetect = 26, /**< cam_ctrl_cam_motion_detect */
-  kTopMatchaPlicIrqIdMailboxSmcWtirq = 27, /**< mailbox_smc_wtirq */
-  kTopMatchaPlicIrqIdMailboxSmcRtirq = 28, /**< mailbox_smc_rtirq */
-  kTopMatchaPlicIrqIdMailboxSmcEirq = 29, /**< mailbox_smc_eirq */
-  kTopMatchaPlicIrqIdVcTopHostReq = 30, /**< vc_top_host_req */
-  kTopMatchaPlicIrqIdVcTopFinish = 31, /**< vc_top_finish */
-  kTopMatchaPlicIrqIdVcTopInstructionFault = 32, /**< vc_top_instruction_fault */
-  kTopMatchaPlicIrqIdVcTopDataFault = 33, /**< vc_top_data_fault */
-  kTopMatchaPlicIrqIdLastSmc = 33, /**< \internal The Last Valid Interrupt ID. */
+  kTopMatchaPlicIrqIdIspWrapperIsp = 27, /**< isp_wrapper_isp */
+  kTopMatchaPlicIrqIdIspWrapperMi = 28, /**< isp_wrapper_mi */
+  kTopMatchaPlicIrqIdMailboxSmcWtirq = 29, /**< mailbox_smc_wtirq */
+  kTopMatchaPlicIrqIdMailboxSmcRtirq = 30, /**< mailbox_smc_rtirq */
+  kTopMatchaPlicIrqIdMailboxSmcEirq = 31, /**< mailbox_smc_eirq */
+  kTopMatchaPlicIrqIdVcTopHostReq = 32, /**< vc_top_host_req */
+  kTopMatchaPlicIrqIdVcTopFinish = 33, /**< vc_top_finish */
+  kTopMatchaPlicIrqIdVcTopInstructionFault = 34, /**< vc_top_instruction_fault */
+  kTopMatchaPlicIrqIdVcTopDataFault = 35, /**< vc_top_data_fault */
+  kTopMatchaPlicIrqIdLastSmc = 35, /**< \internal The Last Valid Interrupt ID. */
 } top_matcha_plic_irq_id_smc_t;
 
 /**
@@ -1515,7 +1536,7 @@ extern const top_matcha_plic_peripheral_t
     top_matcha_plic_interrupt_for_peripheral[191];
 
 extern const top_matcha_plic_peripheral_smc_t
-    top_matcha_plic_interrupt_for_peripheral_smc[34];
+    top_matcha_plic_interrupt_for_peripheral_smc[36];
 
 /**
  * PLIC Interrupt Target.
@@ -1683,7 +1704,7 @@ extern const top_matcha_alert_peripheral_t
 // PERIPH_INSEL ranges from 0 to NUM_MIO_PADS + 2 -1}
 //  0 and 1 are tied to value 0 and 1
 #define NUM_MIO_PADS 47
-#define NUM_DIO_PADS 20
+#define NUM_DIO_PADS 31
 
 #define PINMUX_PERIPH_OUTSEL_IDX_OFFSET 3
 

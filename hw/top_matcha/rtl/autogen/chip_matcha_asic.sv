@@ -34,6 +34,17 @@ module chip_matcha_asic (
   inout SPI_DEV_D3, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_CLK, // Dedicated Pad for spi_device_sck
   inout SPI_DEV_CS_L, // Dedicated Pad for spi_device_csb
+  inout ISP_DVP_PCLK, // Dedicated Pad for isp_wrapper_s_pclk
+  inout ISP_DVP_D0, // Dedicated Pad for isp_wrapper_s_data
+  inout ISP_DVP_D1, // Dedicated Pad for isp_wrapper_s_data
+  inout ISP_DVP_D2, // Dedicated Pad for isp_wrapper_s_data
+  inout ISP_DVP_D3, // Dedicated Pad for isp_wrapper_s_data
+  inout ISP_DVP_D4, // Dedicated Pad for isp_wrapper_s_data
+  inout ISP_DVP_D5, // Dedicated Pad for isp_wrapper_s_data
+  inout ISP_DVP_D6, // Dedicated Pad for isp_wrapper_s_data
+  inout ISP_DVP_D7, // Dedicated Pad for isp_wrapper_s_data
+  inout ISP_DVP_HSYNC, // Dedicated Pad for isp_wrapper_s_hsync
+  inout ISP_DVP_VSYNC, // Dedicated Pad for isp_wrapper_s_vsync
   inout CAM_TRIG, // Dedicated Pad for cam_ctrl_cam_trig
   inout CAM_INT, // Dedicated Pad for cam_ctrl_cam_int
   inout IOR8, // Dedicated Pad for sysrst_ctrl_aon_ec_rst_l
@@ -128,6 +139,17 @@ module chip_matcha_asic (
       BidirStd, // DIO spi_host0_csb
       BidirStd, // DIO spi_host0_sck
       InputStd, // DIO cam_ctrl_cam_int
+      InputStd, // DIO isp_wrapper_s_vsync
+      InputStd, // DIO isp_wrapper_s_hsync
+      InputStd, // DIO isp_wrapper_s_data
+      InputStd, // DIO isp_wrapper_s_data
+      InputStd, // DIO isp_wrapper_s_data
+      InputStd, // DIO isp_wrapper_s_data
+      InputStd, // DIO isp_wrapper_s_data
+      InputStd, // DIO isp_wrapper_s_data
+      InputStd, // DIO isp_wrapper_s_data
+      InputStd, // DIO isp_wrapper_s_data
+      InputStd, // DIO isp_wrapper_s_pclk
       InputStd, // DIO spi_device_csb
       InputStd, // DIO spi_device_sck
       BidirOd, // DIO sysrst_ctrl_aon_flash_wp_l
@@ -255,7 +277,7 @@ module chip_matcha_asic (
   padring #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
-    .NDioPads(28),
+    .NDioPads(39),
     .NMioPads(47),
     .PhysicalPads(1),
     .NIoBanks(int'(IoBankCount)),
@@ -265,6 +287,17 @@ module chip_matcha_asic (
       scan_role_pkg::DioPadIor8ScanRole,
       scan_role_pkg::DioPadCamIntScanRole,
       scan_role_pkg::DioPadCamTrigScanRole,
+      scan_role_pkg::DioPadIspDvpVsyncScanRole,
+      scan_role_pkg::DioPadIspDvpHsyncScanRole,
+      scan_role_pkg::DioPadIspDvpD7ScanRole,
+      scan_role_pkg::DioPadIspDvpD6ScanRole,
+      scan_role_pkg::DioPadIspDvpD5ScanRole,
+      scan_role_pkg::DioPadIspDvpD4ScanRole,
+      scan_role_pkg::DioPadIspDvpD3ScanRole,
+      scan_role_pkg::DioPadIspDvpD2ScanRole,
+      scan_role_pkg::DioPadIspDvpD1ScanRole,
+      scan_role_pkg::DioPadIspDvpD0ScanRole,
+      scan_role_pkg::DioPadIspDvpPclkScanRole,
       scan_role_pkg::DioPadSpiDevCsLScanRole,
       scan_role_pkg::DioPadSpiDevClkScanRole,
       scan_role_pkg::DioPadSpiDevD3ScanRole,
@@ -344,6 +377,17 @@ module chip_matcha_asic (
       IoBankVcc, // IOR8
       IoBankVioa, // CAM_INT
       IoBankVioa, // CAM_TRIG
+      IoBankVioa, // ISP_DVP_VSYNC
+      IoBankVioa, // ISP_DVP_HSYNC
+      IoBankVioa, // ISP_DVP_D7
+      IoBankVioa, // ISP_DVP_D6
+      IoBankVioa, // ISP_DVP_D5
+      IoBankVioa, // ISP_DVP_D4
+      IoBankVioa, // ISP_DVP_D3
+      IoBankVioa, // ISP_DVP_D2
+      IoBankVioa, // ISP_DVP_D1
+      IoBankVioa, // ISP_DVP_D0
+      IoBankVioa, // ISP_DVP_PCLK
       IoBankVioa, // SPI_DEV_CS_L
       IoBankVioa, // SPI_DEV_CLK
       IoBankVioa, // SPI_DEV_D3
@@ -423,6 +467,17 @@ module chip_matcha_asic (
       BidirOd, // IOR8
       InputStd, // CAM_INT
       BidirStd, // CAM_TRIG
+      InputStd, // ISP_DVP_VSYNC
+      InputStd, // ISP_DVP_HSYNC
+      InputStd, // ISP_DVP_D7
+      InputStd, // ISP_DVP_D6
+      InputStd, // ISP_DVP_D5
+      InputStd, // ISP_DVP_D4
+      InputStd, // ISP_DVP_D3
+      InputStd, // ISP_DVP_D2
+      InputStd, // ISP_DVP_D1
+      InputStd, // ISP_DVP_D0
+      InputStd, // ISP_DVP_PCLK
       InputStd, // SPI_DEV_CS_L
       InputStd, // SPI_DEV_CLK
       BidirStd, // SPI_DEV_D3
@@ -508,6 +563,17 @@ module chip_matcha_asic (
       IOR8,
       CAM_INT,
       CAM_TRIG,
+      ISP_DVP_VSYNC,
+      ISP_DVP_HSYNC,
+      ISP_DVP_D7,
+      ISP_DVP_D6,
+      ISP_DVP_D5,
+      ISP_DVP_D4,
+      ISP_DVP_D3,
+      ISP_DVP_D2,
+      ISP_DVP_D1,
+      ISP_DVP_D0,
+      ISP_DVP_PCLK,
       SPI_DEV_CS_L,
       SPI_DEV_CLK,
       SPI_DEV_D3,
@@ -590,6 +656,17 @@ module chip_matcha_asic (
         dio_in[DioSysrstCtrlAonEcRstL],
         dio_in[DioCamCtrlCamInt],
         dio_in[DioCamCtrlCamTrig],
+        dio_in[DioIspWrapperSVsync],
+        dio_in[DioIspWrapperSHsync],
+        dio_in[DioIspWrapperSData7],
+        dio_in[DioIspWrapperSData6],
+        dio_in[DioIspWrapperSData5],
+        dio_in[DioIspWrapperSData4],
+        dio_in[DioIspWrapperSData3],
+        dio_in[DioIspWrapperSData2],
+        dio_in[DioIspWrapperSData1],
+        dio_in[DioIspWrapperSData0],
+        dio_in[DioIspWrapperSPclk],
         dio_in[DioSpiDeviceCsb],
         dio_in[DioSpiDeviceSck],
         dio_in[DioSpiDeviceSd3],
@@ -620,6 +697,17 @@ module chip_matcha_asic (
         dio_out[DioSysrstCtrlAonEcRstL],
         dio_out[DioCamCtrlCamInt],
         dio_out[DioCamCtrlCamTrig],
+        dio_out[DioIspWrapperSVsync],
+        dio_out[DioIspWrapperSHsync],
+        dio_out[DioIspWrapperSData7],
+        dio_out[DioIspWrapperSData6],
+        dio_out[DioIspWrapperSData5],
+        dio_out[DioIspWrapperSData4],
+        dio_out[DioIspWrapperSData3],
+        dio_out[DioIspWrapperSData2],
+        dio_out[DioIspWrapperSData1],
+        dio_out[DioIspWrapperSData0],
+        dio_out[DioIspWrapperSPclk],
         dio_out[DioSpiDeviceCsb],
         dio_out[DioSpiDeviceSck],
         dio_out[DioSpiDeviceSd3],
@@ -650,6 +738,17 @@ module chip_matcha_asic (
         dio_oe[DioSysrstCtrlAonEcRstL],
         dio_oe[DioCamCtrlCamInt],
         dio_oe[DioCamCtrlCamTrig],
+        dio_oe[DioIspWrapperSVsync],
+        dio_oe[DioIspWrapperSHsync],
+        dio_oe[DioIspWrapperSData7],
+        dio_oe[DioIspWrapperSData6],
+        dio_oe[DioIspWrapperSData5],
+        dio_oe[DioIspWrapperSData4],
+        dio_oe[DioIspWrapperSData3],
+        dio_oe[DioIspWrapperSData2],
+        dio_oe[DioIspWrapperSData1],
+        dio_oe[DioIspWrapperSData0],
+        dio_oe[DioIspWrapperSPclk],
         dio_oe[DioSpiDeviceCsb],
         dio_oe[DioSpiDeviceSck],
         dio_oe[DioSpiDeviceSd3],
@@ -680,6 +779,17 @@ module chip_matcha_asic (
         dio_attr[DioSysrstCtrlAonEcRstL],
         dio_attr[DioCamCtrlCamInt],
         dio_attr[DioCamCtrlCamTrig],
+        dio_attr[DioIspWrapperSVsync],
+        dio_attr[DioIspWrapperSHsync],
+        dio_attr[DioIspWrapperSData7],
+        dio_attr[DioIspWrapperSData6],
+        dio_attr[DioIspWrapperSData5],
+        dio_attr[DioIspWrapperSData4],
+        dio_attr[DioIspWrapperSData3],
+        dio_attr[DioIspWrapperSData2],
+        dio_attr[DioIspWrapperSData1],
+        dio_attr[DioIspWrapperSData0],
+        dio_attr[DioIspWrapperSPclk],
         dio_attr[DioSpiDeviceCsb],
         dio_attr[DioSpiDeviceSck],
         dio_attr[DioSpiDeviceSd3],

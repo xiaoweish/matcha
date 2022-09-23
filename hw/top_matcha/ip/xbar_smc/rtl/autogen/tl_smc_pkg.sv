@@ -18,6 +18,7 @@ package tl_smc_pkg;
   localparam logic [31:0] ADDR_SPACE_VC_TOP__IMEM          = 32'h 58000000;
   localparam logic [31:0] ADDR_SPACE_VC_TOP__DMEM          = 32'h 5a000000;
   localparam logic [31:0] ADDR_SPACE_VC_TOP__CORE          = 32'h 5c000000;
+  localparam logic [31:0] ADDR_SPACE_ISP_WRAPPER           = 32'h 54060000;
 
   localparam logic [31:0] ADDR_MASK_RV_PLIC_SMC           = 32'h 07ffffff;
   localparam logic [31:0] ADDR_MASK_RV_CORE_IBEX_SMC__CFG = 32'h 00000fff;
@@ -31,9 +32,10 @@ package tl_smc_pkg;
   localparam logic [31:0] ADDR_MASK_VC_TOP__IMEM          = 32'h 000fffff;
   localparam logic [31:0] ADDR_MASK_VC_TOP__DMEM          = 32'h 00ffffff;
   localparam logic [31:0] ADDR_MASK_VC_TOP__CORE          = 32'h 00000fff;
+  localparam logic [31:0] ADDR_MASK_ISP_WRAPPER           = 32'h 00000fff;
 
   localparam int N_HOST   = 3;
-  localparam int N_DEVICE = 12;
+  localparam int N_DEVICE = 13;
 
   typedef enum int {
     TlRvPlicSmc = 0,
@@ -47,7 +49,8 @@ package tl_smc_pkg;
     TlCamCtrl = 8,
     TlVcTopImem = 9,
     TlVcTopDmem = 10,
-    TlVcTopCore = 11
+    TlVcTopCore = 11,
+    TlIspWrapper = 12
   } tl_device_e;
 
   typedef enum int {

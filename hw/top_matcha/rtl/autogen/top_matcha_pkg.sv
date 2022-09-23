@@ -561,6 +561,16 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_CAM_CTRL_SIZE_BYTES = 32'h1000;
 
   /**
+   * Peripheral base address for isp_wrapper in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_ISP_WRAPPER_BASE_ADDR = 32'h54060000;
+
+  /**
+   * Peripheral size in bytes for isp_wrapper in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_ISP_WRAPPER_SIZE_BYTES = 32'h1000;
+
+  /**
    * Peripheral base address for rv_plic_smc in top matcha.
    */
   parameter int unsigned TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR = 32'h60000000;
@@ -870,11 +880,22 @@ package top_matcha_pkg;
     DioSysrstCtrlAonFlashWpL = 13,
     DioSpiDeviceSck = 14,
     DioSpiDeviceCsb = 15,
-    DioCamCtrlCamInt = 16,
-    DioSpiHost0Sck = 17,
-    DioSpiHost0Csb = 18,
-    DioCamCtrlCamTrig = 19,
-    DioCount = 20
+    DioIspWrapperSPclk = 16,
+    DioIspWrapperSData0 = 17,
+    DioIspWrapperSData1 = 18,
+    DioIspWrapperSData2 = 19,
+    DioIspWrapperSData3 = 20,
+    DioIspWrapperSData4 = 21,
+    DioIspWrapperSData5 = 22,
+    DioIspWrapperSData6 = 23,
+    DioIspWrapperSData7 = 24,
+    DioIspWrapperSHsync = 25,
+    DioIspWrapperSVsync = 26,
+    DioCamCtrlCamInt = 27,
+    DioSpiHost0Sck = 28,
+    DioSpiHost0Csb = 29,
+    DioCamCtrlCamTrig = 30,
+    DioCount = 31
   } dio_e;
 
   // Raw MIO/DIO input array indices on chip-level.
@@ -955,10 +976,21 @@ package top_matcha_pkg;
     DioPadSpiDevD3 = 20,
     DioPadSpiDevClk = 21,
     DioPadSpiDevCsL = 22,
-    DioPadCamTrig = 23,
-    DioPadCamInt = 24,
-    DioPadIor8 = 25,
-    DioPadIor9 = 26,
+    DioPadIspDvpPclk = 23,
+    DioPadIspDvpD0 = 24,
+    DioPadIspDvpD1 = 25,
+    DioPadIspDvpD2 = 26,
+    DioPadIspDvpD3 = 27,
+    DioPadIspDvpD4 = 28,
+    DioPadIspDvpD5 = 29,
+    DioPadIspDvpD6 = 30,
+    DioPadIspDvpD7 = 31,
+    DioPadIspDvpHsync = 32,
+    DioPadIspDvpVsync = 33,
+    DioPadCamTrig = 34,
+    DioPadCamInt = 35,
+    DioPadIor8 = 36,
+    DioPadIor9 = 37,
     DioPadCount
   } dio_pad_e;
 

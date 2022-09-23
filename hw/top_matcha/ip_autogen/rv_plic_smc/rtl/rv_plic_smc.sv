@@ -130,11 +130,13 @@ module rv_plic_smc import rv_plic_smc_reg_pkg::*; #(
   assign prio[31] = reg2hw.prio31.q;
   assign prio[32] = reg2hw.prio32.q;
   assign prio[33] = reg2hw.prio33.q;
+  assign prio[34] = reg2hw.prio34.q;
+  assign prio[35] = reg2hw.prio35.q;
 
   //////////////////////
   // Interrupt Enable //
   //////////////////////
-  for (genvar s = 0; s < 34; s++) begin : gen_ie0
+  for (genvar s = 0; s < 36; s++) begin : gen_ie0
     assign ie[0][s] = reg2hw.ie0[s].q;
   end
 
@@ -160,7 +162,7 @@ module rv_plic_smc import rv_plic_smc_reg_pkg::*; #(
   ////////
   // IP //
   ////////
-  for (genvar s = 0; s < 34; s++) begin : gen_ip
+  for (genvar s = 0; s < 36; s++) begin : gen_ip
     assign hw2reg.ip[s].de = 1'b1; // Always write
     assign hw2reg.ip[s].d  = ip[s];
   end

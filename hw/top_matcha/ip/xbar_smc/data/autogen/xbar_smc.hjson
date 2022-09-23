@@ -103,5 +103,11 @@
       act:    "req"
       package: "tlul_pkg"
     }
+    { struct: "tl"
+      type:   "req_rsp"
+      name:   "tl_isp_wrapper"
+      act:    "req"
+      package: "tlul_pkg"
+    }
   ]
 }

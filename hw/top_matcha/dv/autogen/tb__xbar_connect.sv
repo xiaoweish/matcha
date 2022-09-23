@@ -104,6 +104,7 @@ tl_if cam_ctrl_tl_if(clk_io_div4, rst_n);
 tl_if vc_top__imem_tl_if(clk_main, rst_n);
 tl_if vc_top__dmem_tl_if(clk_main, rst_n);
 tl_if vc_top__core_tl_if(clk_main, rst_n);
+tl_if isp_wrapper_tl_if(clk_main, rst_n);
 
 initial begin
   bit xbar_mode;
@@ -214,6 +215,7 @@ initial begin
     `DRIVE_CHIP_TL_DEVICE_IF(vc_top__imem, vc_top, imem_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(vc_top__dmem, vc_top, dmem_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(vc_top__core, vc_top, core_tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(isp_wrapper, isp_wrapper, tl)
   end
 end
 

@@ -58,6 +58,9 @@ filesets:
       - lowrisc:systems:sensor_ctrl
       - google:ip:mailbox
       - lowrisc:tlul:headers
+      - lowrisc:ahb:headers
+      - lowrisc:axi:headers
+      - lowrisc:ip:isp_wrapper
       - lowrisc:prim:all
       - lowrisc:prim:usb_diff_rx
       - lowrisc:prim:mubi

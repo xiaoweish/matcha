@@ -113,6 +113,9 @@ module top_matcha #(
   // parameters for smc_ctrl
   // parameters for cam_i2c
   // parameters for cam_ctrl
+  // parameters for isp_wrapper
+  parameter int IspWrapperAhbLiteDataWidth = 32,
+  parameter int IspWrapperTimeoutLimit = 65535,
   // parameters for rv_plic_smc
   // parameters for mailbox_sec
   parameter int MailboxSecMailboxDepth = 8,
@@ -154,9 +157,9 @@ module top_matcha #(
   output logic [46:0] mio_out_o,
   output logic [46:0] mio_oe_o,
   // Dedicated I/O
-  input        [19:0] dio_in_i,
-  output logic [19:0] dio_out_o,
-  output logic [19:0] dio_oe_o,
+  input        [30:0] dio_in_i,
+  output logic [30:0] dio_out_o,
+  output logic [30:0] dio_oe_o,
 
   // pad attributes to padring
   output prim_pad_wrapper_pkg::pad_attr_t [pinmux_reg_pkg::NMioPads-1:0] mio_attr_o,
@@ -248,9 +251,9 @@ module top_matcha #(
   logic [56:0] mio_p2d;
   logic [74:0] mio_d2p;
   logic [74:0] mio_en_d2p;
-  logic [19:0] dio_p2d;
-  logic [19:0] dio_d2p;
-  logic [19:0] dio_en_d2p;
+  logic [30:0] dio_p2d;
+  logic [30:0] dio_d2p;
+  logic [30:0] dio_en_d2p;
   // uart0
   logic        cio_uart0_rx_p2d;
   logic        cio_uart0_tx_d2p;
@@ -413,6 +416,11 @@ module top_matcha #(
   logic        cio_cam_ctrl_cam_int_p2d;
   logic        cio_cam_ctrl_cam_trig_d2p;
   logic        cio_cam_ctrl_cam_trig_en_d2p;
+  // isp_wrapper
+  logic        cio_isp_wrapper_s_pclk_p2d;
+  logic [7:0]  cio_isp_wrapper_s_data_p2d;
+  logic        cio_isp_wrapper_s_hsync_p2d;
+  logic        cio_isp_wrapper_s_vsync_p2d;
   // rv_plic_smc
   // mailbox_sec
   // mailbox_smc
@@ -583,7 +591,7 @@ module top_matcha #(
   logic intr_mailbox_sec_eirq;
 
   // smc_intr_vector for SMC core
-   logic [33:0]  smc_intr_vector;
+   logic [35:0]  smc_intr_vector;
   // Interrupt source list for SMC core
   logic intr_smc_uart_tx_watermark;
   logic intr_smc_uart_rx_watermark;
@@ -611,6 +619,8 @@ module top_matcha #(
   logic intr_cam_i2c_ack_stop;
   logic intr_cam_i2c_host_timeout;
   logic intr_cam_ctrl_cam_motion_detect;
+  logic intr_isp_wrapper_isp;
+  logic intr_isp_wrapper_mi;
   logic intr_mailbox_smc_wtirq;
   logic intr_mailbox_smc_rtirq;
   logic intr_mailbox_smc_eirq;
@@ -859,6 +869,8 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       vc_top_dmem_tl_rsp;
   tlul_pkg::tl_h2d_t       vc_top_core_tl_req;
   tlul_pkg::tl_d2h_t       vc_top_core_tl_rsp;
+  tlul_pkg::tl_h2d_t       isp_wrapper_tl_req;
+  tlul_pkg::tl_d2h_t       isp_wrapper_tl_rsp;
   clkmgr_pkg::clkmgr_out_t       clkmgr_aon_clocks;
   clkmgr_pkg::clkmgr_cg_en_t       clkmgr_aon_cg_en;
   rstmgr_pkg::rstmgr_out_t       rstmgr_aon_resets;
@@ -2925,6 +2937,56 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_io_div4_secure),
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
+  isp_wrapper #(
+    .AhbLiteDataWidth(IspWrapperAhbLiteDataWidth),
+    .TimeoutLimit(IspWrapperTimeoutLimit)
+  ) u_isp_wrapper (
+
+      // Input
+      .cio_s_pclk_i     (cio_isp_wrapper_s_pclk_p2d),
+      .cio_s_data_i     (cio_isp_wrapper_s_data_p2d),
+      .cio_s_hsync_i    (cio_isp_wrapper_s_hsync_p2d),
+      .cio_s_vsync_i    (cio_isp_wrapper_s_vsync_p2d),
+
+      // Interrupt
+      .intr_isp_o (intr_isp_wrapper_isp),
+      .intr_mi_o  (intr_isp_wrapper_mi),
+
+      // Inter-module signals
+      .axi_o(),
+      .axi_i(axi_pkg::AXI_RSP_DEFAULT),
+      .disable_isp_i('0),
+      .scanmode_i('0),
+      .out_y_r_frame_start_o(),
+      .out_y_r_frame_end_o(),
+      .out_y_r_line_start_o(),
+      .out_y_r_line_end_o(),
+      .out_cb_g_frame_start_o(),
+      .out_cb_g_frame_end_o(),
+      .out_cb_g_line_start_o(),
+      .out_cb_g_line_end_o(),
+      .out_cr_b_frame_start_o(),
+      .out_cr_b_frame_end_o(),
+      .out_cr_b_line_start_o(),
+      .out_cr_b_line_end_o(),
+      .out_y_r_ack_stream_i('0),
+      .out_cb_g_ack_stream_i('0),
+      .out_cr_b_ack_stream_i('0),
+      .out_y_r_val_stream_o(),
+      .out_y_r_data_stream_o(),
+      .out_cb_g_val_stream_o(),
+      .out_cb_g_data_stream_o(),
+      .out_cr_b_val_stream_o(),
+      .out_cr_b_data_stream_o(),
+      .tl_i(isp_wrapper_tl_req),
+      .tl_o(isp_wrapper_tl_rsp),
+
+      // Clock and reset connections
+      .clk_i (clkmgr_aon_clocks.clk_main_infra),
+      .clk_core_i (clkmgr_aon_clocks.clk_main_infra),
+      .clk_axi_i (clkmgr_aon_clocks.clk_main_infra),
+      .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
+  );
   rv_plic_smc #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[64:64])
   ) u_rv_plic_smc (
@@ -3233,13 +3295,15 @@ module top_matcha #(
 
   // smc core interrupt assignments
   assign smc_intr_vector = {
-      intr_vc_top_data_fault, // IDs [33 +: 1]
-      intr_vc_top_instruction_fault, // IDs [32 +: 1]
-      intr_vc_top_finish, // IDs [31 +: 1]
-      intr_vc_top_host_req, // IDs [30 +: 1]
-      intr_mailbox_smc_eirq, // IDs [29 +: 1]
-      intr_mailbox_smc_rtirq, // IDs [28 +: 1]
-      intr_mailbox_smc_wtirq, // IDs [27 +: 1]
+      intr_vc_top_data_fault, // IDs [35 +: 1]
+      intr_vc_top_instruction_fault, // IDs [34 +: 1]
+      intr_vc_top_finish, // IDs [33 +: 1]
+      intr_vc_top_host_req, // IDs [32 +: 1]
+      intr_mailbox_smc_eirq, // IDs [31 +: 1]
+      intr_mailbox_smc_rtirq, // IDs [30 +: 1]
+      intr_mailbox_smc_wtirq, // IDs [29 +: 1]
+      intr_isp_wrapper_mi, // IDs [28 +: 1]
+      intr_isp_wrapper_isp, // IDs [27 +: 1]
       intr_cam_ctrl_cam_motion_detect, // IDs [26 +: 1]
       intr_cam_i2c_host_timeout, // IDs [25 +: 1]
       intr_cam_i2c_ack_stop, // IDs [24 +: 1]
@@ -3587,6 +3651,10 @@ module top_matcha #(
     .tl_vc_top__core_o(vc_top_core_tl_req),
     .tl_vc_top__core_i(vc_top_core_tl_rsp),
 
+    // port: tl_isp_wrapper
+    .tl_isp_wrapper_o(isp_wrapper_tl_req),
+    .tl_isp_wrapper_i(isp_wrapper_tl_rsp),
+
 
     .scanmode_i
   );
@@ -3806,7 +3874,7 @@ module top_matcha #(
   assign mio_en_d2p[MioOutSysrstCtrlAonZ3Wakeup] = cio_sysrst_ctrl_aon_z3_wakeup_en_d2p;
 
   // All dedicated inputs
-  logic [19:0] unused_dio_p2d;
+  logic [30:0] unused_dio_p2d;
   assign unused_dio_p2d = dio_p2d;
   assign cio_usbdev_usb_dp_p2d = dio_p2d[DioUsbdevUsbDp];
   assign cio_usbdev_usb_dn_p2d = dio_p2d[DioUsbdevUsbDn];
@@ -3824,6 +3892,17 @@ module top_matcha #(
   assign cio_sysrst_ctrl_aon_flash_wp_l_p2d = dio_p2d[DioSysrstCtrlAonFlashWpL];
   assign cio_spi_device_sck_p2d = dio_p2d[DioSpiDeviceSck];
   assign cio_spi_device_csb_p2d = dio_p2d[DioSpiDeviceCsb];
+  assign cio_isp_wrapper_s_pclk_p2d = dio_p2d[DioIspWrapperSPclk];
+  assign cio_isp_wrapper_s_data_p2d[0] = dio_p2d[DioIspWrapperSData0];
+  assign cio_isp_wrapper_s_data_p2d[1] = dio_p2d[DioIspWrapperSData1];
+  assign cio_isp_wrapper_s_data_p2d[2] = dio_p2d[DioIspWrapperSData2];
+  assign cio_isp_wrapper_s_data_p2d[3] = dio_p2d[DioIspWrapperSData3];
+  assign cio_isp_wrapper_s_data_p2d[4] = dio_p2d[DioIspWrapperSData4];
+  assign cio_isp_wrapper_s_data_p2d[5] = dio_p2d[DioIspWrapperSData5];
+  assign cio_isp_wrapper_s_data_p2d[6] = dio_p2d[DioIspWrapperSData6];
+  assign cio_isp_wrapper_s_data_p2d[7] = dio_p2d[DioIspWrapperSData7];
+  assign cio_isp_wrapper_s_hsync_p2d = dio_p2d[DioIspWrapperSHsync];
+  assign cio_isp_wrapper_s_vsync_p2d = dio_p2d[DioIspWrapperSVsync];
   assign cio_cam_ctrl_cam_int_p2d = dio_p2d[DioCamCtrlCamInt];
 
     // All dedicated outputs
@@ -3843,6 +3922,17 @@ module top_matcha #(
   assign dio_d2p[DioSysrstCtrlAonFlashWpL] = cio_sysrst_ctrl_aon_flash_wp_l_d2p;
   assign dio_d2p[DioSpiDeviceSck] = 1'b0;
   assign dio_d2p[DioSpiDeviceCsb] = 1'b0;
+  assign dio_d2p[DioIspWrapperSPclk] = 1'b0;
+  assign dio_d2p[DioIspWrapperSData0] = 1'b0;
+  assign dio_d2p[DioIspWrapperSData1] = 1'b0;
+  assign dio_d2p[DioIspWrapperSData2] = 1'b0;
+  assign dio_d2p[DioIspWrapperSData3] = 1'b0;
+  assign dio_d2p[DioIspWrapperSData4] = 1'b0;
+  assign dio_d2p[DioIspWrapperSData5] = 1'b0;
+  assign dio_d2p[DioIspWrapperSData6] = 1'b0;
+  assign dio_d2p[DioIspWrapperSData7] = 1'b0;
+  assign dio_d2p[DioIspWrapperSHsync] = 1'b0;
+  assign dio_d2p[DioIspWrapperSVsync] = 1'b0;
   assign dio_d2p[DioCamCtrlCamInt] = 1'b0;
   assign dio_d2p[DioSpiHost0Sck] = cio_spi_host0_sck_d2p;
   assign dio_d2p[DioSpiHost0Csb] = cio_spi_host0_csb_d2p;
@@ -3865,6 +3955,17 @@ module top_matcha #(
   assign dio_en_d2p[DioSysrstCtrlAonFlashWpL] = cio_sysrst_ctrl_aon_flash_wp_l_en_d2p;
   assign dio_en_d2p[DioSpiDeviceSck] = 1'b0;
   assign dio_en_d2p[DioSpiDeviceCsb] = 1'b0;
+  assign dio_en_d2p[DioIspWrapperSPclk] = 1'b0;
+  assign dio_en_d2p[DioIspWrapperSData0] = 1'b0;
+  assign dio_en_d2p[DioIspWrapperSData1] = 1'b0;
+  assign dio_en_d2p[DioIspWrapperSData2] = 1'b0;
+  assign dio_en_d2p[DioIspWrapperSData3] = 1'b0;
+  assign dio_en_d2p[DioIspWrapperSData4] = 1'b0;
+  assign dio_en_d2p[DioIspWrapperSData5] = 1'b0;
+  assign dio_en_d2p[DioIspWrapperSData6] = 1'b0;
+  assign dio_en_d2p[DioIspWrapperSData7] = 1'b0;
+  assign dio_en_d2p[DioIspWrapperSHsync] = 1'b0;
+  assign dio_en_d2p[DioIspWrapperSVsync] = 1'b0;
   assign dio_en_d2p[DioCamCtrlCamInt] = 1'b0;
   assign dio_en_d2p[DioSpiHost0Sck] = cio_spi_host0_sck_en_d2p;
   assign dio_en_d2p[DioSpiHost0Csb] = cio_spi_host0_csb_en_d2p;
