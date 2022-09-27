@@ -43,3 +43,25 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/dif:base",
     ],
 )
+
+cc_library(
+    name = "isp_wrapper",
+    srcs = [
+        "autogen/dif_isp_wrapper_autogen.c",
+        "autogen/dif_isp_wrapper_autogen.h",
+        "dif_isp_wrapper.c",
+    ],
+    hdrs = [
+        "dif_isp_wrapper.h",
+    ],
+    deps = [
+        "//hw/top_matcha/ip/isp_wrapper/data:isp_wrapper_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+    ],
+)
+
+#TODO(b/249392661): Add unit test for each dif component.

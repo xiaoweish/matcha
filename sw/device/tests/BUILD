@@ -41,6 +41,23 @@ opentitan_flash_binary(
     ],
 )
 
+opentitan_flash_binary(
+    name = "isp_wrapper_test",
+    srcs = [
+        "isp_wrapper_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:isp_wrapper",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
 cc_library(
     name = "test_lib",
     target_compatible_with = [OPENTITAN_CPU],
