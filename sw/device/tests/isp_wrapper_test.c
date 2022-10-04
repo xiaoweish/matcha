@@ -11,6 +11,7 @@
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
+#include "sw/device/lib/testing/test_framework/status.h"
 
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 
@@ -36,7 +37,10 @@ void _ottf_main(void) {
 
   LOG_INFO("Hello Shodan!");
 
+  // Start testing
+  test_status_set(kTestStatusInTest);
+
   CHECK_DIF_OK(dif_isp_wrapper_init(mmio_region_from_addr(TOP_MATCHA_CAM_CTRL_BASE_ADDR ), &isp_wrapper));
 
-  wait_for_interrupt();
+  test_status_set(kTestStatusPassed);
 }

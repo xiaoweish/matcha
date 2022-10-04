@@ -77,5 +77,6 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/testing:pinmux_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:status",
     ],
 )
