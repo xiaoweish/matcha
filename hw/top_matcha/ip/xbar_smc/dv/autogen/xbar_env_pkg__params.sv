@@ -52,11 +52,14 @@ tl_host_t xbar_hosts[$] = '{
     '{"main", 0, '{
         "ram_smc",
         "smc_ctrl",
+        "smc_uart",
+        "rv_timer_smc",
         "cam_i2c",
         "cam_ctrl",
         "vc_top__imem",
         "vc_top__dmem",
-        "vc_top__core"}}
+        "vc_top__core",
+        "isp_wrapper"}}
     ,
     '{"rv_core_ibex_smc__corei", 1, '{
     ,
