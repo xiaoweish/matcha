@@ -43,11 +43,14 @@
     [
       ram_smc
       smc_ctrl
+      smc_uart
+      rv_timer_smc
       cam_i2c
       cam_ctrl
       vc_top.imem
       vc_top.dmem
       vc_top.core
+      isp_wrapper
     ]
     rv_core_ibex_smc.corei:
     [
