@@ -32,16 +32,3 @@ dif_result_t dif_mailbox_read_message(const dif_mailbox_t *mailbox, uint32_t *bu
   *buf = mmio_region_read32(mailbox->base_addr, MAILBOX_MBOXR_REG_OFFSET);
   return kDifOk;
 }
-
-// Configure the interrupt enable registers
-dif_result_t dif_mailbox_configure(const dif_mailbox_t *mailbox, dif_mailbox_config_t config) {
-
-  if (mailbox == NULL) {
-    return kDifBadArg;
-  }
-
-  mmio_region_write32(mailbox->base_addr, MAILBOX_INTR_ENABLE_REG_OFFSET, 0x3);
-  return kDifOk;
-
-}
-

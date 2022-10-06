@@ -1,0 +1,26 @@
+# Copyright 2022 Google LLC.
+# Copyright lowRISC contributors.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+load("//rules:opentitan.bzl", "OPENTITAN_CPU", "opentitan_flash_binary")
+
+
+opentitan_flash_binary(
+    name = "smc_mailbox_test",
+    srcs = [
+        "smc_mailbox_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
+        "//sw/device/lib/dif:mailbox",
+        "//sw/device/lib/dif:smc_ctrl",
+        "//sw/device/tests:test_lib"
+    ],
+)

@@ -1,3 +1,4 @@
+# Copyright 2022 Google LLC.
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -77,6 +78,26 @@ cc_library(
     deps = [
         "//hw/top_matcha:rv_plic_regs",
         "@lowrisc_opentitan//sw/device/lib/base:bitfield",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+    ],
+)
+
+cc_library(
+    name = "mailbox",
+    srcs = [
+        "autogen/dif_mailbox_autogen.c",
+        "autogen/dif_mailbox_autogen.h",
+        "dif_mailbox.c",
+    ],
+    hdrs = [
+        "dif_mailbox.h",
+    ],
+    deps = [
+        "//hw/top_matcha/ip/mailbox/data:mailbox_regs",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",

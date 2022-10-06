@@ -48,12 +48,12 @@ module mailbox_core  #(
   logic           wr_err_d, wr_err_q;
   logic           rd_err_d, rd_err_q;
 
-  assign mailbox_w_data_o        = reg2hw.mboxw.q;
-  assign mailbox_w_push_o        = reg2hw.mboxw.qe && ~mbox_w_full_i;
-  assign mailbox_w_flush_o       = reg2hw.ctrl.flush_wfifo.q;
+  assign mbox_w_data_o        = reg2hw.mboxw.q;
+  assign mbox_w_push_o        = reg2hw.mboxw.qe && ~mbox_w_full_i;
+  assign mbox_w_flush_o       = reg2hw.ctrl.flush_wfifo.q;
 
-  assign mailbox_r_pop_o         = reg2hw.mboxr.re && ~mbox_r_empty_i;
-  assign mailbox_r_flush_o       = reg2hw.ctrl.flush_rfifo.q;
+  assign mbox_r_pop_o         = reg2hw.mboxr.re && ~mbox_r_empty_i;
+  assign mbox_r_flush_o       = reg2hw.ctrl.flush_rfifo.q;
 
   // Write fifo threshould:  the `-1` is to have the interrupt fireing when the FIFO is comletely full
   assign wfifo_th                = (reg2hw.wirqt.q >= data_t'(MailboxDepth))?  (data_t'(MailboxDepth) - data_t'(32'd1)): reg2hw.wirqt.q;

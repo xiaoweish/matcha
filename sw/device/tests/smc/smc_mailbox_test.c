@@ -1,0 +1,85 @@
+// Copyright 2022 Google LLC.
+// Copyright lowRISC contributors.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+
+#include "sw/device/lib/arch/device.h"
+#include "sw/device/lib/runtime/hart.h"
+#include "sw/device/lib/runtime/log.h"
+#include "sw/device/lib/runtime/print.h"
+#include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_test_config.h"
+
+#include "sw/device/lib/dif/dif_mailbox.h"
+#include "sw/device/lib/dif/dif_smc_ctrl.h"
+#include "sw/device/lib/dif/dif_rv_plic.h"
+
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
+
+
+OTTF_DEFINE_TEST_CONFIG();
+
+  // TODO(hoanngm): Add second uart instance in top level simulator before instantiating.
+//static dif_uart_t smc_uart;
+static dif_mailbox_t mailbox;
+static dif_rv_plic_t plic_smc;
+
+void ottf_external_isr(void) {
+
+  uint32_t tx, rx;
+  dif_rv_plic_irq_id_t plic_irq_id;
+
+
+  // Clear IRQ from the mailbox and claim it from the PLIC.
+  CHECK_DIF_OK(dif_mailbox_irq_acknowledge(&mailbox, kDifMailboxIrqRtirq));
+  CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_smc, kTopMatchaPlicTargetIbex0Smc, &plic_irq_id));
+
+  // Read messages and send a reply to the secure core.
+  CHECK_DIF_OK(dif_mailbox_read_message(&mailbox, &rx));
+  CHECK(rx == 0xCAFEB0BA,
+      "Message from secure core incorrect - expected: 0xcafeb0ba | actual: %x", rx);
+
+  CHECK_DIF_OK(dif_mailbox_read_message(&mailbox, &rx));
+  CHECK(rx == 0xDEADBEEF,
+      "Message from secure core incorrect - expected: 0xdeadbeef | actual: %x", rx);
+
+  tx = 0xBEEFB0BA;
+  CHECK_DIF_OK(dif_mailbox_send_message(&mailbox, &tx));
+
+  CHECK_DIF_OK(dif_rv_plic_irq_complete(&plic_smc, kTopMatchaPlicTargetIbex0Smc, plic_irq_id));
+}
+
+void _ottf_main(void) {
+
+
+  //CHECK_DIF_OK(dif_uart_init(
+  //    mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR), &smc_uart));
+  //CHECK_DIF_OK(
+  //    dif_uart_configure(&smc_uart, (dif_uart_config_t){
+  //                                  .baudrate = kUartBaudrate,
+  //                                  .clk_freq_hz = kClockFreqPeripheralHz,
+  //                                  .parity_enable = kDifToggleDisabled,
+  //                                  .parity = kDifUartParityEven,
+  //                              }));
+  //base_uart_stdout(&smc_uart);
+
+
+  CHECK_DIF_OK(dif_mailbox_init(mmio_region_from_addr(TOP_MATCHA_MAILBOX_SMC_BASE_ADDR), &mailbox));
+  CHECK_DIF_OK(dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqRtirq, kDifToggleEnabled));
+  CHECK_DIF_OK(dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqWtirq, kDifToggleEnabled));
+  CHECK_DIF_OK(dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqEirq, kDifToggleEnabled));
+
+
+  CHECK_DIF_OK(dif_rv_plic_init(mmio_region_from_addr(TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR), &plic_smc));
+
+  // Set the PLIC priority and interrupt enable only, as threshold is default 0.
+  // Since this is the SMC PLIC, the only target is the SMC.
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(&plic_smc, kTopMatchaPlicIrqIdMailboxSmcRtirq, kTopMatchaPlicTargetIbex0Smc, kDifToggleEnabled));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(&plic_smc, kTopMatchaPlicIrqIdMailboxSmcRtirq, 1));
+
+  // Enable M-mode external interrupts.
+  asm volatile("csrs mstatus, %0\n" : : "r"(0x8));
+  asm volatile("csrs mie, %0\n" : : "r"(0x800));
+
+  asm volatile("wfi");
+}

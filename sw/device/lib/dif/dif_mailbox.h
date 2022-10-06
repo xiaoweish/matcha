@@ -26,14 +26,6 @@ dif_result_t dif_mailbox_send_message(const dif_mailbox_t *mailbox, uint32_t *bu
 dif_result_t dif_mailbox_read_message(const dif_mailbox_t *mailbox, uint32_t *buf);
 
 
-typedef struct dif_mailbox_intr_enable_reg {
-  uint32_t res   : 29;
-  uint8_t  eirq  : 1;
-  uint8_t  rtirq : 1;
-  uint8_t  wtirq : 1;
-} dif_mailbox_intr_enable_reg_t;
-
-
 /**
  * Runtime configuration for Mailbox for SC<->SMC communication.
  *
@@ -41,7 +33,6 @@ typedef struct dif_mailbox_intr_enable_reg {
  * configuration of the hardware.
  */
 typedef struct dif_mailbox_config {
-  dif_mailbox_intr_enable_reg_t intr_enable_reg;
 } dif_mailbox_config_t;
 
 
@@ -71,8 +62,7 @@ typedef struct dif_mailbox_output {
  */
 OT_WARN_UNUSED_RESULT
 dif_result_t dif_mailbox_configure(
-  const dif_mailbox_t *mailbox,
-  dif_mailbox_config_t config);
+  const dif_mailbox_t *mailbox);
 
 /**
  * Begins a Mailbox for SC<->SMC communication transaction.
