@@ -34,7 +34,8 @@ module tluh_adapter_host
   import smc_pkg::*;
   import prim_mubi_pkg::mubi4_t;
 #(
-  parameter int unsigned MAX_REQS = 1
+  parameter int unsigned MAX_REQS = 1,
+  parameter bit EnableDataIntgGen = 0
 ) (
 
   input clk_i,
@@ -45,12 +46,15 @@ module tluh_adapter_host
   input  logic [top_pkg::TL_AW-1:0]  addr_i,
   input  logic [4:0]                 we_i,
   input  logic [top_pkg::TL_DW-1:0]  wdata_i,
+  input  logic [DataIntgWidth-1:0]   wdata_intg_i,
   input  logic [top_pkg::TL_DBW-1:0] be_i,
   input  mubi4_t                     instr_type_i,
 
   output logic                       valid_o,
   output logic [top_pkg::TL_DW-1:0]  rdata_o,
+  output logic [DataIntgWidth-1:0]   rdata_intg_o,
   output logic                       err_o,
+  output logic                       intg_err_o,
 
   // TLUH Interface
   output tl_h2d_t                    tl_o,
@@ -61,6 +65,8 @@ module tluh_adapter_host
 
   logic [top_pkg::TL_AIW-1:0] tl_source;
   logic [top_pkg::TL_DBW-1:0] tl_be;
+  tl_h2d_t                    tl_out;
+  tl_d2h_t                    tl_in;
 
 
   // TLUH support signals
@@ -169,7 +175,7 @@ module tluh_adapter_host
   logic unused_addr_bottom_bits;
   assign unused_addr_bottom_bits = ^addr_i[WordSize-1:0];
 
-  assign tl_o = '{
+  assign tl_out = '{
     a_valid:   req_i,
     a_opcode:  a_opcode_int,
     a_param:   a_param_int,
@@ -178,17 +184,51 @@ module tluh_adapter_host
     a_source:  tl_source,
     a_address: {addr_i[31:WordSize], {WordSize{1'b0}}},
     a_data:    wdata_i,
-    a_user:    '{default: '0, data_intg: '0, instr_type: instr_type_i},
+    a_user:    '{default: '0, data_intg: wdata_intg_i, instr_type: instr_type_i},
     d_ready:   1'b1
   };
+
+  tlul_cmd_intg_gen #(.EnableDataIntgGen (EnableDataIntgGen)) u_cmd_intg_gen (
+    .tl_i(tl_out),
+    .tl_o(tl_o)
+  );
+
 
 
   // Construct core-side signals
   assign gnt_o        = tl_i.a_ready;
   assign valid_o      = tl_i.d_valid;
   assign rdata_o      = tl_i.d_data;
+  assign rdata_intg_o = tl_i.d_user.data_intg;
 
-  assign err_o        = tl_i.d_error;
+  // Since we connect the tluh_adapter directly to SRAM, we  use
+  // a rsp intg generator which will be checked immediately after.
+
+  // TODO(hoangm): Move SMC prim_ram_1p_adv into an sram_ctrl or instantiate
+  // tlul_rsp_intg_gen in top_matcha with note to layout near SRAM.
+  tlul_rsp_intg_gen #(.EnableDataIntgGen (EnableDataIntgGen)) u_rsp_intg_gen (
+    .tl_i,
+    .tl_o(tl_in)
+  );
+
+  logic intg_err;
+  tlul_rsp_intg_chk u_rsp_chk (
+    .tl_i (tl_in),
+    .err_o(intg_err)
+  );
+
+  logic intg_err_q;
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      intg_err_q <= '0;
+    end else if (intg_err) begin
+      intg_err_q <= 1'b1;
+    end
+  end
+
+  assign err_o      = tl_i.d_error | intg_err;
+
+  assign intg_err_o = intg_err_q | intg_err;
 
 
 `ifdef INC_ASSERT

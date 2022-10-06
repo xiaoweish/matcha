@@ -588,7 +588,8 @@ module rv_core_smc
   );
 
   tluh_adapter_host #(
-    .MAX_REQS(2)
+    .MAX_REQS(2),
+    .EnableDataIntgGen(~SecureIbex)
   ) tl_adapter_host_d_ibex (
     .clk_i,
     .rst_ni,
@@ -599,10 +600,13 @@ module rv_core_smc
     .addr_i       (data_addr_trans),
     .we_i         (data_we),
     .wdata_i      (data_wdata),
+    .wdata_intg_i (data_wdata_intg),
     .be_i         (data_be),
     .valid_o      (data_rvalid),
     .rdata_o      (data_rdata),
+    .rdata_intg_o (data_rdata_intg),
     .err_o        (data_err),
+    .intg_err_o   (dbus_intg_err),
     .tl_o         (tl_d_ibex2fifo),
     .tl_i         (tl_d_fifo2ibex)
   );
