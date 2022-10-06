@@ -64,4 +64,25 @@ cc_library(
     ],
 )
 
+cc_library(
+    name = "rv_plic_sec",
+    srcs = [
+        "autogen/dif_rv_plic_autogen.c",
+        "autogen/dif_rv_plic_autogen.h",
+        "dif_rv_plic.c",
+    ],
+    hdrs = [
+        "dif_rv_plic.h",
+    ],
+    deps = [
+        "//hw/top_matcha:rv_plic_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:bitfield",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+    ],
+)
+
 #TODO(b/249392661): Add unit test for each dif component.
