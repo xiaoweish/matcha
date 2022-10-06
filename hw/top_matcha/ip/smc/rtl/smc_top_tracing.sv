@@ -95,7 +95,7 @@ module smc_top_tracing import smc_pkg::*; #(
 
 );
 
-  // ibex_tracer relies on the signals from the RISC-V Formal Interface
+  // smc_tracer relies on the signals from the RISC-V Formal Interface
   `ifndef RVFI
     $fatal("Fatal error: RVFI needs to be defined globally.");
   `endif
@@ -140,7 +140,7 @@ module smc_top_tracing import smc_pkg::*; #(
   assign unused_rvfi_ext_debug_req = rvfi_ext_debug_req;
   assign unused_rvfi_ext_mcycle = rvfi_ext_mcycle;
 
-  ibex_top #(
+  smc_top #(
     .PMPEnable        ( PMPEnable        ),
     .PMPGranularity   ( PMPGranularity   ),
     .PMPNumRegions    ( PMPNumRegions    ),
@@ -167,7 +167,7 @@ module smc_top_tracing import smc_pkg::*; #(
     .ITLBEntries      ( ITLBEntries      ),
     .DTLBEntries      ( DTLBEntries      ),
     .ASIDWidth        ( ASIDWidth        )
-  ) u_ibex_top (
+  ) u_smc_top (
     .clk_i,
     .rst_ni,
 
@@ -248,8 +248,8 @@ module smc_top_tracing import smc_pkg::*; #(
     .core_sleep_o
   );
 
-  ibex_tracer
-  u_ibex_tracer (
+  smc_tracer
+  u_smc_tracer (
     .clk_i,
     .rst_ni,
 

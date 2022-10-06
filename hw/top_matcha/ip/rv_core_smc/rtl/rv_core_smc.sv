@@ -629,7 +629,7 @@ module rv_core_smc
     .spare_rsp_o ());
 
 `ifdef RVFI
-  ibex_tracer ibex_tracer_i (
+  smc_tracer smc_tracer_i (
     .clk_i,
     .rst_ni,
 

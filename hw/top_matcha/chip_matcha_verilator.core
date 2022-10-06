@@ -9,6 +9,7 @@ filesets:
     depend:
       - lowrisc:systems:top_matcha:0.1
       - lowrisc:systems:top_matcha_pkg
+      - lowrisc:smc:smc_tracer
       - lowrisc:ibex:ibex_tracer
       - lowrisc:prim:clock_div
       - lowrisc:systems:ast
