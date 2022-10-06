@@ -1,3 +1,4 @@
+# Copyright 2022 Google LLC.
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -10,6 +11,15 @@ package(default_visibility = ["//visibility:public"])
 ld_library(
     name = "linker_script",
     script = "ottf.ld",
+    deps = [
+        "//hw/top_matcha/sw/autogen:top_matcha_memory",
+        "@lowrisc_opentitan//sw/device:info_sections",
+    ],
+)
+
+ld_library(
+    name = "linker_script_smc",
+    script = "ottf_smc.ld",
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha_memory",
         "@lowrisc_opentitan//sw/device:info_sections",
@@ -35,6 +45,29 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         ":linker_script",
+        "@lowrisc_opentitan//sw/device/lib/base:csr",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/crt",
+        "@lowrisc_opentitan//sw/device/lib/runtime:hart",
+        "@lowrisc_opentitan//sw/device/lib/runtime:log",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_size",
+    ],
+)
+
+cc_library(
+    name = "ottf_start_smc",
+    srcs = [
+        "//sw/device/lib/testing/test_framework:ottf_start_smc.S",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_isrs.S",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_isrs.c",
+    ],
+    hdrs = [
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_isrs.h",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_macros.h",
+    ],
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        ":linker_script_smc",
         "@lowrisc_opentitan//sw/device/lib/base:csr",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/crt",
