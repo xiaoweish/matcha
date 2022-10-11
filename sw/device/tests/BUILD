@@ -79,6 +79,7 @@ opentitan_flash_binary(
 
 cc_library(
     name = "test_lib",
+    visibility = ["//visibility:public"],
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
