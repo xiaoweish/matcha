@@ -5,7 +5,6 @@
 
 load("//rules:opentitan.bzl", "OPENTITAN_CPU", "opentitan_flash_binary")
 
-
 opentitan_flash_binary(
     name = "smc_mailbox_test",
     srcs = [
@@ -16,11 +15,11 @@ opentitan_flash_binary(
         "-ffreestanding",
     ],
     deps = [
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "//sw/device/lib/dif:mailbox",
         "//sw/device/lib/dif:smc_ctrl",
-        "//sw/device/tests:test_lib"
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
