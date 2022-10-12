@@ -39,6 +39,7 @@ module tluh_adapter_sram
 
   logic [top_pkg::TL_DBW-1:0] mem_ble_int;
   logic                       mem_re_int;
+  tl_d2h_t                    tl_out;
 
   tlu_interface #(
       .TLAddressWidth(top_pkg::TL_AW),
@@ -70,18 +71,25 @@ module tluh_adapter_sram
 
 
   // SRAM Controller -> XBAR
-  assign tl_o.d_opcode      = tluh_if.dc.opcode;
-  assign tl_o.d_size        = tluh_if.dc.size;
-  assign tl_o.d_source      = tluh_if.dc.source;
+  assign tl_out.d_opcode    = tluh_if.dc.opcode;
+  assign tl_out.d_size      = tluh_if.dc.size;
+  assign tl_out.d_source    = tluh_if.dc.source;
 
-  assign tl_o.d_data        = tluh_if.dd.data;
-  assign tl_o.d_error       = tluh_if.dd.corrupt || err_i;
+  assign tl_out.d_data      = tluh_if.dd.data;
+  assign tl_out.d_error     = tluh_if.dd.corrupt || err_i;
 
-  assign tl_o.d_valid       = tluh_if.dv;
-  assign tl_o.a_ready       = tluh_if.ar;
+  assign tl_out.d_valid     = tluh_if.dv;
+  assign tl_out.a_ready     = tluh_if.ar;
 
 
   assign req_o              = mem_re_int || we_o;
+
+  tlul_rsp_intg_gen #(
+  ) u_rsp_gen (
+    .tl_i(tl_out),
+    .tl_o
+  );
+
 
   tluh_mem_bridge #(
   ) mem_bridge (
