@@ -51,6 +51,13 @@ module isp_wrapper #(
 
   ahb_pkg::ahb_h2d_t ahb_h2d;
   ahb_pkg::ahb_d2h_t ahb_d2h;
+  tlul_pkg::tl_d2h_t tl_out;
+
+  tlul_rsp_intg_gen #(
+  ) u_rsp_gen (
+    .tl_i(tl_out),
+    .tl_o
+  );
 
   tlul2ahblite #(
     .TlulDataWidth(top_pkg::TL_DW),
@@ -60,13 +67,13 @@ module isp_wrapper #(
     .TimeoutLimit(TimeoutLimit)
   ) u_tlul2ahblite (
     // Outputs
-    .a_ready           (tl_o.a_ready),
-    .d_error           (tl_o.d_error),
-    .d_source          (tl_o.d_source),
-    .d_opcode          (tl_o.d_opcode),
-    .d_size            (tl_o.d_size),
-    .d_valid           (tl_o.d_valid),
-    .d_data            (tl_o.d_data),
+    .a_ready           (tl_out.a_ready),
+    .d_error           (tl_out.d_error),
+    .d_source          (tl_out.d_source),
+    .d_opcode          (tl_out.d_opcode),
+    .d_size            (tl_out.d_size),
+    .d_valid           (tl_out.d_valid),
+    .d_data            (tl_out.d_data),
     .haddr             (ahb_h2d.haddr),
     .hburst            (ahb_h2d.hburst),
     .hready            (ahb_h2d.hready),
