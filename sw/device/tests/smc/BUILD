@@ -23,3 +23,23 @@ opentitan_flash_binary(
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
+
+opentitan_flash_binary(
+    name = "smc_cam_irq_test",
+    srcs = [
+        "smc_cam_irq_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/tests:test_lib_smc",
+        "//sw/device/lib/dif:cam_ctrl",
+        "//sw/device/lib/dif:mailbox",
+        "@lowrisc_opentitan//sw/device/lib:irq",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)

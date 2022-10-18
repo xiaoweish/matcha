@@ -79,6 +79,26 @@ opentitan_flash_binary(
     ],
 )
 
+# TODO(ykwang): Remove this test after we can terminate simulation by SMC.
+opentitan_flash_binary(
+    name = "epilogue_test",
+    srcs = [
+        "epilogue_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:mailbox",
+        "//sw/device/lib/dif:rv_plic_sec",
+        "//sw/device/lib/dif:smc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
 cc_library(
     name = "test_lib",
     target_compatible_with = [OPENTITAN_CPU],
