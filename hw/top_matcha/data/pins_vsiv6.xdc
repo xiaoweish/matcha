@@ -95,31 +95,31 @@ set_property -dict { PACKAGE_PIN L53  IOSTANDARD LVCMOS18 } [get_ports { IOC7 }]
 set_property -dict { PACKAGE_PIN K45  IOSTANDARD LVCMOS18 } [get_ports { IOC8 }];        #PMOD3_9_FPGA  #FPGA_A_EXTB_LA26_P     (SMC J15)
 set_property -dict { PACKAGE_PIN K46  IOSTANDARD LVCMOS18 } [get_ports { IOC9 }];        #PMOD3_10_FPGA #FPGA_A_EXTB_LA26_N     (SMC J15)
 
-## Nexus PMOD1 and 2 for Valiant camera parallel interace Connector (J255)
-## Placeholder for now, will enable when RTL code ready for ISP and Camera interface.
-#set_property -dict { PACKAGE_PIN AK29  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D0 }];   #PMOD1_7_FPGA  (SMC J15) #TODO MOVE TO J14 HPS
-#set_property -dict { PACKAGE_PIN AL29  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D1 }];   #PMOD1_1_FPGA  (SMC J15) #TODO MOVE TO J14 HPS
-#set_property -dict { PACKAGE_PIN AL31  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D2 }];   #PMOD1_8_FPGA  (SMC J15) #TODO MOVE TO J14 HPS 
-#set_property -dict { PACKAGE_PIN AL32  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D3 }];   #PMOD1_2_FPGA  (SMC J15) #TODO MOVE TO J14 HPS 
-#set_property -dict { PACKAGE_PIN AL30  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D4 }];   #PMOD1_9_FPGA  (SMC J15) #TODO MOVE TO J14 HPS 
-#set_property -dict { PACKAGE_PIN AM29  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D5 }];   #PMOD1_3_FPGA  (SMC J15) #TODO MOVE TO J14 HPS 
-#set_property -dict { PACKAGE_PIN AM33  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D6 }];   #PMOD1_10_FPGA (SMC J15) #TODO MOVE TO J14 HPS 
-#set_property -dict { PACKAGE_PIN AM32  IOSTANDARD LVCMOS18 } [get_ports { PCAM_D7 }];   #PMOD1_4_FPGA  (SMC J15) #TODO MOVE TO J14 HPS 
-#set_property -dict { PACKAGE_PIN AN33  IOSTANDARD LVCMOS18 } [get_ports { PCAM_PCLK}];  #PMOD2_1_FPGA  (SMC J15) #TODO MOVE TO J14 HPS 
-#set_property -dict { PACKAGE_PIN AN34  IOSTANDARD LVCMOS18 } [get_ports { PCAM_MCLK }]; #PMOD2_7_FPGA  (SMC J15) #TODO MOVE TO J14 HPS 
-#set_property -dict { PACKAGE_PIN AM31  IOSTANDARD LVCMOS18 } [get_ports { PCAM_FVLD }]; #PMOD2_2_FPGA  (SMC J15) #TODO MOVE TO J14 HPS 
-#set_property -dict { PACKAGE_PIN AP33  IOSTANDARD LVCMOS18 } [get_ports { PCAM_LVLD }]; #PMOD2_8_FPGA  (SMC J15) #TODO MOVE TO J14 HPS 
-## TO-DO(pbf): Later we may switch CAM_I2C pin to MIO instead of DIO, so IOR10 and IOR7 was reserved for it.
-#set_property -dict { PACKAGE_PIN G50  IOSTANDARD LVCMOS18 } [get_ports { IOR10 }];      #PCAM_SCL/PMOD2_9_FPGA   #FPGA_A_EXTB_LA00_P_CC   #TODO MOVE TO J14 HPS >
-#set_property -dict { PACKAGE_PIN G51  IOSTANDARD LVCMOS18 } [get_ports { IOR7 }];       #PCAM_SDA/PMOD2_3_FPGA   #FPGA_A_EXTB_LA00_N_CC   #TODO MOVE TO J14 HPS
-set_property -dict { PACKAGE_PIN G50  IOSTANDARD LVCMOS18 } [get_ports { CAM_SCL }];     #PCAM_SCL/PMOD2_9_FPGA   #FPGA_A_EXTB_LA00_P_CC   #TODO MOVE TO J14 HPS
-set_property -dict { PACKAGE_PIN G51  IOSTANDARD LVCMOS18 } [get_ports { CAM_SDA }];     #PCAM_SDA/PMOD2_3_FPGA   #FPGA_A_EXTB_LA00_N_CC   #TODO MOVE TO J14 HPS ^
-set_property -dict { PACKAGE_PIN P53  IOSTANDARD LVCMOS18 } [get_ports { CAM_INT }];     #PMOD2_4_FPGA            #FPGA_A_EXTB_LA03_P      #TODO MOVE TO J14 HPS
-set_property -dict { PACKAGE_PIN P54  IOSTANDARD LVCMOS18 } [get_ports { CAM_TRIG }];    #PMOD2_10_FPGA           #FPGA_A_EXTB_LA03_N      #TODO MOVE TO J14 HPS
+## Nexus PMOD1 and 2 for Valiant camera parallel interace Connector (J255) ## VSI V6 HPS DEMO routed to J14
+## Placeholder for now, will enable when RTL code ready for ISP and Camera interface.     #OLD_NAME    #NET_NAME_NEXUS     #VSI NET NAME
+set_property -dict { PACKAGE_PIN H37  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D0 }];   #PCAM_D0     #FMC_LA03_P (61)    #FPGA_A_EXTA_LA03_P
+set_property -dict { PACKAGE_PIN K31  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D1 }];   #PCAM_D1     #FMC_LA19_P (62)    #FPGA_A_EXTA_LA20_P (50)    MOVED TODO: UPDATE NEXUS
+set_property -dict { PACKAGE_PIN N37  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D2 }];   #PCAM_D2     #FMC_LA01_CC_P (61) #FPGA_A_EXTA_LA01_P_CC (51)
+set_property -dict { PACKAGE_PIN V39  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D3 }];   #PCAM_D3     #FMC_LA20_P (60)    #FPGA_A_EXTA_LA15_P ()      MOVED TODO: UPDATE NEXUS
+set_property -dict { PACKAGE_PIN J39  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D4 }];   #PCAM_D4     #FMC_LA02_P (61)    #FPGA_A_EXTA_LA02_P (51)
+set_property -dict { PACKAGE_PIN H31  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D5 }];   #PCAM_D5     #FMC_LA15_P (60)    #FPGA_A_EXTA_LA16_P (50)    MOVED TODO: UPDATE NEXUS
+set_property -dict { PACKAGE_PIN N39  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D6 }];   #PCAM_D6     #FMC_LA00_CC_P (61) #FPGA_A_EXTA_LA00_P_CC (51)
+set_property -dict { PACKAGE_PIN J33  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D7 }];   #PCAM_D7     #FMC_LA16_P (60)    #FPGA_A_EXTA_LA11_P (50)    MOVED TODO: UPDATE NEXUS
+set_property -dict { PACKAGE_PIN L33  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_PCLK}];  #PCAM_PCLK   #FMC_LA17_CC_P (60) #FPGA_A_EXTA_LA17_P_CC (50)
+set_property -dict { PACKAGE_PIN V37  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_MCLK }]; #PCAM_MCLK   #FMC_LA18_CC_P (60) #FPGA_A_EXTA_LA18_P_CC (51)
+set_property -dict { PACKAGE_PIN V36  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_FVLD }]; #PCAM_FVLD   #FMC_LA21_P (62)    #FPGA_A_EXTA_LA22_P (51)    MOVED TODO: UPDATE NEXUS
+set_property -dict { PACKAGE_PIN T38  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_LVLD }]; #PCAM_LVLD   #FMC_LA23_P (60)    #FPGA_A_EXTA_LA19_P (51)    MOVED TODO: UPDATE NEXUS
+## TO-DO(pbf): Later we may switchBE34 CAM_I2C pin to MIO instead of DIO, so IOR10 and IOR7 was reserved for it.
+#set_property -dict { PACKAGE_PIN   IOSTANDARD LVCMOS18 } [get_ports { IOR10 }];      #PCAM_SCL/PMOD2_9_FPGA   #
+#set_property -dict { PACKAGE_PIN   IOSTANDARD LVCMOS18 } [get_ports { IOR7 }];       #PCAM_SDA/PMOD2_3_FPGA   #
+set_property -dict { PACKAGE_PIN G34  IOSTANDARD LVCMOS18 } [get_ports { CAM_SCL }];     #PCAM_SCL/PMOD4_9_FPGA   #FPGA_A_EXTA_LA07_P  TODO: UPDATE NEXUS
+set_property -dict { PACKAGE_PIN G32  IOSTANDARD LVCMOS18 } [get_ports { CAM_SDA }];     #PCAM_SDA/PMOD2_3_FPGA   #FPGA_A_EXTA_LA12_P  TODO: UPDATE NEXUS
+set_property -dict { PACKAGE_PIN P33  IOSTANDARD LVCMOS18 } [get_ports { CAM_INT }];     #PMOD2_4_FPGA            #FPGA_A_EXTA_LA23_P  TODO: UPDATE NEXUS
+set_property -dict { PACKAGE_PIN P49  IOSTANDARD LVCMOS18 } [get_ports { CAM_TRIG }];    #PMOD2_10_FPGA           #NOT USED IN HPS > MAPPED TO FPGA_A_EXTB_LA04_P
 
 
-## Nexus PMOD4 Connector (J264) 
-set_property -dict { PACKAGE_PIN M50 IOSTANDARD LVCMOS18 } [get_ports { IO_TRIGGER }];        #J264 PIN 1 PMOD4_1_FPGA- Capture Trigger   #FPGA_A_EXTB_LA08_P
+## Nexus PMOD4 Connector (J264)
+set_property -dict { PACKAGE_PIN MAY3450 IOSTANDARD LVCMOS18 } [get_ports { IO_TRIGGER }];        #J264 PIN 1 PMOD4_1_FPGA- Capture Trigger   #FPGA_A_EXTB_LA08_P
 set_property -dict { PACKAGE_PIN L50 IOSTANDARD LVCMOS18 } [get_ports { IO_CLKOUT }];         #J264 PIN 2 PMOD4_2_FPGA - Target clock     #FPGA_A_EXTB_LA08_N
 
 ## Not used - route to header PMOD4 for now. 
