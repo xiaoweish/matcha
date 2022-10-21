@@ -16,10 +16,13 @@
 
 OTTF_DEFINE_TEST_CONFIG();
 
+static dif_uart_t smc_uart;
 static dif_mailbox_t mailbox;
 static dif_rv_plic_t plic_smc;
 
 void ottf_external_isr(void) {
+  base_printf("SMC woken!\n");
+
   uint32_t tx, rx;
   dif_rv_plic_irq_id_t plic_irq_id;
 
@@ -49,6 +52,20 @@ void ottf_external_isr(void) {
 }
 
 void _ottf_main(void) {
+  CHECK_DIF_OK(dif_uart_init(
+      mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR), &smc_uart));
+  CHECK_DIF_OK(
+      dif_uart_configure(&smc_uart, (dif_uart_config_t){
+                                        .baudrate = kUartBaudrate,
+                                        .clk_freq_hz = kClockFreqPeripheralHz,
+                                        .parity_enable = kDifToggleDisabled,
+                                        .parity = kDifUartParityEven,
+                                    }));
+  base_uart_stdout(&smc_uart);
+
+  base_printf("Hello from the SMC!\n");
+  base_printf("Enabling mailbox interrupts...\n");
+
   CHECK_DIF_OK(dif_mailbox_init(
       mmio_region_from_addr(TOP_MATCHA_MAILBOX_SMC_BASE_ADDR), &mailbox));
   CHECK_DIF_OK(dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqRtirq,
@@ -73,5 +90,7 @@ void _ottf_main(void) {
   asm volatile("csrs mstatus, %0\n" : : "r"(0x8));
   asm volatile("csrs mie, %0\n" : : "r"(0x800));
 
+  asm volatile("wfi");
+  // ISR returns to next instruction.
   asm volatile("wfi");
 }

@@ -10,6 +10,7 @@ module chip_sim_tb (
 
   logic [31:0]  cio_gpio_p2d, cio_gpio_d2p, cio_gpio_en_d2p;
   logic cio_uart_rx_p2d, cio_uart_tx_d2p, cio_uart_tx_en_d2p;
+  logic cio_smc_uart_rx_p2d, cio_smc_uart_tx_d2p;
 
   logic cio_spi_device_sck_p2d, cio_spi_device_csb_p2d;
   logic cio_spi_device_sdi_p2d;
@@ -37,6 +38,10 @@ module chip_sim_tb (
     // communication with UART
     .cio_uart_rx_p2d_i(cio_uart_rx_p2d),
     .cio_uart_tx_d2p_o(cio_uart_tx_d2p),
+
+    // communication with SMC UART
+    .cio_uart_smc_rx_p2d_i(cio_smc_uart_rx_p2d),
+    .cio_uart_smc_tx_d2p_o(cio_smc_uart_tx_d2p),
 
     // communication with SPI
     .cio_spi_device_sck_p2d_i(cio_spi_device_sck_p2d),
@@ -84,6 +89,17 @@ module chip_sim_tb (
     .rst_ni (rst_ni),
     .tx_o   (cio_uart_rx_p2d),
     .rx_i   (cio_uart_tx_d2p)
+  );
+
+  uartdpi #(
+    .BAUD('d7_200),
+    .FREQ('d500_000),
+    .NAME("smc_uart")
+  ) u_smc_uart (
+    .clk_i  (clk_i),
+    .rst_ni (rst_ni),
+    .tx_o   (cio_smc_uart_rx_p2d),
+    .rx_i   (cio_smc_uart_tx_d2p)
   );
 
 `ifdef DMIDirectTAP

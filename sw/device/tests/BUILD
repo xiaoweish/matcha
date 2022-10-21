@@ -106,9 +106,7 @@ cc_library(
         ":test_lib_base",
         "//sw/device/lib/testing/test_framework:ottf_start",
         "@lowrisc_opentitan//sw/device/lib/dif:gpio",
-        "@lowrisc_opentitan//sw/device/lib/dif:pinmux",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
-        "@lowrisc_opentitan//sw/device/lib/testing:pinmux_testutils",
     ],
 )
 
@@ -126,8 +124,10 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/testing:pinmux_testutils",
         "@lowrisc_opentitan//sw/device/lib/arch:device",
         "@lowrisc_opentitan//sw/device/lib/crt",
+        "@lowrisc_opentitan//sw/device/lib/dif:pinmux",
         "@lowrisc_opentitan//sw/device/lib/dif:uart",
         "@lowrisc_opentitan//sw/device/lib/runtime:hart",
         "@lowrisc_opentitan//sw/device/lib/runtime:log",

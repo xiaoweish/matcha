@@ -19,7 +19,6 @@
 OTTF_DEFINE_TEST_CONFIG();
 
 static dif_uart_t uart;
-static dif_uart_t smc_uart;
 static dif_mailbox_t mailbox;
 static dif_smc_ctrl_t smc_ctrl;
 static dif_rv_plic_t plic_sec;

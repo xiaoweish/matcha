@@ -17,6 +17,10 @@ module chip_matcha_verilator (
   output logic cio_uart_tx_d2p_o,
   output logic cio_uart_tx_en_d2p_o,
 
+  input cio_uart_smc_rx_p2d_i,
+  output logic cio_uart_smc_tx_d2p_o,
+  output logic cio_uart_smc_tx_en_d2p_o,
+
   // communication with SPI
   input cio_spi_device_sck_p2d_i,
   input cio_spi_device_csb_p2d_i,
@@ -95,6 +99,7 @@ module chip_matcha_verilator (
     mio_in = '0;
     mio_in[31:0] = cio_gpio_p2d_i;
     mio_in[25] = cio_uart_rx_p2d_i;
+    mio_in[32] = cio_uart_smc_rx_p2d_i;
     mio_in[35] = cio_usbdev_sense_p2d_i;
     mio_in[36] = cio_usbdev_sense_p2d_i;
   end
@@ -105,6 +110,8 @@ module chip_matcha_verilator (
   assign cio_gpio_en_d2p_o[31:27]   = mio_oe[31:27];
   assign cio_uart_tx_d2p_o    = mio_out[26];
   assign cio_uart_tx_en_d2p_o = mio_oe[26];
+  assign cio_uart_smc_tx_d2p_o    = mio_out[33];
+  assign cio_uart_smc_tx_en_d2p_o = mio_oe[33];
 
   ////////////////////////////////
   // AST - Custom for Verilator //

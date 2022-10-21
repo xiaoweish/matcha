@@ -9,7 +9,6 @@ load("@lowrisc_opentitan//rules:linker.bzl", "ld_library")
 
 package(default_visibility = ["//visibility:public"])
 
-
 # TODO(b/256921703): Use our own git version file.
 autogen_chip_info(
     name = "chip_info",
@@ -45,6 +44,7 @@ cc_library(
         "//hw/top_matcha/ip/clkmgr/data/autogen:clkmgr_regs",
         "//hw/top_matcha/ip/sensor_ctrl/data:sensor_ctrl_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/testing:pinmux_testutils",
         "@lowrisc_opentitan//hw/ip/csrng/data:csrng_regs",
         "@lowrisc_opentitan//hw/ip/edn/data:edn_regs",
         "@lowrisc_opentitan//hw/ip/entropy_src/data:entropy_src_regs",
@@ -64,7 +64,6 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/runtime:log",
         "@lowrisc_opentitan//sw/device/lib/runtime:print",
         "@lowrisc_opentitan//sw/device/lib/testing:flash_ctrl_testutils",
-        "@lowrisc_opentitan//sw/device/lib/testing:pinmux_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:status",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest",
