@@ -9,13 +9,13 @@
 //                -o hw/top_matcha/ \
 //                --rnd_cnst_seed 4881560218908238235
 
-module chip_matcha_vsiv6 #(
+module chip_matcha_v6 #(
   // Path to a VMEM file containing the contents of the boot ROM, which will be
   // baked into the FPGA bitstream.
-  parameter BootRomInitFile = "test_rom_fpga_vsiv6.32.vmem",
+  parameter BootRomInitFile = "test_rom_fpga_v6.32.vmem",
   // Path to a VMEM file containing the contents of the emulated OTP, which will be
   // baked into the FPGA bitstream.
-  parameter OtpCtrlMemInitFile = "otp_img_fpga_vsiv6.vmem"
+  parameter OtpCtrlMemInitFile = "otp_img_fpga_v6.vmem"
 ) (
   // Dedicated Pads
   inout POR_N, // Manual Pad
@@ -1086,4 +1086,4 @@ module chip_matcha_vsiv6 #(
   );
 
 
-endmodule : chip_matcha_vsiv6
+endmodule : chip_matcha_v6

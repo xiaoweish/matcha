@@ -1001,7 +1001,7 @@ module chip_${top["name"]}_${target["name"]} (
 ###################################################################
 ## FPGA shared                                                   ##
 ###################################################################
-% if target["name"] in ["nexus", "cw310", "vsiv6"]:
+% if target["name"] in ["nexus", "cw310", "v6"]:
   //////////////////
   // PLL for FPGA //
   //////////////////
@@ -1042,7 +1042,7 @@ module chip_${top["name"]}_${target["name"]} (
     .OtbnRegFile(otbn_pkg::RegFileFPGA),
     .OtpCtrlMemInitFile(OtpCtrlMemInitFile),
     .UsbdevRcvrWakeTimeUs(10000),
-% elif target["name"] == "vsiv6":
+% elif target["name"] == "v6":
     .SecAesMasking(1'b1),
     .SecAesSBoxImpl(aes_pkg::SBoxImplDom),
     .SecAesStartTriggerDelay(40),
