@@ -1713,7 +1713,7 @@
         ],
       }
     }
-    { name: 'vsiv6',
+    { name: 'v6',
 
       pinout: {
         remove_ports: [],
