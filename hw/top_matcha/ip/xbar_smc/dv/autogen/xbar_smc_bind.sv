@@ -80,23 +80,17 @@ module xbar_smc_bind;
     .h2d    (tl_cam_ctrl_o),
     .d2h    (tl_cam_ctrl_i)
   );
-  bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_vc_top__imem (
+  bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_ml_top__dmem (
     .clk_i  (clk_smc_i),
     .rst_ni (rst_smc_ni),
-    .h2d    (tl_vc_top__imem_o),
-    .d2h    (tl_vc_top__imem_i)
+    .h2d    (tl_ml_top__dmem_o),
+    .d2h    (tl_ml_top__dmem_i)
   );
-  bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_vc_top__dmem (
+  bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_ml_top__core (
     .clk_i  (clk_smc_i),
     .rst_ni (rst_smc_ni),
-    .h2d    (tl_vc_top__dmem_o),
-    .d2h    (tl_vc_top__dmem_i)
-  );
-  bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_vc_top__core (
-    .clk_i  (clk_smc_i),
-    .rst_ni (rst_smc_ni),
-    .h2d    (tl_vc_top__core_o),
-    .d2h    (tl_vc_top__core_i)
+    .h2d    (tl_ml_top__core_o),
+    .d2h    (tl_ml_top__core_i)
   );
   bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_isp_wrapper (
     .clk_i  (clk_smc_i),

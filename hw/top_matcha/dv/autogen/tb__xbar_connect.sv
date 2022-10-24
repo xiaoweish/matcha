@@ -101,9 +101,8 @@ tl_if mailbox_smc_tl_if(clk_main, rst_n);
 tl_if smc_ctrl_tl_if(clk_main, rst_n);
 tl_if cam_i2c_tl_if(clk_io_div4, rst_n);
 tl_if cam_ctrl_tl_if(clk_io_div4, rst_n);
-tl_if vc_top__imem_tl_if(clk_main, rst_n);
-tl_if vc_top__dmem_tl_if(clk_main, rst_n);
-tl_if vc_top__core_tl_if(clk_main, rst_n);
+tl_if ml_top__dmem_tl_if(clk_main, rst_n);
+tl_if ml_top__core_tl_if(clk_main, rst_n);
 tl_if isp_wrapper_tl_if(clk_main, rst_n);
 
 initial begin
@@ -212,9 +211,8 @@ initial begin
     `DRIVE_CHIP_TL_DEVICE_IF(smc_ctrl, smc_ctrl, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(cam_i2c, cam_i2c, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(cam_ctrl, cam_ctrl, tl)
-    `DRIVE_CHIP_TL_DEVICE_IF(vc_top__imem, vc_top, imem_tl)
-    `DRIVE_CHIP_TL_DEVICE_IF(vc_top__dmem, vc_top, dmem_tl)
-    `DRIVE_CHIP_TL_DEVICE_IF(vc_top__core, vc_top, core_tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(ml_top__dmem, ml_top, dmem_tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(ml_top__core, ml_top, core_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(isp_wrapper, isp_wrapper, tl)
   end
 end

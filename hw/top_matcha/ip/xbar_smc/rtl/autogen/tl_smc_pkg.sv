@@ -15,27 +15,25 @@ package tl_smc_pkg;
   localparam logic [31:0] ADDR_SPACE_SMC_CTRL              = 32'h 54020000;
   localparam logic [31:0] ADDR_SPACE_CAM_I2C               = 32'h 54040000;
   localparam logic [31:0] ADDR_SPACE_CAM_CTRL              = 32'h 54050000;
-  localparam logic [31:0] ADDR_SPACE_VC_TOP__IMEM          = 32'h 58000000;
-  localparam logic [31:0] ADDR_SPACE_VC_TOP__DMEM          = 32'h 5a000000;
-  localparam logic [31:0] ADDR_SPACE_VC_TOP__CORE          = 32'h 5c000000;
+  localparam logic [31:0] ADDR_SPACE_ML_TOP__DMEM          = 32'h 5a000000;
+  localparam logic [31:0] ADDR_SPACE_ML_TOP__CORE          = 32'h 5c000000;
   localparam logic [31:0] ADDR_SPACE_ISP_WRAPPER           = 32'h 54060000;
 
   localparam logic [31:0] ADDR_MASK_RV_PLIC_SMC           = 32'h 07ffffff;
   localparam logic [31:0] ADDR_MASK_RV_CORE_IBEX_SMC__CFG = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_RAM_SMC               = 32'h 003fffff;
+  localparam logic [31:0] ADDR_MASK_RAM_SMC               = 32'h 000fffff;
   localparam logic [31:0] ADDR_MASK_SMC_UART              = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_RV_TIMER_SMC          = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_MAILBOX_SMC           = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_SMC_CTRL              = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_CAM_I2C               = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_CAM_CTRL              = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_VC_TOP__IMEM          = 32'h 000fffff;
-  localparam logic [31:0] ADDR_MASK_VC_TOP__DMEM          = 32'h 00ffffff;
-  localparam logic [31:0] ADDR_MASK_VC_TOP__CORE          = 32'h 00000fff;
+  localparam logic [31:0] ADDR_MASK_ML_TOP__DMEM          = 32'h 003fffff;
+  localparam logic [31:0] ADDR_MASK_ML_TOP__CORE          = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_ISP_WRAPPER           = 32'h 00000fff;
 
   localparam int N_HOST   = 3;
-  localparam int N_DEVICE = 13;
+  localparam int N_DEVICE = 12;
 
   typedef enum int {
     TlRvPlicSmc = 0,
@@ -47,10 +45,9 @@ package tl_smc_pkg;
     TlSmcCtrl = 6,
     TlCamI2C = 7,
     TlCamCtrl = 8,
-    TlVcTopImem = 9,
-    TlVcTopDmem = 10,
-    TlVcTopCore = 11,
-    TlIspWrapper = 12
+    TlMlTopDmem = 9,
+    TlMlTopCore = 10,
+    TlIspWrapper = 11
   } tl_device_e;
 
   typedef enum int {

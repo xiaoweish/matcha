@@ -44,7 +44,7 @@ filesets:
       - lowrisc:ip:otp_ctrl
       - lowrisc:ip:lc_ctrl
       - lowrisc:ip:usbdev
-      - lowrisc:ip:vc_top
+      - lowrisc:ip:ml_top
       - lowrisc:top_matcha:xbar_main
       - lowrisc:top_matcha:xbar_peri
       - lowrisc:top_matcha:xbar_smc

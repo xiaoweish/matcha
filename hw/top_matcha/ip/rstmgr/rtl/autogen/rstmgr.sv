@@ -1200,17 +1200,17 @@ module rstmgr
   assign shadow_cnsty_chk_errs[23] = '0;
   assign shadow_fsm_errs[23] = '0;
 
-  // Generating resets for vc_top
+  // Generating resets for ml_top
   // Power Domains: []
   // Shadowed: False
-  assign resets_o.rst_vc_top_n[DomainAonSel] = '0;
+  assign resets_o.rst_ml_top_n[DomainAonSel] = '0;
   assign cnsty_chk_errs[24][DomainAonSel] = '0;
   assign fsm_errs[24][DomainAonSel] = '0;
-  assign rst_en_o.vc_top[DomainAonSel] = MuBi4True;
-  assign resets_o.rst_vc_top_n[Domain0Sel] = '0;
+  assign rst_en_o.ml_top[DomainAonSel] = MuBi4True;
+  assign resets_o.rst_ml_top_n[Domain0Sel] = '0;
   assign cnsty_chk_errs[24][Domain0Sel] = '0;
   assign fsm_errs[24][Domain0Sel] = '0;
-  assign rst_en_o.vc_top[Domain0Sel] = MuBi4True;
+  assign rst_en_o.ml_top[Domain0Sel] = MuBi4True;
   assign shadow_cnsty_chk_errs[24] = '0;
   assign shadow_fsm_errs[24] = '0;
 

@@ -47,9 +47,8 @@
       rv_timer_smc
       cam_i2c
       cam_ctrl
-      vc_top.imem
-      vc_top.dmem
-      vc_top.core
+      ml_top.dmem
+      ml_top.core
       isp_wrapper
     ]
     rv_core_ibex_smc.corei:
@@ -66,9 +65,8 @@
       mailbox_smc
       cam_i2c
       cam_ctrl
-      vc_top.imem
-      vc_top.dmem
-      vc_top.core
+      ml_top.dmem
+      ml_top.core
       isp_wrapper
     ]
   }
@@ -159,7 +157,7 @@
       [
         {
           base_addr: 0x50000000
-          size_byte: 0x400000
+          size_byte: 0x100000
         }
       ]
       xbar: false
@@ -275,35 +273,17 @@
       req_fifo_pass: true
     }
     {
-      name: vc_top.imem
+      name: ml_top.dmem
       type: device
       clock: clk_smc_i
       reset: rst_smc_ni
       pipeline: "false"
-      inst_type: vc_top
-      addr_range:
-      [
-        {
-          base_addr: 0x58000000
-          size_byte: 0x100000
-        }
-      ]
-      xbar: false
-      stub: false
-      req_fifo_pass: true
-    }
-    {
-      name: vc_top.dmem
-      type: device
-      clock: clk_smc_i
-      reset: rst_smc_ni
-      pipeline: "false"
-      inst_type: vc_top
+      inst_type: ml_top
       addr_range:
       [
         {
           base_addr: 0x5a000000
-          size_byte: 0x1000000
+          size_byte: 0x400000
         }
       ]
       xbar: false
@@ -311,12 +291,12 @@
       req_fifo_pass: true
     }
     {
-      name: vc_top.core
+      name: ml_top.core
       type: device
       clock: clk_smc_i
       reset: rst_smc_ni
       pipeline: "false"
-      inst_type: vc_top
+      inst_type: ml_top
       addr_range:
       [
         {

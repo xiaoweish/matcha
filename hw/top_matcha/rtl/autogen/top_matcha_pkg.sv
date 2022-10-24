@@ -601,34 +601,24 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_MAILBOX_SMC_SIZE_BYTES = 32'h1000;
 
   /**
-   * Peripheral base address for core device on vc_top in top matcha.
+   * Peripheral base address for core device on ml_top in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_VC_TOP_CORE_BASE_ADDR = 32'h5C000000;
+  parameter int unsigned TOP_MATCHA_ML_TOP_CORE_BASE_ADDR = 32'h5C000000;
 
   /**
-   * Peripheral size in bytes for core device on vc_top in top matcha.
+   * Peripheral size in bytes for core device on ml_top in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_VC_TOP_CORE_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_ML_TOP_CORE_SIZE_BYTES = 32'h1000;
 
   /**
-   * Peripheral base address for imem device on vc_top in top matcha.
+   * Peripheral base address for dmem device on ml_top in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR = 32'h58000000;
+  parameter int unsigned TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR = 32'h5A000000;
 
   /**
-   * Peripheral size in bytes for imem device on vc_top in top matcha.
+   * Peripheral size in bytes for dmem device on ml_top in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_VC_TOP_IMEM_SIZE_BYTES = 32'h100000;
-
-  /**
-   * Peripheral base address for dmem device on vc_top in top matcha.
-   */
-  parameter int unsigned TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR = 32'h5A000000;
-
-  /**
-   * Peripheral size in bytes for dmem device on vc_top in top matcha.
-   */
-  parameter int unsigned TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES = 32'h1000000;
+  parameter int unsigned TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES = 32'h400000;
 
   /**
    * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
@@ -648,7 +638,7 @@ package top_matcha_pkg;
   /**
    * Memory size for ram_smc in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RAM_SMC_SIZE_BYTES = 32'h400000;
+  parameter int unsigned TOP_MATCHA_RAM_SMC_SIZE_BYTES = 32'h100000;
 
   /**
    * Memory base address for ram_ret_aon in top matcha.
@@ -691,24 +681,14 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_ROM_SIZE_BYTES = 32'h8000;
 
   /**
-   * Memory base address for ram_vec_imem in top matcha.
+   * Memory base address for ram_ml_dmem in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RAM_VEC_IMEM_BASE_ADDR = 32'h58000000;
+  parameter int unsigned TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR = 32'h5a000000;
 
   /**
-   * Memory size for ram_vec_imem in top matcha.
+   * Memory size for ram_ml_dmem in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RAM_VEC_IMEM_SIZE_BYTES = 32'h100000;
-
-  /**
-   * Memory base address for ram_vec_dmem in top matcha.
-   */
-  parameter int unsigned TOP_MATCHA_RAM_VEC_DMEM_BASE_ADDR = 32'h5a000000;
-
-  /**
-   * Memory size for ram_vec_dmem in top matcha.
-   */
-  parameter int unsigned TOP_MATCHA_RAM_VEC_DMEM_SIZE_BYTES = 32'h1000000;
+  parameter int unsigned TOP_MATCHA_RAM_ML_DMEM_SIZE_BYTES = 32'h400000;
 
 
   // Enumeration of IO power domains.

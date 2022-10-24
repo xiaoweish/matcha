@@ -239,10 +239,10 @@ const top_matcha_plic_peripheral_smc_t
   [kTopMatchaPlicIrqIdMailboxSmcWtirq] = kTopMatchaPlicPeripheralMailboxSmc,
   [kTopMatchaPlicIrqIdMailboxSmcRtirq] = kTopMatchaPlicPeripheralMailboxSmc,
   [kTopMatchaPlicIrqIdMailboxSmcEirq] = kTopMatchaPlicPeripheralMailboxSmc,
-  [kTopMatchaPlicIrqIdVcTopHostReq] = kTopMatchaPlicPeripheralVcTop,
-  [kTopMatchaPlicIrqIdVcTopFinish] = kTopMatchaPlicPeripheralVcTop,
-  [kTopMatchaPlicIrqIdVcTopInstructionFault] = kTopMatchaPlicPeripheralVcTop,
-  [kTopMatchaPlicIrqIdVcTopDataFault] = kTopMatchaPlicPeripheralVcTop,
+  [kTopMatchaPlicIrqIdMlTopHostReq] = kTopMatchaPlicPeripheralMlTop,
+  [kTopMatchaPlicIrqIdMlTopFinish] = kTopMatchaPlicPeripheralMlTop,
+  [kTopMatchaPlicIrqIdMlTopInstructionFault] = kTopMatchaPlicPeripheralMlTop,
+  [kTopMatchaPlicIrqIdMlTopDataFault] = kTopMatchaPlicPeripheralMlTop,
 };
 
 

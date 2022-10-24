@@ -14,7 +14,7 @@ tl_device_t xbar_devices[$] = '{
         '{32'h54030000, 32'h54030fff}
     }},
     '{"ram_smc", '{
-        '{32'h50000000, 32'h503fffff}
+        '{32'h50000000, 32'h500fffff}
     }},
     '{"smc_uart", '{
         '{32'h54000000, 32'h54000fff}
@@ -34,13 +34,10 @@ tl_device_t xbar_devices[$] = '{
     '{"cam_ctrl", '{
         '{32'h54050000, 32'h54050fff}
     }},
-    '{"vc_top__imem", '{
-        '{32'h58000000, 32'h580fffff}
+    '{"ml_top__dmem", '{
+        '{32'h5a000000, 32'h5a3fffff}
     }},
-    '{"vc_top__dmem", '{
-        '{32'h5a000000, 32'h5affffff}
-    }},
-    '{"vc_top__core", '{
+    '{"ml_top__core", '{
         '{32'h5c000000, 32'h5c000fff}
     }},
     '{"isp_wrapper", '{
@@ -56,9 +53,8 @@ tl_host_t xbar_hosts[$] = '{
         "rv_timer_smc",
         "cam_i2c",
         "cam_ctrl",
-        "vc_top__imem",
-        "vc_top__dmem",
-        "vc_top__core",
+        "ml_top__dmem",
+        "ml_top__core",
         "isp_wrapper"}}
     ,
     '{"rv_core_ibex_smc__corei", 1, '{
@@ -72,8 +68,7 @@ tl_host_t xbar_hosts[$] = '{
         "mailbox_smc",
         "cam_i2c",
         "cam_ctrl",
-        "vc_top__imem",
-        "vc_top__dmem",
-        "vc_top__core",
+        "ml_top__dmem",
+        "ml_top__core",
         "isp_wrapper"}}
 };

@@ -62,24 +62,14 @@
 #define TOP_MATCHA_ROM_SIZE_BYTES 0x8000
 
 /**
- * Memory base for vc_top_ram_vec_imem in top matcha.
+ * Memory base for ml_top_ram_ml_dmem in top matcha.
  */
-#define TOP_MATCHA_RAM_VEC_IMEM_BASE_ADDR 0x58000000
+#define TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR 0x5A000000
 
 /**
- * Memory size for vc_top_ram_vec_imem in top matcha.
+ * Memory size for ml_top_ram_ml_dmem in top matcha.
  */
-#define TOP_MATCHA_RAM_VEC_IMEM_SIZE_BYTES 0x100000
-
-/**
- * Memory base for vc_top_ram_vec_dmem in top matcha.
- */
-#define TOP_MATCHA_RAM_VEC_DMEM_BASE_ADDR 0x5A000000
-
-/**
- * Memory size for vc_top_ram_vec_dmem in top matcha.
- */
-#define TOP_MATCHA_RAM_VEC_DMEM_SIZE_BYTES 0x1000000
+#define TOP_MATCHA_RAM_ML_DMEM_SIZE_BYTES 0x400000
 
 
 /**
@@ -90,7 +80,7 @@
 /**
  * Memory size for ram_smc in top matcha.
  */
-#define TOP_MATCHA_RAM_SMC_SIZE_BYTES 0x400000
+#define TOP_MATCHA_RAM_SMC_SIZE_BYTES 0x100000
 
 
 /**
@@ -1097,56 +1087,39 @@
  */
 #define TOP_MATCHA_MAILBOX_SMC_SIZE_BYTES 0x1000
 /**
- * Peripheral base address for core device on vc_top in top matcha.
+ * Peripheral base address for core device on ml_top in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_VC_TOP_CORE_BASE_ADDR 0x5C000000
+#define TOP_MATCHA_ML_TOP_CORE_BASE_ADDR 0x5C000000
 
 /**
- * Peripheral size for core device on vc_top in top matcha.
+ * Peripheral size for core device on ml_top in top matcha.
  *
  * This is the size (in bytes) of the peripheral's reserved memory area. All
  * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_VC_TOP_CORE_BASE_ADDR and
- * `TOP_MATCHA_VC_TOP_CORE_BASE_ADDR + TOP_MATCHA_VC_TOP_CORE_SIZE_BYTES`.
+ * address between #TOP_MATCHA_ML_TOP_CORE_BASE_ADDR and
+ * `TOP_MATCHA_ML_TOP_CORE_BASE_ADDR + TOP_MATCHA_ML_TOP_CORE_SIZE_BYTES`.
  */
-#define TOP_MATCHA_VC_TOP_CORE_SIZE_BYTES 0x1000
+#define TOP_MATCHA_ML_TOP_CORE_SIZE_BYTES 0x1000
 /**
- * Peripheral base address for imem device on vc_top in top matcha.
+ * Peripheral base address for dmem device on ml_top in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR 0x58000000
+#define TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR 0x5A000000
 
 /**
- * Peripheral size for imem device on vc_top in top matcha.
+ * Peripheral size for dmem device on ml_top in top matcha.
  *
  * This is the size (in bytes) of the peripheral's reserved memory area. All
  * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR and
- * `TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR + TOP_MATCHA_VC_TOP_IMEM_SIZE_BYTES`.
+ * address between #TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR and
+ * `TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR + TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES`.
  */
-#define TOP_MATCHA_VC_TOP_IMEM_SIZE_BYTES 0x100000
-/**
- * Peripheral base address for dmem device on vc_top in top matcha.
- *
- * This should be used with #mmio_region_from_addr to access the memory-mapped
- * registers associated with the peripheral (usually via a DIF).
- */
-#define TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR 0x5A000000
-
-/**
- * Peripheral size for dmem device on vc_top in top matcha.
- *
- * This is the size (in bytes) of the peripheral's reserved memory area. All
- * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR and
- * `TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR + TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES`.
- */
-#define TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES 0x1000000
+#define TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES 0x400000
 /**
  * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
  *

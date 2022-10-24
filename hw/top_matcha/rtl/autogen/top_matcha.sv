@@ -121,8 +121,8 @@ module top_matcha #(
   parameter int MailboxSecMailboxDepth = 8,
   // parameters for mailbox_smc
   parameter int MailboxSmcMailboxDepth = 8,
-  // parameters for vc_top
-  parameter bit VcTopvc_test_param = 0,
+  // parameters for ml_top
+  parameter bit MlTopml_test_param = 0,
   // parameters for rv_core_ibex_smc
   parameter bit RvCoreIbexSmcPMPEnable = 0,
   parameter int unsigned RvCoreIbexSmcPMPGranularity = 0,
@@ -424,7 +424,7 @@ module top_matcha #(
   // rv_plic_smc
   // mailbox_sec
   // mailbox_smc
-  // vc_top
+  // ml_top
   // rv_core_ibex_smc
 
 
@@ -624,10 +624,10 @@ module top_matcha #(
   logic intr_mailbox_smc_wtirq;
   logic intr_mailbox_smc_rtirq;
   logic intr_mailbox_smc_eirq;
-  logic intr_vc_top_host_req;
-  logic intr_vc_top_finish;
-  logic intr_vc_top_instruction_fault;
-  logic intr_vc_top_data_fault;
+  logic intr_ml_top_host_req;
+  logic intr_ml_top_finish;
+  logic intr_ml_top_instruction_fault;
+  logic intr_ml_top_data_fault;
 
 
   // Alert list
@@ -863,12 +863,10 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       cam_i2c_tl_rsp;
   tlul_pkg::tl_h2d_t       cam_ctrl_tl_req;
   tlul_pkg::tl_d2h_t       cam_ctrl_tl_rsp;
-  tlul_pkg::tl_h2d_t       vc_top_imem_tl_req;
-  tlul_pkg::tl_d2h_t       vc_top_imem_tl_rsp;
-  tlul_pkg::tl_h2d_t       vc_top_dmem_tl_req;
-  tlul_pkg::tl_d2h_t       vc_top_dmem_tl_rsp;
-  tlul_pkg::tl_h2d_t       vc_top_core_tl_req;
-  tlul_pkg::tl_d2h_t       vc_top_core_tl_rsp;
+  tlul_pkg::tl_h2d_t       ml_top_dmem_tl_req;
+  tlul_pkg::tl_d2h_t       ml_top_dmem_tl_rsp;
+  tlul_pkg::tl_h2d_t       ml_top_core_tl_req;
+  tlul_pkg::tl_d2h_t       ml_top_core_tl_rsp;
   tlul_pkg::tl_h2d_t       isp_wrapper_tl_req;
   tlul_pkg::tl_d2h_t       isp_wrapper_tl_rsp;
   clkmgr_pkg::clkmgr_out_t       clkmgr_aon_clocks;
@@ -978,7 +976,7 @@ module top_matcha #(
   // sram device
   logic        ram_smc_req;
   logic        ram_smc_we;
-  logic [19:0] ram_smc_addr;
+  logic [17:0] ram_smc_addr;
   logic [31:0] ram_smc_wdata;
   logic [31:0] ram_smc_wmask;
   logic [31:0] ram_smc_rdata;
@@ -1007,7 +1005,7 @@ module top_matcha #(
 
   prim_ram_1p_adv #(
     .Width(32),
-    .Depth(1048576),
+    .Depth(262144),
     .DataBitsPerMask(8),
     // TODO: enable parity once supported by the simulation infrastructure
     .EnableParity(0)
@@ -1211,9 +1209,9 @@ module top_matcha #(
     prim_mubi_pkg::mubi4_t unused_rst_en_39;
     assign unused_rst_en_39 = rstmgr_aon_rst_en.smc_core[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_40;
-    assign unused_rst_en_40 = rstmgr_aon_rst_en.vc_top[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_40 = rstmgr_aon_rst_en.ml_top[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_41;
-    assign unused_rst_en_41 = rstmgr_aon_rst_en.vc_top[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_41 = rstmgr_aon_rst_en.ml_top[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_42;
     assign unused_rst_en_42 = rstmgr_aon_rst_en.smc_fetch_en[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_43;
@@ -3031,23 +3029,21 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_main_infra),
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
-  vc_top #(
-    .vc_test_param(VcTopvc_test_param)
-  ) u_vc_top (
+  ml_top #(
+    .ml_test_param(MlTopml_test_param)
+  ) u_ml_top (
 
       // Interrupt
-      .intr_host_req_o          (intr_vc_top_host_req),
-      .intr_finish_o            (intr_vc_top_finish),
-      .intr_instruction_fault_o (intr_vc_top_instruction_fault),
-      .intr_data_fault_o        (intr_vc_top_data_fault),
+      .intr_host_req_o          (intr_ml_top_host_req),
+      .intr_finish_o            (intr_ml_top_finish),
+      .intr_instruction_fault_o (intr_ml_top_instruction_fault),
+      .intr_data_fault_o        (intr_ml_top_data_fault),
 
       // Inter-module signals
-      .core_tl_i(vc_top_core_tl_req),
-      .core_tl_o(vc_top_core_tl_rsp),
-      .imem_tl_i(vc_top_imem_tl_req),
-      .imem_tl_o(vc_top_imem_tl_rsp),
-      .dmem_tl_i(vc_top_dmem_tl_req),
-      .dmem_tl_o(vc_top_dmem_tl_rsp),
+      .core_tl_i(ml_top_core_tl_req),
+      .core_tl_o(ml_top_core_tl_rsp),
+      .dmem_tl_i(ml_top_dmem_tl_req),
+      .dmem_tl_o(ml_top_dmem_tl_rsp),
 
       // Clock and reset connections
       .clk_i (clkmgr_aon_clocks.clk_main_infra),
@@ -3295,10 +3291,10 @@ module top_matcha #(
 
   // smc core interrupt assignments
   assign smc_intr_vector = {
-      intr_vc_top_data_fault, // IDs [35 +: 1]
-      intr_vc_top_instruction_fault, // IDs [34 +: 1]
-      intr_vc_top_finish, // IDs [33 +: 1]
-      intr_vc_top_host_req, // IDs [32 +: 1]
+      intr_ml_top_data_fault, // IDs [35 +: 1]
+      intr_ml_top_instruction_fault, // IDs [34 +: 1]
+      intr_ml_top_finish, // IDs [33 +: 1]
+      intr_ml_top_host_req, // IDs [32 +: 1]
       intr_mailbox_smc_eirq, // IDs [31 +: 1]
       intr_mailbox_smc_rtirq, // IDs [30 +: 1]
       intr_mailbox_smc_wtirq, // IDs [29 +: 1]
@@ -3639,17 +3635,13 @@ module top_matcha #(
     .tl_cam_ctrl_o(cam_ctrl_tl_req),
     .tl_cam_ctrl_i(cam_ctrl_tl_rsp),
 
-    // port: tl_vc_top__imem
-    .tl_vc_top__imem_o(vc_top_imem_tl_req),
-    .tl_vc_top__imem_i(vc_top_imem_tl_rsp),
+    // port: tl_ml_top__dmem
+    .tl_ml_top__dmem_o(ml_top_dmem_tl_req),
+    .tl_ml_top__dmem_i(ml_top_dmem_tl_rsp),
 
-    // port: tl_vc_top__dmem
-    .tl_vc_top__dmem_o(vc_top_dmem_tl_req),
-    .tl_vc_top__dmem_i(vc_top_dmem_tl_rsp),
-
-    // port: tl_vc_top__core
-    .tl_vc_top__core_o(vc_top_core_tl_req),
-    .tl_vc_top__core_i(vc_top_core_tl_rsp),
+    // port: tl_ml_top__core
+    .tl_ml_top__core_o(ml_top_core_tl_req),
+    .tl_ml_top__core_i(ml_top_core_tl_rsp),
 
     // port: tl_isp_wrapper
     .tl_isp_wrapper_o(isp_wrapper_tl_req),

@@ -165,7 +165,7 @@
       { name: "i2c1",           gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
       { name: "i2c2",           gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
       { name: "smc_core",       gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
-      { name: "vc_top",         gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
+      { name: "ml_top",         gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
       { name: "smc_fetch_en",   gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
       { name: "vp_fetch_en",    gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
     ]
@@ -845,36 +845,27 @@
       intr_to: "smc",
     },
 
-    // Vector Core
-    { name: "vc_top",
-      type: "vc_top",
+    // ML/Vector Core
+    { name: "ml_top",
+      type: "ml_top",
       clock_srcs: {clk_i: "main"}, //To-do, use a different clock late.
       clock_group: "infra",
       reset_connections: {rst_ni: "sys"},
       base_addrs: {
-                   imem: "0x58000000",
                    dmem: "0x5A000000",
                    core: "0x5C000000",
                   },
       // Memory regions must be associated with a dedicated
       // TL-UL device interface.
-      // TODO(pbf): Shrink memory size late. Currently use 1MB/16MB to match simulator setting.
+      // TODO(pbf): Shrink memory size late. Currently use 4MB to match simulator setting.
       memory: {
-        imem: {
-            label:    "ram_vec_imem",
-            swaccess:   "rw",
-            exec:       "True",
-            byte_write: "True",
-            base_addr: "0x58000000",
-            size:     "0x100000"
-          }
         dmem: {
-            label:    "ram_vec_dmem",
+            label:    "ram_ml_dmem",
             swaccess:   "rw",
             exec:       "True",
             byte_write: "True",
             base_addr: "0x5A000000",
-            size:     "0x1000000"
+            size:     "0x400000"
           }
         }
       attr: "reggen_top",
@@ -918,6 +909,7 @@
   // Memories (ROM, RAM, eFlash) are defined at the top.
   // It utilizes the primitive cells but configurable
   // All memories wrapped up in relevant controllers
+  // TO-DO(pbf): revisit ram_smc size late. Currently reduce to 1MB to fit V6 FPGA.
   memory: [
     { name: "ram_smc",
       clock_srcs: {clk_i: "main"},
@@ -931,7 +923,7 @@
       }
       type: "ram_1p",
       base_addr: "0x50000000",
-      size: "0x400000",
+      size: "0x100000",
       inter_signal_list: [
         { struct: "tl"
           package: "tlul_pkg"

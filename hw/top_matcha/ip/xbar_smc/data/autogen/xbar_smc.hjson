@@ -87,19 +87,13 @@
     }
     { struct: "tl"
       type:   "req_rsp"
-      name:   "tl_vc_top__imem"
+      name:   "tl_ml_top__dmem"
       act:    "req"
       package: "tlul_pkg"
     }
     { struct: "tl"
       type:   "req_rsp"
-      name:   "tl_vc_top__dmem"
-      act:    "req"
-      package: "tlul_pkg"
-    }
-    { struct: "tl"
-      type:   "req_rsp"
-      name:   "tl_vc_top__core"
+      name:   "tl_ml_top__core"
       act:    "req"
       package: "tlul_pkg"
     }

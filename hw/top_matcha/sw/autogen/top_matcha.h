@@ -1088,58 +1088,40 @@ extern "C" {
 #define TOP_MATCHA_MAILBOX_SMC_SIZE_BYTES 0x1000u
 
 /**
- * Peripheral base address for core device on vc_top in top matcha.
+ * Peripheral base address for core device on ml_top in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_VC_TOP_CORE_BASE_ADDR 0x5C000000u
+#define TOP_MATCHA_ML_TOP_CORE_BASE_ADDR 0x5C000000u
 
 /**
- * Peripheral size for core device on vc_top in top matcha.
+ * Peripheral size for core device on ml_top in top matcha.
  *
  * This is the size (in bytes) of the peripheral's reserved memory area. All
  * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_VC_TOP_CORE_BASE_ADDR and
- * `TOP_MATCHA_VC_TOP_CORE_BASE_ADDR + TOP_MATCHA_VC_TOP_CORE_SIZE_BYTES`.
+ * address between #TOP_MATCHA_ML_TOP_CORE_BASE_ADDR and
+ * `TOP_MATCHA_ML_TOP_CORE_BASE_ADDR + TOP_MATCHA_ML_TOP_CORE_SIZE_BYTES`.
  */
-#define TOP_MATCHA_VC_TOP_CORE_SIZE_BYTES 0x1000u
+#define TOP_MATCHA_ML_TOP_CORE_SIZE_BYTES 0x1000u
 
 /**
- * Peripheral base address for imem device on vc_top in top matcha.
+ * Peripheral base address for dmem device on ml_top in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR 0x58000000u
+#define TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR 0x5A000000u
 
 /**
- * Peripheral size for imem device on vc_top in top matcha.
+ * Peripheral size for dmem device on ml_top in top matcha.
  *
  * This is the size (in bytes) of the peripheral's reserved memory area. All
  * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR and
- * `TOP_MATCHA_VC_TOP_IMEM_BASE_ADDR + TOP_MATCHA_VC_TOP_IMEM_SIZE_BYTES`.
+ * address between #TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR and
+ * `TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR + TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES`.
  */
-#define TOP_MATCHA_VC_TOP_IMEM_SIZE_BYTES 0x100000u
-
-/**
- * Peripheral base address for dmem device on vc_top in top matcha.
- *
- * This should be used with #mmio_region_from_addr to access the memory-mapped
- * registers associated with the peripheral (usually via a DIF).
- */
-#define TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR 0x5A000000u
-
-/**
- * Peripheral size for dmem device on vc_top in top matcha.
- *
- * This is the size (in bytes) of the peripheral's reserved memory area. All
- * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR and
- * `TOP_MATCHA_VC_TOP_DMEM_BASE_ADDR + TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES`.
- */
-#define TOP_MATCHA_VC_TOP_DMEM_SIZE_BYTES 0x1000000u
+#define TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES 0x400000u
 
 /**
  * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
@@ -1168,7 +1150,7 @@ extern "C" {
 /**
  * Memory size for ram_smc in top matcha.
  */
-#define TOP_MATCHA_RAM_SMC_SIZE_BYTES 0x400000u
+#define TOP_MATCHA_RAM_SMC_SIZE_BYTES 0x100000u
 
 /**
  * Memory base address for ram_ret_aon in top matcha.
@@ -1211,24 +1193,14 @@ extern "C" {
 #define TOP_MATCHA_ROM_SIZE_BYTES 0x8000u
 
 /**
- * Memory base address for ram_vec_imem in top matcha.
+ * Memory base address for ram_ml_dmem in top matcha.
  */
-#define TOP_MATCHA_RAM_VEC_IMEM_BASE_ADDR 0x58000000u
+#define TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR 0x5A000000u
 
 /**
- * Memory size for ram_vec_imem in top matcha.
+ * Memory size for ram_ml_dmem in top matcha.
  */
-#define TOP_MATCHA_RAM_VEC_IMEM_SIZE_BYTES 0x100000u
-
-/**
- * Memory base address for ram_vec_dmem in top matcha.
- */
-#define TOP_MATCHA_RAM_VEC_DMEM_BASE_ADDR 0x5A000000u
-
-/**
- * Memory size for ram_vec_dmem in top matcha.
- */
-#define TOP_MATCHA_RAM_VEC_DMEM_SIZE_BYTES 0x1000000u
+#define TOP_MATCHA_RAM_ML_DMEM_SIZE_BYTES 0x400000u
 
 
 /**
@@ -1281,7 +1253,7 @@ typedef enum top_matcha_plic_peripheral_smc {
   kTopMatchaPlicPeripheralCamCtrl = 4, /**< cam_ctrl */
   kTopMatchaPlicPeripheralIspWrapper = 5, /**< isp_wrapper */
   kTopMatchaPlicPeripheralMailboxSmc = 6, /**< mailbox_smc */
-  kTopMatchaPlicPeripheralVcTop = 7, /**< vc_top */
+  kTopMatchaPlicPeripheralMlTop = 7, /**< ml_top */
   kTopMatchaPlicPeripheralLastSmc = 7, /**< \internal Final PLIC peripheral */
 } top_matcha_plic_peripheral_smc_t;
 
@@ -1519,10 +1491,10 @@ typedef enum top_matcha_plic_irq_id_smc {
   kTopMatchaPlicIrqIdMailboxSmcWtirq = 29, /**< mailbox_smc_wtirq */
   kTopMatchaPlicIrqIdMailboxSmcRtirq = 30, /**< mailbox_smc_rtirq */
   kTopMatchaPlicIrqIdMailboxSmcEirq = 31, /**< mailbox_smc_eirq */
-  kTopMatchaPlicIrqIdVcTopHostReq = 32, /**< vc_top_host_req */
-  kTopMatchaPlicIrqIdVcTopFinish = 33, /**< vc_top_finish */
-  kTopMatchaPlicIrqIdVcTopInstructionFault = 34, /**< vc_top_instruction_fault */
-  kTopMatchaPlicIrqIdVcTopDataFault = 35, /**< vc_top_data_fault */
+  kTopMatchaPlicIrqIdMlTopHostReq = 32, /**< ml_top_host_req */
+  kTopMatchaPlicIrqIdMlTopFinish = 33, /**< ml_top_finish */
+  kTopMatchaPlicIrqIdMlTopInstructionFault = 34, /**< ml_top_instruction_fault */
+  kTopMatchaPlicIrqIdMlTopDataFault = 35, /**< ml_top_data_fault */
   kTopMatchaPlicIrqIdLastSmc = 35, /**< \internal The Last Valid Interrupt ID. */
 } top_matcha_plic_irq_id_smc_t;
 
@@ -1993,7 +1965,7 @@ typedef enum top_matcha_reset_manager_sw_resets {
   kTopMatchaResetManagerSwResetsI2c1 = 6, /**<  */
   kTopMatchaResetManagerSwResetsI2c2 = 7, /**<  */
   kTopMatchaResetManagerSwResetsSmcCore = 8, /**<  */
-  kTopMatchaResetManagerSwResetsVcTop = 9, /**<  */
+  kTopMatchaResetManagerSwResetsMlTop = 9, /**<  */
   kTopMatchaResetManagerSwResetsSmcFetchEn = 10, /**<  */
   kTopMatchaResetManagerSwResetsVpFetchEn = 11, /**<  */
   kTopMatchaResetManagerSwResetsLast = 11, /**< \internal Last valid rstmgr software reset request */
