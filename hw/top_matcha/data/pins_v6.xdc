@@ -105,9 +105,9 @@ set_property -dict { PACKAGE_PIN H31  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP
 set_property -dict { PACKAGE_PIN N39  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D6 }];   #PCAM_D6     #FMC_LA00_CC_P (61) #FPGA_A_EXTA_LA00_P_CC (51)
 set_property -dict { PACKAGE_PIN J33  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D7 }];   #PCAM_D7     #FMC_LA16_P (60)    #FPGA_A_EXTA_LA11_P (50)
 set_property -dict { PACKAGE_PIN L33  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_PCLK}];  #PCAM_PCLK   #FMC_LA17_CC_P (60) #FPGA_A_EXTA_LA17_P_CC (50)
-set_property -dict { PACKAGE_PIN V37  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_MCLK }]; #PCAM_MCLK   #FMC_LA18_CC_P (60) #FPGA_A_EXTA_LA18_P_CC (51)
-set_property -dict { PACKAGE_PIN V36  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_FVLD }]; #PCAM_FVLD   #FMC_LA21_P (62)    #FPGA_A_EXTA_LA22_P (51)
-set_property -dict { PACKAGE_PIN T38  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_LVLD }]; #PCAM_LVLD   #FMC_LA23_P (60)    #FPGA_A_EXTA_LA19_P (51)
+#set_property -dict { PACKAGE_PIN V37  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_MCLK }]; #PCAM_MCLK   #FMC_LA18_CC_P (60) #FPGA_A_EXTA_LA18_P_CC (51)
+set_property -dict { PACKAGE_PIN V36  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_VSYNC }]; #PCAM_FVLD   #FMC_LA21_P (62)    #FPGA_A_EXTA_LA22_P (51)
+set_property -dict { PACKAGE_PIN T38  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_HSYNC }]; #PCAM_LVLD   #FMC_LA23_P (60)    #FPGA_A_EXTA_LA19_P (51)
 ## TO-DO(pbf): Later we may switchBE34 CAM_I2C pin to MIO instead of DIO, so IOR10 and IOR7 was reserved for it.
 #set_property -dict { PACKAGE_PIN   IOSTANDARD LVCMOS18 } [get_ports { IOR10 }];      #PCAM_SCL/PMOD2_9_FPGA   #
 #set_property -dict { PACKAGE_PIN   IOSTANDARD LVCMOS18 } [get_ports { IOR7 }];       #PCAM_SDA/PMOD2_3_FPGA   #
