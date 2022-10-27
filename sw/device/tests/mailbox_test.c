@@ -3,7 +3,11 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
+#include "sw/device/lib/dif/dif_mailbox.h"
+#include "sw/device/lib/dif/dif_rv_plic.h"
+#include "sw/device/lib/dif/dif_smc_ctrl.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/runtime/hart.h"
 #include "sw/device/lib/runtime/log.h"
@@ -11,13 +15,6 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
-
-#include "sw/device/lib/dif/dif_mailbox.h"
-#include "sw/device/lib/dif/dif_rv_plic.h"
-#include "sw/device/lib/dif/dif_smc_ctrl.h"
-
-#include "hw/top_matcha/sw/autogen/top_matcha.h"
-
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -28,7 +25,6 @@ static dif_smc_ctrl_t smc_ctrl;
 static dif_rv_plic_t plic_sec;
 
 void ottf_external_isr(void) {
-
   uint32_t rx;
   dif_rv_plic_irq_id_t plic_irq_id;
 
@@ -36,24 +32,24 @@ void ottf_external_isr(void) {
 
   // Clear IRQ from the mailbox and claim it IRQ from the PLIC.
   CHECK_DIF_OK(dif_mailbox_irq_acknowledge(&mailbox, kDifMailboxIrqRtirq));
-  CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_sec, kTopMatchaPlicTargetIbex0, &plic_irq_id));
+  CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_sec, kTopMatchaPlicTargetIbex0,
+                                     &plic_irq_id));
 
   CHECK_DIF_OK(dif_mailbox_read_message(&mailbox, &rx));
   LOG_INFO("Message: %x", rx);
   CHECK(rx == 0xBEEFB0BA,
-      "Message from SMC incorrect - expected: 0xBEEFB0BA | actual: %x", rx);
+        "Message from SMC incorrect - expected: 0xBEEFB0BA | actual: %x", rx);
 
-  CHECK_DIF_OK(dif_rv_plic_irq_complete(&plic_sec, kTopMatchaPlicTargetIbex0, plic_irq_id));
+  CHECK_DIF_OK(dif_rv_plic_irq_complete(&plic_sec, kTopMatchaPlicTargetIbex0,
+                                        plic_irq_id));
 
   // End the test in the ISR since we return to wfi afterwards.
   test_status_set(kTestStatusPassed);
 }
 
 void _ottf_main(void) {
-
-
-  CHECK_DIF_OK(dif_uart_init(
-      mmio_region_from_addr(TOP_MATCHA_UART0_BASE_ADDR), &uart));
+  CHECK_DIF_OK(
+      dif_uart_init(mmio_region_from_addr(TOP_MATCHA_UART0_BASE_ADDR), &uart));
   CHECK_DIF_OK(
       dif_uart_configure(&uart, (dif_uart_config_t){
                                     .baudrate = kUartBaudrate,
@@ -70,21 +66,28 @@ void _ottf_main(void) {
   uint32_t buf1 = 0xCAFEB0BA;
   uint32_t buf2 = 0xDEADBEEF;
 
+  CHECK_DIF_OK(dif_mailbox_init(
+      mmio_region_from_addr(TOP_MATCHA_MAILBOX_SEC_BASE_ADDR), &mailbox));
+  CHECK_DIF_OK(dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqRtirq,
+                                           kDifToggleEnabled));
+  CHECK_DIF_OK(dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqWtirq,
+                                           kDifToggleEnabled));
+  CHECK_DIF_OK(dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqEirq,
+                                           kDifToggleEnabled));
 
-  CHECK_DIF_OK(dif_mailbox_init(mmio_region_from_addr(TOP_MATCHA_MAILBOX_SEC_BASE_ADDR), &mailbox));
-  CHECK_DIF_OK(dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqRtirq, kDifToggleEnabled));
-  CHECK_DIF_OK(dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqWtirq, kDifToggleEnabled));
-  CHECK_DIF_OK(dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqEirq, kDifToggleEnabled));
-
-  CHECK_DIF_OK(dif_smc_ctrl_init(mmio_region_from_addr(TOP_MATCHA_SMC_CTRL_BASE_ADDR), &smc_ctrl));
+  CHECK_DIF_OK(dif_smc_ctrl_init(
+      mmio_region_from_addr(TOP_MATCHA_SMC_CTRL_BASE_ADDR), &smc_ctrl));
 
   CHECK_DIF_OK(dif_smc_ctrl_set_en(&smc_ctrl));
   LOG_INFO("Set SMC CTRL_EN.");
 
-  CHECK_DIF_OK(dif_rv_plic_init(mmio_region_from_addr(TOP_MATCHA_RV_PLIC_BASE_ADDR), &plic_sec));
-  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(&plic_sec, kTopMatchaPlicIrqIdMailboxSecRtirq, kTopMatchaPlicTargetIbex0, kDifToggleEnabled));
-  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(&plic_sec, kTopMatchaPlicIrqIdMailboxSecRtirq, 1));
-
+  CHECK_DIF_OK(dif_rv_plic_init(
+      mmio_region_from_addr(TOP_MATCHA_RV_PLIC_BASE_ADDR), &plic_sec));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
+      &plic_sec, kTopMatchaPlicIrqIdMailboxSecRtirq, kTopMatchaPlicTargetIbex0,
+      kDifToggleEnabled));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
+      &plic_sec, kTopMatchaPlicIrqIdMailboxSecRtirq, 1));
 
   LOG_INFO("Sending...");
   CHECK_DIF_OK(dif_mailbox_send_message(&mailbox, &buf1));
