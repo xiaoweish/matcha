@@ -93,6 +93,7 @@ elf_to_scrambled_rom_vmem = rv_rule(
             cfg = "exec",
         ),
         "_config": attr.label(
+            #TODO(b/256924028): Reference different location once bazel target is in place
             default = "@//hw/top_matcha/data:autogen/top_matcha.gen.hjson",
             allow_single_file = True,
         ),

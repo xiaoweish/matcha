@@ -4,7 +4,7 @@
 
 package(default_visibility = ["//visibility:public"])
 
-load("//rules:autogen.bzl", "autogen_hjson_header")
+load("@lowrisc_opentitan//rules:autogen.bzl", "autogen_hjson_header")
 
 autogen_hjson_header(
     name = "ast_regs",
