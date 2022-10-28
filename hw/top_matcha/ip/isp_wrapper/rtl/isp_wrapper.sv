@@ -7,7 +7,7 @@ module isp_wrapper #(
   input  clk_i,      //tlul/ahb clk
   input  clk_core_i, //isp core clk
   input  clk_axi_i,  //axi clk
-  input  rst_ni, 
+  input  rst_ni,
   //tlul bus
   input  tlul_pkg::tl_h2d_t tl_i,
   output tlul_pkg::tl_d2h_t tl_o,
@@ -53,11 +53,15 @@ module isp_wrapper #(
   ahb_pkg::ahb_d2h_t ahb_d2h;
   tlul_pkg::tl_d2h_t tl_out;
 
+  wire [2:0] tl_d_opcode;
+
   tlul_rsp_intg_gen #(
   ) u_rsp_gen (
     .tl_i(tl_out),
     .tl_o
   );
+
+  assign tl_out.d_opcode = tlul_pkg::tl_d_op_e'(tl_d_opcode);
 
   tlul2ahblite #(
     .TlulDataWidth(top_pkg::TL_DW),
@@ -73,7 +77,7 @@ module isp_wrapper #(
     .d_opcode          (tl_out.d_opcode),
     .d_size            (tl_out.d_size),
     .d_valid           (tl_out.d_valid),
-    .d_data            (tl_out.d_data),
+    .d_data            (tl_d_opcode),
     .haddr             (ahb_h2d.haddr),
     .hburst            (ahb_h2d.hburst),
     .hready            (ahb_h2d.hready),
@@ -163,8 +167,7 @@ module isp_wrapper #(
     .scan_mode                          (scanmode_i),
     .out_y_r_ack_stream                 (out_y_r_ack_stream_i),
     .out_cb_g_ack_stream                (out_cb_g_ack_stream_i),
-    .out_cr_b_ack_stream                (out_cr_b_ack_stream_i)); 
-
+    .out_cr_b_ack_stream                (out_cr_b_ack_stream_i));
 
 
   endmodule

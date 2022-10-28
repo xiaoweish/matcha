@@ -66,7 +66,7 @@ assign ctrl             = reg2hw.ctrl;
 assign memory_bank_ctrl = reg2hw.memory_bank_ctrl;
 
 always_comb begin
-  hw2reg = '0;
+
   hw2reg.error_status.d_mem_out_of_range.d = 1'b1;
   hw2reg.error_status.d_mem_out_of_range.de = dmem_en && (dmem_addr >= DMemSize);
 
@@ -144,7 +144,7 @@ prim_intr_hw #(.Width(1)) intr_finish (
   .reg2hw_intr_state_q_i  (reg2hw.intr_state.finish.q),
   .hw2reg_intr_state_de_o (hw2reg.intr_state.finish.de),
   .hw2reg_intr_state_d_o  (hw2reg.intr_state.finish.d),
-  .intr_o                 (intr_host_req_o)
+  .intr_o                 (intr_finish_o)
 );
 
   // Instruction fault interrupt
