@@ -5,6 +5,8 @@
 
 load("//rules:opentitan.bzl", "OPENTITAN_CPU", "opentitan_flash_binary")
 
+package(default_visibility = ["//visibility:public"])
+
 opentitan_flash_binary(
     name = "smc_mailbox_test",
     srcs = [
@@ -34,12 +36,26 @@ opentitan_flash_binary(
         "-ffreestanding",
     ],
     deps = [
-        "//sw/device/tests:test_lib_smc",
         "//sw/device/lib/dif:cam_ctrl",
         "//sw/device/lib/dif:mailbox",
+        "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/lib:irq",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+opentitan_flash_binary(
+    name = "simple_smc",
+    srcs = [
+        "simple_smc.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/tests:test_lib_smc",
     ],
 )
