@@ -137,3 +137,116 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:status",
     ],
 )
+
+# TODO(hoangm): Replace the boot rom with matcha test_rom.
+# bazel build @lowrisc_opentitan//sw/device/lib/testing/test_rom:test_rom fails
+# to build, so we need to invoke the boot rom from $ROOTDIR/out/opentitan/sw/...
+#
+# To test the following targets:
+# bazel test --test_env ROOTDIR=${ROOTDIR} --test_output=streamed --test_tag_filters=verilator,-broken //sw/device/tests/...
+# TODO(ykwang): Create a bazel rule to wrap around the sh_test targets.
+sh_test(
+    name = "verilator_mailbox_test",
+    size = "medium",
+    srcs = ["//util:run_chip_verilator_sim.sh"],
+    args = [
+        "hw/build.verilator/sim-verilator/Vchip_sim_tb",
+        "out/opentitan/sw/build-out/sw/device/boot_rom/boot_rom_sim_verilator.scr.39.vmem",
+        "sw/device/tests/mailbox_test_sim_verilator.elf",
+        "external/lowrisc_opentitan/hw/ip/otp_ctrl/data/img_dev.24.vmem",
+        "sw/device/tests/smc/smc_mailbox_test_sim_verilator.elf",
+    ],
+    data = [
+        ":mailbox_test_sim_verilator_elf",
+        "//hw:verilator",
+        "//sw/device/tests/smc:smc_mailbox_test_sim_verilator_elf",
+        "@lowrisc_opentitan//hw/ip/otp_ctrl/data:img_dev",
+    ],
+    env = {"ROOTDIR": "/tmp"},
+    tags = [
+        "verilator",
+    ],
+)
+
+sh_test(
+    name = "verilator_plic_irq_test",
+    size = "medium",
+    srcs = ["//util:run_chip_verilator_sim.sh"],
+    args = [
+        "hw/build.verilator/sim-verilator/Vchip_sim_tb",
+        "out/opentitan/sw/build-out/sw/device/boot_rom/boot_rom_sim_verilator.scr.39.vmem",
+        "sw/device/tests/epilogue_test_sim_verilator.elf",
+        "external/lowrisc_opentitan/hw/ip/otp_ctrl/data/img_dev.24.vmem",
+        "sw/device/tests/smc/smc_cam_irq_test_sim_verilator.elf",
+    ],
+    data = [
+        ":epilogue_test_sim_verilator_elf",
+        "//hw:verilator",
+        "//sw/device/tests/smc:smc_cam_irq_test_sim_verilator_elf",
+        "@lowrisc_opentitan//hw/ip/otp_ctrl/data:img_dev",
+    ],
+    env = {"ROOTDIR": "/tmp"},
+    tags = [
+        "verilator",
+    ],
+)
+
+sh_test(
+    name = "verilator_smc_ctrl_test",
+    size = "large",
+    srcs = ["//util:run_chip_verilator_sim.sh"],
+    args = [
+        "hw/build.verilator/sim-verilator/Vchip_sim_tb",
+        "out/opentitan/sw/build-out/sw/device/boot_rom/boot_rom_sim_verilator.scr.39.vmem",
+        "sw/device/tests/smc_ctrl_test_sim_verilator.elf",
+        "external/lowrisc_opentitan/hw/ip/otp_ctrl/data/img_dev.24.vmem",
+        "sw/device/tests/smc/simple_smc_sim_verilator.elf",
+    ],
+    data = [
+        ":smc_ctrl_test_sim_verilator_elf",
+        "//hw:verilator",
+        "//sw/device/tests/smc:simple_smc_sim_verilator_elf",
+        "@lowrisc_opentitan//hw/ip/otp_ctrl/data:img_dev",
+    ],
+    env = {"ROOTDIR": "/tmp"},
+    tags = [
+        "verilator",
+    ],
+)
+
+sh_test(
+    name = "verilator_cam_ctrl_test",
+    size = "medium",
+    srcs = ["//util:run_chip_verilator_sim.sh"],
+    args = [
+        "hw/build.verilator/sim-verilator/Vchip_sim_tb",
+        "out/opentitan/sw/build-out/sw/device/boot_rom/boot_rom_sim_verilator.scr.39.vmem",
+        "sw/device/tests/cam_ctrl_test_sim_verilator.elf",
+        "external/lowrisc_opentitan/hw/ip/otp_ctrl/data/img_dev.24.vmem",
+        "sw/device/tests/smc/simple_smc_sim_verilator.elf",
+    ],
+    data = [
+        ":cam_ctrl_test_sim_verilator_elf",
+        "//hw:verilator",
+        "//sw/device/tests/smc:simple_smc_sim_verilator_elf",
+        "@lowrisc_opentitan//hw/ip/otp_ctrl/data:img_dev",
+    ],
+    env = {"ROOTDIR": "/tmp"},
+    tags = [
+        "verilator",
+    ],
+)
+
+# All the verilator tests should be added to this test suite
+test_suite(
+    name = "verilator_test_suite",
+    tags = [
+        "verilator",
+    ],
+    tests = [
+        "verilator_cam_ctrl_test",
+        "verilator_mailbox_test",
+        "verilator_plic_irq_test",
+        "verilator_smc_ctrl_test",
+    ],
+)

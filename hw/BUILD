@@ -5,6 +5,8 @@
 
 load("@lowrisc_opentitan//rules:fusesoc.bzl", "fusesoc_build")
 
+package(default_visibility = ["//visibility:public"])
+
 fusesoc_build(
     name = "verilator",
     srcs = [
@@ -14,6 +16,9 @@ fusesoc_build(
         "//:cores",
     ],
     data = ["@lowrisc_opentitan//hw/ip/otbn:all_files"],
+    output_groups = {
+        "binary": ["sim-verilator/Vchip_sim_tb"],
+    },
     systems = ["lowrisc:dv:chip_verilator_sim"],
     tags = ["verilator"],
     target = "sim",
@@ -24,5 +29,4 @@ filegroup(
     srcs = glob(["**"]) + [
         "//hw/top_matcha:all_files",
     ],
-    visibility = ["//visibility:public"],
 )
