@@ -29,11 +29,19 @@ module ml_dmem
     output logic [DMemRows-1:0]   access_error
   );
 
-// TO-DO (pbf): Placeholder for now, add logic late
-assign access_error = 1'b0;
-assign status_reg = 2'b0;
+  // TO-DO (pbf): Placeholder for now, add logic late
+  assign access_error = 1'b0;
+  assign status_reg = 2'b0;
 
- // sram device
+  // outgoing integrity generation
+  tlul_pkg::tl_d2h_t tl_o_pre;
+  tlul_rsp_intg_gen #(
+    ) u_ml_dmem_rsp_gen (
+      .tl_i(tl_o_pre),
+      .tl_o(tl_mem_o)
+    );
+
+  // sram device
   logic        dmem_req;
   logic        dmem_we;
   logic [21:0] dmem_addr;
@@ -42,7 +50,6 @@ assign status_reg = 2'b0;
   logic [31:0] dmem_rdata;
   logic        dmem_rvalid;
   logic  [1:0] dmem_rerror;
-
 
   tlul_adapter_sram #(
     .SramAw          (22),  // TO-DO(pbf): 4MB size, use DMemAw late
@@ -55,7 +62,7 @@ assign status_reg = 2'b0;
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
     .tl_i       (tl_mem_i),
-    .tl_o       (tl_mem_o),
+    .tl_o       (tl_o_pre),
     .en_ifetch_i (prim_mubi_pkg::MuBi4False),
     .req_o      (dmem_req),
     .req_type_o  (),
