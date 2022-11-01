@@ -65,6 +65,11 @@ parameters:
     datatype: bool
     default: true
     paramtype: vlogdefine
+  # New parameter for ISP so the CG can be bypassed.
+  FPGA:
+    datatype: bool
+    default: true
+    paramtype: vlogdefine
 
 targets:
   default: &default_target
@@ -88,6 +93,7 @@ targets:
       - PRIM_DEFAULT_IMPL=prim_pkg::ImplXilinx
       - IBEX_CUSTOM_PMP_RESET_VALUES
       - AST_BYPASS_CLK=true
+      - FPGA=true
     tools:
       vivado:
         part: "xcvu440-flga2892-1-c" # v6 with XCVU440-FLGA2892-1-c (double check)
