@@ -1213,10 +1213,29 @@ def main():
     # Generic Inter-module connection
     im.elab_intermodule(completecfg)
 
+    genhjson_dir = out_path / "data/autogen"
+    genhjson_dir.mkdir(parents=True, exist_ok=True)
+    # Generate a smaller rom_ctrl-only top.gen.rom_ctrl.hjson for rom scrambling
+    genhjson_path = genhjson_dir / ("top_%s.gen.rom_ctrl.hjson" %
+                                    completecfg["name"])
+    rom_ctrl_cfg = {}
+    rom_ctrl_cfg["name"] = completecfg["name"]
+    rom_ctrl_cfg["module"] = [
+        module for module in completecfg["module"]
+        if module["name"] == "rom_ctrl"
+    ]
+    # Header for HJSON
+    gencmd = f"""//
+// util/topgen_matcha.py -t hw/top_{topname}/data/top_{topname}.hjson \\
+//                -o {os.path.relpath(out_path, SRCTREE_TOP)}/ \\
+//                --rnd_cnst_seed {completecfg["rnd_cnst_seed"]}
+"""
+    genhjson_path.write_text(genhdr + gencmd +
+                             hjson.dumps(rom_ctrl_cfg, for_json=True) + '\n')
+
+    # Complete topcfg hjson is optionally dumped
     if args.dump_gen_hjson:
         # Generate top.gen.hjson right before rendering
-        genhjson_dir = out_path / "data/autogen"
-        genhjson_dir.mkdir(parents=True, exist_ok=True)
         genhjson_path = genhjson_dir / ("top_%s.gen.hjson" %
                                         completecfg["name"])
 

@@ -1,0 +1,188 @@
+// Copyright 2022 Google Inc.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+//
+// ------------------- W A R N I N G: A U T O - G E N E R A T E D   C O D E !! -------------------//
+// PLEASE DO NOT HAND-EDIT THIS FILE. IT HAS BEEN AUTO-GENERATED WITH THE FOLLOWING COMMAND:
+//
+// util/topgen_matcha.py -t hw/top_matcha/data/top_matcha.hjson \
+//                -o hw/top_matcha/ \
+//                --rnd_cnst_seed 4881560218908238235
+{
+  name: matcha
+  module:
+  [
+    {
+      name: rom_ctrl
+      type: rom_ctrl
+      clock_srcs:
+      {
+        clk_i: main
+      }
+      clock_group: infra
+      reset_connections:
+      {
+        rst_ni:
+        {
+          name: sys
+          domain: "0"
+        }
+      }
+      base_addrs:
+      {
+        rom: 0x00008000
+        regs: 0x411e0000
+      }
+      memory:
+      {
+        rom:
+        {
+          label: rom
+          swaccess: ro
+          data_intg_passthru: True
+          exec: True
+          byte_write: False
+          size: 0x8000
+        }
+      }
+      param_decl:
+      {
+        SecDisableScrambling: 1'b0
+      }
+      clock_connections:
+      {
+        clk_i: clkmgr_aon_clocks.clk_main_infra
+      }
+      domain:
+      [
+        "0"
+      ]
+      param_list:
+      [
+        {
+          name: BootRomInitFile
+          desc: Contents of mask ROM
+          type: ""
+          default: '''""'''
+          expose: "true"
+          name_top: RomCtrlBootRomInitFile
+        }
+        {
+          name: RndCnstScrNonce
+          desc: Fixed nonce used for address / data scrambling
+          type: bit [63:0]
+          randcount: 64
+          randtype: data
+          name_top: RndCnstRomCtrlScrNonce
+          default: 0x5360cdf714f75bae
+          randwidth: 64
+        }
+        {
+          name: RndCnstScrKey
+          desc: Randomised constant used as a scrambling key for ROM data
+          type: bit [127:0]
+          randcount: 128
+          randtype: data
+          name_top: RndCnstRomCtrlScrKey
+          default: 0x96990eb046b67b2cbb2a1859c5c6a54a
+          randwidth: 128
+        }
+        {
+          name: SecDisableScrambling
+          desc:
+            '''
+            Disable scrambling and checking in rom_ctrl, turning the block into a
+            simple ROM wrapper. This isn't intended for real chips, but is useful
+            for small FPGA targets where there's not space for the PRINCE
+            primitives.
+            '''
+          type: bit
+          default: 1'b0
+          expose: "true"
+          name_top: SecRomCtrlDisableScrambling
+        }
+      ]
+      inter_signal_list:
+      [
+        {
+          name: rom_cfg
+          struct: rom_cfg
+          package: prim_rom_pkg
+          type: uni
+          act: rcv
+          width: 1
+          inst_name: rom_ctrl
+          default: ""
+          top_signame: ast_rom_cfg
+          index: -1
+        }
+        {
+          name: pwrmgr_data
+          struct: pwrmgr_data
+          package: rom_ctrl_pkg
+          type: uni
+          act: req
+          width: 1
+          inst_name: rom_ctrl
+          default: ""
+          end_idx: -1
+          top_type: broadcast
+          top_signame: rom_ctrl_pwrmgr_data
+          index: -1
+        }
+        {
+          name: keymgr_data
+          struct: keymgr_data
+          package: rom_ctrl_pkg
+          type: uni
+          act: req
+          width: 1
+          inst_name: rom_ctrl
+          default: ""
+          end_idx: -1
+          top_type: broadcast
+          top_signame: rom_ctrl_keymgr_data
+          index: -1
+        }
+        {
+          name: kmac_data
+          struct: app
+          package: kmac_pkg
+          type: req_rsp
+          act: req
+          width: 1
+          inst_name: rom_ctrl
+          default: ""
+          top_signame: kmac_app
+          index: 2
+        }
+        {
+          name: regs_tl
+          struct: tl
+          package: tlul_pkg
+          type: req_rsp
+          act: rsp
+          width: 1
+          inst_name: rom_ctrl
+          default: ""
+          end_idx: -1
+          top_signame: rom_ctrl_regs_tl
+          index: -1
+        }
+        {
+          name: rom_tl
+          struct: tl
+          package: tlul_pkg
+          type: req_rsp
+          act: rsp
+          width: 1
+          inst_name: rom_ctrl
+          default: ""
+          end_idx: -1
+          top_signame: rom_ctrl_rom_tl
+          index: -1
+        }
+      ]
+    }
+  ]
+}
