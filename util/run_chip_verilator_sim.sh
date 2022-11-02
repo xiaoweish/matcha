@@ -23,10 +23,6 @@ fi
 
 VCHIP_TB=$1
 ROM_BIN=$2
-# TODO: Use the ROM_BIN without ${ROOTDIR} prefix
-if [[ "${ROM_BIN}" == "out"* ]]; then
-  ROM_BIN="${ROOTDIR}/${ROM_BIN}"
-fi
 FLASH_BIN=$3
 OTP_BIN=$4
 RAM_SMC_BIN=$5
