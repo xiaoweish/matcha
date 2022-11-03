@@ -61,6 +61,22 @@ opentitan_flash_binary(
 )
 
 opentitan_flash_binary(
+    name = "mem_test",
+    srcs = [
+        "mem_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+opentitan_flash_binary(
     name = "mailbox_test",
     srcs = [
         "mailbox_test.c",
