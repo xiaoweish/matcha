@@ -179,6 +179,12 @@ matcha_verilator_test(
     sec_flash_binary = ":cam_ctrl_test",
 )
 
+matcha_verilator_test(
+    name = "verilator_mem_test",
+    timeout = "long",
+    sec_flash_binary = ":mem_test",
+)
+
 # All the verilator tests should be added to this test suite
 test_suite(
     name = "verilator_test_suite",
@@ -188,6 +194,7 @@ test_suite(
     tests = [
         "verilator_cam_ctrl_test",
         "verilator_mailbox_test",
+        "verilator_mem_test",
         "verilator_plic_irq_test",
         "verilator_smc_ctrl_test",
     ],
