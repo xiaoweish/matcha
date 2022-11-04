@@ -1,0 +1,72 @@
+# Copyright 2022 Google contributors.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+load("@lowrisc_opentitan//rules:fusesoc.bzl", "fusesoc_build")
+
+package(default_visibility = ["//visibility:public"])
+
+# The readmem directives in the fusesoc-ized build tree will be in the subdir
+# ${build_root}/src/lowrisc_prim_util_memload_0/rtl/prim_util_memload.svh,
+# and ${build_root} will be a subdirectory called `build.fpga_v6` inside of
+# bazel-out/k8-{configname}/bin/hw/bitstream/vivado.
+# Therefore, the relative path between prim_util_memload.svh and the project-root
+# relative $(location ...) resolved labels is up 10 subdirectories.
+_PREFIX = "../../../../../../../../../.."
+
+# TODO(ykwang): Support fpga v6 and nexus boards.
+_FPGA_CW310_TESTROM = "//sw/device/lib/testing/test_rom:test_rom_fpga_cw310_scr_vmem"
+
+_FPGA_CW310_OTP_RMA = "@lowrisc_opentitan//hw/ip/otp_ctrl/data:img_rma"
+
+_FPGA_CW310_TESTROM_PATH = "{}/$(location {})".format(_PREFIX, _FPGA_CW310_TESTROM)
+
+_FPGA_CW310_OTP_RMA_PATH = "{}/$(location {})".format(_PREFIX, _FPGA_CW310_OTP_RMA)
+
+# Note: all of the targets are tagged with "manual" to prevent them from being
+# matched by bazel wildcards like "//...".  In order to build the bitstream,
+# you need to ask for it directly or by dependency via another rule, such as
+# a functest.
+fusesoc_build(
+    name = "fpga_v6",
+    srcs = [
+        "//hw:all_files",
+        _FPGA_CW310_TESTROM,
+        _FPGA_CW310_OTP_RMA,
+    ],
+    cores = ["//:cores"],
+    data = ["@lowrisc_opentitan//hw/ip/otbn:all_files"],
+    flags = [
+        "--BootRomInitFile=" + _FPGA_CW310_TESTROM_PATH,
+        "--OtpCtrlMemInitFile=" + _FPGA_CW310_OTP_RMA_PATH,
+    ],
+    output_groups = {
+        "bitstream": ["synth-vivado/google_systems_chip_matcha_v6_0.1.bit"],
+        "rom_mmi": ["synth-vivado/rom.mmi"],
+    },
+    systems = ["google:systems:chip_matcha_v6"],
+    tags = ["manual"],
+    target = "synth",
+)
+
+fusesoc_build(
+    name = "fpga_nexus",
+    srcs = [
+        "//hw:all_files",
+        _FPGA_CW310_TESTROM,
+        _FPGA_CW310_OTP_RMA,
+    ],
+    cores = ["//:cores"],
+    data = ["@lowrisc_opentitan//hw/ip/otbn:all_files"],
+    flags = [
+        "--BootRomInitFile=" + _FPGA_CW310_TESTROM_PATH,
+        "--OtpCtrlMemInitFile=" + _FPGA_CW310_OTP_RMA_PATH,
+    ],
+    output_groups = {
+        "bitstream": ["synth-vivado/google_systems_chip_matcha_nexus_0.1.bit"],
+        "rom_mmi": ["synth-vivado/rom.mmi"],
+    },
+    systems = ["google:systems:chip_matcha_nexus"],
+    tags = ["manual"],
+    target = "synth",
+)
