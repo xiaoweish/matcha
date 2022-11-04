@@ -3,12 +3,12 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-package(default_visibility = ["//visibility:public"])
-
+load("//rules:matcha_test.bzl", "matcha_verilator_test")
 load("//rules:opentitan.bzl", "OPENTITAN_CPU", "opentitan_flash_binary")
 
-# TODO: We could put all matcha realated tests into a separate directory.
-# TODO: Integrate tests into CI.
+package(default_visibility = ["//visibility:public"])
+
+# TODO: We could put all matcha related tests into a separate directory.
 opentitan_flash_binary(
     name = "smc_ctrl_test",
     srcs = [
@@ -155,102 +155,28 @@ cc_library(
 )
 
 # To test the following targets:
-# bazel test --test_env ROOTDIR=${ROOTDIR} --test_output=streamed --test_tag_filters=verilator,-broken //sw/device/tests/...
-# TODO(ykwang): Create a bazel rule to wrap around the sh_test targets.
-sh_test(
+# bazel test --test_output=streamed --test_tag_filters=verilator,-broken //sw/device/tests/...
+matcha_verilator_test(
     name = "verilator_mailbox_test",
-    size = "medium",
-    srcs = ["//util:run_chip_verilator_sim.sh"],
-    args = [
-        "hw/build.verilator/sim-verilator/Vchip_sim_tb",
-        "sw/device/lib/testing/test_rom/test_rom_sim_verilator.scr.39.vmem",
-        "sw/device/tests/mailbox_test_sim_verilator.elf",
-        "external/lowrisc_opentitan/hw/ip/otp_ctrl/data/img_dev.24.vmem",
-        "sw/device/tests/smc/smc_mailbox_test_sim_verilator.elf",
-    ],
-    data = [
-        ":mailbox_test_sim_verilator_elf",
-        "//hw:verilator",
-        "//sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem",
-        "//sw/device/tests/smc:smc_mailbox_test_sim_verilator_elf",
-        "@lowrisc_opentitan//hw/ip/otp_ctrl/data:img_dev",
-    ],
-    env = {"ROOTDIR": "/tmp"},
-    tags = [
-        "verilator",
-    ],
+    sec_flash_binary = ":mailbox_test",
+    smc_flash_binary = "//sw/device/tests/smc:smc_mailbox_test",
 )
 
-sh_test(
+matcha_verilator_test(
     name = "verilator_plic_irq_test",
-    size = "medium",
-    srcs = ["//util:run_chip_verilator_sim.sh"],
-    args = [
-        "hw/build.verilator/sim-verilator/Vchip_sim_tb",
-        "sw/device/lib/testing/test_rom/test_rom_sim_verilator.scr.39.vmem",
-        "sw/device/tests/epilogue_test_sim_verilator.elf",
-        "external/lowrisc_opentitan/hw/ip/otp_ctrl/data/img_dev.24.vmem",
-        "sw/device/tests/smc/smc_cam_irq_test_sim_verilator.elf",
-    ],
-    data = [
-        ":epilogue_test_sim_verilator_elf",
-        "//hw:verilator",
-        "//sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem",
-        "//sw/device/tests/smc:smc_cam_irq_test_sim_verilator_elf",
-        "@lowrisc_opentitan//hw/ip/otp_ctrl/data:img_dev",
-    ],
-    env = {"ROOTDIR": "/tmp"},
-    tags = [
-        "verilator",
-    ],
+    sec_flash_binary = ":epilogue_test",
+    smc_flash_binary = "//sw/device/tests/smc:smc_cam_irq_test",
 )
 
-sh_test(
+matcha_verilator_test(
     name = "verilator_smc_ctrl_test",
-    size = "large",
-    srcs = ["//util:run_chip_verilator_sim.sh"],
-    args = [
-        "hw/build.verilator/sim-verilator/Vchip_sim_tb",
-        "sw/device/lib/testing/test_rom/test_rom_sim_verilator.scr.39.vmem",
-        "sw/device/tests/smc_ctrl_test_sim_verilator.elf",
-        "external/lowrisc_opentitan/hw/ip/otp_ctrl/data/img_dev.24.vmem",
-        "sw/device/tests/smc/simple_smc_sim_verilator.elf",
-    ],
-    data = [
-        ":smc_ctrl_test_sim_verilator_elf",
-        "//hw:verilator",
-        "//sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem",
-        "//sw/device/tests/smc:simple_smc_sim_verilator_elf",
-        "@lowrisc_opentitan//hw/ip/otp_ctrl/data:img_dev",
-    ],
-    env = {"ROOTDIR": "/tmp"},
-    tags = [
-        "verilator",
-    ],
+    timeout = "long",
+    sec_flash_binary = ":smc_ctrl_test",
 )
 
-sh_test(
+matcha_verilator_test(
     name = "verilator_cam_ctrl_test",
-    size = "medium",
-    srcs = ["//util:run_chip_verilator_sim.sh"],
-    args = [
-        "hw/build.verilator/sim-verilator/Vchip_sim_tb",
-        "sw/device/lib/testing/test_rom/test_rom_sim_verilator.scr.39.vmem",
-        "sw/device/tests/cam_ctrl_test_sim_verilator.elf",
-        "external/lowrisc_opentitan/hw/ip/otp_ctrl/data/img_dev.24.vmem",
-        "sw/device/tests/smc/simple_smc_sim_verilator.elf",
-    ],
-    data = [
-        ":cam_ctrl_test_sim_verilator_elf",
-        "//hw:verilator",
-        "//sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem",
-        "//sw/device/tests/smc:simple_smc_sim_verilator_elf",
-        "@lowrisc_opentitan//hw/ip/otp_ctrl/data:img_dev",
-    ],
-    env = {"ROOTDIR": "/tmp"},
-    tags = [
-        "verilator",
-    ],
+    sec_flash_binary = ":cam_ctrl_test",
 )
 
 # All the verilator tests should be added to this test suite
