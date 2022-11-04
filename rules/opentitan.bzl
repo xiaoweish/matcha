@@ -93,7 +93,7 @@ elf_to_scrambled_rom_vmem = rv_rule(
             cfg = "exec",
         ),
         "_config": attr.label(
-            default = "@//hw/top_matcha/data:autogen/top_matcha.gen.rom_ctrl.hjson",
+            default = "@//hw/top_matcha:top_gen_rom_ctrl_hjson",
             allow_single_file = True,
         ),
     },

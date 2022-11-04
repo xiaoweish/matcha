@@ -11,3 +11,15 @@ filegroup(
     name = "all_files",
     srcs = glob(["**"]),
 )
+
+filegroup(
+    name = "all_hjson_files",
+    srcs = glob(["**/data/**/*.hjson"]) + [
+        "//hw/top_matcha/ip/ast/data:ast.hjson",
+        "//hw/top_matcha/ip/cam_ctrl/data:cam_ctrl.hjson",
+        "//hw/top_matcha/ip/isp_wrapper/data:isp_wrapper.hjson",
+        "//hw/top_matcha/ip/mailbox/data:mailbox.hjson",
+        "//hw/top_matcha/ip/sensor_ctrl/data:sensor_ctrl.hjson",
+        "//hw/top_matcha/ip/smc_ctrl/data:smc_ctrl.hjson",
+    ],
+)

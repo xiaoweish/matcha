@@ -10,3 +10,8 @@ filegroup(
     name = "all_files",
     srcs = glob(["**"]),
 )
+
+filegroup(
+    name = "all_hjson_files",
+    srcs = glob(["**/*.hjson"]),
+)

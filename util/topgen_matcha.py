@@ -61,10 +61,12 @@ GENCMD = ("// util/topgen_matcha.py "
 
 SRCTREE_TOP = Path(__file__).parent.parent.resolve()
 
-OPENTITAN_TOP = Path(os.getenv("ROOTDIR")) / "hw/opentitan-upstream"
+if os.getenv("OPENTITAN_TOP"):
+    OPENTITAN_TOP = Path(os.getenv("OPENTITAN_TOP")).resolve()
+else:
+    OPENTITAN_TOP = Path(os.getenv("ROOTDIR")) / "hw/opentitan-upstream"
 
-TOPGEN_TEMPLATE_PATH = Path(os.getenv("ROOTDIR")) / \
-    "hw/opentitan-upstream/util/topgen/templates"
+TOPGEN_TEMPLATE_PATH = OPENTITAN_TOP / "util/topgen/templates"
 
 TOPGEN_TEMPLATE_MATCHA_PATH = Path(__file__).parent / "topgen/templates"
 
@@ -875,8 +877,9 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
                         "To-be-auto-generated Hjson %s does not yet exist. "
                         "Falling back to the default configuration of template "
                         "%s for initial validation." % (ip_desc_file, ip_name))
-
-                    tpl_path = SRCTREE_TOP / "hw/ip_templates" / ip_name
+                    # Need to apply a split for plic
+                    ip_tpl = "rv_plic" if ip_name == "rv_plic_smc" else ip_name
+                    tpl_path = OPENTITAN_TOP / "hw/ip_templates" / ip_tpl
                     ip_template = IpTemplate.from_template_path(tpl_path)
                     ip_config = IpConfig(ip_template.params,
                                          f"top_{topname}_{ip_name}")
@@ -1213,28 +1216,29 @@ def main():
     # Generic Inter-module connection
     im.elab_intermodule(completecfg)
 
-    genhjson_dir = out_path / "data/autogen"
-    genhjson_dir.mkdir(parents=True, exist_ok=True)
-    # Generate a smaller rom_ctrl-only top.gen.rom_ctrl.hjson for rom scrambling
-    genhjson_path = genhjson_dir / ("top_%s.gen.rom_ctrl.hjson" %
-                                    completecfg["name"])
-    rom_ctrl_cfg = {}
-    rom_ctrl_cfg["name"] = completecfg["name"]
-    rom_ctrl_cfg["module"] = [
-        module for module in completecfg["module"]
-        if module["name"] == "rom_ctrl"
-    ]
-    # Header for HJSON
-    gencmd = f"""//
+    # Complete topcfg hjson is optionally dumped
+    if args.dump_gen_hjson:
+        genhjson_dir = out_path / "data/autogen"
+        genhjson_dir.mkdir(parents=True, exist_ok=True)
+        # Generate a smaller rom_ctrl-only top.gen.rom_ctrl.hjson for rom
+        # scrambling.
+        genhjson_path = genhjson_dir / ("top_%s.gen.rom_ctrl.hjson" %
+                                        completecfg["name"])
+        rom_ctrl_cfg = {}
+        rom_ctrl_cfg["name"] = completecfg["name"]
+        rom_ctrl_cfg["module"] = [
+            module for module in completecfg["module"]
+            if module["name"] == "rom_ctrl"
+        ]
+        # Header for HJSON
+        gencmd = f"""//
 // util/topgen_matcha.py -t hw/top_{topname}/data/top_{topname}.hjson \\
 //                -o {os.path.relpath(out_path, SRCTREE_TOP)}/ \\
 //                --rnd_cnst_seed {completecfg["rnd_cnst_seed"]}
 """
-    genhjson_path.write_text(genhdr + gencmd +
-                             hjson.dumps(rom_ctrl_cfg, for_json=True) + '\n')
-
-    # Complete topcfg hjson is optionally dumped
-    if args.dump_gen_hjson:
+        genhjson_path.write_text(genhdr + gencmd +
+                                 hjson.dumps(rom_ctrl_cfg, for_json=True) +
+                                 '\n')
         # Generate top.gen.hjson right before rendering
         genhjson_path = genhjson_dir / ("top_%s.gen.hjson" %
                                         completecfg["name"])
