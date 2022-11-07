@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("//rules:matcha_test.bzl", "matcha_verilator_test")
-load("//rules:opentitan.bzl", "OPENTITAN_CPU", "opentitan_flash_binary")
+load("//rules:matcha.bzl", "OPENTITAN_CPU", "opentitan_flash_binary")
 
 package(default_visibility = ["//visibility:public"])
 

@@ -2,7 +2,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//rules:opentitan.bzl", "OPENTITAN_CPU", "opentitan_flash_binary")
+load("//rules:matcha.bzl", "OPENTITAN_CPU", "opentitan_flash_binary")
 
 opentitan_flash_binary(
     name = "hello_world",

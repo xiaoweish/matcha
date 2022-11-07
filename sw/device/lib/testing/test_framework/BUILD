@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("@lowrisc_opentitan//rules:linker.bzl", "ld_library")
-load("//rules:opentitan.bzl", "OPENTITAN_CPU")
+load("//rules:matcha.bzl", "OPENTITAN_CPU")
 
 package(default_visibility = ["//visibility:public"])
 
