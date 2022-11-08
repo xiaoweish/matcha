@@ -87,8 +87,6 @@ set_property -dict { PACKAGE_PIN C39 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST
 ## Need to drop all these PMOD signals for now to accomodate the lack of GPIO on V6 board
 ## 
 set_property -dict { PACKAGE_PIN M44  IOSTANDARD LVCMOS18 } [get_ports { IOC2 }];        #PMOD3_1_FPGA  #FPGA_A_EXTB_LA13_P     (SMC J15)
-set_property -dict { PACKAGE_PIN L44  IOSTANDARD LVCMOS18 } [get_ports { IOC3 }];        #PMOD3_2_FPGA  #FPGA_A_EXTB_LA13_N     (SMC J15)
-set_property -dict { PACKAGE_PIN M51  IOSTANDARD LVCMOS18 } [get_ports { IOC4 }];        #PMOD3_3_FPGA  #FPGA_A_EXTB_LA17_P_CC  (SMC J15)
 set_property -dict { PACKAGE_PIN M52  IOSTANDARD LVCMOS18 } [get_ports { IOC5 }];        #PMOD3_4_FPGA  #FPGA_A_EXTB_LA17_N_CC  (SMC J15)
 set_property -dict { PACKAGE_PIN L52  IOSTANDARD LVCMOS18 } [get_ports { IOC6 }];        #PMOD3_7_FPGA  #FPGA_A_EXTB_LA23_P     (SMC J15)
 set_property -dict { PACKAGE_PIN L53  IOSTANDARD LVCMOS18 } [get_ports { IOC7 }];        #PMOD3_8_FPGA  #FPGA_A_EXTB_LA23_N     (SMC J15)
@@ -135,16 +133,16 @@ set_property -dict { PACKAGE_PIN K53  IOSTANDARD LVCMOS18 } [get_ports { IOB9 }]
 
 ## UART0 (Security Core UART0, default connect to FTDI CDBUS, late may map to SOM_FPGA_GPIO for in-system monitor) *USB CHIP U23
 ## Bank 65, LVCMOS18
-set_property -dict { PACKAGE_PIN U30 IOSTANDARD LVCMOS18 } [get_ports { IOC11 }];      #FTDI_RX_FPGA_TX_1P8 - Matcha UART0 TX  #FPGA_A_UART_TXD1
-set_property -dict { PACKAGE_PIN T27  IOSTANDARD LVCMOS18 } [get_ports { IOC10 }];     #FTDI_TX_FPGA_RX_1P8 - Matcha UART0 RX  #FPGA_A_UART_RXD1
-#set_property -dict { PACKAGE_PIN BC20 IOSTANDARD LVCMOS18 } [get_ports { xx }];        #FTDI_FPGA_CTS - not used in Matcha
-#set_property -dict { PACKAGE_PIN BE20 IOSTANDARD LVCMOS18 } [get_ports { xx }];        #FTDI_FPGA_RTS - not used in Matcha
+set_property -dict { PACKAGE_PIN U30 IOSTANDARD LVCMOS18 } [get_ports { IOC4 }];     #FTDI_RX_FPGA_TX_1P8 - Matcha UART0 TX  #FPGA_A_UART_TXD1 HACKED TO MATCH OPENTITAN-UPSTREAM
+set_property -dict { PACKAGE_PIN T27 IOSTANDARD LVCMOS18 } [get_ports { IOC3 }];     #FTDI_TX_FPGA_RX_1P8 - Matcha UART0 RX  #FPGA_A_UART_RXD1 HACKED TO MATCH OPENTITAN-UPSTREAM
+#set_property -dict { PACKAGE_PIN BC20 IOSTANDARD LVCMOS18 } [get_ports { xx }];     #FTDI_FPGA_CTS - not used in Matcha
+#set_property -dict { PACKAGE_PIN BE20 IOSTANDARD LVCMOS18 } [get_ports { xx }];     #FTDI_FPGA_RTS - not used in Matcha
 
 ## Only single USB-UART chip CP2103 (U23) on board. So UART1 is routed out to J28 headers
 ## UART1 (Security Core UART1 or SMC core UART, default connect to CP2103 U250, Bank 74, LVCMOS18
 ## late may map to SOM_FPGA_GPIO for in-system monitor)
-set_property -dict { PACKAGE_PIN E53 IOSTANDARD LVCMOS18 } [get_ports { IOC9 }];        #FPGA_UART_TX - Matcha UART1 TX         #FPGA_A_GPIO9  (bank48)
-set_property -dict { PACKAGE_PIN F49 IOSTANDARD LVCMOS18 } [get_ports { IOC8 }];        #FPGA_UART_RX - Matcha UART1 RX         #FPGA_A_GPIO10 (bank48)
+set_property -dict { PACKAGE_PIN E53 IOSTANDARD LVCMOS18 } [get_ports { IOC10 }];        #FPGA_UART_TX - Matcha UART1 TX         #FPGA_A_GPIO9  - PIN12 (bank48) HACKED TO MATCH OPENTITAN-UPSTREAM
+set_property -dict { PACKAGE_PIN C51 IOSTANDARD LVCMOS18 } [get_ports { IOC11 }];        #FPGA_UART_RX - Matcha UART1 RX         #FPGA_A_GPIO8  - PIN11 (bank48) HACKED TO MATCH OPENTITAN-UPSTREAM
 #set_property -dict { PACKAGE_PIN P22 IOSTANDARD LVCMOS18 } [get_ports { xx }];         #FPGA_UART_CTS - not used in Matcha
 #set_property -dict { PACKAGE_PIN R22 IOSTANDARD LVCMOS18 } [get_ports { xx }];         #FPGA_UART_RTS - not used in Matcha
 
