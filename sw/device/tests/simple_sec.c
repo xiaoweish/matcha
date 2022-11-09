@@ -1,0 +1,28 @@
+// Copyright 2022 Google LLC.
+// Copyright lowRISC contributors.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+
+// Simple program to turn on the SMC and fall asleep.
+
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
+#include "sw/device/lib/arch/device.h"
+#include "sw/device/lib/dif/dif_smc_ctrl.h"
+#include "sw/device/lib/runtime/hart.h"
+#include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_test_config.h"
+
+OTTF_DEFINE_TEST_CONFIG();
+
+static dif_smc_ctrl_t smc_ctrl;
+
+void _ottf_main(void) {
+  CHECK_DIF_OK(dif_smc_ctrl_init(
+      mmio_region_from_addr(TOP_MATCHA_SMC_CTRL_BASE_ADDR), &smc_ctrl));
+
+  CHECK_DIF_OK(dif_smc_ctrl_set_en(&smc_ctrl));
+
+  // Note: the SMC must end the simulation through testing or otherwise, as the
+  // secure core indefinitely sleeps.
+  asm volatile("wfi");
+}

@@ -171,7 +171,9 @@ module chip_sim_tb (
   );
 
   `define RV_CORE_IBEX      u_dut.top_matcha.u_rv_core_ibex_sec
+  `define RV_CORE_SMC       u_dut.top_matcha.u_rv_core_ibex_smc
   `define SIM_SRAM_IF       u_sim_sram.u_sim_sram_if
+  `define TEST_DONE_SEC     u_sw_test_status_if.sw_test_done
 
   // Detect SW test termination.
   sim_sram u_sim_sram (
@@ -197,24 +199,55 @@ module chip_sim_tb (
     .data     (`SIM_SRAM_IF.tl_h2d.a_data[15:0])
   );
 
+  // Connect the SMC SRAM directly inside rv_core_smc.
+  assign `RV_CORE_SMC.tl_win_d2h = u_dut.top_matcha.u_tl_adapter_ram_smc.tl_o;
+
+  // Instantiate an interface to the SMC wrapper to monitor SW test termination.
+  sim_sram_if #(
+    .AddrWidth(32)
+  ) u_sim_sram_smc_if (
+    .clk_i   (`RV_CORE_SMC.clk_i),
+    .rst_ni  (`RV_CORE_SMC.rst_ni),
+    .tl_h2d  (tlul_pkg::tl_h2d_t'(`RV_CORE_SMC.u_tlul_req_buf.out_o)),
+    .tl_d2h  (tlul_pkg::tl_d2h_t'(`RV_CORE_SMC.tl_win_d2h))
+  );
+
+  // Instantiate separate sw_test_status_if for the SMC since we don't use address
+  // arbitration here.
+  sw_test_status_if u_sw_test_status_smc_if (
+    .clk_i    (u_sim_sram_smc_if.clk_i),
+    .wr_valid (u_sim_sram_smc_if.wr_valid),
+    .addr     (u_sim_sram_smc_if.tl_h2d.a_address),
+    .data     (u_sim_sram_smc_if.tl_h2d.a_data[15:0])
+  );
+
   // Set the start address of the simulation SRAM.
-  // Use offset 0 within the sim SRAM for SW test status indication.
+  // Use offset 0 within both sim SRAM interfaces for SW test status indication.
   initial begin
     `SIM_SRAM_IF.start_addr = `VERILATOR_TEST_STATUS_ADDR;
     u_sw_test_status_if.sw_test_status_addr = `SIM_SRAM_IF.start_addr;
+
+    u_sim_sram_smc_if.start_addr = `SMC_VERILATOR_TEST_STATUS_ADDR;
+    u_sw_test_status_smc_if.sw_test_status_addr = u_sim_sram_smc_if.start_addr;
   end
 
   always @(posedge clk_i) begin
-    if (u_sw_test_status_if.sw_test_done) begin
+    if (u_sw_test_status_if.sw_test_done || u_sw_test_status_smc_if.sw_test_done) begin
       $display("Verilator sim termination requested");
-      $display("Your simulation wrote to 0x%h", u_sw_test_status_if.sw_test_status_addr);
-      dv_test_status_pkg::dv_test_status(u_sw_test_status_if.sw_test_passed);
+      $display("Your simulation wrote to 0x%h", (`TEST_DONE_SEC ?
+                                                  u_sw_test_status_if.sw_test_status_addr :
+                                                  u_sw_test_status_smc_if.sw_test_status_addr));
+      dv_test_status_pkg::dv_test_status((`TEST_DONE_SEC ?
+                                          u_sw_test_status_if.sw_test_passed :
+                                          u_sw_test_status_smc_if.sw_test_passed));
       $finish;
     end
   end
 
   `undef RV_CORE_IBEX
+  `undef RV_CORE_SMC
   `undef SIM_SRAM_IF
+  `undef TEST_DONE_SEC
 
 
 endmodule // chip_sim_tb

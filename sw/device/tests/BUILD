@@ -95,6 +95,23 @@ opentitan_flash_binary(
     ],
 )
 
+opentitan_flash_binary(
+    name = "simple_sec",
+    srcs = [
+        "simple_sec.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:smc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
 # TODO(ykwang): Remove this test after we can terminate simulation by SMC.
 opentitan_flash_binary(
     name = "epilogue_test",
@@ -185,6 +202,12 @@ matcha_verilator_test(
     sec_flash_binary = ":mem_test",
 )
 
+matcha_verilator_test(
+    name = "verilator_smc_env_test",
+    sec_flash_binary = ":simple_sec",
+    smc_flash_binary = "//sw/device/tests/smc:smc_env_test",
+)
+
 # All the verilator tests should be added to this test suite
 test_suite(
     name = "verilator_test_suite",
@@ -197,5 +220,6 @@ test_suite(
         "verilator_mem_test",
         "verilator_plic_irq_test",
         "verilator_smc_ctrl_test",
+        "verilator_smc_env_test",
     ],
 )
