@@ -32,8 +32,8 @@ def matcha_verilator_test(
       name: The name of this rule.
       rom_img: The boot rom image target to use.
       otp_img: The otp image target to use.
-      sec_flash_binary: opentitan_flash_binary target to be loaded to ram.
-      smc_flash_binary: opentitan_flash_binary target to be loaded to ram_smc.
+      sec_flash_binary: sec_flash_binary target to be loaded to ram.
+      smc_flash_binary: smc_flash_binary target to be loaded to ram_smc.
       verilator_testbench: The verilated HW target.
       timeout: test timeout. Default to moderate (5 min).
       tags: Additional test tags to attach.

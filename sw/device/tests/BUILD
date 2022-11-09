@@ -4,12 +4,12 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("//rules:matcha_test.bzl", "matcha_verilator_test")
-load("//rules:matcha.bzl", "OPENTITAN_CPU", "opentitan_flash_binary")
+load("//rules:matcha.bzl", "OPENTITAN_CPU", "sec_flash_binary")
 
 package(default_visibility = ["//visibility:public"])
 
 # TODO: We could put all matcha related tests into a separate directory.
-opentitan_flash_binary(
+sec_flash_binary(
     name = "smc_ctrl_test",
     srcs = [
         "smc_ctrl_test.c",
@@ -26,7 +26,7 @@ opentitan_flash_binary(
     ],
 )
 
-opentitan_flash_binary(
+sec_flash_binary(
     name = "cam_ctrl_test",
     srcs = [
         "cam_ctrl_test.c",
@@ -43,7 +43,7 @@ opentitan_flash_binary(
     ],
 )
 
-opentitan_flash_binary(
+sec_flash_binary(
     name = "isp_wrapper_test",
     srcs = [
         "isp_wrapper_test.c",
@@ -60,7 +60,7 @@ opentitan_flash_binary(
     ],
 )
 
-opentitan_flash_binary(
+sec_flash_binary(
     name = "mem_test",
     srcs = [
         "mem_test.c",
@@ -76,7 +76,7 @@ opentitan_flash_binary(
     ],
 )
 
-opentitan_flash_binary(
+sec_flash_binary(
     name = "mailbox_test",
     srcs = [
         "mailbox_test.c",
@@ -95,7 +95,7 @@ opentitan_flash_binary(
     ],
 )
 
-opentitan_flash_binary(
+sec_flash_binary(
     name = "simple_sec",
     srcs = [
         "simple_sec.c",
@@ -113,7 +113,7 @@ opentitan_flash_binary(
 )
 
 # TODO(ykwang): Remove this test after we can terminate simulation by SMC.
-opentitan_flash_binary(
+sec_flash_binary(
     name = "epilogue_test",
     srcs = [
         "epilogue_test.c",

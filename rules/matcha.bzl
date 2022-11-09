@@ -303,7 +303,7 @@ def flash_binary(
         srcs = targets,
     )
 
-def opentitan_flash_binary(
+def sec_flash_binary(
         name,
         signing_keys = {
             "test_key_0": "@//sw/device/silicon_creator/mask_rom/keys:test_private_key_0",
