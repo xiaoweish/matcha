@@ -56,6 +56,7 @@ m tools
 ```
 <root_dir>/hw/matcha/
     hw/top_matcha/
+        BUILD
         data/
         dv/
         formal/
@@ -67,11 +68,16 @@ m tools
         sw/
         syn/
         util/
-    hw/Makefile
+    hw/
+        BUILD
+        Makefile
     sw/
+        BUILD
+        device/
         hw_tests/
         Maefile
     util/
+        BUILD
         topgen/
         topgen_util
         topgen_matcha.py
@@ -101,16 +107,22 @@ Build verilator simulation target:
 m matcha_hw_verilator_sim
 ```
 
-Build original Opentitan ROM image and "hello world" flash image:
-
-```bash
-m opentitan_sw_all
-```
-
 Run verilator simulation using above build image:
 
 ```bash
 m matcha_hw_verilator_sim_run
+```
+
+Run matcha verilator test suite
+
+```bash
+m matcha_hw_verilator_tests
+```
+
+Run FPGA compilation flow for V6 FPGA board:
+
+```bash
+m matcha_hw_fpga_v6
 ```
 
 Run FPGA compilation flow for Nexus FPGA board:
@@ -119,10 +131,31 @@ Run FPGA compilation flow for Nexus FPGA board:
 m matcha_hw_fpga_nexus
 ```
 
+## Bazel debug
+
+Run matcha single test
+
+```bazel
+bazel test //sw/device/tests:verilator_mailbox_test
+```
+
+Run matcha test suites
+
+```bazel
+bazel test --test_output=streamed //sw/device/tests:verilator_test_suite
+```
+
+Run FPGA compilation flow for V6 FPGA board with debug commands:
+
+```bazel
+bazel build -s //hw/bitstream/vivado:fpga_v6
+
+```
+
 ## The FPGA compiled bitstream and reports (resource utilization, pin assignment, etc) can be found in following directory:
-<root_dir>/out/matcha/hw/synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus.bit
-<root_dir>/out/matcha/hw/synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/*.rpt
-<root_dir>/out/matcha/hw/synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/synth_1/*.rpt
+<matcha_root_dir>/bazel-bin/hw/bitstream/vivado/build.fpga_v6/synth-vivado/google_systems_chip_matcha_v6_0.1.runs/impl_1/chip_matcha_v6.bit
+<matcha_root_dir>/bazel-bin/hw/bitstream/vivado/build.fpga_v6/synth-vivado/google_systems_chip_matcha_v6_0.1.runs/impl_1/*.rpt
+<matcha_root_dir>/bazel-bin/hw/bitstream/vivado/build.fpga_v6/synth-vivado/google_systems_chip_matcha_v6_0.1.runs/synth_1/*.rpt
 
 
 ## To-Be-Added:
