@@ -40,17 +40,27 @@ _targets_compatible_with = {
     OPENTITAN_PLATFORM: [OPENTITAN_CPU],
 }
 
-# This constant holds a dictionary of per-device dependencies which are used to
-# generate slightly different binaries for each hardware target, including two
-# simulation platforms (DV and Verilator), and two FPGA platforms (NexysVideo
-# and CW310).
-PER_DEVICE_DEPS = {
-    "sim_verilator": ["@lowrisc_opentitan//sw/device/lib/arch:sim_verilator"],
-    "sim_dv": ["@lowrisc_opentitan//sw/device/lib/arch:sim_dv"],
-    "fpga_nexysvideo": ["@lowrisc_opentitan//sw/device/lib/arch:fpga_nexysvideo"],
-    "fpga_cw310": ["@lowrisc_opentitan//sw/device/lib/arch:fpga_cw310"],
-    #TODO(ykwang): Add a new fpga board.
+# Currently set to secure core's IMC extensions.
+SMC_PLATFORM = OPENTITAN_PLATFORM
+
+# List of supported riscv core targets.
+CORE_TARGETS = {
+    "secure_core": "@lowrisc_opentitan//sw/device/lib/arch:sim_verilator",
+    "smc": "//sw/device/lib/arch:smc_sim_verilator",
 }
+
+# This helper function generates a dictionary of per-device dependencies which is used to
+# generate slightly different binaries for each hardware target, including two
+# simulation platforms (DV and Verilator), and one FPGA platform (CW310),
+# given a target core from CORE_TARGETS.
+def device_deps(core):
+    per_device_deps = {
+        "sim_verilator": [CORE_TARGETS.get(core)],
+        "sim_dv": ["@lowrisc_opentitan//sw/device/lib/arch:sim_dv"],
+        "fpga_cw310": ["@lowrisc_opentitan//sw/device/lib/arch:fpga_cw310"],
+        #TODO(ykwang): Add a new fpga board.
+    }
+    return per_device_deps
 
 def _elf_to_scrambled_rom_impl(ctx):
     outputs = []
@@ -99,11 +109,10 @@ elf_to_scrambled_rom_vmem = rv_rule(
     },
 )
 
-#TODO(ykwang): Add more rules to generate binaries on SMC, ML cores.
 def opentitan_rom_binary(
         name,
         platform = OPENTITAN_PLATFORM,
-        per_device_deps = PER_DEVICE_DEPS,
+        per_device_deps = device_deps("secure_core"),
         **kwargs):
     """A helper macro for generating OpenTitan binary artifacts for ROM.
 
@@ -172,17 +181,17 @@ def opentitan_rom_binary(
         srcs = targets,
     )
 
-def opentitan_flash_binary(
+def flash_binary(
         name,
         platform = OPENTITAN_PLATFORM,
         signing_keys = {
             "test_key_0": "@//sw/device/silicon_creator/mask_rom/keys:test_private_key_0",
         },
-        per_device_deps = PER_DEVICE_DEPS,
+        per_device_deps = device_deps("secure_core"),
         output_signed = False,
         manifest = None,
         **kwargs):
-    """A helper macro for generating OpenTitan binary artifacts for flash.
+    """A helper macro for generating binary artifacts for a target core.
 
     This macro is mostly a wrapper around a opentitan_binary macro, which itself
     is a wrapper around cc_binary, but also creates artifacts for each of the
@@ -292,4 +301,54 @@ def opentitan_flash_binary(
     native.filegroup(
         name = name,
         srcs = targets,
+    )
+
+def opentitan_flash_binary(
+        name,
+        signing_keys = {
+            "test_key_0": "@//sw/device/silicon_creator/mask_rom/keys:test_private_key_0",
+        },
+        output_signed = False,
+        **kwargs):
+    """A helper macro for generating secure core binary artifacts, using the flash_binary wrapper.
+
+    Args:
+      @param name: The name of this rule.
+      @param signing_keys: The signing keys for to sign each BIN file with.
+      @param output_signed: Whether or not to emit signed binary/VMEM files.
+      @param **kwargs: Arguments to forward to `flash_binary`.
+    """
+
+    flash_binary(
+        name = name,
+        platform = OPENTITAN_PLATFORM,
+        per_device_deps = device_deps("secure_core"),
+        signing_keys = signing_keys,
+        output_signed = output_signed,
+        **kwargs
+    )
+
+def smc_flash_binary(
+        name,
+        signing_keys = {
+            "test_key_0": "@//sw/device/silicon_creator/mask_rom/keys:test_private_key_0",
+        },
+        output_signed = False,
+        **kwargs):
+    """A helper macro for generating SMC binary artifacts, using the flash_binary_wrapper.
+
+    Args:
+      @param name: The name of this rule.
+      @param signing_keys: The signing keys for to sign each BIN file with.
+      @param output_signed: Whether or not to emit signed binary/VMEM files.
+      @param **kwargs: Arguments to forward to `flash_binary`.
+    """
+
+    flash_binary(
+        name = name,
+        platform = SMC_PLATFORM,
+        per_device_deps = device_deps("smc"),
+        signing_keys = signing_keys,
+        output_signed = output_signed,
+        **kwargs
     )
