@@ -23,7 +23,6 @@ py_binary(
         "//hw/top_matcha/ip:all_hjson_files",
         "@lowrisc_opentitan//hw/ip:all_files",
         "@lowrisc_opentitan//util:BUILD",
-        "@lowrisc_opentitan//util:export_topgen_tpl_files",
     ],
     env = {"OPENTITAN_TOP": "$(location @lowrisc_opentitan//util:BUILD)/../.."},
     imports = ["../external/lowrisc_opentitan/util/"],
@@ -42,5 +41,9 @@ py_binary(
 
 filegroup(
     name = "topgen_tpl_files",
-    srcs = glob(["topgen/**/*.tpl"]),
+    srcs = glob(["topgen/**/*.tpl"]) + [
+        "@lowrisc_opentitan//util/reggen:tpl_files",
+        "@lowrisc_opentitan//util/topgen:tpl_files",
+        "@lowrisc_opentitan//util/tlgen:tpl_files",
+    ],
 )
