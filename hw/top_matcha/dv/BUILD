@@ -12,3 +12,8 @@ filegroup(
         "chip_smoketests.hjson",
     ],
 )
+
+filegroup(
+    name = "all_files",
+    srcs = glob(["**"]),
+)

@@ -44,6 +44,7 @@ filegroup(
     name = "all_files",
     srcs = glob(["**"]) + [
         "//hw/top_matcha/data:all_files",
+        "//hw/top_matcha/dv:all_files",
         "//hw/top_matcha/ip:all_files",
         "//hw/top_matcha/sw:all_files",
     ],
