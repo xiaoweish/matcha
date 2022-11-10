@@ -8,12 +8,13 @@ package(default_visibility = ["//visibility:public"])
 filegroup(
     name = "cores",
     srcs = [
-        "check_tool_requirements.core",
         # Add a file from each directory and let fusesoc to pick the directory.
-        "//hw/top_matcha:BUILD",
+        "@lowrisc_opentitan//hw/dv:BUILD",
         "@lowrisc_opentitan//hw/ip:BUILD",
         "@lowrisc_opentitan//hw/lint:BUILD",
         "@lowrisc_opentitan//hw/vendor:BUILD",
+        # Place the following file to make compilation works
+        "//hw:check_tool_requirements.core",
         # TODO(b/248356571): Replace with @vendor//:BUILD
         "@isp//:BUILD",
     ],
