@@ -40,7 +40,7 @@ package chip_env_pkg;
   import top_matcha_rnd_cnst_pkg::*;
   import pwm_monitor_pkg::*;
   import pwm_reg_pkg::NOutputs;
-  import tl_main_pkg::ADDR_SPACE_RV_CORE_IBEX__CFG;
+  import tl_main_pkg::ADDR_SPACE_RV_CORE_IBEX_SEC__CFG;
   import rv_core_ibex_reg_pkg::RV_CORE_IBEX_DV_SIM_WINDOW_OFFSET;
 
   // macro includes
@@ -61,7 +61,7 @@ package chip_env_pkg;
 
   // SW constants - use unmapped address space with at least 32 bytes.
 
-  parameter bit [TL_AW-1:0] SW_DV_START_ADDR        = ADDR_SPACE_RV_CORE_IBEX__CFG +
+  parameter bit [TL_AW-1:0] SW_DV_START_ADDR        = ADDR_SPACE_RV_CORE_IBEX_SEC__CFG +
                                                       RV_CORE_IBEX_DV_SIM_WINDOW_OFFSET;
   parameter bit [TL_AW-1:0] SW_DV_TEST_STATUS_ADDR  = SW_DV_START_ADDR + 0;
   parameter bit [TL_AW-1:0] SW_DV_LOG_ADDR          = SW_DV_START_ADDR + 4;

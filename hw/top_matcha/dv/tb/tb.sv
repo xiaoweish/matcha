@@ -80,7 +80,7 @@ module tb;
 
   bind dut ast_supply_if ast_supply_if (
     .clk(top_matcha.clk_aon_i),
-    .core_sleeping_trigger(top_matcha.rv_core_ibex_pwrmgr.core_sleeping),
+    .core_sleeping_trigger(top_matcha.rv_core_ibex_sec_pwrmgr.core_sleeping),
     .low_power_trigger(`PWRMGR_HIER.pwr_rst_o.reset_cause == pwrmgr_pkg::LowPwrEntry)
   );
 
