@@ -36,7 +36,7 @@ from topgen import lib as lib
 from topgen import merge_top, search_ips, validate_top
 from topgen.c_test import TopGenCTest
 from topgen.clocks import Clocks
-from topgen.gen_dv import gen_dv
+from gen_dv_matcha import gen_dv
 from topgen.gen_top_docs import gen_top_docs
 from topgen.merge import connect_clocks, create_alert_lpgs, extract_clocks
 from topgen.resets import Resets
@@ -749,7 +749,7 @@ def generate_top_ral(top: Dict[str, object], name_to_block: Dict[str, IpBlock],
     chip = Top(regwidth, name_to_block, inst_to_block, if_addrs, mems, attrs)
 
     # generate the top ral model with template
-    return gen_dv(chip, dv_base_names, str(out_path))
+    return gen_dv(chip, dv_base_names, str(out_path), os.path.join(os.getenv("ROOTDIR"), "hw/matcha"))
 
 
 def create_mem(item, addrsep, regwidth):
@@ -1367,6 +1367,8 @@ def main():
         for fname in tb_files:
             tpl_fname = "%s.tpl" % (fname)
             xbar_chip_data_path = TOPGEN_TEMPLATE_PATH / tpl_fname
+            if fname == "tb__xbar_connect.sv":
+                xbar_chip_data_path = TOPGEN_TEMPLATE_MATCHA_PATH / tpl_fname
             template_contents = generate_top(completecfg, name_to_block,
                                              str(xbar_chip_data_path))
 
