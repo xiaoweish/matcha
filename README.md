@@ -107,12 +107,6 @@ Build verilator simulation target:
 m matcha_hw_verilator_sim
 ```
 
-Run verilator simulation using above build image:
-
-```bash
-m matcha_hw_verilator_sim_run
-```
-
 Run matcha verilator test suite
 
 ```bash
@@ -133,10 +127,10 @@ m matcha_hw_fpga_nexus
 
 ## Bazel debug
 
-Run matcha single test
+Run matcha single test with messages to stdout
 
 ```bazel
-bazel test //sw/device/tests:verilator_mailbox_test
+bazel test --test_output=streamed //sw/device/tests:verilator_mailbox_test
 ```
 
 Run matcha test suites
@@ -149,8 +143,29 @@ Run FPGA compilation flow for V6 FPGA board with debug commands:
 
 ```bazel
 bazel build -s //hw/bitstream/vivado:fpga_v6
+```
+
+## Simulation logs
+
+Enable tracing on a single test
+
+```bazel
+bazel test --test_output=streamed --test_arg=--trace //sw/device/tests:verilator_mailbox_test
+```
+
+Waveform dump and peripheral logs for a test located in:
 
 ```
+<root_dir>/hw/matcha/bazel-out/k8-fastbuild/bin/sw/device/tests/<test_name>.runfiles/matcha
+    sim.fst (if tracing is enabled)
+    uart0.log
+    smc_uart.log
+    spi0.log
+    usb0.log
+    trace_core_00000000.log
+    trace_core_ffffffff.log
+```
+*Note: the k8 in the path above may be different if your arch is not 64-bit x86*
 
 ## The FPGA compiled bitstream and reports (resource utilization, pin assignment, etc) can be found in following directory:
 <matcha_root_dir>/bazel-bin/hw/bitstream/vivado/build.fpga_v6/synth-vivado/google_systems_chip_matcha_v6_0.1.runs/impl_1/chip_matcha_v6.bit
