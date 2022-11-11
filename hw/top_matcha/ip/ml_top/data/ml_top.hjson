@@ -188,7 +188,7 @@
           }
           { bits: "1",
             name: "ml_reset",
-            resval: 0x0
+            resval: 0x1
             desc: "Writing a 1 will reset the vector core. Writing a 0 will take it out of reset"
           }
           { bits: "18:2",
