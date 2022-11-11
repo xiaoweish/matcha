@@ -77,6 +77,22 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
+    name = "kelvin_hello_test",
+    srcs = [
+        "kelvin_hello_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+sec_flash_binary(
     name = "mailbox_test",
     srcs = [
         "mailbox_test.c",
@@ -188,6 +204,14 @@ matcha_verilator_test(
     smc_flash_binary = "//sw/device/tests/smc:smc_env_test",
 )
 
+matcha_verilator_test(
+    name = "verilator_kelvin_hello_test",
+    timeout = "long",
+    sec_flash_binary = ":kelvin_hello_test",
+    #TODO(b/259327675): support building kelvin binaries in matcha repo
+    ml_flash_binary = "//sw/device/tests/testdata:kelvin"
+)
+
 # All the verilator tests should be added to this test suite
 test_suite(
     name = "verilator_test_suite",
@@ -198,6 +222,7 @@ test_suite(
         "verilator_cam_ctrl_test",
         "verilator_mailbox_test",
         "verilator_mem_test",
+        "verilator_kelvin_hello_test",
         "verilator_plic_irq_test",
         "verilator_smc_ctrl_test",
         "verilator_smc_env_test",
