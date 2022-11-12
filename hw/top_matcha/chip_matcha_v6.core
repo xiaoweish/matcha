@@ -21,7 +21,7 @@ filesets:
 
   files_constraints:
     files:
-      - data/clocks.xdc
+      - data/clocks_v6.xdc
       - data/pins_v6.xdc
       - data/placement.xdc
     file_type: xdc

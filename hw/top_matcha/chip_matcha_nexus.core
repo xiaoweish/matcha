@@ -19,7 +19,7 @@ filesets:
 
   files_constraints:
     files:
-      - data/clocks.xdc
+      - data/clocks_nexus.xdc
       - data/pins_nexus.xdc
       - data/placement.xdc
     file_type: xdc

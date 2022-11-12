@@ -6,7 +6,7 @@
 ## TO-DO (Stefan): need change all of the package pin for the FPGA in  V6 board.
 
 ## Clock Signal: 50Mhz REFCLK (Pin AR48 at Bank 42) global clock
-set_property -dict { PACKAGE_PIN AR48 IOSTANDARD LVCMOS18 } [get_ports { IO_CLK }]; # FPGA_A_OSCCLKIN1
+set_property -dict { PACKAGE_PIN AR48 IOSTANDARD LVCMOS18 } [get_ports { IO_CLK }]; # FPGA_A_OSCCLKIN1 50MHz/20ns BANK42 AON
 
 ## Clock constraints
 ## set via clocks.xdc
