@@ -28,5 +28,6 @@ filegroup(
     name = "all_files",
     srcs = glob(["**"]) + [
         "//hw/top_matcha:all_files",
+        "@lowrisc_opentitan//hw/dv:all_files",
     ],
 )
