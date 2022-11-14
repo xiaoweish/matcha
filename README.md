@@ -156,16 +156,15 @@ bazel test --test_output=streamed --test_arg=--trace //sw/device/tests:verilator
 Waveform dump and peripheral logs for a test located in:
 
 ```
-<root_dir>/hw/matcha/bazel-out/k8-fastbuild/bin/sw/device/tests/<test_name>.runfiles/matcha
+<root_dir>/hw/matcha/bazel-testlogs/sw/device/tests/<test_name>/test.outputs/output.zip
     sim.fst (if tracing is enabled)
     uart0.log
     smc_uart.log
     spi0.log
     usb0.log
-    trace_core_00000000.log
-    trace_core_ffffffff.log
 ```
-*Note: the k8 in the path above may be different if your arch is not 64-bit x86*
+*Note: The trace_core_#.log files available in output.zip is currently a TODO
+item.*
 
 ## The FPGA compiled bitstream and reports (resource utilization, pin assignment, etc) can be found in following directory:
 <matcha_root_dir>/bazel-bin/hw/bitstream/vivado/build.fpga_v6/synth-vivado/google_systems_chip_matcha_v6_0.1.runs/impl_1/chip_matcha_v6.bit
