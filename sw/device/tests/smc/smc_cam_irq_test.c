@@ -12,7 +12,6 @@
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 
 #include "sw/device/lib/dif/dif_cam_ctrl.h"
-#include "sw/device/lib/dif/dif_mailbox.h"
 #include "sw/device/lib/dif/dif_rv_plic.h"
 
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
@@ -21,8 +20,6 @@ OTTF_DEFINE_TEST_CONFIG();
 
 static dif_uart_t uart;
 static dif_cam_ctrl_t cam_ctrl;
-// TODO(ykwang): Remove mailbox once we could terminate simulation.
-static dif_mailbox_t mailbox;
 static dif_rv_plic_t plic_smc;
 
 // These flags are used in the test routine to verify that a corresponding
@@ -108,7 +105,7 @@ static void cam_ctrl_configure_irqs(dif_cam_ctrl_t *cam_ctrl) {
 }
 
 /**
- * Configures all the relevant interrupts in PLIC_SEC.
+ * Configures all the relevant interrupts in PLIC_SMC.
  */
 static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
   // Set IRQ priorities to MAX
@@ -136,18 +133,6 @@ static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
       kDifToggleEnabled));
 }
 
-/**
- * Configures all the relevant interrupts in MAILBOX.
- */
-static void mailbox_configure_irqs(dif_mailbox_t *plic) {
-  CHECK_DIF_OK(
-    dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqRtirq, kDifToggleEnabled));
-  CHECK_DIF_OK(
-    dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqWtirq, kDifToggleEnabled));
-  CHECK_DIF_OK(
-    dif_mailbox_irq_set_enabled(&mailbox, kDifMailboxIrqEirq, kDifToggleEnabled));
-}
-
 static void execute_test() {
   // Force CAM_CTRL motion detect interrupt.
   cam_ctrl_motion_detect_handled = false;
@@ -157,13 +142,10 @@ static void execute_test() {
     busy_spin_micros(10);
   }
   CHECK(cam_ctrl_motion_detect_handled, "CAM_CTRL motion detect IRQ has not been handled!");
-
-  // TODO(ykwang): revise this with test status check.
-  uint32_t tx = 0xEDEDEDED;
-  CHECK_DIF_OK(dif_mailbox_send_message(&mailbox, &tx));
 }
 
 void _ottf_main(void) {
+  test_status_set(kTestStatusInTest);
   irq_global_ctrl(true);
   irq_external_ctrl(true);
 
@@ -174,14 +156,11 @@ void _ottf_main(void) {
   CHECK_DIF_OK(
     dif_cam_ctrl_init(mmio_region_from_addr(TOP_MATCHA_CAM_CTRL_BASE_ADDR),
                       &cam_ctrl));
-  CHECK_DIF_OK(
-    dif_mailbox_init(mmio_region_from_addr(TOP_MATCHA_MAILBOX_SMC_BASE_ADDR),
-                     &mailbox));
 
   // Configure irqs for cam, isp and plic.
   cam_ctrl_configure_irqs(&cam_ctrl);
   plic_smc_configure_irqs(&plic_smc);
-  mailbox_configure_irqs(&mailbox);
 
   execute_test();
+  test_status_set(kTestStatusPassed);
 }
