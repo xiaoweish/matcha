@@ -487,7 +487,7 @@ module ml_top_core_reg_top (
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h1)
+    .RESVAL  (1'h0)
   ) u_ctrl_ml_reset (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),

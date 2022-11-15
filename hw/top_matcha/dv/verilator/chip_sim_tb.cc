@@ -36,15 +36,12 @@ int main(int argc, char **argv) {
               0x4000 / 4, 4);
   MemArea ram_smc(top_scope + ".u_ram1p_ram_smc.u_mem.gen_generic.u_impl_generic",
               0x400000 / 4, 4);
-  MemArea ml_dmem(top_scope + ".u_ml_top.u_ml_dmem.u_ram1p_dmem.u_mem.gen_generic.u_impl_generic",
-              0x400000 / 32, 32);
 
   memutil.RegisterMemoryArea("rom", 0x8000, &rom);
   memutil.RegisterMemoryArea("ram", 0x10000000u, &ram);
   memutil.RegisterMemoryArea("flash", 0x20000000u, &flash);
   memutil.RegisterMemoryArea("otp", 0x40000000u /* (bogus LMA) */, &otp);
   memutil.RegisterMemoryArea("ram_smc", 0x50000000u, &ram_smc);
-  memutil.RegisterMemoryArea("ml_dmem", 0x5A000000u, &ml_dmem);
   simctrl.RegisterExtension(&memutil);
 
   // The initial reset delay must be long enough such that pwr/rst/clkmgr will
