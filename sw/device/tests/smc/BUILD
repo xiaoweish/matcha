@@ -37,7 +37,6 @@ smc_flash_binary(
     ],
     deps = [
         "//sw/device/lib/dif:cam_ctrl",
-        "//sw/device/lib/dif:mailbox",
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/lib:irq",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
