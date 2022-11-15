@@ -37,7 +37,7 @@ module ml_top #(
   //  input        [7:0]         isp_cid_i,
   //  input        [255:0]       isp_wdata_i,
   //  input        [31:0]        isp_wmask_i,
-  //  output logic [255:0]       isp_rdata_o,
+  //  output logic [255-1:0]     isp_rdata_o,
   //  output logic               isp_rvalid_o,
   //  output logic [7:0]         isp_rid_o,
 
@@ -53,18 +53,18 @@ module ml_top #(
 
   // Signal declaration
 
-  logic              core0_cvalid;
-  logic              core0_cready;
-  logic              core0_cwrite;
-  logic   [21:0]     core0_caddr;
-  logic   [7:0]      core0_cid;
-  logic   [255:0]    core0_wdata;
-  logic   [31:0]     core0_wmask;
-  logic              core0_rvalid;
-  logic   [7:0]      core0_rid;
-  logic   [255:0]    core0_rdata;
+  logic              core0_cvalid_i;
+  logic              core0_cready_o;
+  logic              core0_cwrite_i;
+  logic   [21:0]     core0_caddr_i;
+  logic   [7:0]      core0_cid_i;
+  logic   [255:0]    core0_wdata_i;
+  logic   [31:0]     core0_wmask_i;
+  logic              core0_rvalid_o;
+  logic   [7:0]      core0_rid_o;
+  logic   [255:0]    core0_rdata_o;
 
-  logic              core0_host_req, core0_finish, core0_fault;
+  logic              core0_host_req, core0_finish;
 
   // CSR Registers
   ml_top_reg_pkg::ml_top_core_reg2hw_t                      reg2hw;
@@ -76,10 +76,10 @@ module ml_top #(
   // Interrupt event, to be wired to correct source
   logic event_host_req;
   logic event_finish;
-  logic event_fault;
+  logic event_instruction_fault;
   logic event_data_fault;
 
-  logic [DMemRows-1:0] dmem_access_error;  // Placeholder for now.
+  logic [DMemRows-1:0] dmem_access_error;
 
   assign ctrl             = reg2hw.ctrl;
   assign memory_bank_ctrl = reg2hw.memory_bank_ctrl;
@@ -108,37 +108,32 @@ module ml_top #(
 
   // Kelvin core
 
-  kelvin u_kelvin (
-    .clk_i,
-    .rst_ni,
+  //kelvin u_kelvin (
+  //  .clk_i,
+  //  .rst_ni,
 
-    // CSR control
-    .clk_freeze   (ctrl.freeze),    // Default 0, writing 1 will freeze the kelvin's clock. (Clock gate inside)
-    .ml_reset     (ctrl.ml_reset),  // default 1, writing 1 will reset the ml core.
-                                    //            Writing 0 to will take it out of reset.
-    .pc_start     (ctrl.pc_start),  // Starting address (17bits) for the PC when ML core is taken out of reset
+  //  // CSR control
+  //  .clk_freeze   (ctrl.freeze),    // Default 0, writing 1 will freeze the kelvin's clock. (Clock gate inside)
+  //  .ml_reset     (ctrl.ml_reset),  // default 0, writing 1 will reset the ml core.
+  //                                  //            Writing 0 to will take it out of reset.
+  //  .pc_start     (ctrl.pc_start),  // Starting address (17bits) for the PC when ML core is taken out of reset
+  //
+  //  // SRAM Interface
+  //  .cvalid       (core0_cvalid_i),
+  //  .cready       (core0_cready_o),
+  //  .cwrite       (core0_cwrite_i),
+  //  .caddr        (core0_caddr_i),
+  //  .cid          (core0_cid_i),
+  //  .wdata        (core0_wdata_i),
+  //  .wmask        (core0_wmask_i),
+  //  .rvalid       (core0_rvalid_o),
+  //  .rid          (core0_rid_o),
+  //  .rdata        (core0_rdata_o),
 
-    // SRAM Interface
-    .cvalid       (core0_cvalid),
-    .cready       (core0_cready),
-    .cwrite       (core0_cwrite),
-    .caddr        (core0_caddr),
-    .cid          (core0_cid),
-    .wdata        (core0_wdata),
-    .wmask        (core0_wmask),
-    .rvalid       (core0_rvalid),
-    .rid          (core0_rid),
-    .rdata        (core0_rdata),
-
-    .slog_valid   (),
-    .slog_addr    (),
-    .slog_data    (),
-
-    // Interrupt
-    .fault        (core0_fault),
-    .host_req     (core0_host_req), // raised if the kelvin core need to interrupt the host
-    .finish       (core0_finish)    // raised if the kelvin finish the task
-  );
+  //  // Interrupt
+  //  .host_req (core0_host_req),      // raised if the kelvin core need to interrupt the host
+  //  .finish   (core0_finish)         // raised if the kelvin finish the task
+  //);
 
   // Insert Malamult here
 
@@ -167,16 +162,16 @@ module ml_top #(
     .isp_rid_o      (),       //isp_rid_o
     .isp_rdata_o    (),       //isp_rdata_o
     // In Port 2 -- Kelvin
-    .core0_cvalid_i   (core0_cvalid),
-    .core0_cready_o   (core0_cready),
-    .core0_cwrite_i   (core0_cwrite),
-    .core0_caddr_i    (core0_caddr),
-    .core0_cid_i      (core0_cid),
-    .core0_wdata_i    (core0_wdata),
-    .core0_wmask_i    (core0_wmask),
-    .core0_rvalid_o   (core0_rvalid),
-    .core0_rid_o      (core0_rid),
-    .core0_rdata_o    (core0_rdata),
+    .core0_cvalid_i   (1'b0), //core0_cvalid_i),
+    .core0_cready_o   (), //core0_cready_o),
+    .core0_cwrite_i   (1'b0), //core0_cwrite_i),
+    .core0_caddr_i    (22'b0), //core0_caddr_i),
+    .core0_cid_i      (8'b0), //core0_cid_i),
+    .core0_wdata_i    (256'b0), //core0_wdata_i),
+    .core0_wmask_i    (32'b0), //core0_wmask_i),
+    .core0_rvalid_o   (), //core0_rvalid_o),
+    .core0_rid_o      (), //core0_rid_o),
+    .core0_rdata_o    (), //core0_rdata_o),
     // In Port 3 -- Malamute -- Add when ready
     .core1_cvalid_i   (1'b0),   //core1_cvalid_i),
     .core1_cready_o   (),       //core1_cready_o),
@@ -203,9 +198,9 @@ module ml_top #(
 
   assign event_host_req = core0_host_req;
   assign event_finish = core0_finish;
-  assign event_fault = core0_fault;
 
-  // TODO: Reserved for WinMMU faults. Hardwired to low as placeholder for now.
+  // TODO: Reserved for WinMMU faults. Hardwired to low as placeholder for now. .
+  assign event_instruction_fault = 1'b0;
   assign event_data_fault = 1'b0;
 
   // Host Request interrupt
@@ -237,11 +232,11 @@ module ml_top #(
     .intr_o                 (intr_finish_o)
   );
 
-  // Fault interrupt
+  // Instruction fault interrupt
   prim_intr_hw #(.Width(1)) intr_instruction_fault (
     .clk_i,
     .rst_ni,
-    .event_intr_i           (event_fault),
+    .event_intr_i           (event_instruction_fault),
     .reg2hw_intr_enable_q_i (reg2hw.intr_enable.instruction_fault.q),
     .reg2hw_intr_test_q_i   (reg2hw.intr_test.instruction_fault.q),
     .reg2hw_intr_test_qe_i  (reg2hw.intr_test.instruction_fault.qe),

@@ -18,8 +18,6 @@ filesets:
       - rtl/ml_dmem.sv
       - rtl/ml_top.sv
       - rtl/xbar_sram.v
-      # TO-DO (pbf): will update to path once Kelvin.v can be generated from source.
-      - rtl/kelvin.v
     file_type: systemVerilogSource
 
   files_verilator_waiver:
