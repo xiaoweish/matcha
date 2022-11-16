@@ -17,7 +17,7 @@
 # Run verilator testbench simulation.
 
 if [[ $# -lt 5 || $1 == "--help" ]]; then
-  echo "Usage: run-chip-verilator-sim.sh <verilator testbench> <rom binary> <flash binary> <otp binary> <smc binary> [OPTIONS]"
+  echo "Usage: run-chip-verilator-sim.sh <verilator testbench> <rom binary> <flash binary> <otp binary> <smc binary> [ml binary] [OPTIONS]"
   exit 0
 fi
 
@@ -33,7 +33,12 @@ FLASH_BIN=$3
 OTP_BIN=$4
 RAM_SMC_BIN=$5
 
-shift 5
+if [[ $6 == "--"* ]]; then
+  shift 5
+else
+  ML_DMEM_BIN=$6
+  shift 6
+fi
 
 if [[ ! -f $(realpath ${VCHIP_TB}) ]]; then
   echo "Verilator testbench not found. Please make sure //hw:verilator is in data."
@@ -45,9 +50,19 @@ if [[ ! -f $(realpath ${ROM_BIN}) ]] || [[ ! -f $(realpath ${FLASH_BIN}) ]] ||
   echo "Software binaries not found. Please make sure the targets are in data and args."
   exit 1
 fi
+if [[ ! -z "${ML_DMEM_BIN}" ]] && [[ ! -f $(realpath ${ML_DMEM_BIN}) ]]; then
+  echo "Kelvin binary not found. Please make sure the targets are in data and args."
+  exit 1
+fi
+
+OPTIONAL_BINS=""
+if [[ ! -z "${ML_DMEM_BIN}" ]]; then
+  OPTIONAL_BINS+="--meminit=ml_dmem,${ML_DMEM_BIN} "
+fi
 
 ${VCHIP_TB} \
   "--meminit=rom,${ROM_BIN}" \
   "--meminit=flash,${FLASH_BIN}" \
   "--meminit=otp,${OTP_BIN}" \
-  "--meminit=ram_smc,${RAM_SMC_BIN}" $@
+  "--meminit=ram_smc,${RAM_SMC_BIN}" \
+  ${OPTIONAL_BINS} $@
