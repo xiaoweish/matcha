@@ -33,7 +33,7 @@ module clkgen_xil7series # (
     .DIVCLK_DIVIDE        (1),
     .CLKFBOUT_MULT_F      (12.000),
     .CLKFBOUT_PHASE       (0.000),
-    .CLKOUT0_DIVIDE_F     (120.0),
+    .CLKOUT0_DIVIDE_F     (60.0),
     .CLKOUT0_PHASE        (0.000),
     .CLKOUT0_DUTY_CYCLE   (0.500),
     .CLKOUT1_DIVIDE       (25),
