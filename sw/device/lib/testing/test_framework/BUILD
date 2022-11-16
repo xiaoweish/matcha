@@ -97,7 +97,6 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:status",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:test_framework_manifest_def",
         "@lowrisc_opentitan//third_party/freertos",
-        "@manufacturer_test_hooks//:test_hooks",
     ],
     # `:ottf` depends on `:ottf_start`, but `:ottf_start` gets its main function from
     # `:ottf`. Thus we need to include all of the objects in `:ottf` unconditionally
@@ -109,12 +108,12 @@ cc_library(
     name = "freertos_port",
     srcs = [
         "freertos_port.c",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framewor/freertos_hooks.c",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framewor/freertos_port.S",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:freertos_hooks.c",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:freertos_port.S",
     ],
     deps = [
         ":ottf_start",
-        "@lowrisc_opentitan//hw/top_matcha/sw/autogen:top_matcha",
+        "//hw/top_matcha/sw/autogen:top_matcha",
         "@lowrisc_opentitan//sw/device/lib:irq",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
         "@lowrisc_opentitan//sw/device/lib/dif:uart",
