@@ -34,17 +34,17 @@
 
   // Import additional common sim cfg files.
   import_cfgs: [// Project wide common sim cfg file
-                "{proj_root}/hw/dv/tools/dvsim/common_sim_cfg.hjson",
+                "{titan_root}/hw/dv/tools/dvsim/common_sim_cfg.hjson",
                 // Common CIP test lists
-                "{proj_root}/hw/dv/tools/dvsim/tests/csr_tests.hjson",
+                "{titan_root}/hw/dv/tools/dvsim/tests/csr_tests.hjson",
                 // TODO #5484, comment these 2 lines out because spi host memory is dummy
-                // "{proj_root}/hw/dv/tools/dvsim/tests/mem_tests.hjson",
+                // "{titan_root}/hw/dv/tools/dvsim/tests/mem_tests.hjson",
                 // xbar tests
-                "{proj_root}/hw/ip/tlul/generic_dv/xbar_tests.hjson",
+                "{titan_root}/hw/ip/tlul/generic_dv/xbar_tests.hjson",
                 // Config files to get the correct flags for otbn_memutil and otbn_tracer
-                "{proj_root}/hw/dv/verilator/memutil_dpi_scrambled_opts.hjson",
-                "{proj_root}/hw/ip/otbn/dv/memutil/otbn_memutil_sim_opts.hjson",
-                "{proj_root}/hw/ip/otbn/dv/tracer/otbn_tracer_sim_opts.hjson",
+                "{titan_root}/hw/dv/verilator/memutil_dpi_scrambled_opts.hjson",
+                "{titan_root}/hw/ip/otbn/dv/memutil/otbn_memutil_sim_opts.hjson",
+                "{titan_root}/hw/ip/otbn/dv/tracer/otbn_tracer_sim_opts.hjson",
                 "{proj_root}/hw/top_matcha/dv/chip_smoketests.hjson",
                 "{proj_root}/hw/top_matcha/dv/chip_mask_rom_tests.hjson",
                 ]
@@ -125,10 +125,10 @@
       pre_build_cmds: [
         // TODO: find where in run phase we are using this pkg. It fails during ibex TLUL integrity
         // check.
-        // '''cd {proj_root} && ./util/topgen.py -t {ral_spec} \
+        // '''cd {titan_root} && ./util/topgen.py -t {ral_spec} \
         //        -o hw/top_matcha --rnd_cnst_seed {seed}
         // ''',
-        "cd {proj_root} && ./util/design/gen-otp-mmap.py --seed {seed}",
+        "cd {titan_root} && ./util/design/gen-otp-mmap.py --seed {seed}",
         // Use eval_cmd to save build_seed in a file and reuse that file during run phase.
         // Create the build directory first because eval_cmd runs before actual build phase command
         // execution.
@@ -147,8 +147,8 @@
                    "{tool}_memutil_dpi_scrambled_build_opts"]
 
   // Setup for generating OTP images.
-  gen_otp_images_cfg_dir: "{proj_root}/hw/ip/otp_ctrl/data"
-  gen_otp_images_cmd: "{proj_root}/util/design/gen-otp-img.py"
+  gen_otp_images_cfg_dir: "{titan_root}/hw/ip/otp_ctrl/data"
+  gen_otp_images_cmd: "{titan_root}/util/design/gen-otp-img.py"
   gen_otp_images_cmd_opts: ["--quiet",
                             "--img-seed {seed}",
                             // Only provide `--otp-seed` argument if the file to store build_seed
