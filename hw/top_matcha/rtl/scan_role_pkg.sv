@@ -1,3 +1,4 @@
+// Copyright 2022 Google LLC
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -9,6 +10,7 @@ package scan_role_pkg;
 
   import prim_pad_wrapper_pkg::*;
 
+  parameter scan_role_e DioPadAstMiscScanRole         = NoScan;
   parameter scan_role_e DioPadPorNScanRole            = NoScan;
   parameter scan_role_e DioPadSpiHostD0ScanRole       = NoScan;
   parameter scan_role_e DioPadSpiHostD1ScanRole       = NoScan;
@@ -32,6 +34,21 @@ package scan_role_pkg;
   parameter scan_role_e DioPadOtpExtVoltScanRole      = NoScan;
   parameter scan_role_e DioPadIor8ScanRole            = NoScan;
   parameter scan_role_e DioPadIor9ScanRole            = NoScan;
+  parameter scan_role_e DioPadCamIntScanRole          = NoScan;
+  parameter scan_role_e DioPadCamTrigScanRole         = NoScan;
+  parameter scan_role_e DioPadIspDvpVsyncScanRole     = NoScan;
+  parameter scan_role_e DioPadIspDvpHsyncScanRole     = NoScan;
+  parameter scan_role_e DioPadIspDvpD7ScanRole        = NoScan;
+  parameter scan_role_e DioPadIspDvpD6ScanRole        = NoScan;
+  parameter scan_role_e DioPadIspDvpD5ScanRole        = NoScan;
+  parameter scan_role_e DioPadIspDvpD4ScanRole        = NoScan;
+  parameter scan_role_e DioPadIspDvpD3ScanRole        = NoScan;
+  parameter scan_role_e DioPadIspDvpD2ScanRole        = NoScan;
+  parameter scan_role_e DioPadIspDvpD1ScanRole        = NoScan;
+  parameter scan_role_e DioPadIspDvpD0ScanRole        = NoScan;
+  parameter scan_role_e DioPadIspDvpPclkScanRole      = NoScan;
+  parameter scan_role_e DioPadCamSdaScanRole          = NoScan;
+  parameter scan_role_e DioPadCamSclScanRole          = NoScan;
   parameter scan_role_e MioPadIoa0ScanRole            = NoScan;
   parameter scan_role_e MioPadIoa1ScanRole            = NoScan;
   parameter scan_role_e MioPadIoa2ScanRole            = NoScan;
