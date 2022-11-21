@@ -175,11 +175,11 @@ module tluh_mem_bridge #(
                               r_accesses_finishing.hint;
   assign n_outputdc.source = r_accesses_finishing.source;
   assign n_outputdc.size = r_accesses_finishing.size;
-  assign n_outputdc.opcode  = (r_accesses_finishing.write)? DAccessAck :
+  assign n_outputdc.opcode  = (r_accesses_finishing.write)? d_opcode_e'(DAccessAck) :
                               (r_accesses_finishing.read ||
-                               r_accesses_finishing.rmw)? DAccessAckData :
-                              (r_accesses_finishing.hint)? DHintAck :
-                              0;
+                               r_accesses_finishing.rmw)? d_opcode_e'(DAccessAckData) :
+                              (r_accesses_finishing.hint)? d_opcode_e'(DHintAck) :
+                              d_opcode_e'(0);
   assign n_outputdc.denied = r_accesses_finishing.denied;
   assign n_outputdd.corrupt = r_accesses_finishing.corrupt;
 

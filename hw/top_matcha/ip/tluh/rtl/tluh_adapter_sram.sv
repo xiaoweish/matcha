@@ -71,7 +71,7 @@ module tluh_adapter_sram
 
 
   // SRAM Controller -> XBAR
-  assign tl_out.d_opcode    = tluh_if.dc.opcode;
+  assign tl_out.d_opcode    = tlul_pkg::tl_d_op_e'(tluh_if.dc.opcode);
   assign tl_out.d_size      = tluh_if.dc.size;
   assign tl_out.d_source    = tluh_if.dc.source;
 
