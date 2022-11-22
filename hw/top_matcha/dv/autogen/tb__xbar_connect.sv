@@ -1,3 +1,4 @@
+// Copyright 2022 Google LLC
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -204,7 +205,7 @@ initial begin
     `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_smc__cored, rv_core_ibex_smc, cored_tl_h)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_plic_smc, rv_plic_smc, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_core_ibex_smc__cfg, rv_core_ibex_smc, cfg_tl_d)
-    `DRIVE_CHIP_TL_DEVICE_IF(ram_smc, ram_smc, tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(ram_smc, tl_adapter_ram_smc, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(smc_uart, smc_uart, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_timer_smc, rv_timer_smc, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(mailbox_smc, mailbox_sec, core1_tl)
