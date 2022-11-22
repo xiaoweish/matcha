@@ -1,3 +1,4 @@
+// Copyright 2022 Google LLC
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -106,11 +107,14 @@ inst_sig_list = lib.find_otherside_modules(top, xbar["name"], 'tl_' + esc_name)
 inst_name = inst_sig_list[0][1]
 sig_name = inst_sig_list[0][2]
 
+# Handle the special cases of instance and signal names
 if esc_name == "mailbox_sec":
   sig_name = "core0_tl"
 elif esc_name == "mailbox_smc":
   inst_name = "mailbox_sec"
   sig_name = "core1_tl"
+elif esc_name =="ram_smc":
+  inst_name = "tl_adapter_ram_smc"
 %>\
     % if node["type"] == "host" and not node["xbar"]:
     `DRIVE_CHIP_TL_HOST_IF(${esc_name}, ${inst_name}, ${sig_name})
