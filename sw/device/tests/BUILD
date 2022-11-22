@@ -194,7 +194,7 @@ matcha_verilator_test(
 
 matcha_verilator_test(
     name = "verilator_mem_test",
-    timeout = "long",
+    timeout = "eternal",
     sec_flash_binary = ":mem_test",
 )
 
@@ -207,9 +207,9 @@ matcha_verilator_test(
 matcha_verilator_test(
     name = "verilator_kelvin_hello_test",
     timeout = "long",
-    sec_flash_binary = ":kelvin_hello_test",
     #TODO(b/259327675): support building kelvin binaries in matcha repo
-    ml_flash_binary = "//sw/device/tests/testdata:kelvin"
+    ml_flash_binary = "//sw/device/tests/testdata:kelvin",
+    sec_flash_binary = ":kelvin_hello_test",
 )
 
 # All the verilator tests should be added to this test suite
@@ -220,9 +220,9 @@ test_suite(
     ],
     tests = [
         "verilator_cam_ctrl_test",
+        "verilator_kelvin_hello_test",
         "verilator_mailbox_test",
         "verilator_mem_test",
-        "verilator_kelvin_hello_test",
         "verilator_plic_irq_test",
         "verilator_smc_ctrl_test",
         "verilator_smc_env_test",

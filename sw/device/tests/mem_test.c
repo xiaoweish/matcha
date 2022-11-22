@@ -138,7 +138,7 @@ void _ottf_main(void) {
 
   mmio_region_write32(ml_dmem_base_addr, (TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES - 4), 0x12345678);
   mem_val = mmio_region_read32(ml_dmem_base_addr, (TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES - 4));
-  LOG_INFO("ML_DMEM at offset -4 - Expected: 0x0x12345678 | Actual: %x", mem_val);
+  LOG_INFO("ML_DMEM at offset -4 - Expected: 0x12345678 | Actual: %x", mem_val);
   CHECK(mem_val == 0x12345678,
         "ml_dmem read out: expected : 0xaa55aa55 | actual: %x", mem_val);
 
