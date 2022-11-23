@@ -1,0 +1,12 @@
+CAPI=2:
+# Copyright 2022 Google LLC
+# Copyright lowRISC contributors.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+name: "lowrisc:dv:ralgen_matcha"
+description: "Generator for UVM RAL package used in DV testbenches."
+generators:
+  ralgen:
+    interpreter: python3
+    command: ralgen.py

@@ -1,4 +1,4 @@
-# Copyright Google LLC, 2022
+# Copyright 2022 Google LLC
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -212,7 +212,8 @@ class Testpoint(Element):
             return
 
         for tr in test_results:
-            assert isinstance(tr, Result)
+            # tr is an instance of dvsim.Testplan.Result defined in opentitan
+            # assert isinstance(tr, Result)
             if tr.name in self.tests:
                 tr.mapped = True
                 self.test_results.append(tr)

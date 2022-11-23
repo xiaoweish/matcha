@@ -1,4 +1,5 @@
 CAPI=2:
+# Copyright 2022 Google LLC
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -18,7 +19,7 @@ filesets:
       - lowrisc:dv:jtag_riscv_agent
       - lowrisc:dv:jtag_dmi_agent
       - lowrisc:dv:mem_bkdr_util
-      - lowrisc:dv:ralgen
+      - lowrisc:dv:ralgen_matcha
       - lowrisc:dv:spi_agent
       - lowrisc:dv:str_utils
       - lowrisc:dv:sw_test_status
@@ -94,7 +95,7 @@ generate:
     generator: ralgen
     parameters:
       name: rv_dm_debug_mem
-      ip_hjson: ../../../ip/rv_dm/data/rv_dm_debug_mem.hjson
+      ip_hjson: ../../../../../opentitan-upstream/hw/ip/rv_dm/data/rv_dm_debug_mem.hjson
 
 targets:
   default:
