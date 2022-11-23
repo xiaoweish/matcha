@@ -1,3 +1,4 @@
+// Copyright 2022 Google LLC
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -34,7 +35,7 @@
 
   // Import additional common sim cfg files.
   import_cfgs: [// Project wide common sim cfg file
-                "{titan_root}/hw/dv/tools/dvsim/common_sim_cfg.hjson",
+                "{proj_root}/hw/dv/tools/dvsim/common_sim_cfg.hjson",
                 // Common CIP test lists
                 "{titan_root}/hw/dv/tools/dvsim/tests/csr_tests.hjson",
                 // TODO #5484, comment these 2 lines out because spi host memory is dummy
