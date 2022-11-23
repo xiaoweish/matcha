@@ -169,7 +169,8 @@
       type: device
       clock: clk_peri_i
       reset: rst_peri_ni
-      pipeline: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: uart
       addr_range:
       [
@@ -180,14 +181,15 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline: true
     }
     {
       name: rv_timer_smc
       type: device
       clock: clk_peri_i
       reset: rst_peri_ni
-      pipeline: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: rv_timer
       addr_range:
       [
@@ -198,14 +200,15 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline: true
     }
     {
       name: tlul_mailbox_smc
       type: device
       clock: clk_smc_i
       reset: rst_smc_ni
-      pipeline: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: tlul_mailbox
       addr_range:
       [
@@ -216,14 +219,15 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline: true
     }
     {
       name: smc_ctrl
       type: device
       clock: clk_smc_i
       reset: rst_smc_ni
-      pipeline: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: smc_ctrl
       addr_range:
       [
@@ -234,14 +238,15 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline: true
     }
     {
       name: cam_i2c
       type: device
       clock: clk_peri_i
       reset: rst_peri_ni
-      pipeline: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: i2c
       addr_range:
       [
@@ -252,14 +257,15 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline: true
     }
     {
       name: cam_ctrl
       type: device
       clock: clk_peri_i
       reset: rst_peri_ni
-      pipeline: "false"
+      req_fifo_pass: false
+      rsp_fifo_pass: false
       inst_type: cam_ctrl
       addr_range:
       [
@@ -270,7 +276,7 @@
       ]
       xbar: false
       stub: false
-      req_fifo_pass: true
+      pipeline: true
     }
     {
       name: ml_top.dmem

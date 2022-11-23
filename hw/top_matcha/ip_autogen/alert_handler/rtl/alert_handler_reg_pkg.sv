@@ -8,7 +8,7 @@ package alert_handler_reg_pkg;
 
   // Param list
   parameter int NAlerts = 69;
-  parameter int NLpg = 22;
+  parameter int NLpg = 23;
   parameter int NLpgWidth = 5;
   parameter logic [NAlerts-1:0][NLpgWidth-1:0] LpgMap = {
   5'd18,
@@ -16,7 +16,7 @@ package alert_handler_reg_pkg;
   5'd18,
   5'd18,
   5'd18,
-  5'd16,
+  5'd0,
   5'd5,
   5'd0,
   5'd18,
