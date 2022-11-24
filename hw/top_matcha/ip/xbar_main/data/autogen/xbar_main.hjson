@@ -177,7 +177,7 @@
     }
     { struct: "tl"
       type:   "req_rsp"
-      name:   "tl_mailbox_sec"
+      name:   "tl_tlul_mailbox_sec"
       act:    "req"
       package: "tlul_pkg"
     }

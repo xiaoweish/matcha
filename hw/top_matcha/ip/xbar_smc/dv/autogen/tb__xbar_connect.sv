@@ -27,7 +27,7 @@ initial force dut.rst_peri_ni = rst_n;
 `CONNECT_TL_DEVICE_IF(ram_smc, dut, clk_smc_i, rst_n)
 `CONNECT_TL_DEVICE_IF(smc_uart, dut, clk_peri_i, rst_n)
 `CONNECT_TL_DEVICE_IF(rv_timer_smc, dut, clk_peri_i, rst_n)
-`CONNECT_TL_DEVICE_IF(mailbox_smc, dut, clk_smc_i, rst_n)
+`CONNECT_TL_DEVICE_IF(tlul_mailbox_smc, dut, clk_smc_i, rst_n)
 `CONNECT_TL_DEVICE_IF(smc_ctrl, dut, clk_smc_i, rst_n)
 `CONNECT_TL_DEVICE_IF(cam_i2c, dut, clk_peri_i, rst_n)
 `CONNECT_TL_DEVICE_IF(cam_ctrl, dut, clk_peri_i, rst_n)

@@ -59,7 +59,7 @@
       reset:     "rst_peri_ni",
       pipeline:  "false"
     },
-    { name:      "mailbox_smc",
+    { name:      "tlul_mailbox_smc",
       type:      "device",
       clock:     "clk_smc_i",
       reset:     "rst_smc_ni",
@@ -111,7 +111,7 @@
             "ml_top.dmem","ml_top.core", "isp_wrapper"],
     rv_core_ibex_smc.corei:  ["ram_smc"],
     rv_core_ibex_smc.cored:  [ "ram_smc", "rv_core_ibex_smc.cfg",
-      "smc_uart", "rv_timer_smc", "rv_plic_smc", "mailbox_smc", "cam_i2c", "cam_ctrl",
+      "smc_uart", "rv_timer_smc", "rv_plic_smc", "tlul_mailbox_smc", "cam_i2c", "cam_ctrl",
        "ml_top.dmem", "ml_top.core", "isp_wrapper"],
   },
 }

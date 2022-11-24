@@ -1052,40 +1052,40 @@ extern "C" {
 #define TOP_MATCHA_RV_PLIC_SMC_SIZE_BYTES 0x8000000u
 
 /**
- * Peripheral base address for mailbox_sec in top matcha.
+ * Peripheral base address for tlul_mailbox_sec in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_MAILBOX_SEC_BASE_ADDR 0x40800000u
+#define TOP_MATCHA_TLUL_MAILBOX_SEC_BASE_ADDR 0x40800000u
 
 /**
- * Peripheral size for mailbox_sec in top matcha.
+ * Peripheral size for tlul_mailbox_sec in top matcha.
  *
  * This is the size (in bytes) of the peripheral's reserved memory area. All
  * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_MAILBOX_SEC_BASE_ADDR and
- * `TOP_MATCHA_MAILBOX_SEC_BASE_ADDR + TOP_MATCHA_MAILBOX_SEC_SIZE_BYTES`.
+ * address between #TOP_MATCHA_TLUL_MAILBOX_SEC_BASE_ADDR and
+ * `TOP_MATCHA_TLUL_MAILBOX_SEC_BASE_ADDR + TOP_MATCHA_TLUL_MAILBOX_SEC_SIZE_BYTES`.
  */
-#define TOP_MATCHA_MAILBOX_SEC_SIZE_BYTES 0x1000u
+#define TOP_MATCHA_TLUL_MAILBOX_SEC_SIZE_BYTES 0x1000u
 
 /**
- * Peripheral base address for mailbox_smc in top matcha.
+ * Peripheral base address for tlul_mailbox_smc in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_MAILBOX_SMC_BASE_ADDR 0x540F1000u
+#define TOP_MATCHA_TLUL_MAILBOX_SMC_BASE_ADDR 0x540F1000u
 
 /**
- * Peripheral size for mailbox_smc in top matcha.
+ * Peripheral size for tlul_mailbox_smc in top matcha.
  *
  * This is the size (in bytes) of the peripheral's reserved memory area. All
  * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_MAILBOX_SMC_BASE_ADDR and
- * `TOP_MATCHA_MAILBOX_SMC_BASE_ADDR + TOP_MATCHA_MAILBOX_SMC_SIZE_BYTES`.
+ * address between #TOP_MATCHA_TLUL_MAILBOX_SMC_BASE_ADDR and
+ * `TOP_MATCHA_TLUL_MAILBOX_SMC_BASE_ADDR + TOP_MATCHA_TLUL_MAILBOX_SMC_SIZE_BYTES`.
  */
-#define TOP_MATCHA_MAILBOX_SMC_SIZE_BYTES 0x1000u
+#define TOP_MATCHA_TLUL_MAILBOX_SMC_SIZE_BYTES 0x1000u
 
 /**
  * Peripheral base address for core device on ml_top in top matcha.
@@ -1241,7 +1241,7 @@ typedef enum top_matcha_plic_peripheral {
   kTopMatchaPlicPeripheralEntropySrc = 28, /**< entropy_src */
   kTopMatchaPlicPeripheralEdn0 = 29, /**< edn0 */
   kTopMatchaPlicPeripheralEdn1 = 30, /**< edn1 */
-  kTopMatchaPlicPeripheralMailboxSec = 31, /**< mailbox_sec */
+  kTopMatchaPlicPeripheralTlulMailboxSec = 31, /**< tlul_mailbox_sec */
   kTopMatchaPlicPeripheralLast = 31, /**< \internal Final PLIC peripheral */
 } top_matcha_plic_peripheral_t;
 
@@ -1252,7 +1252,7 @@ typedef enum top_matcha_plic_peripheral_smc {
   kTopMatchaPlicPeripheralCamI2c = 3, /**< cam_i2c */
   kTopMatchaPlicPeripheralCamCtrl = 4, /**< cam_ctrl */
   kTopMatchaPlicPeripheralIspWrapper = 5, /**< isp_wrapper */
-  kTopMatchaPlicPeripheralMailboxSmc = 6, /**< mailbox_smc */
+  kTopMatchaPlicPeripheralTlulMailboxSmc = 6, /**< tlul_mailbox_smc */
   kTopMatchaPlicPeripheralMlTop = 7, /**< ml_top */
   kTopMatchaPlicPeripheralLastSmc = 7, /**< \internal Final PLIC peripheral */
 } top_matcha_plic_peripheral_smc_t;
@@ -1452,9 +1452,9 @@ typedef enum top_matcha_plic_irq_id {
   kTopMatchaPlicIrqIdEdn0EdnFatalErr = 185, /**< edn0_edn_fatal_err */
   kTopMatchaPlicIrqIdEdn1EdnCmdReqDone = 186, /**< edn1_edn_cmd_req_done */
   kTopMatchaPlicIrqIdEdn1EdnFatalErr = 187, /**< edn1_edn_fatal_err */
-  kTopMatchaPlicIrqIdMailboxSecWtirq = 188, /**< mailbox_sec_wtirq */
-  kTopMatchaPlicIrqIdMailboxSecRtirq = 189, /**< mailbox_sec_rtirq */
-  kTopMatchaPlicIrqIdMailboxSecEirq = 190, /**< mailbox_sec_eirq */
+  kTopMatchaPlicIrqIdTlulMailboxSecWtirq = 188, /**< tlul_mailbox_sec_wtirq */
+  kTopMatchaPlicIrqIdTlulMailboxSecRtirq = 189, /**< tlul_mailbox_sec_rtirq */
+  kTopMatchaPlicIrqIdTlulMailboxSecEirq = 190, /**< tlul_mailbox_sec_eirq */
   kTopMatchaPlicIrqIdLast = 190, /**< \internal The Last Valid Interrupt ID. */
 } top_matcha_plic_irq_id_t;
 
@@ -1488,9 +1488,9 @@ typedef enum top_matcha_plic_irq_id_smc {
   kTopMatchaPlicIrqIdCamCtrlCamMotionDetect = 26, /**< cam_ctrl_cam_motion_detect */
   kTopMatchaPlicIrqIdIspWrapperIsp = 27, /**< isp_wrapper_isp */
   kTopMatchaPlicIrqIdIspWrapperMi = 28, /**< isp_wrapper_mi */
-  kTopMatchaPlicIrqIdMailboxSmcWtirq = 29, /**< mailbox_smc_wtirq */
-  kTopMatchaPlicIrqIdMailboxSmcRtirq = 30, /**< mailbox_smc_rtirq */
-  kTopMatchaPlicIrqIdMailboxSmcEirq = 31, /**< mailbox_smc_eirq */
+  kTopMatchaPlicIrqIdTlulMailboxSmcWtirq = 29, /**< tlul_mailbox_smc_wtirq */
+  kTopMatchaPlicIrqIdTlulMailboxSmcRtirq = 30, /**< tlul_mailbox_smc_rtirq */
+  kTopMatchaPlicIrqIdTlulMailboxSmcEirq = 31, /**< tlul_mailbox_smc_eirq */
   kTopMatchaPlicIrqIdMlTopHostReq = 32, /**< ml_top_host_req */
   kTopMatchaPlicIrqIdMlTopFinish = 33, /**< ml_top_finish */
   kTopMatchaPlicIrqIdMlTopInstructionFault = 34, /**< ml_top_instruction_fault */

@@ -55,5 +55,5 @@ initial force dut.rst_spi_host1_ni = rst_n;
 `CONNECT_TL_DEVICE_IF(rv_core_ibex_sec__cfg, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(sram_ctrl_main__regs, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(sram_ctrl_main__ram, dut, clk_main_i, rst_n)
-`CONNECT_TL_DEVICE_IF(mailbox_sec, dut, clk_main_i, rst_n)
+`CONNECT_TL_DEVICE_IF(tlul_mailbox_sec, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(smc, dut, clk_main_i, rst_n)

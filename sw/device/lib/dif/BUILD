@@ -87,17 +87,17 @@ cc_library(
 )
 
 cc_library(
-    name = "mailbox",
+    name = "tlul_mailbox",
     srcs = [
-        "autogen/dif_mailbox_autogen.c",
-        "autogen/dif_mailbox_autogen.h",
-        "dif_mailbox.c",
+        "autogen/dif_tlul_mailbox_autogen.c",
+        "autogen/dif_tlul_mailbox_autogen.h",
+        "dif_tlul_mailbox.c",
     ],
     hdrs = [
-        "dif_mailbox.h",
+        "dif_tlul_mailbox.h",
     ],
     deps = [
-        "//hw/top_matcha/ip/mailbox/data:mailbox_regs",
+        "//hw/top_matcha/ip/tlul_mailbox/data:tlul_mailbox_regs",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",

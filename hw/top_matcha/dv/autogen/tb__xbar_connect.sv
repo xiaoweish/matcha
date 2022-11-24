@@ -65,7 +65,7 @@ tl_if keymgr_tl_if(clk_main, rst_n);
 tl_if rv_core_ibex_sec__cfg_tl_if(clk_main, rst_n);
 tl_if sram_ctrl_main__regs_tl_if(clk_main, rst_n);
 tl_if sram_ctrl_main__ram_tl_if(clk_main, rst_n);
-tl_if mailbox_sec_tl_if(clk_main, rst_n);
+tl_if tlul_mailbox_sec_tl_if(clk_main, rst_n);
 tl_if uart0_tl_if(clk_io_div4, rst_n);
 tl_if uart1_tl_if(clk_io_div4, rst_n);
 tl_if uart2_tl_if(clk_io_div4, rst_n);
@@ -98,7 +98,7 @@ tl_if rv_core_ibex_smc__cfg_tl_if(clk_main, rst_n);
 tl_if ram_smc_tl_if(clk_main, rst_n);
 tl_if smc_uart_tl_if(clk_io_div4, rst_n);
 tl_if rv_timer_smc_tl_if(clk_io_div4, rst_n);
-tl_if mailbox_smc_tl_if(clk_main, rst_n);
+tl_if tlul_mailbox_smc_tl_if(clk_main, rst_n);
 tl_if smc_ctrl_tl_if(clk_main, rst_n);
 tl_if cam_i2c_tl_if(clk_io_div4, rst_n);
 tl_if cam_ctrl_tl_if(clk_io_div4, rst_n);
@@ -173,7 +173,7 @@ initial begin
     `DRIVE_CHIP_TL_DEVICE_IF(rv_core_ibex_sec__cfg, rv_core_ibex_sec, cfg_tl_d)
     `DRIVE_CHIP_TL_DEVICE_IF(sram_ctrl_main__regs, sram_ctrl_main, regs_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(sram_ctrl_main__ram, sram_ctrl_main, ram_tl)
-    `DRIVE_CHIP_TL_DEVICE_IF(mailbox_sec, mailbox_sec, core0_tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(tlul_mailbox_sec, tlul_mailbox_sec, core0_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(uart0, uart0, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(uart1, uart1, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(uart2, uart2, tl)
@@ -208,7 +208,7 @@ initial begin
     `DRIVE_CHIP_TL_DEVICE_IF(ram_smc, tl_adapter_ram_smc, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(smc_uart, smc_uart, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_timer_smc, rv_timer_smc, tl)
-    `DRIVE_CHIP_TL_DEVICE_IF(mailbox_smc, mailbox_sec, core1_tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(tlul_mailbox_smc, tlul_mailbox_sec, core1_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(smc_ctrl, smc_ctrl, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(cam_i2c, cam_i2c, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(cam_ctrl, cam_ctrl, tl)

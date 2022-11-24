@@ -1826,15 +1826,15 @@
     }
     // Mailbox (pre-verified IP) integration tests:
     {
-      name: chip_sw_mailbox_test
-      desc: '''Verify that the mailbox can send info between security core and SMC core.
+      name: chip_sw_tlul_mailbox_test
+      desc: '''Verify that the tlul_mailbox can send info between security core and SMC core.
 
-            - Security core SW write data into mailbox till it exceed threshould, and verify if SMC
+            - Security core SW write data into tlul_mailbox till it exceed threshould, and verify if SMC
               core receive the interrupt.
-            - SMC core side read out the data from mailbox, and make sure the interrupt un-asserted.
-            - SMC core SW write data into mailbox till it exceed threshould, and verify if Security
+            - SMC core side read out the data from tlul_mailbox, and make sure the interrupt un-asserted.
+            - SMC core SW write data into tlul_mailbox till it exceed threshould, and verify if Security
               core receive the interrupt.
-            - Security core  read out the data from mailbox, and make sure the interrupt un-asserted.
+            - Security core  read out the data from tlul_mailbox, and make sure the interrupt un-asserted.
             - 
             - TO-DO: test to be aadded.
             '''
@@ -2997,7 +2997,7 @@
               "chip_sw_i2c_device_smoketest",
               "chip_sw_spi_host_smoketest",
               "chip_sw_spi_device_smoketest",
-              "chip_sw_mailbox_smoketest",
+              "chip_sw_tlul_mailbox_smoketest",
               "chip_sw_smc_i2c_device_smoketest",
               "chip_sw_smc_sram_smoketest",
               "chip_sw_smc_plic_smoketest",
@@ -3007,7 +3007,7 @@
               "chip_sw_smc_isp_ctrl_smoketest",
               "chip_sw_smc_isp_dma_smoketest",
               "chip_sw_smc_timer_smoketest",
-              "chip_sw_smc_mailbox_smoketest",
+              "chip_sw_smc_tlul_mailbox_smoketest",
               "chip_sw_smc_gpio_smoketest",
               "chip_sw_smc_ml_sram_smoketest",
               "chip_sw_ml_sram_smoketest",

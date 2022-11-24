@@ -462,11 +462,11 @@ for rst in output_rsts:
 <% alert_idx = 0 %>
 % for m in top["module"]:
 <%
-## Hacked here to skip the second mailbox ip instantiation.
-## In the top_matcha.hjson, we instantiated two modules of mailbox from the same IP,
-## only to generate two separate interrupt, tlul and registers of mailbox to two different
+## Hacked here to skip the second tlul_mailbox ip instantiation.
+## In the top_matcha.hjson, we instantiated two modules of tlul_mailbox from the same IP,
+## only to generate two separate interrupt, tlul and registers of tlul_mailbox to two different
 ## cores (security and smc). However only one IP in the RTL top level need to be instantiated.
-if (not lib.is_inst(m)) or (m["name"] == "mailbox_smc") :
+if (not lib.is_inst(m)) or (m["name"] == "tlul_mailbox_smc") :
      continue
 
 block = name_to_block[m['type']]
@@ -513,9 +513,9 @@ slice = str(alert_idx+w-1) + ":" + str(alert_idx)
 
       // Interrupt
       % endif
-      % if m["name"] == "mailbox_sec":
-      .${lib.ljust("intr_core0_"+intr.name+"_o",max_intrwidth+7)} (intr_mailbox_sec_${intr.name}),
-      .${lib.ljust("intr_core1_"+intr.name+"_o",max_intrwidth+7)} (intr_mailbox_smc_${intr.name}),
+      % if m["name"] == "tlul_mailbox_sec":
+      .${lib.ljust("intr_core0_"+intr.name+"_o",max_intrwidth+7)} (intr_tlul_mailbox_sec_${intr.name}),
+      .${lib.ljust("intr_core1_"+intr.name+"_o",max_intrwidth+7)} (intr_tlul_mailbox_smc_${intr.name}),
       % else:
       .${lib.ljust("intr_"+intr.name+"_o",max_intrwidth+7)} (intr_${m["name"]}_${intr.name}),
       % endif
@@ -534,7 +534,7 @@ slice = str(alert_idx+w-1) + ":" + str(alert_idx)
       % for sig in m['inter_signal_list']:
         ## TODO: handle below condition in lib.py
         % if sig['type'] == "req_rsp":
-           % if m["name"] not in {"mailbox_sec", "mailbox_smc"}:
+           % if m["name"] not in {"tlul_mailbox_sec", "tlul_mailbox_smc"}:
       .${lib.im_portname(sig,"req")}(${lib.im_netname(sig, "req")}),
       .${lib.im_portname(sig,"rsp")}(${lib.im_netname(sig, "rsp")}),
            %endif
@@ -574,12 +574,12 @@ slice = str(alert_idx+w-1) + ":" + str(alert_idx)
       .dio_in_i,
 
     % endif
-    % if m["type"] == "mailbox":
-      .core0_tl_i(mailbox_sec_tl_req),
-      .core0_tl_o(mailbox_sec_tl_rsp),
+    % if m["type"] == "tlul_mailbox":
+      .core0_tl_i(tlul_mailbox_sec_tl_req),
+      .core0_tl_o(tlul_mailbox_sec_tl_rsp),
 
-      .core1_tl_i(mailbox_smc_tl_req),
-      .core1_tl_o(mailbox_smc_tl_rsp),
+      .core1_tl_i(tlul_mailbox_smc_tl_req),
+      .core1_tl_o(tlul_mailbox_smc_tl_rsp),
 
       .test_i (1'b0),
     % endif

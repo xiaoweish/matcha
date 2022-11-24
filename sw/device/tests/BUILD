@@ -93,9 +93,9 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
-    name = "mailbox_test",
+    name = "tlul_mailbox_test",
     srcs = [
-        "mailbox_test.c",
+        "tlul_mailbox_test.c",
     ],
     copts = [
         "-nostdlib",
@@ -103,7 +103,7 @@ sec_flash_binary(
     ],
     deps = [
         ":test_lib",
-        "//sw/device/lib/dif:mailbox",
+        "//sw/device/lib/dif:tlul_mailbox",
         "//sw/device/lib/dif:rv_plic_sec",
         "//sw/device/lib/dif:smc_ctrl",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
@@ -170,9 +170,10 @@ cc_library(
 # To test the following targets:
 # bazel test --test_output=streamed --test_tag_filters=verilator,-broken //sw/device/tests/...
 matcha_verilator_test(
-    name = "verilator_mailbox_test",
-    sec_flash_binary = ":mailbox_test",
-    smc_flash_binary = "//sw/device/tests/smc:smc_mailbox_test",
+    name = "verilator_tlul_mailbox_test",
+    timeout = "eternal",
+    sec_flash_binary = ":tlul_mailbox_test",
+    smc_flash_binary = "//sw/device/tests/smc:smc_tlul_mailbox_test",
 )
 
 matcha_verilator_test(
@@ -221,7 +222,7 @@ test_suite(
     tests = [
         "verilator_cam_ctrl_test",
         "verilator_kelvin_hello_test",
-        "verilator_mailbox_test",
+        "verilator_tlul_mailbox_test",
         "verilator_mem_test",
         "verilator_plic_irq_test",
         "verilator_smc_ctrl_test",

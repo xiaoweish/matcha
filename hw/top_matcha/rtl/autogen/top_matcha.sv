@@ -117,10 +117,10 @@ module top_matcha #(
   parameter int IspWrapperAhbLiteDataWidth = 32,
   parameter int IspWrapperTimeoutLimit = 65535,
   // parameters for rv_plic_smc
-  // parameters for mailbox_sec
-  parameter int MailboxSecMailboxDepth = 8,
-  // parameters for mailbox_smc
-  parameter int MailboxSmcMailboxDepth = 8,
+  // parameters for tlul_mailbox_sec
+  parameter int TlulMailboxSecMailboxDepth = 8,
+  // parameters for tlul_mailbox_smc
+  parameter int TlulMailboxSmcMailboxDepth = 8,
   // parameters for ml_top
   parameter bit MlTopml_test_param = 0,
   // parameters for rv_core_ibex_smc
@@ -422,8 +422,8 @@ module top_matcha #(
   logic        cio_isp_wrapper_s_hsync_p2d;
   logic        cio_isp_wrapper_s_vsync_p2d;
   // rv_plic_smc
-  // mailbox_sec
-  // mailbox_smc
+  // tlul_mailbox_sec
+  // tlul_mailbox_smc
   // ml_top
   // rv_core_ibex_smc
 
@@ -586,9 +586,9 @@ module top_matcha #(
   logic intr_edn0_edn_fatal_err;
   logic intr_edn1_edn_cmd_req_done;
   logic intr_edn1_edn_fatal_err;
-  logic intr_mailbox_sec_wtirq;
-  logic intr_mailbox_sec_rtirq;
-  logic intr_mailbox_sec_eirq;
+  logic intr_tlul_mailbox_sec_wtirq;
+  logic intr_tlul_mailbox_sec_rtirq;
+  logic intr_tlul_mailbox_sec_eirq;
 
   // smc_intr_vector for SMC core
    logic [35:0]  smc_intr_vector;
@@ -621,9 +621,9 @@ module top_matcha #(
   logic intr_cam_ctrl_cam_motion_detect;
   logic intr_isp_wrapper_isp;
   logic intr_isp_wrapper_mi;
-  logic intr_mailbox_smc_wtirq;
-  logic intr_mailbox_smc_rtirq;
-  logic intr_mailbox_smc_eirq;
+  logic intr_tlul_mailbox_smc_wtirq;
+  logic intr_tlul_mailbox_smc_rtirq;
+  logic intr_tlul_mailbox_smc_eirq;
   logic intr_ml_top_host_req;
   logic intr_ml_top_finish;
   logic intr_ml_top_instruction_fault;
@@ -785,8 +785,8 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       sram_ctrl_main_regs_tl_rsp;
   tlul_pkg::tl_h2d_t       sram_ctrl_main_ram_tl_req;
   tlul_pkg::tl_d2h_t       sram_ctrl_main_ram_tl_rsp;
-  tlul_pkg::tl_h2d_t       mailbox_sec_tl_req;
-  tlul_pkg::tl_d2h_t       mailbox_sec_tl_rsp;
+  tlul_pkg::tl_h2d_t       tlul_mailbox_sec_tl_req;
+  tlul_pkg::tl_d2h_t       tlul_mailbox_sec_tl_rsp;
   tlul_pkg::tl_h2d_t       main_tl_smc_req;
   tlul_pkg::tl_d2h_t       main_tl_smc_rsp;
   tlul_pkg::tl_h2d_t       uart0_tl_req;
@@ -855,8 +855,8 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       smc_uart_tl_rsp;
   tlul_pkg::tl_h2d_t       rv_timer_smc_tl_req;
   tlul_pkg::tl_d2h_t       rv_timer_smc_tl_rsp;
-  tlul_pkg::tl_h2d_t       mailbox_smc_tl_req;
-  tlul_pkg::tl_d2h_t       mailbox_smc_tl_rsp;
+  tlul_pkg::tl_h2d_t       tlul_mailbox_smc_tl_req;
+  tlul_pkg::tl_d2h_t       tlul_mailbox_smc_tl_rsp;
   tlul_pkg::tl_h2d_t       smc_ctrl_tl_req;
   tlul_pkg::tl_d2h_t       smc_ctrl_tl_rsp;
   tlul_pkg::tl_h2d_t       cam_i2c_tl_req;
@@ -3004,24 +3004,24 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_main_infra),
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
-  mailbox #(
-    .MailboxDepth(MailboxSecMailboxDepth)
-  ) u_mailbox_sec (
+  tlul_mailbox #(
+    .MailboxDepth(TlulMailboxSecMailboxDepth)
+  ) u_tlul_mailbox_sec (
 
       // Interrupt
-      .intr_core0_wtirq_o (intr_mailbox_sec_wtirq),
-      .intr_core1_wtirq_o (intr_mailbox_smc_wtirq),
-      .intr_core0_rtirq_o (intr_mailbox_sec_rtirq),
-      .intr_core1_rtirq_o (intr_mailbox_smc_rtirq),
-      .intr_core0_eirq_o (intr_mailbox_sec_eirq),
-      .intr_core1_eirq_o (intr_mailbox_smc_eirq),
+      .intr_core0_wtirq_o (intr_tlul_mailbox_sec_wtirq),
+      .intr_core1_wtirq_o (intr_tlul_mailbox_smc_wtirq),
+      .intr_core0_rtirq_o (intr_tlul_mailbox_sec_rtirq),
+      .intr_core1_rtirq_o (intr_tlul_mailbox_smc_rtirq),
+      .intr_core0_eirq_o (intr_tlul_mailbox_sec_eirq),
+      .intr_core1_eirq_o (intr_tlul_mailbox_smc_eirq),
 
       // Inter-module signals
-      .core0_tl_i(mailbox_sec_tl_req),
-      .core0_tl_o(mailbox_sec_tl_rsp),
+      .core0_tl_i(tlul_mailbox_sec_tl_req),
+      .core0_tl_o(tlul_mailbox_sec_tl_rsp),
 
-      .core1_tl_i(mailbox_smc_tl_req),
-      .core1_tl_o(mailbox_smc_tl_rsp),
+      .core1_tl_i(tlul_mailbox_smc_tl_req),
+      .core1_tl_o(tlul_mailbox_smc_tl_rsp),
 
       .test_i (1'b0),
 
@@ -3127,9 +3127,9 @@ module top_matcha #(
 
   // security core interrupt assignments
   assign sec_intr_vector = {
-      intr_mailbox_sec_eirq, // IDs [190 +: 1]
-      intr_mailbox_sec_rtirq, // IDs [189 +: 1]
-      intr_mailbox_sec_wtirq, // IDs [188 +: 1]
+      intr_tlul_mailbox_sec_eirq, // IDs [190 +: 1]
+      intr_tlul_mailbox_sec_rtirq, // IDs [189 +: 1]
+      intr_tlul_mailbox_sec_wtirq, // IDs [188 +: 1]
       intr_edn1_edn_fatal_err, // IDs [187 +: 1]
       intr_edn1_edn_cmd_req_done, // IDs [186 +: 1]
       intr_edn0_edn_fatal_err, // IDs [185 +: 1]
@@ -3295,9 +3295,9 @@ module top_matcha #(
       intr_ml_top_instruction_fault, // IDs [34 +: 1]
       intr_ml_top_finish, // IDs [33 +: 1]
       intr_ml_top_host_req, // IDs [32 +: 1]
-      intr_mailbox_smc_eirq, // IDs [31 +: 1]
-      intr_mailbox_smc_rtirq, // IDs [30 +: 1]
-      intr_mailbox_smc_wtirq, // IDs [29 +: 1]
+      intr_tlul_mailbox_smc_eirq, // IDs [31 +: 1]
+      intr_tlul_mailbox_smc_rtirq, // IDs [30 +: 1]
+      intr_tlul_mailbox_smc_wtirq, // IDs [29 +: 1]
       intr_isp_wrapper_mi, // IDs [28 +: 1]
       intr_isp_wrapper_isp, // IDs [27 +: 1]
       intr_cam_ctrl_cam_motion_detect, // IDs [26 +: 1]
@@ -3451,9 +3451,9 @@ module top_matcha #(
     .tl_sram_ctrl_main__ram_o(sram_ctrl_main_ram_tl_req),
     .tl_sram_ctrl_main__ram_i(sram_ctrl_main_ram_tl_rsp),
 
-    // port: tl_mailbox_sec
-    .tl_mailbox_sec_o(mailbox_sec_tl_req),
-    .tl_mailbox_sec_i(mailbox_sec_tl_rsp),
+    // port: tl_tlul_mailbox_sec
+    .tl_tlul_mailbox_sec_o(tlul_mailbox_sec_tl_req),
+    .tl_tlul_mailbox_sec_i(tlul_mailbox_sec_tl_rsp),
 
     // port: tl_smc
     .tl_smc_o(main_tl_smc_req),
@@ -3619,9 +3619,9 @@ module top_matcha #(
     .tl_rv_timer_smc_o(rv_timer_smc_tl_req),
     .tl_rv_timer_smc_i(rv_timer_smc_tl_rsp),
 
-    // port: tl_mailbox_smc
-    .tl_mailbox_smc_o(mailbox_smc_tl_req),
-    .tl_mailbox_smc_i(mailbox_smc_tl_rsp),
+    // port: tl_tlul_mailbox_smc
+    .tl_tlul_mailbox_smc_o(tlul_mailbox_smc_tl_req),
+    .tl_tlul_mailbox_smc_i(tlul_mailbox_smc_tl_rsp),
 
     // port: tl_smc_ctrl
     .tl_smc_ctrl_o(smc_ctrl_tl_req),

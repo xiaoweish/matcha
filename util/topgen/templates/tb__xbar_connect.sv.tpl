@@ -108,10 +108,10 @@ inst_name = inst_sig_list[0][1]
 sig_name = inst_sig_list[0][2]
 
 # Handle the special cases of instance and signal names
-if esc_name == "mailbox_sec":
+if esc_name == "tlul_mailbox_sec":
   sig_name = "core0_tl"
-elif esc_name == "mailbox_smc":
-  inst_name = "mailbox_sec"
+elif esc_name == "tlul_mailbox_smc":
+  inst_name = "tlul_mailbox_sec"
   sig_name = "core1_tl"
 elif esc_name =="ram_smc":
   inst_name = "tl_adapter_ram_smc"

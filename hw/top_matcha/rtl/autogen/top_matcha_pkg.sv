@@ -581,24 +581,24 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_RV_PLIC_SMC_SIZE_BYTES = 32'h8000000;
 
   /**
-   * Peripheral base address for mailbox_sec in top matcha.
+   * Peripheral base address for tlul_mailbox_sec in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_MAILBOX_SEC_BASE_ADDR = 32'h40800000;
+  parameter int unsigned TOP_MATCHA_TLUL_MAILBOX_SEC_BASE_ADDR = 32'h40800000;
 
   /**
-   * Peripheral size in bytes for mailbox_sec in top matcha.
+   * Peripheral size in bytes for tlul_mailbox_sec in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_MAILBOX_SEC_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_TLUL_MAILBOX_SEC_SIZE_BYTES = 32'h1000;
 
   /**
-   * Peripheral base address for mailbox_smc in top matcha.
+   * Peripheral base address for tlul_mailbox_smc in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_MAILBOX_SMC_BASE_ADDR = 32'h540F1000;
+  parameter int unsigned TOP_MATCHA_TLUL_MAILBOX_SMC_BASE_ADDR = 32'h540F1000;
 
   /**
-   * Peripheral size in bytes for mailbox_smc in top matcha.
+   * Peripheral size in bytes for tlul_mailbox_smc in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_MAILBOX_SMC_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_TLUL_MAILBOX_SMC_SIZE_BYTES = 32'h1000;
 
   /**
    * Peripheral base address for core device on ml_top in top matcha.

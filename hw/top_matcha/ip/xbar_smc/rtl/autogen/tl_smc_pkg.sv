@@ -11,7 +11,7 @@ package tl_smc_pkg;
   localparam logic [31:0] ADDR_SPACE_RAM_SMC               = 32'h 50000000;
   localparam logic [31:0] ADDR_SPACE_SMC_UART              = 32'h 54000000;
   localparam logic [31:0] ADDR_SPACE_RV_TIMER_SMC          = 32'h 54010000;
-  localparam logic [31:0] ADDR_SPACE_MAILBOX_SMC           = 32'h 540f1000;
+  localparam logic [31:0] ADDR_SPACE_TLUL_MAILBOX_SMC      = 32'h 540f1000;
   localparam logic [31:0] ADDR_SPACE_SMC_CTRL              = 32'h 54020000;
   localparam logic [31:0] ADDR_SPACE_CAM_I2C               = 32'h 54040000;
   localparam logic [31:0] ADDR_SPACE_CAM_CTRL              = 32'h 54050000;
@@ -24,7 +24,7 @@ package tl_smc_pkg;
   localparam logic [31:0] ADDR_MASK_RAM_SMC               = 32'h 000fffff;
   localparam logic [31:0] ADDR_MASK_SMC_UART              = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_RV_TIMER_SMC          = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_MAILBOX_SMC           = 32'h 00000fff;
+  localparam logic [31:0] ADDR_MASK_TLUL_MAILBOX_SMC      = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_SMC_CTRL              = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_CAM_I2C               = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_CAM_CTRL              = 32'h 00000fff;
@@ -41,7 +41,7 @@ package tl_smc_pkg;
     TlRamSmc = 2,
     TlSmcUart = 3,
     TlRvTimerSmc = 4,
-    TlMailboxSmc = 5,
+    TlTlulMailboxSmc = 5,
     TlSmcCtrl = 6,
     TlCamI2C = 7,
     TlCamCtrl = 8,

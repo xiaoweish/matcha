@@ -56,11 +56,11 @@ module xbar_smc_bind;
     .h2d    (tl_rv_timer_smc_o),
     .d2h    (tl_rv_timer_smc_i)
   );
-  bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_mailbox_smc (
+  bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_tlul_mailbox_smc (
     .clk_i  (clk_smc_i),
     .rst_ni (rst_smc_ni),
-    .h2d    (tl_mailbox_smc_o),
-    .d2h    (tl_mailbox_smc_i)
+    .h2d    (tl_tlul_mailbox_smc_o),
+    .d2h    (tl_tlul_mailbox_smc_i)
   );
   bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_smc_ctrl (
     .clk_i  (clk_smc_i),
