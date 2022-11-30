@@ -60,7 +60,7 @@
              "{proj_root}/hw/top_matcha/ip/xbar_main/dv/autogen/xbar_main_sim_cfg.hjson",
              "{proj_root}/hw/top_matcha/ip/xbar_peri/dv/autogen/xbar_peri_sim_cfg.hjson",
              "{proj_root}/hw/top_matcha/ip/xbar_peri/dv/autogen/xbar_smc_sim_cfg.hjson",
-             "{proj_root}/hw/top_matcha/ip/mailbox/dv/mailbox_sim_cfg.hjson",
+             "{proj_root}/hw/top_matcha/ip/tlul_mailbox/dv/tlul_mailbox_sim_cfg.hjson",
              "{proj_root}/hw/top_matcha/ip/smc_ctrl/dv/smc_ctrl_sim_cfg.hjson",
              // Top level.
              "{proj_root}/hw/top_matcha/dv/chip_sim_cfg.hjson"]

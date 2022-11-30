@@ -200,9 +200,9 @@ const top_matcha_plic_peripheral_t
   [kTopMatchaPlicIrqIdEdn0EdnFatalErr] = kTopMatchaPlicPeripheralEdn0,
   [kTopMatchaPlicIrqIdEdn1EdnCmdReqDone] = kTopMatchaPlicPeripheralEdn1,
   [kTopMatchaPlicIrqIdEdn1EdnFatalErr] = kTopMatchaPlicPeripheralEdn1,
-  [kTopMatchaPlicIrqIdMailboxSecWtirq] = kTopMatchaPlicPeripheralMailboxSec,
-  [kTopMatchaPlicIrqIdMailboxSecRtirq] = kTopMatchaPlicPeripheralMailboxSec,
-  [kTopMatchaPlicIrqIdMailboxSecEirq] = kTopMatchaPlicPeripheralMailboxSec,
+  [kTopMatchaPlicIrqIdTlulMailboxSecWtirq] = kTopMatchaPlicPeripheralTlulMailboxSec,
+  [kTopMatchaPlicIrqIdTlulMailboxSecRtirq] = kTopMatchaPlicPeripheralTlulMailboxSec,
+  [kTopMatchaPlicIrqIdTlulMailboxSecEirq] = kTopMatchaPlicPeripheralTlulMailboxSec,
 };
 
 const top_matcha_plic_peripheral_smc_t
@@ -236,9 +236,9 @@ const top_matcha_plic_peripheral_smc_t
   [kTopMatchaPlicIrqIdCamCtrlCamMotionDetect] = kTopMatchaPlicPeripheralCamCtrl,
   [kTopMatchaPlicIrqIdIspWrapperIsp] = kTopMatchaPlicPeripheralIspWrapper,
   [kTopMatchaPlicIrqIdIspWrapperMi] = kTopMatchaPlicPeripheralIspWrapper,
-  [kTopMatchaPlicIrqIdMailboxSmcWtirq] = kTopMatchaPlicPeripheralMailboxSmc,
-  [kTopMatchaPlicIrqIdMailboxSmcRtirq] = kTopMatchaPlicPeripheralMailboxSmc,
-  [kTopMatchaPlicIrqIdMailboxSmcEirq] = kTopMatchaPlicPeripheralMailboxSmc,
+  [kTopMatchaPlicIrqIdTlulMailboxSmcWtirq] = kTopMatchaPlicPeripheralTlulMailboxSmc,
+  [kTopMatchaPlicIrqIdTlulMailboxSmcRtirq] = kTopMatchaPlicPeripheralTlulMailboxSmc,
+  [kTopMatchaPlicIrqIdTlulMailboxSmcEirq] = kTopMatchaPlicPeripheralTlulMailboxSmc,
   [kTopMatchaPlicIrqIdMlTopHostReq] = kTopMatchaPlicPeripheralMlTop,
   [kTopMatchaPlicIrqIdMlTopFinish] = kTopMatchaPlicPeripheralMlTop,
   [kTopMatchaPlicIrqIdMlTopInstructionFault] = kTopMatchaPlicPeripheralMlTop,

@@ -22,7 +22,7 @@ tl_device_t xbar_devices[$] = '{
     '{"rv_timer_smc", '{
         '{32'h54010000, 32'h54010fff}
     }},
-    '{"mailbox_smc", '{
+    '{"tlul_mailbox_smc", '{
         '{32'h540f1000, 32'h540f1fff}
     }},
     '{"smc_ctrl", '{
@@ -65,7 +65,7 @@ tl_host_t xbar_hosts[$] = '{
         "smc_uart",
         "rv_timer_smc",
         "rv_plic_smc",
-        "mailbox_smc",
+        "tlul_mailbox_smc",
         "cam_i2c",
         "cam_ctrl",
         "ml_top__dmem",

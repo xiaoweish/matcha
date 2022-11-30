@@ -73,7 +73,7 @@
 //     -> sm1_59
 //       -> smc
 //     -> sm1_60
-//       -> mailbox_sec
+//       -> tlul_mailbox_sec
 // rv_dm.sba
 //   -> s1n_61
 //     -> sm1_36
@@ -129,7 +129,7 @@
 //     -> sm1_59
 //       -> smc
 //     -> sm1_60
-//       -> mailbox_sec
+//       -> tlul_mailbox_sec
 
 module xbar_main (
   input clk_main_i,
@@ -200,8 +200,8 @@ module xbar_main (
   input  tlul_pkg::tl_d2h_t tl_sram_ctrl_main__regs_i,
   output tlul_pkg::tl_h2d_t tl_sram_ctrl_main__ram_o,
   input  tlul_pkg::tl_d2h_t tl_sram_ctrl_main__ram_i,
-  output tlul_pkg::tl_h2d_t tl_mailbox_sec_o,
-  input  tlul_pkg::tl_d2h_t tl_mailbox_sec_i,
+  output tlul_pkg::tl_h2d_t tl_tlul_mailbox_sec_o,
+  input  tlul_pkg::tl_d2h_t tl_tlul_mailbox_sec_i,
   output tlul_pkg::tl_h2d_t tl_smc_o,
   input  tlul_pkg::tl_d2h_t tl_smc_i,
 
@@ -708,8 +708,8 @@ module xbar_main (
   assign tl_smc_o = tl_sm1_59_ds_h2d;
   assign tl_sm1_59_ds_d2h = tl_smc_i;
 
-  assign tl_mailbox_sec_o = tl_sm1_60_ds_h2d;
-  assign tl_sm1_60_ds_d2h = tl_mailbox_sec_i;
+  assign tl_tlul_mailbox_sec_o = tl_sm1_60_ds_h2d;
+  assign tl_sm1_60_ds_d2h = tl_tlul_mailbox_sec_i;
 
   assign tl_s1n_61_us_h2d = tl_rv_dm__sba_i;
   assign tl_rv_dm__sba_o = tl_s1n_61_us_d2h;
@@ -841,7 +841,7 @@ end
       dev_sel_s1n_34 = 5'd24;
 
     end else if ((tl_s1n_34_us_h2d.a_address &
-                  ~(ADDR_MASK_MAILBOX_SEC)) == ADDR_SPACE_MAILBOX_SEC) begin
+                  ~(ADDR_MASK_TLUL_MAILBOX_SEC)) == ADDR_SPACE_TLUL_MAILBOX_SEC) begin
       dev_sel_s1n_34 = 5'd25;
 end
   end
@@ -948,7 +948,7 @@ end
       dev_sel_s1n_61 = 5'd23;
 
     end else if ((tl_s1n_61_us_h2d.a_address &
-                  ~(ADDR_MASK_MAILBOX_SEC)) == ADDR_SPACE_MAILBOX_SEC) begin
+                  ~(ADDR_MASK_TLUL_MAILBOX_SEC)) == ADDR_SPACE_TLUL_MAILBOX_SEC) begin
       dev_sel_s1n_61 = 5'd24;
 end
   end

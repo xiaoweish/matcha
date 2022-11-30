@@ -44,7 +44,7 @@
 //       -> asf_19
 //         -> rv_timer_smc
 //     -> rv_plic_smc
-//     -> mailbox_smc
+//     -> tlul_mailbox_smc
 //     -> sm1_22
 //       -> asf_21
 //         -> cam_i2c
@@ -83,8 +83,8 @@ module xbar_smc (
   input  tlul_pkg::tl_d2h_t tl_smc_uart_i,
   output tlul_pkg::tl_h2d_t tl_rv_timer_smc_o,
   input  tlul_pkg::tl_d2h_t tl_rv_timer_smc_i,
-  output tlul_pkg::tl_h2d_t tl_mailbox_smc_o,
-  input  tlul_pkg::tl_d2h_t tl_mailbox_smc_i,
+  output tlul_pkg::tl_h2d_t tl_tlul_mailbox_smc_o,
+  input  tlul_pkg::tl_d2h_t tl_tlul_mailbox_smc_i,
   output tlul_pkg::tl_h2d_t tl_smc_ctrl_o,
   input  tlul_pkg::tl_d2h_t tl_smc_ctrl_i,
   output tlul_pkg::tl_h2d_t tl_cam_i2c_o,
@@ -252,8 +252,8 @@ module xbar_smc (
   assign tl_rv_plic_smc_o = tl_s1n_28_ds_h2d[4];
   assign tl_s1n_28_ds_d2h[4] = tl_rv_plic_smc_i;
 
-  assign tl_mailbox_smc_o = tl_s1n_28_ds_h2d[5];
-  assign tl_s1n_28_ds_d2h[5] = tl_mailbox_smc_i;
+  assign tl_tlul_mailbox_smc_o = tl_s1n_28_ds_h2d[5];
+  assign tl_s1n_28_ds_d2h[5] = tl_tlul_mailbox_smc_i;
 
   assign tl_sm1_22_us_h2d[1] = tl_s1n_28_ds_h2d[6];
   assign tl_s1n_28_ds_d2h[6] = tl_sm1_22_us_d2h[1];
@@ -377,7 +377,7 @@ end
       dev_sel_s1n_28 = 4'd4;
 
     end else if ((tl_s1n_28_us_h2d.a_address &
-                  ~(ADDR_MASK_MAILBOX_SMC)) == ADDR_SPACE_MAILBOX_SMC) begin
+                  ~(ADDR_MASK_TLUL_MAILBOX_SMC)) == ADDR_SPACE_TLUL_MAILBOX_SMC) begin
       dev_sel_s1n_28 = 4'd5;
 
     end else if ((tl_s1n_28_us_h2d.a_address &

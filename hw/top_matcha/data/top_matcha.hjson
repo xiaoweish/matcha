@@ -823,11 +823,11 @@
       attr: "ipgen",
     },
 
-    // Second mailbox module is only for reg, interrupt and tlul interface generation only.
-    // There will be only one mailbox IP in top level RTL. In the toplevel.sv.tpl, the second
-    // mailbox IP instantiation will be skipped.
-    { name: "mailbox_sec",
-      type: "mailbox",
+    // Second tlul_mailbox module is only for reg, interrupt and tlul interface generation only.
+    // There will be only one tlul_mailbox IP in top level RTL. In the toplevel.sv.tpl, the second
+    // tlul_mailbox IP instantiation will be skipped.
+    { name: "tlul_mailbox_sec",
+      type: "tlul_mailbox",
       clock_srcs: {clk_i: "main"},
       clock_group: "infra",
       reset_connections: {rst_ni: "sys"},
@@ -835,8 +835,8 @@
       //size:     "0x1000",
       attr: "reggen_top",
     },
-    { name: "mailbox_smc",
-      type: "mailbox",
+    { name: "tlul_mailbox_smc",
+      type: "tlul_mailbox",
       clock_srcs: {clk_i: "main"}, // TODO(pbf): change clock to SMC if needed
       clock_group: "infra",
       reset_connections: {rst_ni: "sys"},

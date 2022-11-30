@@ -33,7 +33,7 @@ package tl_main_pkg;
   localparam logic [31:0] ADDR_SPACE_RV_CORE_IBEX_SEC__CFG = 32'h 411f0000;
   localparam logic [31:0] ADDR_SPACE_SRAM_CTRL_MAIN__REGS  = 32'h 411c0000;
   localparam logic [31:0] ADDR_SPACE_SRAM_CTRL_MAIN__RAM   = 32'h 10000000;
-  localparam logic [31:0] ADDR_SPACE_MAILBOX_SEC           = 32'h 40800000;
+  localparam logic [31:0] ADDR_SPACE_TLUL_MAILBOX_SEC      = 32'h 40800000;
   localparam logic [0:0][31:0] ADDR_SPACE_SMC                   = {
     32'h 50000000
   };
@@ -65,7 +65,7 @@ package tl_main_pkg;
   localparam logic [31:0] ADDR_MASK_RV_CORE_IBEX_SEC__CFG = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_SRAM_CTRL_MAIN__REGS  = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_SRAM_CTRL_MAIN__RAM   = 32'h 0001ffff;
-  localparam logic [31:0] ADDR_MASK_MAILBOX_SEC           = 32'h 00000fff;
+  localparam logic [31:0] ADDR_MASK_TLUL_MAILBOX_SEC      = 32'h 00000fff;
   localparam logic [0:0][31:0] ADDR_MASK_SMC                   = {
     32'h 0fffffff
   };
@@ -98,7 +98,7 @@ package tl_main_pkg;
     TlRvCoreIbexSecCfg = 21,
     TlSramCtrlMainRegs = 22,
     TlSramCtrlMainRam = 23,
-    TlMailboxSec = 24,
+    TlTlulMailboxSec = 24,
     TlSmc = 25
   } tl_device_e;
 

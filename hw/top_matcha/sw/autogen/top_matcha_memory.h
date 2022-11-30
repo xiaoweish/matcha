@@ -1053,39 +1053,39 @@
  */
 #define TOP_MATCHA_RV_PLIC_SMC_SIZE_BYTES 0x8000000
 /**
- * Peripheral base address for mailbox_sec in top matcha.
+ * Peripheral base address for tlul_mailbox_sec in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_MAILBOX_SEC_BASE_ADDR 0x40800000
+#define TOP_MATCHA_TLUL_MAILBOX_SEC_BASE_ADDR 0x40800000
 
 /**
- * Peripheral size for mailbox_sec in top matcha.
+ * Peripheral size for tlul_mailbox_sec in top matcha.
  *
  * This is the size (in bytes) of the peripheral's reserved memory area. All
  * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_MAILBOX_SEC_BASE_ADDR and
- * `TOP_MATCHA_MAILBOX_SEC_BASE_ADDR + TOP_MATCHA_MAILBOX_SEC_SIZE_BYTES`.
+ * address between #TOP_MATCHA_TLUL_MAILBOX_SEC_BASE_ADDR and
+ * `TOP_MATCHA_TLUL_MAILBOX_SEC_BASE_ADDR + TOP_MATCHA_TLUL_MAILBOX_SEC_SIZE_BYTES`.
  */
-#define TOP_MATCHA_MAILBOX_SEC_SIZE_BYTES 0x1000
+#define TOP_MATCHA_TLUL_MAILBOX_SEC_SIZE_BYTES 0x1000
 /**
- * Peripheral base address for mailbox_smc in top matcha.
+ * Peripheral base address for tlul_mailbox_smc in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_MAILBOX_SMC_BASE_ADDR 0x540F1000
+#define TOP_MATCHA_TLUL_MAILBOX_SMC_BASE_ADDR 0x540F1000
 
 /**
- * Peripheral size for mailbox_smc in top matcha.
+ * Peripheral size for tlul_mailbox_smc in top matcha.
  *
  * This is the size (in bytes) of the peripheral's reserved memory area. All
  * memory-mapped registers associated with this peripheral should have an
- * address between #TOP_MATCHA_MAILBOX_SMC_BASE_ADDR and
- * `TOP_MATCHA_MAILBOX_SMC_BASE_ADDR + TOP_MATCHA_MAILBOX_SMC_SIZE_BYTES`.
+ * address between #TOP_MATCHA_TLUL_MAILBOX_SMC_BASE_ADDR and
+ * `TOP_MATCHA_TLUL_MAILBOX_SMC_BASE_ADDR + TOP_MATCHA_TLUL_MAILBOX_SMC_SIZE_BYTES`.
  */
-#define TOP_MATCHA_MAILBOX_SMC_SIZE_BYTES 0x1000
+#define TOP_MATCHA_TLUL_MAILBOX_SMC_SIZE_BYTES 0x1000
 /**
  * Peripheral base address for core device on ml_top in top matcha.
  *

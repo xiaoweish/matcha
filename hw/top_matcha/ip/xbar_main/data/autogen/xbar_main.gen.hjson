@@ -94,7 +94,7 @@
       sram_ctrl_main.regs
       rv_core_ibex_sec.cfg
       smc
-      mailbox_sec
+      tlul_mailbox_sec
     ]
     rv_dm.sba:
     [
@@ -122,7 +122,7 @@
       sram_ctrl_main.regs
       sram_ctrl_main.ram
       smc
-      mailbox_sec
+      tlul_mailbox_sec
     ]
   }
   nodes:
@@ -622,12 +622,12 @@
       req_fifo_pass: true
     }
     {
-      name: mailbox_sec
+      name: tlul_mailbox_sec
       type: device
       clock: clk_main_i
       reset: rst_main_ni
       pipeline_byp: false
-      inst_type: mailbox
+      inst_type: tlul_mailbox
       addr_range:
       [
         {

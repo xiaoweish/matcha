@@ -8,16 +8,16 @@ load("//rules:matcha.bzl", "OPENTITAN_CPU", "smc_flash_binary")
 package(default_visibility = ["//visibility:public"])
 
 smc_flash_binary(
-    name = "smc_mailbox_test",
+    name = "smc_tlul_mailbox_test",
     srcs = [
-        "smc_mailbox_test.c",
+        "smc_tlul_mailbox_test.c",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
     ],
     deps = [
-        "//sw/device/lib/dif:mailbox",
+        "//sw/device/lib/dif:tlul_mailbox",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",

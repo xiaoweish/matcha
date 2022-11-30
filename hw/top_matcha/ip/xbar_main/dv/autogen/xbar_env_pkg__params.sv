@@ -80,7 +80,7 @@ tl_device_t xbar_devices[$] = '{
     '{"sram_ctrl_main__ram", '{
         '{32'h10000000, 32'h1001ffff}
     }},
-    '{"mailbox_sec", '{
+    '{"tlul_mailbox_sec", '{
         '{32'h40800000, 32'h40800fff}
     }},
     '{"smc", '{
@@ -121,7 +121,7 @@ tl_host_t xbar_hosts[$] = '{
         "sram_ctrl_main__regs",
         "rv_core_ibex_sec__cfg",
         "smc",
-        "mailbox_sec"}}
+        "tlul_mailbox_sec"}}
     ,
     '{"rv_dm__sba", 2, '{
         "rv_dm__regs",
@@ -148,5 +148,5 @@ tl_host_t xbar_hosts[$] = '{
         "sram_ctrl_main__regs",
         "sram_ctrl_main__ram",
         "smc",
-        "mailbox_sec"}}
+        "tlul_mailbox_sec"}}
 };
