@@ -9,12 +9,6 @@ local_repository(
     path = "../opentitan-upstream",
 )
 
-new_local_repository(
-    name = "toolchain",
-    build_file = "third_party/toolchain/BUILD",
-    path = "../../cache/toolchain",
-)
-
 # TODO(b/248356571): Replace isp with vendor.
 new_local_repository(
     name = "isp",
