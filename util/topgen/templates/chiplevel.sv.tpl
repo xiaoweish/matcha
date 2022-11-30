@@ -299,7 +299,7 @@ module chip_${top["name"]}_${target["name"]} (
   // This is only used for scan and DFT purposes
 % if target["name"] == "asic":
     .clk_scan_i   ( ast_base_clks.clk_sys ),
-    .scanmode_i   ( scanmode              ),
+    .scanmode_i   ( lc_ctrl_pkg::lc_tx_t'(scanmode) ),
 % else:
     .clk_scan_i   ( 1'b0                  ),
     .scanmode_i   ( prim_mubi_pkg::MuBi4False ),

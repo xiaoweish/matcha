@@ -477,6 +477,10 @@ max_sigwidth = max(len(x.name) for x in port_list) if port_list else 0
 max_intrwidth = (max(len(x.name) for x in block.interrupts)
                  if block.interrupts else 0)
 %>\
+  % if m["name"] == "smc_ctrl":
+  logic smc_ctrl_boot_en_o;
+  assign rv_core_ibex_smc_pwrmgr_cpu_en = lc_ctrl_pkg::lc_tx_t'(smc_ctrl_boot_en_o);
+  % endif
   % if m["param_list"] or block.alerts:
   ${m["type"]} #(
   % if block.alerts:
@@ -543,7 +547,11 @@ slice = str(alert_idx+w-1) + ":" + str(alert_idx)
         % elif sig['type'] == "uni":
           ## TODO: Broadcast type
           ## TODO: default for logic type
+          % if m["name"] == "smc_ctrl" and sig['name'] == "smc_boot_en":
+      .${lib.im_portname(sig)}(smc_ctrl_boot_en_o),
+          % else:
       .${lib.im_portname(sig)}(${lib.im_netname(sig)}),
+          % endif
         % endif
       % endfor
     % endif
