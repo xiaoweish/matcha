@@ -2861,10 +2861,12 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_io_div4_timers),
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
+  logic smc_ctrl_boot_en_o;
+  assign rv_core_ibex_smc_pwrmgr_cpu_en = lc_ctrl_pkg::lc_tx_t'(smc_ctrl_boot_en_o);
   smc_ctrl u_smc_ctrl (
 
       // Inter-module signals
-      .smc_boot_en_o(rv_core_ibex_smc_pwrmgr_cpu_en),
+      .smc_boot_en_o(smc_ctrl_boot_en_o),
       .tl_i(smc_ctrl_tl_req),
       .tl_o(smc_ctrl_tl_rsp),
 
