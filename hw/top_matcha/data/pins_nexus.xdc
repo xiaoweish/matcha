@@ -100,7 +100,7 @@ set_property -dict { PACKAGE_PIN BD32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DV
 set_property -dict { PACKAGE_PIN BC35  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D6 }];    #PCAM_D6      #FMC_LA25_P
 set_property -dict { PACKAGE_PIN BE32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D7 }];    #PCAM_D7      #FMC_LA015_P
 set_property -dict { PACKAGE_PIN AY32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_PCLK}];   #PCAM_PCLK    #FMC_LA18_CC_P
-#set_property -dict { PACKAGE_PIN AW32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_MCLK }];  #PCAM_MCLK    #FMC_LA17_CC_P
+#set_property -dict { PACKAGE_PIN AW31  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_MCLK }];  #PCAM_MCLK    #FMC_LA17_CC_P
 set_property -dict { PACKAGE_PIN BF26  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_VSYNC }]; #PCAM_FVLD    #FMC_LA04_P
 set_property -dict { PACKAGE_PIN BE29  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_HSYNC }]; #PCAM_LVLD    #FMC_LA07_P
 ## TO-DO(pbf): Later we may switch CAM_I2C pin to MIO instead of DIO, so IOR10 and IOR7 was reserved for it.
