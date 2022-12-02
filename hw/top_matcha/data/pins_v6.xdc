@@ -74,14 +74,14 @@ set_property -dict { PACKAGE_PIN N47 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_
 
 ## SPI Flash identical to what is used on Nexus will be on HPS board on SMC connector.
 ## SPI HOST :: To be moved to J14 for V6 to connect to larger add on flash. Currently to onboard SPI flash
-set_property -dict { PACKAGE_PIN R31 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST_CLK }];                #SCK (FLASH1_SCK)   SCLK     #FPGA_A_EXTA_LA28_P (50)
-set_property -dict { PACKAGE_PIN T33 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D0 }]; #SDO (FLASH1_D0)    SI/SIO0  #FPGA_A_EXTA_LA29_P (50)
-set_property -dict { PACKAGE_PIN V31 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D1 }]; #SD1 (FLASH1_D1)    SO/SIO1  #FPGA_A_EXTA_LA28_P (50)
-set_property -dict { PACKAGE_PIN R35 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D2 }]; #SD2 (FLASH1_D2)    WP/SIO2  #FPGA_A_EXTA_LA24_P (51)
-set_property -dict { PACKAGE_PIN W34 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D3 }]; #SD3 (FLASH1_D3)    HLD/SIO3 #FPGA_A_EXTA_LA31_P (50)
-set_property -dict { PACKAGE_PIN V32 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST_CS_L }];               #CSB (FLASH1_CSB)   CS       #FPGA_A_EXTA_LA33_P (50)
+set_property -dict { PACKAGE_PIN R31 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST_CLK }];                #SCK (FLASH1_SCK)   SCLK     FMC_LA28_P #FPGA_A_EXTA_LA28_P (50)
+set_property -dict { PACKAGE_PIN T33 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D0 }]; #SDO (FLASH1_D0)    SI/SIO0  FMC_LA29_P #FPGA_A_EXTA_LA29_P (50)
+set_property -dict { PACKAGE_PIN V31 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D1 }]; #SD1 (FLASH1_D1)    SO/SIO1  FMC_LA32_P #FPGA_A_EXTA_LA32_P (50)
+set_property -dict { PACKAGE_PIN R35 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D2 }]; #SD2 (FLASH1_D2)    WP/SIO2  FMC_LA24_P #FPGA_A_EXTA_LA24_P (51)
+set_property -dict { PACKAGE_PIN W34 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D3 }]; #SD3 (FLASH1_D3)    HLD/SIO3 FMC_LA31_P #FPGA_A_EXTA_LA31_P (50)
+set_property -dict { PACKAGE_PIN V32 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST_CS_L }];               #CSB (FLASH1_CSB)   CS       FMC_LA33_P #FPGA_A_EXTA_LA33_P (50)
 ## TODO(pbf): assign reset pin for external Flash.
-#set_property -dict { PACKAGE_PIN C15 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_RST_L }]; #CSB (FLASH1_CSB)
+set_property -dict { PACKAGE_PIN U32 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_RST_L }]; #CSB (FLASH1_RSTB) 			 FMC_LA30_P #FPGA_A_EXTA_LA30_P (50)
 
 
 ## Need to drop all these PMOD signals for now to accomodate the lack of GPIO on V6 board
