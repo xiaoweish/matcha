@@ -3,6 +3,26 @@
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
+#
+# Prepare the airgapped bazel dependency for bazel build in an airgapped
+# environment. It can run natively or in docker, e.g., to support CentOS7.
+#
+# To run in CentOS7 docker (assuming the docker image centos7_airgap is
+# available):
+#    As CLI:
+#    $ mkdir -p /tmp/fake_home
+#    $ docker run --mount type=bind,src=${PWD},dst=/workdir \
+#        --mount type=bind,src=/tmp/fake_home,dst=/root \
+#        --user="$(id -u):$(id -g)" centos7_airgap \
+#        --env FORCE_REBUILD=true \
+#        bash -eo pipefail -c "cd hw/matcha && ./util/prep-bazel-airgapped-build.sh"
+#    Interactively:
+#    $ mkdir -p /tmp/fake_home
+#    $ docker run --interactive \
+#        --mount type=bind,src=${PWD},dst=/workdir \
+#        --mount type=bind,src=/tmp/fake_home,dst=/root \
+#        --tty --rm
+#        --user="$(id -u):$(id -g)" centos7_airgap
 
 set -euo pipefail
 
@@ -38,8 +58,8 @@ Airgapped directory contents (-b):
 USAGE
 }
 
-AIRGAPPED_DIR_CONTENTS="ALL"
-FORCE_REBUILD=false
+AIRGAPPED_DIR_CONTENTS=${AIRGAPPED_DIR_CONTENTS:-ALL}
+FORCE_REBUILD=${FORCE_REBUILD:-false}
 
 while getopts ':c:f' flag; do
   case "${flag}" in
@@ -79,7 +99,7 @@ fi
 # Check if a previous airgapped directory has been built.
 ################################################################################
 if [[ -d ${BAZEL_AIRGAPPED_DIR} ]]; then
-  if [[ ${FORCE_REBUILD} = false ]]; then
+  if [[ ${FORCE_REBUILD} == false ]]; then
     while true; do
       read -p "Airgapped directory exists, rebuild? [Y/n]" yn
       case $yn in
@@ -112,9 +132,9 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" || \
     https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-linux-x86_64 \
     --output bazel
   chmod +x bazel
-  git clone https://github.com/bazelbuild/bazel bazel-repo
+  git clone -b "${BAZEL_VERSION}" --depth 1 \
+    https://github.com/bazelbuild/bazel bazel-repo
   cd bazel-repo
-  git checkout "${BAZEL_VERSION}"
   ../bazel build @additional_distfiles//:archives.tar
   tar xvf bazel-bin/external/additional_distfiles/archives.tar \
     -C "../${BAZEL_DISTDIR}" \
