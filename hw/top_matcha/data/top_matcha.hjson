@@ -1061,8 +1061,16 @@
       'usbdev.usb_aon_bus_reset'  : ['pinmux_aon.usbdev_bus_reset'],
       'usbdev.usb_aon_sense_lost' : ['pinmux_aon.usbdev_sense_lost'],
       'pinmux_aon.usbdev_wake_detect_active' : ['usbdev.usb_aon_wake_detect_active'],
-
-      // Edn connections
+      
+      //isp_wrapper connection to ml_top
+      'isp_wrapper.isp_cvalid'  : ['ml_top.isp_cvalid'],
+      'isp_wrapper.isp_cready'  : ['ml_top.isp_cready'],
+      'isp_wrapper.isp_cwrite'  : ['ml_top.isp_cwrite'],
+      'isp_wrapper.isp_caddr'   : ['ml_top.isp_caddr'],
+      'isp_wrapper.isp_wdata'   : ['ml_top.isp_wdata'],
+      'isp_wrapper.isp_wmask'   : ['ml_top.isp_wmask'],
+       
+       // Edn connections
       'edn0.edn'              : ['keymgr.edn', 'otp_ctrl.edn', 'ast.edn', 'kmac.entropy',
                                  'alert_handler.edn', 'aes.edn', 'otbn.edn_urnd',
                                  'rv_core_ibex_sec.edn'],
