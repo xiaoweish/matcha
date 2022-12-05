@@ -56,3 +56,8 @@ pip_deps()
 load("@lowrisc_opentitan//rules:nonhermetic.bzl", "nonhermetic_repo")
 
 nonhermetic_repo(name = "nonhermetic")
+
+# FreeRTOS; used by the OTTF
+load("@lowrisc_opentitan//third_party/freertos:repos.bzl", "freertos_repos")
+
+freertos_repos()
