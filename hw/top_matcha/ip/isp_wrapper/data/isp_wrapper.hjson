@@ -22,214 +22,172 @@
     //scan: "true",       // Enable `scanmode_i` port
 
     inter_signal_list: [
-//      { name: "axi",
-//        struct: "axi",
-//        package: "axi_pkg",
-//        type: "req_rsp",
-//        act: "req",
-//      },
+      { name: "axi",
+        struct: "axi",
+        package: "axi_pkg",
+        type: "req_rsp",
+        act: "req",
+      },
       { name:  "disable_isp",
         package: "",
         struct:  "logic",
-        act:     "rcv",
+        act:     "rcv"
         type:    "uni",
         width:   "1"
      }
      { name:   "scanmode",
         package: "",
         struct:  "logic",
-        act:     "rcv",
+        act:     "rcv"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_y_r_frame_start",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_y_r_frame_end",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_y_r_line_start",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_y_r_line_end",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_cb_g_frame_start",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_cb_g_frame_end",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_cb_g_line_start",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_cb_g_line_end",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_cr_b_frame_start",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_cr_b_frame_end",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_cr_b_line_start",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_cr_b_line_end",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
- //    { name:  "out_y_r_ack_stream",
- //       package: "",
- //       struct:  "logic",
- //       act:     "rcv",
- //       type:    "uni",
- //       width:   "1"
- //    }
- //    { name:  "out_cb_g_ack_stream",
- //       package: "",
- //       struct:  "logic",
- //       act:     "rcv",
- //       type:    "uni",
- //       width:   "1"
- //    }
- //    { name:  "out_cr_b_ack_stream",
- //       package: "",
- //       struct:  "logic",
- //       act:     "rcv",
- //       type:    "uni",
- //       width:   "1"
- //    }
+     { name:  "out_y_r_ack_stream",
+        package: "",
+        struct:  "logic",
+        act:     "rcv"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cb_g_ack_stream",
+        package: "",
+        struct:  "logic",
+        act:     "rcv"
+        type:    "uni",
+        width:   "1"
+     }
+     { name:  "out_cr_b_ack_stream",
+        package: "",
+        struct:  "logic",
+        act:     "rcv"
+        type:    "uni",
+        width:   "1"
+     }
      { name:  "out_y_r_val_stream",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_y_r_data_stream",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "8"
      }
      { name:  "out_cb_g_val_stream",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_cb_g_data_stream",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "8"
      }
      { name:  "out_cr_b_val_stream",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "1"
      }
      { name:  "out_cr_b_data_stream",
         package: "",
         struct:  "logic",
-        act:     "req",
+        act:     "req"
         type:    "uni",
         width:   "8"
-     }
-     { name:  "isp_cvalid",
-        package: "",
-        struct:  "logic",
-        act:     "req",
-        type:    "uni",
-        width:   "1"
-     }
-     { name:  "isp_cready",
-        package: "",
-        struct:  "logic",
-        act:     "rcv",
-        type:    "uni",
-        width:   "1"
-     }
-     { name:  "isp_cwrite",
-        package: "",
-        struct:  "logic",
-        act:     "req",
-        type:    "uni",
-        width:   "1"
-     }
-     { name:  "isp_caddr",
-        package: "",
-        struct:  "logic",
-        act:     "req",
-        type:    "uni",
-        width:   "22"
-     }
-     { name:  "isp_wdata",
-        package: "",
-        struct:  "logic",
-        act:     "req",
-        type:    "uni",
-        width:   "256"
-     }
-     { name:  "isp_wmask",
-        package: "",
-        struct:  "logic",
-        act:     "req",
-        type:    "uni",
-        width:   "32"
      }
     ],
 

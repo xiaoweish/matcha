@@ -679,12 +679,6 @@ module top_matcha #(
   logic       usbdev_usb_aon_bus_reset;
   logic       usbdev_usb_aon_sense_lost;
   logic       pinmux_aon_usbdev_wake_detect_active;
-  logic       isp_wrapper_isp_cvalid;
-  logic       isp_wrapper_isp_cready;
-  logic       isp_wrapper_isp_cwrite;
-  logic [21:0] isp_wrapper_isp_caddr;
-  logic [255:0] isp_wrapper_isp_wdata;
-  logic [31:0] isp_wrapper_isp_wmask;
   edn_pkg::edn_req_t [7:0] edn0_edn_req;
   edn_pkg::edn_rsp_t [7:0] edn0_edn_rsp;
   edn_pkg::edn_req_t [7:0] edn1_edn_req;
@@ -2959,6 +2953,8 @@ module top_matcha #(
       .intr_mi_o  (intr_isp_wrapper_mi),
 
       // Inter-module signals
+      .axi_o(),
+      .axi_i(axi_pkg::AXI_RSP_DEFAULT),
       .disable_isp_i('0),
       .scanmode_i('0),
       .out_y_r_frame_start_o(),
@@ -2973,18 +2969,15 @@ module top_matcha #(
       .out_cr_b_frame_end_o(),
       .out_cr_b_line_start_o(),
       .out_cr_b_line_end_o(),
+      .out_y_r_ack_stream_i('0),
+      .out_cb_g_ack_stream_i('0),
+      .out_cr_b_ack_stream_i('0),
       .out_y_r_val_stream_o(),
       .out_y_r_data_stream_o(),
       .out_cb_g_val_stream_o(),
       .out_cb_g_data_stream_o(),
       .out_cr_b_val_stream_o(),
       .out_cr_b_data_stream_o(),
-      .isp_cvalid_o(isp_wrapper_isp_cvalid),
-      .isp_cready_i(isp_wrapper_isp_cready),
-      .isp_cwrite_o(isp_wrapper_isp_cwrite),
-      .isp_caddr_o(isp_wrapper_isp_caddr),
-      .isp_wdata_o(isp_wrapper_isp_wdata),
-      .isp_wmask_o(isp_wrapper_isp_wmask),
       .tl_i(isp_wrapper_tl_req),
       .tl_o(isp_wrapper_tl_rsp),
 
@@ -3049,12 +3042,6 @@ module top_matcha #(
       .intr_data_fault_o        (intr_ml_top_data_fault),
 
       // Inter-module signals
-      .isp_cvalid_i(isp_wrapper_isp_cvalid),
-      .isp_cready_o(isp_wrapper_isp_cready),
-      .isp_cwrite_i(isp_wrapper_isp_cwrite),
-      .isp_caddr_i(isp_wrapper_isp_caddr),
-      .isp_wdata_i(isp_wrapper_isp_wdata),
-      .isp_wmask_i(isp_wrapper_isp_wmask),
       .core_tl_i(ml_top_core_tl_req),
       .core_tl_o(ml_top_core_tl_rsp),
       .dmem_tl_i(ml_top_dmem_tl_req),

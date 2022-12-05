@@ -12,16 +12,8 @@ module isp_wrapper #(
   input  tlul_pkg::tl_h2d_t tl_i,
   output tlul_pkg::tl_d2h_t tl_o,
   //axi bus
-//  input  axi_pkg::axi_rsp_t axi_i,
-//  output axi_pkg::axi_req_t axi_o,
-  output isp_cvalid_o,
-  input  isp_cready_i,
-  output isp_cwrite_o,
-//  output [31:0]  isp_caddr,
-  output [21:0]  isp_caddr_o,
-  output [255:0] isp_wdata_o,
-  output [31:0]  isp_wmask_o,
-  
+  input  axi_pkg::axi_rsp_t axi_i,
+  output axi_pkg::axi_req_t axi_o,
   //sensor signal
   input  cio_s_pclk_i, //sensor clk
   input  [7:0] cio_s_data_i,
@@ -49,9 +41,9 @@ module isp_wrapper #(
   output out_cb_g_data_stream_o,
   output out_cr_b_val_stream_o,
   output out_cr_b_data_stream_o,
-//  input  out_y_r_ack_stream_i,
-//  input  out_cb_g_ack_stream_i,
-//  input  out_cr_b_ack_stream_i,
+  input  out_y_r_ack_stream_i,
+  input  out_cb_g_ack_stream_i,
+  input  out_cr_b_ack_stream_i,
   //the others
   input  disable_isp_i,
   input  scanmode_i
@@ -61,13 +53,8 @@ module isp_wrapper #(
   ahb_pkg::ahb_d2h_t ahb_d2h;
   tlul_pkg::tl_d2h_t tl_out;
 
-  axi_pkg::axi_rsp_t axi_i;
-  axi_pkg::axi_req_t axi_o;
-
   wire [2:0] tl_d_opcode;
-  wire [31:0] isp_caddr_full;
-  //assign isp_caddr_o = isp_caddr_full[21:0];
-  assign isp_caddr_o = {isp_caddr_full[21:5],5'b0};
+
   tlul_rsp_intg_gen #(
   ) u_rsp_gen (
     .tl_i(tl_out),
@@ -178,46 +165,9 @@ module isp_wrapper #(
     .s_valid                            (cio_s_hsync_i),
     .disable_isp                        (disable_isp_i),
     .scan_mode                          (scanmode_i),
-    .out_y_r_ack_stream                 (1'b1),
-    .out_cb_g_ack_stream                (1'b1),
-    .out_cr_b_ack_stream                (1'b1));
+    .out_y_r_ack_stream                 (out_y_r_ack_stream_i),
+    .out_cb_g_ack_stream                (out_cb_g_ack_stream_i),
+    .out_cr_b_ack_stream                (out_cr_b_ack_stream_i));
 
 
-axi2sramcrs u_axi2sramcrs (
-    .aclk                               (clk_i),
-    .aresetn                            (rst_ni), 
-    .awid_s                             (axi_o.awid),
-    .awaddr_s                           ({axi_o.awaddr[31:3],3'b0}),
-    .awlen_s                            (axi_o.awlen),
-    .awsize_s                           (axi_o.awsize),
-    .awburst_s                          (axi_o.awburst),
-    .awlock_s                           (axi_o.awlock),
-    .awcache_s                          (axi_o.awcache),
-    .awprot_s                           (axi_o.awprot),
-    .awvalid_s                          (axi_o.awvalid),
-    .awready_s                          (axi_i.awready),
-    .awuser_s                           (0),
-    .awregion_s                         (0),
-    .wdata_s                            (axi_o.wdata),
-    .wstrb_s                            (axi_o.wstrb),
-    .wlast_s                            (axi_o.wlast),
-    .wvalid_s                           (axi_o.wvalid),
-    .wready_s                           (axi_i.wready),
-    .wid_s                              (axi_o.wid),
-    .wuser_s                            (0),
-    .bid_s                              (axi_i.bid),
-    .bresp_s                            (axi_i.bresp),
-    .bvalid_s                           (axi_i.bvalid),
-    .bready_s                           (axi_o.bready),
-    .buser_s                            (),                             
-    .awqos_s                            (0),
-    .sram_cvalid                        (isp_cvalid_o),
-    .sram_cready                        (isp_cready_i),
-    .sram_cwrite                        (isp_cwrite_o),
-    .sram_caddr                         (isp_caddr_full),
-    .sram_cid                           (),
-    .sram_wdata                         (isp_wdata_o),
-    .sram_wmask                         (isp_wmask_o)
-);
-
-endmodule
+  endmodule

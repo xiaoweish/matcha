@@ -13,7 +13,6 @@ filesets:
       - lowrisc:axi:headers
       - lowrisc:ip:isppico
       - lowrisc:ip:tlul2ahblite
-      - lowrisc:ip:axi2sramcrs
     files:
       - rtl/isp_wrapper.sv
     file_type: systemVerilogSource
