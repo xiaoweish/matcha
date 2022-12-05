@@ -29,14 +29,14 @@ module ml_top #(
   input  tlul_pkg::tl_h2d_t  core_tl_i,
   output tlul_pkg::tl_d2h_t  core_tl_o,
 
-  // ISP Memory Interfaces (Only reserve write channel)
-    input                      isp_cvalid_i,
-    output logic               isp_cready_o,
-    input                      isp_cwrite_i,
-    input        [21:0]        isp_caddr_i,
+  // ISP Memory Interfaces (To-be-added)
+  //  input                      isp_cvalid_i,
+  //  output logic               isp_cready_o,
+  //  input                      isp_cwrite_i,
+  //  input        [21:0]        isp_caddr_i,
   //  input        [7:0]         isp_cid_i,
-    input        [255:0]       isp_wdata_i,
-    input        [31:0]        isp_wmask_i,
+  //  input        [255:0]       isp_wdata_i,
+  //  input        [31:0]        isp_wmask_i,
   //  output logic [255:0]       isp_rdata_o,
   //  output logic               isp_rvalid_o,
   //  output logic [7:0]         isp_rid_o,
@@ -155,14 +155,14 @@ module ml_top #(
     .tl_mem_i   ( dmem_tl_i ),
     .tl_mem_o   ( dmem_tl_o ),
 
-    // In Port 1 -- ISP
-    .isp_cvalid_i   (isp_cvalid_i),   //isp_cvalid_i
-    .isp_cready_o   (isp_cready_o),       //isp_cready_o
-    .isp_cwrite_i   (isp_cwrite_i),   //isp_cwrite_i
-    .isp_caddr_i    (isp_caddr_i),  //isp_caddr_i
+    // In Port 1 -- ISP --Add when ready.
+    .isp_cvalid_i   (1'b0),   //isp_cvalid_i
+    .isp_cready_o   (),       //isp_cready_o
+    .isp_cwrite_i   (1'b0),   //isp_cwrite_i
+    .isp_caddr_i    (22'b0),  //isp_caddr_i
     .isp_cid_i      (8'b0),   //isp_cid_i
-    .isp_wdata_i    (isp_wdata_i), //isp_wdata_i
-    .isp_wmask_i    (isp_wmask_i),  //isp_wmask_i
+    .isp_wdata_i    (256'b0), //isp_wdata_i
+    .isp_wmask_i    (32'b0),  //isp_wmask_i
     .isp_rvalid_o   (),       //isp_rvalid_o
     .isp_rid_o      (),       //isp_rid_o
     .isp_rdata_o    (),       //isp_rdata_o
