@@ -9,5 +9,5 @@ util/topgen.py -t hw/top_matcha/data/top_matcha.hjson -o hw/top_matcha/
 |:-------------:|:-----------:|:-------------:|:--------------:|:--------------:|:-------------:|:---------------------------------------------------------------------------------:|
 |     ASIC      |      4      |      47       |       27       |       12       |      86       | [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_asic/index.html)  |
 |     CW310     |      4      |      28       |       23       |       16       |      67       | [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_cw310/index.html) |
-|     NEXUS     |      4      |      34       |       23       |       10       |      67       | [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_nexus/index.html) |
+|     NEXUS     |      4      |      36       |       23       |       10       |      69       | [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_nexus/index.html) |
 |      V6       |      4      |      34       |       23       |       9        |      66       |  [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_v6/index.html)   |
