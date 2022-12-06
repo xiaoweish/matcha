@@ -72,6 +72,8 @@ module chip_matcha_nexus #(
   inout IOB7, // MIO Pad 16
   inout IOB8, // MIO Pad 17
   inout IOB9, // MIO Pad 18
+  inout IOC0, // MIO Pad 22
+  inout IOC1, // MIO Pad 23
   inout IOC2, // MIO Pad 24
   inout IOC3, // MIO Pad 25
   inout IOC4, // MIO Pad 26
@@ -266,12 +268,6 @@ module chip_matcha_nexus #(
   assign mio_in[21] = 1'b0;
   assign mio_in_raw[21] = 1'b0;
   assign unused_sig[57] = mio_out[21] ^ mio_oe[21];
-  assign mio_in[22] = 1'b0;
-  assign mio_in_raw[22] = 1'b0;
-  assign unused_sig[58] = mio_out[22] ^ mio_oe[22];
-  assign mio_in[23] = 1'b0;
-  assign mio_in_raw[23] = 1'b0;
-  assign unused_sig[59] = mio_out[23] ^ mio_oe[23];
   assign mio_in[34] = 1'b0;
   assign mio_in_raw[34] = 1'b0;
   assign unused_sig[70] = mio_out[34] ^ mio_oe[34];
@@ -312,7 +308,7 @@ module chip_matcha_nexus #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
     .NDioPads(33),
-    .NMioPads(34),
+    .NMioPads(36),
     .DioPadType ({
       BidirStd, // IO_TRIGGER
       BidirStd, // IO_CLKOUT
@@ -364,6 +360,8 @@ module chip_matcha_nexus #(
       BidirStd, // IOC4
       BidirStd, // IOC3
       BidirStd, // IOC2
+      BidirStd, // IOC1
+      BidirStd, // IOC0
       BidirOd, // IOB9
       BidirStd, // IOB8
       BidirStd, // IOB7
@@ -442,6 +440,8 @@ module chip_matcha_nexus #(
       IOC4,
       IOC3,
       IOC2,
+      IOC1,
+      IOC0,
       IOB9,
       IOB8,
       IOB7,
@@ -607,27 +607,27 @@ module chip_matcha_nexus #(
 
     .mio_in_o ({
         mio_in[39:35],
-        mio_in[33:24],
+        mio_in[33:22],
         mio_in[18:0]
       }),
     .mio_out_i ({
         mio_out[39:35],
-        mio_out[33:24],
+        mio_out[33:22],
         mio_out[18:0]
       }),
     .mio_oe_i ({
         mio_oe[39:35],
-        mio_oe[33:24],
+        mio_oe[33:22],
         mio_oe[18:0]
       }),
     .mio_attr_i ({
         mio_attr[39:35],
-        mio_attr[33:24],
+        mio_attr[33:22],
         mio_attr[18:0]
       }),
     .mio_in_raw_o ({
         mio_in_raw[39:35],
-        mio_in_raw[33:24],
+        mio_in_raw[33:22],
         mio_in_raw[18:0]
       })
   );
