@@ -44,21 +44,26 @@ _targets_compatible_with = {
 SMC_PLATFORM = OPENTITAN_PLATFORM
 
 # List of supported riscv core targets.
-CORE_TARGETS = {
+VERILATOR_CORE_TARGETS = {
     "secure_core": "@lowrisc_opentitan//sw/device/lib/arch:sim_verilator",
     "smc": "//sw/device/lib/arch:smc_sim_verilator",
+}
+
+NEXUS_CORE_TARGETS = {
+    "secure_core": "//sw/device/lib/arch:sc_fpga_nexus",
+    "smc": "//sw/device/lib/arch:smc_fpga_nexus",
 }
 
 # This helper function generates a dictionary of per-device dependencies which is used to
 # generate slightly different binaries for each hardware target, including two
 # simulation platforms (DV and Verilator), and one FPGA platform (CW310),
-# given a target core from CORE_TARGETS.
+# given a target core from VERILATOR_CORE_TARGETS.
 def device_deps(core):
     per_device_deps = {
-        "sim_verilator": [CORE_TARGETS.get(core)],
+        "sim_verilator": [VERILATOR_CORE_TARGETS.get(core)],
         "sim_dv": ["@lowrisc_opentitan//sw/device/lib/arch:sim_dv"],
         "fpga_cw310": ["@lowrisc_opentitan//sw/device/lib/arch:fpga_cw310"],
-        #TODO(ykwang): Add a new fpga board.
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get(core)],
     }
     return per_device_deps
 
