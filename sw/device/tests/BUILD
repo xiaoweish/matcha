@@ -161,9 +161,15 @@ matcha_verilator_test(
 )
 
 matcha_verilator_test(
-    name = "verilator_plic_irq_test",
+    name = "verilator_cam_irq_test",
     sec_flash_binary = ":simple_sec",
     smc_flash_binary = "//sw/device/tests/smc:smc_cam_irq_test",
+)
+
+matcha_verilator_test(
+    name = "verilator_ml_top_irq_test",
+    sec_flash_binary = ":simple_sec",
+    smc_flash_binary = "//sw/device/tests/smc:smc_ml_top_irq_test",
 )
 
 matcha_verilator_test(
@@ -198,11 +204,12 @@ test_suite(
     ],
     tests = [
         "verilator_cam_ctrl_test",
+        "verilator_cam_irq_test",
         "verilator_mem_test",
-        "verilator_plic_irq_test",
         "verilator_smc_ctrl_test",
         "verilator_smc_env_test",
         "verilator_tlul_mailbox_test",
         "//sw/device/tests/smc:verilator_kelvin_hello_test",
+        "//sw/device/tests/smc:verilator_ml_top_irq_test",
     ],
 )
