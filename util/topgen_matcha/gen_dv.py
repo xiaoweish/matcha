@@ -1,3 +1,4 @@
+# Copyright 2022 Google LLC
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -26,7 +27,7 @@ def gen_dv(top: Top,
            matcha_root: str) -> int:
     '''Generate DV RAL model for a Top'''
     # Read template
-    lookup = TemplateLookup(directories=[os.path.join(matcha_root, "util/topgen"),
+    lookup = TemplateLookup(directories=[os.path.join(matcha_root, "util/topgen_matcha"),
                                          resource_filename('reggen', '.')])
     uvm_reg_tpl = lookup.get_template('top_uvm_reg.sv.tpl')
 
