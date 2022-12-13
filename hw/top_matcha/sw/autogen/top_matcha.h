@@ -1990,7 +1990,8 @@ typedef enum top_matcha_gateable_clocks {
   kTopMatchaGateableClocksIoDiv2Peri = 1, /**< Clock clk_io_div2_peri in group peri */
   kTopMatchaGateableClocksIoPeri = 2, /**< Clock clk_io_peri in group peri */
   kTopMatchaGateableClocksUsbPeri = 3, /**< Clock clk_usb_peri in group peri */
-  kTopMatchaGateableClocksLast = 3, /**< \internal Last Valid Gateable Clock */
+  kTopMatchaGateableClocksMainPeri = 4, /**< Clock clk_main_peri in group peri */
+  kTopMatchaGateableClocksLast = 4, /**< \internal Last Valid Gateable Clock */
 } top_matcha_gateable_clocks_t;
 
 /**

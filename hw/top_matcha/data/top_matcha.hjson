@@ -158,7 +158,7 @@
       { name: "sys_aon",        gen: true,  type: "top", parent: "sys_src", clk: "aon"     }
       { name: "spi_device",     gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true }
       { name: "spi_host0",      gen: true,  type: "top", parent: "sys_src", clk: "io",      sw: true }
-      { name: "spi_host1",      gen: true,  type: "top", parent: "sys_src", clk: "io_div2", sw: true }
+      { name: "spi_host1",      gen: true,  type: "top", parent: "sys_src", clk: "io",      sw: true }
       { name: "usb",            gen: true,  type: "top", parent: "sys_src", clk: "usb",     sw: true }
       { name: "usb_aon",        gen: true,  type: "top", parent: "sys_src", clk: "aon",     sw: true }
       { name: "i2c0",           gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
@@ -337,7 +337,7 @@
     },
     { name: "spi_host1",
       type: "spi_host",
-      clock_srcs: {clk_i: "io_div2"},
+      clock_srcs: {clk_i: "io"},
       clock_group: "peri",
       reset_connections: {rst_ni: "spi_host1"},
       base_addr: "0x40310000",
@@ -789,7 +789,7 @@
     { name: "cam_i2c",
       type: "i2c",
       clock_srcs: {clk_i: "io_div4"},
-      clock_group: "secure",
+      clock_group: "peri",
       reset_connections: {rst_ni: "sys_io_div4"},
       base_addr: "0x54040000",
       intr_to: "smc",
@@ -797,7 +797,7 @@
     { name: "cam_ctrl",
       type: "cam_ctrl",
       clock_srcs: {clk_i: "io_div4"},
-      clock_group: "secure",
+      clock_group: "peri",
       reset_connections: {rst_ni: "sys_io_div4"},
       base_addr: "0x54050000",
       attr: "reggen_top",
@@ -808,7 +808,7 @@
       type: "isp_wrapper",
       //TODO(pbf): connect like this at first, to be confirmed later
       clock_srcs: {clk_i: "main", clk_core_i: "main", clk_axi_i: "main"},
-      clock_group: "infra",
+      clock_group: "peri",
       reset_connections: {rst_ni: "sys"},
       base_addr: "0x54060000",
       attr: "reggen_top",
@@ -849,7 +849,7 @@
     { name: "ml_top",
       type: "ml_top",
       clock_srcs: {clk_i: "main"}, //To-do, use a different clock late.
-      clock_group: "infra",
+      clock_group: "peri",
       reset_connections: {rst_ni: "sys"},
       base_addrs: {
                    dmem: "0x5A000000",
@@ -1276,14 +1276,14 @@
                    clk_fixed_i: "io_div4",
                    clk_usb_i: "usb",
                    clk_spi_host0_i: "io",
-                   clk_spi_host1_i: "io_div2"},
+                   clk_spi_host1_i: "io"},
       clock_group: "infra",
       reset: "sys",
       reset_connections: {rst_main_ni: "sys",
                           rst_fixed_ni: "sys_io_div4",
                           rst_usb_ni: "sys_usb",
                           rst_spi_host0_ni: "sys_io",
-                          rst_spi_host1_ni: "sys_io_div2"}
+                          rst_spi_host1_ni: "sys_io"}
     },
     { name: "peri",
       clock_srcs: {clk_peri_i: "io_div4", },

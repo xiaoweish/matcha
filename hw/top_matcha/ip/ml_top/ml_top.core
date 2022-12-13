@@ -20,6 +20,9 @@ filesets:
       - rtl/xbar_sram.v
       # TO-DO (pbf): will update to path once Kelvin.v can be generated from source.
       - rtl/kelvin.v
+      - rtl/Sram_1rw_256x256.v
+      - rtl/Sram_1rwm_256x288.v
+      - rtl/ClockGate.v
     file_type: systemVerilogSource
 
   files_verilator_waiver:

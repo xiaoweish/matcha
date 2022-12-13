@@ -405,6 +405,7 @@ end
 
   // Instantiation phase
   tlul_socket_1n #(
+    .DReqPass  (9'h1fd),
     .DRspPass  (9'h1fd),
     .DReqDepth (36'h20),
     .DRspDepth (36'h20),
@@ -579,6 +580,7 @@ end
     .tl_d_i       (tl_sm1_27_ds_d2h)
   );
   tlul_socket_1n #(
+    .DReqPass  (11'h7df),
     .DRspPass  (11'h7cd),
     .DReqDepth (44'h220020),
     .DRspDepth (44'h220020),

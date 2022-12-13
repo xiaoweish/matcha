@@ -1053,7 +1053,7 @@ module top_matcha #(
   assign lpg_cg_en[7] = clkmgr_aon_cg_en.io_peri;
   assign lpg_rst_en[7] = rstmgr_aon_rst_en.spi_host0[rstmgr_pkg::Domain0Sel];
   // peri_spi_host1_0
-  assign lpg_cg_en[8] = clkmgr_aon_cg_en.io_div2_peri;
+  assign lpg_cg_en[8] = clkmgr_aon_cg_en.io_peri;
   assign lpg_rst_en[8] = rstmgr_aon_rst_en.spi_host1[rstmgr_pkg::Domain0Sel];
   // peri_usb_0
   assign lpg_cg_en[9] = clkmgr_aon_cg_en.usb_peri;
@@ -1094,6 +1094,9 @@ module top_matcha #(
   // trans_sys_0
   assign lpg_cg_en[21] = clkmgr_aon_cg_en.main_aes;
   assign lpg_rst_en[21] = rstmgr_aon_rst_en.sys[rstmgr_pkg::Domain0Sel];
+  // peri_sys_0
+  assign lpg_cg_en[22] = clkmgr_aon_cg_en.main_peri;
+  assign lpg_rst_en[22] = rstmgr_aon_rst_en.sys[rstmgr_pkg::Domain0Sel];
 
 // tie-off unused connections
     prim_mubi_pkg::mubi4_t unused_cg_en_0;
@@ -1125,9 +1128,9 @@ module top_matcha #(
     prim_mubi_pkg::mubi4_t unused_cg_en_13;
     assign unused_cg_en_13 = clkmgr_aon_cg_en.io_infra;
     prim_mubi_pkg::mubi4_t unused_cg_en_14;
-    assign unused_cg_en_14 = clkmgr_aon_cg_en.io_div2_infra;
+    assign unused_cg_en_14 = clkmgr_aon_cg_en.usb_secure;
     prim_mubi_pkg::mubi4_t unused_cg_en_15;
-    assign unused_cg_en_15 = clkmgr_aon_cg_en.usb_secure;
+    assign unused_cg_en_15 = clkmgr_aon_cg_en.io_div2_peri;
     prim_mubi_pkg::mubi4_t unused_rst_en_0;
     assign unused_rst_en_0 = rstmgr_aon_rst_en.por_aon[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_1;
@@ -1823,7 +1826,7 @@ module top_matcha #(
       .tl_o(spi_host1_tl_rsp),
 
       // Clock and reset connections
-      .clk_i (clkmgr_aon_clocks.clk_io_div2_peri),
+      .clk_i (clkmgr_aon_clocks.clk_io_peri),
       .rst_ni (rstmgr_aon_resets.rst_spi_host1_n[rstmgr_pkg::Domain0Sel])
   );
   usbdev #(
@@ -2914,7 +2917,7 @@ module top_matcha #(
       .tl_o(cam_i2c_tl_rsp),
 
       // Clock and reset connections
-      .clk_i (clkmgr_aon_clocks.clk_io_div4_secure),
+      .clk_i (clkmgr_aon_clocks.clk_io_div4_peri),
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
   cam_ctrl u_cam_ctrl (
@@ -2934,7 +2937,7 @@ module top_matcha #(
       .tl_o(cam_ctrl_tl_rsp),
 
       // Clock and reset connections
-      .clk_i (clkmgr_aon_clocks.clk_io_div4_secure),
+      .clk_i (clkmgr_aon_clocks.clk_io_div4_peri),
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
   isp_wrapper #(
@@ -2982,9 +2985,9 @@ module top_matcha #(
       .tl_o(isp_wrapper_tl_rsp),
 
       // Clock and reset connections
-      .clk_i (clkmgr_aon_clocks.clk_main_infra),
-      .clk_core_i (clkmgr_aon_clocks.clk_main_infra),
-      .clk_axi_i (clkmgr_aon_clocks.clk_main_infra),
+      .clk_i (clkmgr_aon_clocks.clk_main_peri),
+      .clk_core_i (clkmgr_aon_clocks.clk_main_peri),
+      .clk_axi_i (clkmgr_aon_clocks.clk_main_peri),
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   rv_plic_smc #(
@@ -3048,7 +3051,7 @@ module top_matcha #(
       .dmem_tl_o(ml_top_dmem_tl_rsp),
 
       // Clock and reset connections
-      .clk_i (clkmgr_aon_clocks.clk_main_infra),
+      .clk_i (clkmgr_aon_clocks.clk_main_peri),
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
   rv_core_smc #(
@@ -3338,12 +3341,12 @@ module top_matcha #(
     .clk_fixed_i (clkmgr_aon_clocks.clk_io_div4_infra),
     .clk_usb_i (clkmgr_aon_clocks.clk_usb_infra),
     .clk_spi_host0_i (clkmgr_aon_clocks.clk_io_infra),
-    .clk_spi_host1_i (clkmgr_aon_clocks.clk_io_div2_infra),
+    .clk_spi_host1_i (clkmgr_aon_clocks.clk_io_infra),
     .rst_main_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
     .rst_fixed_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel]),
     .rst_usb_ni (rstmgr_aon_resets.rst_sys_usb_n[rstmgr_pkg::Domain0Sel]),
     .rst_spi_host0_ni (rstmgr_aon_resets.rst_sys_io_n[rstmgr_pkg::Domain0Sel]),
-    .rst_spi_host1_ni (rstmgr_aon_resets.rst_sys_io_div2_n[rstmgr_pkg::Domain0Sel]),
+    .rst_spi_host1_ni (rstmgr_aon_resets.rst_sys_io_n[rstmgr_pkg::Domain0Sel]),
 
     // port: tl_rv_core_ibex_sec__corei
     .tl_rv_core_ibex_sec__corei_i(main_tl_rv_core_ibex_sec__corei_req),
