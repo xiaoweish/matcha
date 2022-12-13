@@ -7,12 +7,14 @@ description: "isp wrapper"
 filesets:
   files_rtl:
     depend:
+      ##TODO(Ray): isppico, axi2sramcrs, tlul2ahblite core name need be updated(not from lowrisc)
       - lowrisc:constants:top_pkg
       - lowrisc:tlul:headers
       - lowrisc:ahb:headers
       - lowrisc:axi:headers
       - lowrisc:ip:isppico
       - lowrisc:ip:tlul2ahblite
+      - lowrisc:ip:axi2sramcrs
     files:
       - rtl/isp_wrapper.sv
     file_type: systemVerilogSource
