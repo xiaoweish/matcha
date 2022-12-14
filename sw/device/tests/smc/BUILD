@@ -3,6 +3,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("//rules:matcha_test.bzl", "matcha_verilator_test")
 load("//rules:matcha.bzl", "OPENTITAN_CPU", "smc_flash_binary")
 
 package(default_visibility = ["//visibility:public"])
@@ -17,8 +18,8 @@ smc_flash_binary(
         "-ffreestanding",
     ],
     deps = [
-        "//sw/device/lib/dif:tlul_mailbox",
         "//sw/device/lib/dif:smc_ctrl",
+        "//sw/device/lib/dif:tlul_mailbox",
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
@@ -71,4 +72,29 @@ smc_flash_binary(
     deps = [
         "//sw/device/tests:test_lib_smc",
     ],
+)
+
+smc_flash_binary(
+    name = "smc_kelvin_hello_test",
+    srcs = [
+        "smc_kelvin_hello_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+matcha_verilator_test(
+    name = "verilator_kelvin_hello_test",
+    timeout = "long",
+    #TODO(b/259327675): support building kelvin binaries in matcha repo
+    ml_flash_binary = "//sw/device/tests/testdata:kelvin",
+    sec_flash_binary = "//sw/device/tests:simple_sec",
+    smc_flash_binary = ":smc_kelvin_hello_test",
 )
