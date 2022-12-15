@@ -190,6 +190,7 @@ matcha_verilator_test(
 
 matcha_verilator_test(
     name = "verilator_cam_ctrl_test",
+    timeout = "long",
     sec_flash_binary = ":cam_ctrl_test",
 )
 
