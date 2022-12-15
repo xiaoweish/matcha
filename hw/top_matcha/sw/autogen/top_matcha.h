@@ -1493,7 +1493,7 @@ typedef enum top_matcha_plic_irq_id_smc {
   kTopMatchaPlicIrqIdTlulMailboxSmcEirq = 31, /**< tlul_mailbox_smc_eirq */
   kTopMatchaPlicIrqIdMlTopHostReq = 32, /**< ml_top_host_req */
   kTopMatchaPlicIrqIdMlTopFinish = 33, /**< ml_top_finish */
-  kTopMatchaPlicIrqIdMlTopInstructionFault = 34, /**< ml_top_instruction_fault */
+  kTopMatchaPlicIrqIdMlTopFault = 34, /**< ml_top_fault */
   kTopMatchaPlicIrqIdMlTopDataFault = 35, /**< ml_top_data_fault */
   kTopMatchaPlicIrqIdLastSmc = 35, /**< \internal The Last Valid Interrupt ID. */
 } top_matcha_plic_irq_id_smc_t;

@@ -40,7 +40,7 @@ module ml_top #(
   // Interrupts
   output logic  intr_host_req_o,
   output logic  intr_finish_o,
-  output logic  intr_instruction_fault_o,
+  output logic  intr_fault_o,
   output logic  intr_data_fault_o
 
 );
@@ -234,17 +234,17 @@ module ml_top #(
   );
 
   // Fault interrupt
-  prim_intr_hw #(.Width(1)) intr_instruction_fault (
+  prim_intr_hw #(.Width(1)) intr_fault (
     .clk_i,
     .rst_ni,
     .event_intr_i           (event_fault),
-    .reg2hw_intr_enable_q_i (reg2hw.intr_enable.instruction_fault.q),
-    .reg2hw_intr_test_q_i   (reg2hw.intr_test.instruction_fault.q),
-    .reg2hw_intr_test_qe_i  (reg2hw.intr_test.instruction_fault.qe),
-    .reg2hw_intr_state_q_i  (reg2hw.intr_state.instruction_fault.q),
-    .hw2reg_intr_state_de_o (hw2reg.intr_state.instruction_fault.de),
-    .hw2reg_intr_state_d_o  (hw2reg.intr_state.instruction_fault.d),
-    .intr_o                 (intr_instruction_fault_o)
+    .reg2hw_intr_enable_q_i (reg2hw.intr_enable.fault.q),
+    .reg2hw_intr_test_q_i   (reg2hw.intr_test.fault.q),
+    .reg2hw_intr_test_qe_i  (reg2hw.intr_test.fault.qe),
+    .reg2hw_intr_state_q_i  (reg2hw.intr_state.fault.q),
+    .hw2reg_intr_state_de_o (hw2reg.intr_state.fault.de),
+    .hw2reg_intr_state_d_o  (hw2reg.intr_state.fault.d),
+    .intr_o                 (intr_fault_o)
   );
 
   // Data fault interrupt

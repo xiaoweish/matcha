@@ -23,7 +23,7 @@ package ml_top_reg_pkg;
     } finish;
     struct packed {
       logic        q;
-    } instruction_fault;
+    } fault;
     struct packed {
       logic        q;
     } data_fault;
@@ -38,7 +38,7 @@ package ml_top_reg_pkg;
     } finish;
     struct packed {
       logic        q;
-    } instruction_fault;
+    } fault;
     struct packed {
       logic        q;
     } data_fault;
@@ -56,7 +56,7 @@ package ml_top_reg_pkg;
     struct packed {
       logic        q;
       logic        qe;
-    } instruction_fault;
+    } fault;
     struct packed {
       logic        q;
       logic        qe;
@@ -94,12 +94,7 @@ package ml_top_reg_pkg;
   } ml_top_reg2hw_error_status_reg_t;
 
   typedef struct packed {
-    struct packed {
-      logic [21:0] q;
-    } address;
-    struct packed {
-      logic        q;
-    } dmem_sel;
+    logic [21:0] q;
   } ml_top_reg2hw_init_start_reg_t;
 
   typedef struct packed {
@@ -132,7 +127,7 @@ package ml_top_reg_pkg;
     struct packed {
       logic        d;
       logic        de;
-    } instruction_fault;
+    } fault;
     struct packed {
       logic        d;
       logic        de;
@@ -174,13 +169,13 @@ package ml_top_reg_pkg;
 
   // Register -> HW type for core interface
   typedef struct packed {
-    ml_top_reg2hw_intr_state_reg_t intr_state; // [123:120]
-    ml_top_reg2hw_intr_enable_reg_t intr_enable; // [119:116]
-    ml_top_reg2hw_intr_test_reg_t intr_test; // [115:108]
-    ml_top_reg2hw_ctrl_reg_t ctrl; // [107:89]
-    ml_top_reg2hw_memory_bank_ctrl_reg_t memory_bank_ctrl; // [88:57]
-    ml_top_reg2hw_error_status_reg_t error_status; // [56:48]
-    ml_top_reg2hw_init_start_reg_t init_start; // [47:25]
+    ml_top_reg2hw_intr_state_reg_t intr_state; // [122:119]
+    ml_top_reg2hw_intr_enable_reg_t intr_enable; // [118:115]
+    ml_top_reg2hw_intr_test_reg_t intr_test; // [114:107]
+    ml_top_reg2hw_ctrl_reg_t ctrl; // [106:88]
+    ml_top_reg2hw_memory_bank_ctrl_reg_t memory_bank_ctrl; // [87:56]
+    ml_top_reg2hw_error_status_reg_t error_status; // [55:47]
+    ml_top_reg2hw_init_start_reg_t init_start; // [46:25]
     ml_top_reg2hw_init_end_reg_t init_end; // [24:2]
     ml_top_reg2hw_init_status_reg_t init_status; // [1:0]
   } ml_top_core_reg2hw_t;
@@ -208,7 +203,7 @@ package ml_top_reg_pkg;
   parameter logic [3:0] ML_TOP_INTR_TEST_RESVAL = 4'h 0;
   parameter logic [0:0] ML_TOP_INTR_TEST_HOST_REQ_RESVAL = 1'h 0;
   parameter logic [0:0] ML_TOP_INTR_TEST_FINISH_RESVAL = 1'h 0;
-  parameter logic [0:0] ML_TOP_INTR_TEST_INSTRUCTION_FAULT_RESVAL = 1'h 0;
+  parameter logic [0:0] ML_TOP_INTR_TEST_FAULT_RESVAL = 1'h 0;
   parameter logic [0:0] ML_TOP_INTR_TEST_DATA_FAULT_RESVAL = 1'h 0;
 
   // Register index for core interface
