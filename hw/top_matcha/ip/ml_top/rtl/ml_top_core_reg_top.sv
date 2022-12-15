@@ -126,8 +126,8 @@ module ml_top_core_reg_top (
   logic intr_state_host_req_wd;
   logic intr_state_finish_qs;
   logic intr_state_finish_wd;
-  logic intr_state_instruction_fault_qs;
-  logic intr_state_instruction_fault_wd;
+  logic intr_state_fault_qs;
+  logic intr_state_fault_wd;
   logic intr_state_data_fault_qs;
   logic intr_state_data_fault_wd;
   logic intr_enable_we;
@@ -135,14 +135,14 @@ module ml_top_core_reg_top (
   logic intr_enable_host_req_wd;
   logic intr_enable_finish_qs;
   logic intr_enable_finish_wd;
-  logic intr_enable_instruction_fault_qs;
-  logic intr_enable_instruction_fault_wd;
+  logic intr_enable_fault_qs;
+  logic intr_enable_fault_wd;
   logic intr_enable_data_fault_qs;
   logic intr_enable_data_fault_wd;
   logic intr_test_we;
   logic intr_test_host_req_wd;
   logic intr_test_finish_wd;
-  logic intr_test_instruction_fault_wd;
+  logic intr_test_fault_wd;
   logic intr_test_data_fault_wd;
   logic ctrl_we;
   logic ctrl_freeze_qs;
@@ -159,10 +159,8 @@ module ml_top_core_reg_top (
   logic [7:0] error_status_d_mem_disable_access_qs;
   logic [7:0] error_status_d_mem_disable_access_wd;
   logic init_start_we;
-  logic [21:0] init_start_address_qs;
-  logic [21:0] init_start_address_wd;
-  logic init_start_dmem_sel_qs;
-  logic init_start_dmem_sel_wd;
+  logic [21:0] init_start_qs;
+  logic [21:0] init_start_wd;
   logic init_end_we;
   logic [21:0] init_end_address_qs;
   logic [21:0] init_end_address_wd;
@@ -228,30 +226,30 @@ module ml_top_core_reg_top (
     .qs     (intr_state_finish_qs)
   );
 
-  //   F[instruction_fault]: 2:2
+  //   F[fault]: 2:2
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW1C),
     .RESVAL  (1'h0)
-  ) u_intr_state_instruction_fault (
+  ) u_intr_state_fault (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
     .we     (intr_state_we),
-    .wd     (intr_state_instruction_fault_wd),
+    .wd     (intr_state_fault_wd),
 
     // from internal hardware
-    .de     (hw2reg.intr_state.instruction_fault.de),
-    .d      (hw2reg.intr_state.instruction_fault.d),
+    .de     (hw2reg.intr_state.fault.de),
+    .d      (hw2reg.intr_state.fault.d),
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.intr_state.instruction_fault.q),
+    .q      (reg2hw.intr_state.fault.q),
     .ds     (),
 
     // to register interface (read)
-    .qs     (intr_state_instruction_fault_qs)
+    .qs     (intr_state_fault_qs)
   );
 
   //   F[data_fault]: 3:3
@@ -334,18 +332,18 @@ module ml_top_core_reg_top (
     .qs     (intr_enable_finish_qs)
   );
 
-  //   F[instruction_fault]: 2:2
+  //   F[fault]: 2:2
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_intr_enable_instruction_fault (
+  ) u_intr_enable_fault (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
     .we     (intr_enable_we),
-    .wd     (intr_enable_instruction_fault_wd),
+    .wd     (intr_enable_fault_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -353,11 +351,11 @@ module ml_top_core_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.intr_enable.instruction_fault.q),
+    .q      (reg2hw.intr_enable.fault.q),
     .ds     (),
 
     // to register interface (read)
-    .qs     (intr_enable_instruction_fault_qs)
+    .qs     (intr_enable_fault_qs)
   );
 
   //   F[data_fault]: 3:3
@@ -423,21 +421,21 @@ module ml_top_core_reg_top (
   );
   assign reg2hw.intr_test.finish.qe = intr_test_qe;
 
-  //   F[instruction_fault]: 2:2
+  //   F[fault]: 2:2
   prim_subreg_ext #(
     .DW    (1)
-  ) u_intr_test_instruction_fault (
+  ) u_intr_test_fault (
     .re     (1'b0),
     .we     (intr_test_we),
-    .wd     (intr_test_instruction_fault_wd),
+    .wd     (intr_test_fault_wd),
     .d      ('0),
     .qre    (),
     .qe     (intr_test_flds_we[2]),
-    .q      (reg2hw.intr_test.instruction_fault.q),
+    .q      (reg2hw.intr_test.fault.q),
     .ds     (),
     .qs     ()
   );
-  assign reg2hw.intr_test.instruction_fault.qe = intr_test_qe;
+  assign reg2hw.intr_test.fault.qe = intr_test_qe;
 
   //   F[data_fault]: 3:3
   prim_subreg_ext #(
@@ -645,18 +643,17 @@ module ml_top_core_reg_top (
 
 
   // R[init_start]: V(False)
-  //   F[address]: 21:0
   prim_subreg #(
     .DW      (22),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (22'h0)
-  ) u_init_start_address (
+  ) u_init_start (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
     .we     (init_start_we),
-    .wd     (init_start_address_wd),
+    .wd     (init_start_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -664,37 +661,11 @@ module ml_top_core_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.init_start.address.q),
+    .q      (reg2hw.init_start.q),
     .ds     (),
 
     // to register interface (read)
-    .qs     (init_start_address_qs)
-  );
-
-  //   F[dmem_sel]: 22:22
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_init_start_dmem_sel (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (init_start_we),
-    .wd     (init_start_dmem_sel_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.init_start.dmem_sel.q),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (init_start_dmem_sel_qs)
+    .qs     (init_start_qs)
   );
 
 
@@ -844,7 +815,7 @@ module ml_top_core_reg_top (
 
   assign intr_state_finish_wd = reg_wdata[1];
 
-  assign intr_state_instruction_fault_wd = reg_wdata[2];
+  assign intr_state_fault_wd = reg_wdata[2];
 
   assign intr_state_data_fault_wd = reg_wdata[3];
   assign intr_enable_we = addr_hit[1] & reg_we & !reg_error;
@@ -853,7 +824,7 @@ module ml_top_core_reg_top (
 
   assign intr_enable_finish_wd = reg_wdata[1];
 
-  assign intr_enable_instruction_fault_wd = reg_wdata[2];
+  assign intr_enable_fault_wd = reg_wdata[2];
 
   assign intr_enable_data_fault_wd = reg_wdata[3];
   assign intr_test_we = addr_hit[2] & reg_we & !reg_error;
@@ -862,7 +833,7 @@ module ml_top_core_reg_top (
 
   assign intr_test_finish_wd = reg_wdata[1];
 
-  assign intr_test_instruction_fault_wd = reg_wdata[2];
+  assign intr_test_fault_wd = reg_wdata[2];
 
   assign intr_test_data_fault_wd = reg_wdata[3];
   assign ctrl_we = addr_hit[3] & reg_we & !reg_error;
@@ -879,9 +850,7 @@ module ml_top_core_reg_top (
   assign error_status_d_mem_disable_access_wd = '1;
   assign init_start_we = addr_hit[6] & reg_we & !reg_error;
 
-  assign init_start_address_wd = reg_wdata[21:0];
-
-  assign init_start_dmem_sel_wd = reg_wdata[22];
+  assign init_start_wd = reg_wdata[21:0];
   assign init_end_we = addr_hit[7] & reg_we & !reg_error;
 
   assign init_end_address_wd = reg_wdata[21:0];
@@ -914,14 +883,14 @@ module ml_top_core_reg_top (
       addr_hit[0]: begin
         reg_rdata_next[0] = intr_state_host_req_qs;
         reg_rdata_next[1] = intr_state_finish_qs;
-        reg_rdata_next[2] = intr_state_instruction_fault_qs;
+        reg_rdata_next[2] = intr_state_fault_qs;
         reg_rdata_next[3] = intr_state_data_fault_qs;
       end
 
       addr_hit[1]: begin
         reg_rdata_next[0] = intr_enable_host_req_qs;
         reg_rdata_next[1] = intr_enable_finish_qs;
-        reg_rdata_next[2] = intr_enable_instruction_fault_qs;
+        reg_rdata_next[2] = intr_enable_fault_qs;
         reg_rdata_next[3] = intr_enable_data_fault_qs;
       end
 
@@ -949,8 +918,7 @@ module ml_top_core_reg_top (
       end
 
       addr_hit[6]: begin
-        reg_rdata_next[21:0] = init_start_address_qs;
-        reg_rdata_next[22] = init_start_dmem_sel_qs;
+        reg_rdata_next[21:0] = init_start_qs;
       end
 
       addr_hit[7]: begin
