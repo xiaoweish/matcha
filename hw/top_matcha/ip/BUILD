@@ -18,6 +18,7 @@ filegroup(
         "//hw/top_matcha/ip/ast/data:ast.hjson",
         "//hw/top_matcha/ip/cam_ctrl/data:cam_ctrl.hjson",
         "//hw/top_matcha/ip/isp_wrapper/data:isp_wrapper.hjson",
+        "//hw/top_matcha/ip/ml_top/data:ml_top.hjson",
         "//hw/top_matcha/ip/tlul_mailbox/data:tlul_mailbox.hjson",
         "//hw/top_matcha/ip/sensor_ctrl/data:sensor_ctrl.hjson",
         "//hw/top_matcha/ip/smc_ctrl/data:smc_ctrl.hjson",
