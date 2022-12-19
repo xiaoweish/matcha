@@ -9,9 +9,11 @@
   import_testplans: ["hw/dv/tools/dvsim/testplans/csr_testplan.hjson",
                      // TODO #5484, comment these 2 lines out because spi host memory is dummy
                      // "hw/dv/tools/dvsim/testplans/mem_testplan.hjson",
+                     // Integrity error is tested in a SW test.
+                     "hw/dv/tools/dvsim/testplans/tl_device_access_types_wo_intg_testplan.hjson",
                      "hw/dv/tools/dvsim/testplans/tl_device_access_types_testplan.hjson",
                      "hw/ip/tlul/data/tlul_testplan.hjson",
-                     "sw/device/silicon_creator/mask_rom/data/mask_rom_testplan.hjson",
+                     "sw/device/silicon_creator/rom/data/rom_e2e_testplan.hjson",
                      "hw/top_matcha/data/chip_conn_testplan.hjson"]
 
   testpoints: [
@@ -33,7 +35,7 @@
             Verify each UART instance at the chip level independently. Verify there is no aliasing
             on all UART ports across the instances, including SMC_UART.
             '''
-      milestone: V1
+      stage: V1
       tests: ["chip_sw_uart_tx_rx"]
       tags: ["gls"]
     }
@@ -47,7 +49,7 @@
             Verify each UART instance at the chip level independently. Verify there is no aliasing
             on all UART ports across the instances, including SMC_UART.
             '''
-      milestone: V1
+      stage: V1
       tests: ["chip_sw_uart_tx_rx", "chip_sw_uart_tx_rx_idx1", "chip_sw_uart_tx_rx_idx2",
               "chip_sw_uart_tx_rx_idx3"]
     }
@@ -59,7 +61,7 @@
             rates - 9600bps, 115200bps, 230400bps, 128Kbps, 256Kbps, 1Mkbps, 1.5Mkbps.
 
             '''
-      milestone: V1
+      stage: V1
       tests: ["chip_sw_uart_rand_baudrate"]
     }
     {
@@ -72,9 +74,8 @@
             - Randomize `HI_SPEED_SEL`, so that uart core clock frequency can be either
               ext_clk_freq / 4 or ext_clk_freq / 2.
             '''
-      milestone: V1
-      tests: ["chip_sw_uart_tx_rx_alt_clk_freq", "chip_sw_uart_tx_rx_alt_clk_freq_low_speed",
-              "chip_sw_uart_tx_rx_alt_clk_fast_ip_clk"]
+      stage: V1
+      tests: ["chip_sw_uart_tx_rx_alt_clk_freq", "chip_sw_uart_tx_rx_alt_clk_freq_low_speed"]
     }
 
     // GPIO (pre-verified IP) integration tests:
@@ -86,7 +87,7 @@
             pins. The testbench checks the value for correctness and verifies that there is no
             aliasing between the pins.
             '''
-      milestone: V1
+      stage: V1
       tests: ["chip_sw_gpio"]
     }
     {
@@ -96,7 +97,7 @@
             The SW test configures the GPIOs to be in input mode. The testbench walks a 1 through
             the pins. SW test ensures that the GPIO values read from the CSR is correct.
             '''
-      milestone: V1
+      stage: V1
       tests: ["chip_sw_gpio"]
     }
     {
@@ -107,7 +108,7 @@
             an interrupt. The testbench walks a 1 through the pins. SW test ensures that the
             interrupt corresponding to the right pin is seen.
             '''
-      milestone: V1
+      stage: V1
       tests: ["chip_sw_gpio"]
     }
 
@@ -129,7 +130,7 @@
             - TODO, consider to test this mode with a real use case. The actual use case of this
               mdoe is not clear right now.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_spi_device_tx_rx"]
     }
     {
@@ -142,76 +143,77 @@
               memory.
             - Ensure the image is executed correctly
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_uart_tx_rx_bootstrap"]
     }
     {
       name: chip_sw_spi_device_pass_through
       desc: '''Verify the pass through mode from an end-to-end perspective.
 
             - Configure the SPI device and host in pass through mode.
+            - Program the cmd_filter_* CSRs to filter out random commands.
             - Configure and enable both spi_host0 and spi_host1
             - Send a random flash commands over the SPI device interface (chip IOs) from the
               testbench.
             - Verify the flash commands which pass through spi_host0, are received on chip IOs.
-            - Verify spi_host1 doesn't send out any data from spi_device
-            - Run with min (6MHz), typical (30-48Mhz) and max(48MHz) SPI clk frequencies.
-            - Run with single, dual and quad SPI modes.
-            - Testbench should test the following commands:
-              - Read Normal, Fast Read, Fast Dual, Fast Quad, Chip Erase, Program
-
-            '''
-      milestone: V2
-      tests: []
-    }
-    {
-      name: chip_sw_spi_device_pass_through_filter
-      desc: '''Verify the command filtering mechanism in passthrough mode.
-
-            - Extend the chip_spi_device_pass_through test.
-            - Program the cmd_filter_* CSRs to filter out certain commands. a one byte command (such
-              as Chip Erase) and a multi-bytes command (such as Program or Sector/Block Erase) must
-              be added to filter
             - Verify that only the payloads that are not filtered show up on the SPI host interface
               at chip IOs.
+            - Verify spi_host1 doesn't send out any data from spi_device
+            - Run with min (6MHz), typical (24Mhz) and max (30MHz) SPI clk frequencies.
+            - Run with single, dual and quad SPI modes.
+            - Testbench should test the following commands:
+            - Read Normal, Fast Read, Fast Dual, Fast Quad, Chip Erase, Program
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_spi_device_pass_through"]
     }
 
     {
       name: chip_sw_spi_device_pass_through_flash_model
       desc: '''Verify the command filtering mechanism in passthrough mode.
 
-            - Extend the chip_spi_device_pass_through and chip_spi_device_pass_through_filter
-              tests.
+            - Extend the chip_spi_device_pass_through test.
             - Connect with a real flash model on spi_host
             - Verify that the flash commands are received and interpreted correctly in the flash
               model
             '''
-      milestone: V2
+      stage: V3
       tests: []
-    }
-
-    {
-      name: chip_conn_spi_device_ast
-      desc: '''Verify the connectivity between spi_device and AST on scanmode and mbist
-
-            This could be done through the connectivity test with FPV
-            '''
-      milestone: V2
-      tests: []
-      tags: ["conn"]
     }
 
     {
       name: chip_sw_spi_device_pass_through_collision
       desc: '''Verify the collisions on driving spi_host is handled properly
 
-            TODO, add detail testplan once we have a conclusion on #5134
+            - Enable upload related interrupts and configure the spi_device in passthrough mode.
+            - Configure a command slot to enable upload for a flash program/erase command.
+            - Excecute two parallel threads:
+              1. SPI host agent.
+                - Send this command via an upstream SPI host agent, then the agent keeps sending
+                read_status to poll the busy bit.
+                - When the busy bit is low, issue a read command to read data from the downstream
+                  SPI port, and check data correctness.
+              2. A SW process.
+                - SW receives an upload interrupt and reads the command in the upload fifo to check.
+                - SW configures the SPI host that shows the same downstream port, to send the
+                  uploaded command to the downstream SPI port.
+                - SW clears busy bit to allow the upstream SPI host to proceed to the next command.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_spi_device_pass_through_collision"]
+    }
+    {
+      name: chip_sw_spi_device_tpm
+      desc: '''Verify the basic operation of the spi tpm mode..
+
+            - The testbench sends a known payload over the chip's SPI device tpm input port.
+            - The testbench sends a read command.
+            - The software test should playback the data received in the write command as the read
+              response.
+            - The testbench should check if the written and read data match.
+            '''
+      stage: V2
+      tests: ["chip_sw_spi_device_tpm"]
     }
 
     // SPI_HOST (pre-verified IP) integration tests:
@@ -220,17 +222,15 @@
       desc: '''Verify the transmission of data on the chip's SPI host port.
 
             - Program the SPI host to send a known payload out of the chip on the SPI host ports.
-            - At the same time, the testbench transfers a known payload from device to host on the
-              SPI host interface.
-            - The SPI device monitor in the testbench grabs the host payload and verifies its
-              integrity.
-            - The SW verifies the device payload for integrity and services the SPI event interrupt.
+            - The testbench receives the payload and plays it back to the SPI host interface.
+            - The SW verifies the sent payload matches the read response and services SPI event
+              interrupts.
             - Run with min and max SPI clk frequencies and with single, dual and quad SPI modes.
 
             Verify all SPI host instances in the chip.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_spi_host_tx_rx"]
     }
 
     // I2C (pre-verified IP) integration tests:
@@ -240,14 +240,19 @@
 
             - Program the I2C to be in host mode.
             - The SW test writes a known payload over the chip's I2C host interface, which is
-              received and verified by the testbench for correctness.
+              received by the testbench.
+            - The testbench then loops this data back to the chip's I2C host and exercises the
+              read interface.
             - SW validates the reception of FMT watermark and trans complete interrupts.
+            - SW validates that the data read matches the original data written.
             - Verify the virtual / true open drain capability.
 
             Verify all instances of I2C in the chip.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_i2c_host_tx_rx",
+              "chip_sw_i2c_host_tx_rx_idx1",
+              "chip_sw_i2c_host_tx_rx_idx2"]
     }
     {
       name: chip_sw_i2c_device_tx_rx
@@ -256,13 +261,14 @@
             - Program the I2C to be in device mode.
             - The testbench writes a known payload over the chip's I2C device interface, which is
               received and verified by the SW test for correctness.
-            - SW validates the reception of RX watermark and trans complete interrupts.
+            - The testbench reads and verifies a known payload over the chip's I2C device interface,
+            - SW validates the reception of tx empty and trans complete interrupts.
             - Verify the virtual / true open drain capability.
 
             Verify all instances of I2C in the chip.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_i2c_device_tx_rx"]
     }
     {
       name: chip_sw_cam_i2c_host_tx_rx
@@ -275,8 +281,8 @@
             - Verify the virtual / true open drain capability.
             Verify  CAM_I2C in the chip.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: [TBD if it can be combined with chip_sw_i2c_host_tx_rx]
     }
     // USB (pre-verified IP) integration tests:
     {
@@ -292,7 +298,7 @@
             - Check interrupts (connected, pkt_received, pkt_sent, av_empty, rx_full) are triggered
               correcly.
             '''
-      milestone: V2
+      stage: V3
       tests: []
     }
     {
@@ -307,7 +313,7 @@
             - Re-enable data transfer and ensure data correctness.
             - Observe valid reference pulse usb_ref_val/pulse_o.
             '''
-      milestone: V2
+      stage: V3
       tests: []
     }
     {
@@ -334,7 +340,7 @@
                   USB.
             - Re-enable data transfer and ensure data correctness.
             '''
-      milestone: V2
+      stage: V3
       tests: []
     }
     {
@@ -349,7 +355,7 @@
             - Stop sending any frame and check the `host_lost` interrupt. Ensure `use_ref_*` behave
               correctly.
             '''
-      milestone: V2
+      stage: V3
       tests: []
     }
     {
@@ -359,7 +365,7 @@
             - Drive random value on `usb_state_debug_i`.
             - Ensure the CSR `wake_debug` returns correctly value.
             '''
-      milestone: V2
+      stage: V3
       tests: []
     }
     {
@@ -368,46 +374,105 @@
 
             - TODO
             '''
-      milestone: V2
+      stage: V3
       tests: []
     }
 
-    // PINMUX (pre-verified IP) integration tests:
+    // PINMUX & PADRING (pre-verified IP) integration tests:
     {
-      name: chip_sw_pin_mux
+      name: chip_pin_mux
       desc: '''Verify the MIO muxing at input and output sides.
 
-            SW programs MIO INSEL and OUTSEL CSRs to connect and verify each muxed source. At the
-            moment, GPIOs are the only mux inputs.
+            - Enable `stub_cpu` mode.
+            - Add a forcing interface to pinmux's pad-facing DIO and MIO ports, including the output
+              enables; and a sampling interface for the peripheral facing DIO and MIO ports.
+            - Similarly, add a driving / sampling interface for all DIOs and MIOs at the chip pads.
+            - In the output direction:
+              - Program all MIO outsel and pad attribute registers to random values.
+              - Force the pad-facing pinmux MIO ports and output enables to random values.
+              - Verify all MIO pad values for correctness.
+            - For the input direction:
+              - Program all MIO insel and pad attribute registers to random values.
+              - Drive the MIO pads to random values.
+              - Probe and sample the peripheral facing MIO ports of the pinmux and verify the values
+                for correctness.
+            - Follow a similar testing procedure for DIOs.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_padctrl_attributes"]
+    }
+    {
+      name: chip_padctrl_attributes
+      desc: '''Verify pad attribute settings for all MIO and DIO pads.
+
+            - Follow the same procedure as the `chip_pin_mux` test, ensuring the padctrl attribute
+              registers for all MIOs and DIOs are also randomized when verifying the outcomes.
+            - Verify weak pull enable, output inversion and virtual open drain and drive strength
+              (bit 0) signaling in the output direction.
+            - Verify weak pull enable and input inversion in the input direction.
+            - Verify multiple pad attributes for each pad set at the same time through
+              randomization.
+
+            Cross-references the `chip_pin_mux` test.
+            '''
+      stage: V2
+      tests: ["chip_padctrl_attributes"]
     }
     {
       name: chip_sw_sleep_pin_mio_dio_val
-      desc: '''Verify the MIO output values in deep sleep state.
+      desc: '''Verify the MIO output values in any sleep states.
 
-            SW programs the MIO OUTSEL CSRs to to ensure that in deep sleep it randomly picks
+            - Pick between normal sleep and deep sleep randomly
+            - Pick between tie-0, tie-1, or High-Z randomly for all muxed,
+              dedicated outputs coming from non-AON IPs.
+
+            SW programs the MIO OUTSEL CSRs to ensure that in sleep it randomly picks
             between tie-0, tie-1 or hi-Z for all muxed outputs coming from non-AON IPs. If an AON
             peripheral output is muxed, then that peripheral's output is selected to ensure in deep
             sleep the peripheral can continue its signaling even in deep sleep. The testbench
             verifies the correctness of the reflected values once the chip goes into deep sleep.
             This is replicated for DIO pins as well.
+
+            In this test, passthrough feature is not tested. The feature is
+            covered in other tests such as chip_sw_sleep_pwm_pulses.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_sleep_pin_mio_dio_val"]
     }
     {
       name: chip_sw_sleep_pin_wake
-      desc: '''Verify pin wake up from deep sleep state.
+      desc: '''Verify pin wake up from any sleep states.
 
             Verify one of the 8 possible MIO or DIO pad inputs (randomly configured) can cause the
             chip to wake up from sleep state. Verifying wake on posedge is sufficient for the chip
             level integration testing. Upon wake up, SW reads the wake cause CSR to verify
             correctness.
+
+            For V3, enhance this test to configure all wakeup detectors rather than configure only
+            one, then have the host randomly pick one of the IOs configured for wakeup in one of
+            those detectors. Also, randomize and test all wakeup modes and enable debounce filter.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_sleep_pin_wake"]
+    }
+    {
+      name: chip_sw_sleep_pin_retention
+      desc: '''Verify the retention logic in pinmux that is activated during deep sleep.
+
+            - Pick a pin (such as GPIO0) and enable it in output mode. Set a known value to it (0 or
+              1) and verify the correctless of the value on the chip IO..
+            - Program the pin's retention value during deep sleep to be opposite of the active power
+              value programmed in the previous step.
+            - Reuse an existing deep sleep / low power wake up test, such as
+              `chip_sw_sleep_pin_wake` test to enter low power.
+            - Once the chip enters the deep sleep state, verify that this pin holds the correct
+              retention value throughout the low power state.
+            - Wake up the chip from sleep using the chosen method.
+            - Verify the pin value at the chip IOs is no longer holding the retention value once the
+              chip is back in active power.
+            '''
+      stage: V2
+      tests: ["chip_sw_sleep_pin_retention"]
     }
     {
       name: chip_sw_tap_strap_sampling
@@ -422,18 +487,14 @@
             top_matcha.dft_strap_test_o in TEST_UNLOCKED* and RMA states.
             Verify top_matcha.dft_strap_test_o is always 0 in the states other than TEST_UNLOCKED*
             and RMA, regardless of the value on DFT SW straps.
-            '''
-      milestone: V2
-      tests: ["chip_tap_straps_dev", "chip_tap_straps_prod", "chip_tap_straps_rma"]
-    }
+            Verify loss of DFT functionality when DFT straps are deasserted on the next POR cycle.
 
-    // PADCTRL tests:
-    {
-      name: chip_sw_padctrl_attributes
-      desc: '''Verify pad attribute settings for all MIO and DIO pads.
+            Note: these tests require the ROM init stage to complete. So a test ROM image is loaded,
+            but the software does not test anything. The CPU boots and runs to completion while the
+            host (SV testbench) performs these stimulus / checks.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_tap_straps_dev", "chip_tap_straps_prod", "chip_tap_straps_rma"]
     }
 
     // PATTGEN (pre-verified IP) integration tests:
@@ -447,8 +508,8 @@
             - Validate the reception of the done interrupt.
             - Verify both pattgen channels independently.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_pattgen_ios"]
     }
 
     // PWM (pre-verified IP) integration tests:
@@ -464,7 +525,7 @@
               hooking up the PWM monitor.
             - Repeat the steps for all 6 PWM signals.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_sleep_pwm_pulses"]
     }
 
@@ -478,20 +539,32 @@
     {
       name: chip_sw_data_integrity
       desc: '''
-            Verify the alert signaling mechanism due to data integrity violation.
+            Verify the alert signaling mechanism due to integrity violations of load ops.
 
-            An automated SW test which performs the following for each IP:
-            - Pick a CSR to write.
-            - Corrupt a random control / data / integrity bit at the CPU source using SV force.
-            - Verify that the device detects the integrity violation causing an alert.
-            - Verify the alert upto the NMI stage.
-            - Now pick a CSR to read.
-            - Corrupt a random control / data / integrity bit at the device using SV force.
-            - Verify that the CPU detects the integrity violation causing an alert.
-            - Verify the alert upto the NMI stage.
+            An SW test which performs the following on main and retention SRAMs to verify the memory
+            end-to-end integrity scheme:
+            - Corrupt a random data / integrity bit in the memory using SV force.
+            - SW reads that address and the corrupted data is sent to ibex.
+            - Verify that ibex detects the integrity violation and triggers an alert.
+            - Check the alert up to the NMI phase and make sure that the alert cause is from Ibex.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_data_integrity_escalation"]
+    }
+    {
+      name: chip_sw_instruction_integrity
+      desc: '''
+            Verify the alert signaling mechanism due to integrity violations of instruction fetches.
+
+            An SW test which performs the following on main SRAM to verify the memory end-to-end
+            integrity scheme:
+            - Corrupt a data / integrity bit in a test function in the main SRAM using SV force.
+            - SW jumps to that test function in the main SRAM.
+            - Verify that ibex detects the integrity violation and triggers an alert.
+            - Check the alert up to the NMI phase and make sure that the alert cause is from Ibex.
+            '''
+      stage: V2
+      tests: ["chip_sw_data_integrity_escalation"]
     }
 
     // RV_DM (JTAG) tests:
@@ -509,7 +582,7 @@
             - TO-DO: Enhance Opentitan csr_rw test to include new blocks in SMC and ML subsystem.
               fork it to our own top_matcha/sw/device/tests/.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_jtag_csr_rw"]
     }
     {
@@ -530,25 +603,23 @@
               memories.
             - TO-DO: enhance opentitan mem_access test to include smc_ram and ml_ram.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_jtag_mem_access"]
-    }
-    {
-      name: chip_rv_dm_cpu_debug_mem_not_accessable
-      desc: '''Verify that the debug mem can't be accessed from the CPU while not in the debug mode.
-
-            TODO, add stimulus and checks
-            '''
-      milestone: V2
-      tests: []
     }
     {
       name: chip_rv_dm_perform_debug
       desc: '''
-            - X-ref'ed with mask_rom_rv_dm_perform_debug from mask rom testplan
+            - X-ref'ed with rom_e2e_jtag_inject from rom testplan.
+            - X-ref'ed with chip_sw_flash_lc_iso_part_sw_wr_en.
+            - X-ref'ed with manuf_cp_device_info_flash_wr from manufacturing testplan.
+            - Using the sram injection mechanism from rom_e2e_jtag_inject, load a SRAM program that
+              writes to isolated flash partition while the device is in TEST_UNLOCKED state.
+            - After writing, verify that the test program cannot read back the written value.
+
             '''
-      milestone: V2
-      tests: []
+      stage: V3
+      tests: ["rom_e2e_jtag_debug_test_unlocked0", "rom_e2e_jtag_debug_dev",
+              "rom_e2e_jtag_debug_rma"]
     }
     {
       name: chip_rv_dm_ndm_reset_req
@@ -556,35 +627,60 @@
 
             - Program some CSRs / mem that are under life cycle reset tree and system reset tree.
             - Configure RV_DM to send NDM reset request to reset sytem reset tree.
+            - While NDM reset is ongoing, ensure the RV_DM debug module registers can still be
+              accessed.
             - Read the programmed CSRs / mem to ensure that everything under system reset tree is
               reset to the original values, while values under life cycle reset will be preserved.
             - Read CSRs / mem in the debug domain to ensure that the values survive the reset.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_rv_dm_ndm_reset_req"]
     }
-    // TODO, this could be a block-level test. Put it here since we don't have block-level testplan.
     {
-      name: chip_rv_dm_ndm_reset_req_when_ibex_halted
-      desc: '''Verify non-debug reset request initiated from RV_DM when ibex is in halted state.
+      name: chip_sw_rv_dm_ndm_reset_req_when_cpu_halted
+      desc: '''Verify non-debug reset request initiated from RV_DM when the CPU  is in halted state.
 
-            - Configure ibex in halted state (dmstatus.anyhalted/dmstatus.allhalted is asserted).
-            - Configure RV_DM to send NDM reset request.
-            - Check that halted state is clear (dmstatus.anyhalted/dmstatus.allhalted should be
-              de-asserted).
+            - Initialize the DUT in a HW-debug enabled life cycle state.
+            - Activate the RISCV debug module.
+            - Run some SW test on the CPU.
+            - Initiate a CPU halt request via JTAG.
+            - Wait for the CPU to be in halted state via JTAG by polling dmstatus.anyhalted.
+            - Deassert the CPU haltreq and verify that we are still in halted state.
+            - (Optional) Using the abstract command, read the dcsr register to verify the cause
+              reflects the debug halt request.
+            - Issue an NDM reset request. All non-debug parts of the chip should reset. Read the
+              dmstatus.anyhalted / dvstatus.allhalted and verify that they are cleared.
+            - Verify that the debug logic is fully accessible during this time, while the NDM reset
+              is being processed and the chip is rebooted, by continuously accessing the DMI
+              register space in `rv_dm` over JTAG.
+            - De-assert the NDM reset request and wait for the CPU to reboot and finish the post-NDM
+              reset phase of the test.
+            - TODO: enhance the test to cover the second CPU (SMC) in the debug chain.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_rv_dm_ndm_reset_req_when_cpu_halted"]
     }
     {
       name: chip_rv_dm_access_after_wakeup
       desc: '''Verify RV_DM works after wakes up from sleep.
 
-            - Put the chip into sleep mode and then wake up.
-            - Access some RV_DM CSRs to ensure that RV_DM doesn't need a full reset to work.
+            - Put the chip into sleep mode and then wake up (both deep sleep and normal sleep).
+            - If waking up from normal sleep, an activation should not be required for RV_DM CSR
+              accesses to work.
+            - If waking up from deep sleep, an activation is required for RV_DM CSR accesses to work.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_rv_dm_access_after_wakeup"]
+    }
+    {
+      name: chip_sw_rv_dm_access_after_hw_reset
+      desc: '''Verify RV_DM works after a watchdog or escalated reset.
+
+            - Access some RV_DM CSRs both before and after resets.
+            - An activation would be required, and the tap strap would also be sampled again.
+            '''
+      stage: V3
+      tests: ["chip_sw_rv_dm_access_after_escalation_reset"]
     }
     {
       name: chip_sw_rv_dm_jtag_tap_sel
@@ -593,23 +689,27 @@
             - Put life cycle on Test or RMA state, so that TAPs can be selected between life cycle
               RV_DM and DFT.
             - Verify the TAP is selected correctly.
-            - TODO, X-ref'ed with the LC tests.
+            - X-ref'ed with chip_sw_tap_strap_sampling.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_tap_straps_rma"]
     }
     {
-      name: chip_sw_rv_dm_lc_disabled
+      name: chip_rv_dm_lc_disabled
       desc: '''Verify that the debug capabilities are disabled in certain life cycle stages.
 
-            - Put life cycle on states other than Test, RMA and DEV.
+            - Put life cycle in a random life cycle state.
             - Verify that the rv_dm bus device is inaccessible from the CPU as well as external
-              JTAG.
-            - Verify that the JTAG TAP is unavailable.
+              JTAG if the life cycle state is not in TEST_UNLOCKED*, DEV or RMA.
+            - The bus access check is performed by randomly reading or writing a CSR inside the
+              RV_DM and checking whether the TL-UL bus errors out.
+            - The JTAG access check is performed by writing and then reading a register that is
+              accessible via the TAP/DMI inside the RV_DM. If the JTAG wires are gated, it is
+              expected that the RV_DM returns all-zero instead of the written value.
             - X-ref'ed with `chip_tap_strap_sampling`
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_rv_dm_lc_disabled"]
     }
 
     // RV_TIMER (pre-verified IP) integration tests:
@@ -622,7 +722,7 @@
             - Service the interrupt when it triggers; verify that it came from rv_timer.
             - Verify that the interrupt triggered only after the timeout elapsed.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_rv_timer_irq"]
     }
     {
@@ -635,7 +735,7 @@
             - Verify that the interrupt triggered only after the timeout elapsed.
             - TO-DO: tests to be added, and should run from SMC core.
             '''
-      milestone: V2
+      stage: V2
       tests: []
     }
     // AON_TIMER (pre-verified IP) integration tests:
@@ -649,7 +749,7 @@
             - Service the interrupt when it triggers; verify that it came from AON timer.
             - Verify that the interrupt triggered only after the timeout elapsed.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_aon_timer_irq"]
     }
     {
@@ -667,20 +767,8 @@
             - After the test sequence is complete, read the wake up threshold register - it should
               not be reset.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_smoketest"]
-    }
-    {
-      name: chip_conn_aon_timer_clks_resets
-      desc: '''Verify that the correct clocks and resets are connected to the AON timer.
-
-            - The chip_aon_timer_deep_sleep_wakeup achieves this goal.
-            - Verify via connectivity assertion checks, the right clocks and resets from clkmgr and
-              rstmgr are connected to AON timer.
-            '''
-      milestone: V2
-      tests: []
-      tags: ["conn"]
     }
     {
       name: chip_sw_aon_timer_wdog_bark_irq
@@ -690,7 +778,7 @@
             - Program the AON timer wdog to 'bark' after some time and enable the bark interrupt.
             - Service the bark interrupt upon reception.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_aon_timer_irq"]
     }
     {
@@ -707,7 +795,7 @@
             - After the reset ensure that the reset cause was due to the escalation to prove that
               the wdog was disabled.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_aon_timer_wdog_lc_escalate"]
     }
     {
@@ -721,7 +809,7 @@
             - After reset, read the reset cause register in rstmgr to confirm that the SW is now in
               the wdog reset phase.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_aon_timer_wdog_bite_reset"]
     }
     {
@@ -735,7 +823,7 @@
             - After reset, read the reset cause register in rstmgr to confirm that the SW is now in
               the wdog reset phase.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_aon_timer_wdog_bite_reset"]
     }
     {
@@ -751,11 +839,11 @@
               that the AON timer woke up the chip, not the wdog reset.
             - Un-pause the wdog and service the bark interrupt.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_aon_timer_sleep_wdog_sleep_pause"]
     }
 
-    // PLIC (pre-verified IP) integration tests:
+    // PLIC integration tests:
     {
       name: chip_sw_plic_all_irqs
       desc: '''Verify all interrupts from all peripherals aggregated at the PLIC.
@@ -767,7 +855,7 @@
             testing within which functionally asserting an interrupt is hard to achieve or not of
             high value.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_plic_all_irqs"]
     }
     {
@@ -778,17 +866,34 @@
             Write to the MSIP CSR to generate a SW interrupt to the CPU. Verify that the only
             interrupt that is seen is the SW interrupt.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_plic_sw_irq"]
     }
     {
-      name: chip_sw_plic_nmi_irq
-      desc: '''Verify the NMI interrupt to the CPU and correctness of the cause.
+      name: chip_plic_fatal_alert
+      desc: '''Verify that the fatal alert is fired from PLIC due to bus integrity violation.
 
-            TBD if multiple NMI irqs are OR-ed into the CPU (example - NMI from alert handler and
-            the watchdog bark), then map each test to this testpoint.
+            - PLIC is a non-preverified IP, so it is necessary to test the assertion of fatal alert
+              via fault injection.
+            - In stub CPU mode, read a register in PLIC.
+            - Intercept the access in the SystemVerilog testbench and using force, inject an
+              integrity error on the command channel.
+            - Verify that the fatal alert fired on the PLIC output.
+            - Reboot the chip and this time, inject a fatal alert through violation of the reg
+              write-enable one hot check using the standardized sec_cm_pkg framework.
+            - Verify that the fatal alert fired on the PLIC output.
             '''
-      milestone: V2
+      stage: V3
+      tests: []
+    }
+    {
+      name: chip_sw_plic_alerts
+      desc: '''Verify alerts from PLIC due to both, TL intg and reg WE onehot check faults.
+
+            - Since PLIC is not pre-verified in a DV environment, we need to ensure these are tested
+              separately.
+            '''
+      stage: V3
       tests: []
     }
     {
@@ -801,9 +906,9 @@
             occurred. This is used as a catch-all interrupt test for all peripheral integration
             testing within which functionally asserting an interrupt is hard to achieve or not of
             high value.
-            -TO-DO
+            -TO-DO: test name?
             '''
-      milestone: V2
+      stage: V2
       tests: []
     }
     {
@@ -814,20 +919,9 @@
             the CPU core.
             Write to the MSIP CSR to generate a SW interrupt to the CPU. Verify that the only
             interrupt that is seen is the SW interrupt.
-            -TO-DO
+            -TO-DO: test name?
             '''
-      milestone: V2
-      tests: []
-    }
-    {
-      name: chip_sw_smc_plic_nmi_irq
-      desc: '''Verify the NMI interrupt to the SMC_CPU and correctness of the cause.
-
-            TBD if multiple NMI irqs are OR-ed into the CPU (example - NMI from alert handler and
-            the watchdog bark), then map each test to this testpoint.
-            - TO-DO
-            '''
-      milestone: V2
+      stage: V2
       tests: []
     }
     // CLKMGR tests:
@@ -839,7 +933,7 @@
             completes in the transactional IP.  Verify it is off via spinwait in hints_status CSR.
             Verify that turning off this clock does not affect the other derived clocks.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_aes_idle",
               "chip_sw_hmac_enc_idle",
               "chip_sw_kmac_idle",
@@ -850,14 +944,13 @@
       desc: '''Verify the turned off transactional units.
 
             Verify CSR accesses do not complete in units that are off.  Using the watchdog timers,
-            turn off a transactional unit's clock, issue a CSR access to that unit, verify a watchdog
-            event results, and verify the rstmgr crash dump info records the CSR address.
+            turn off a transactional unit's clock, issue a CSR access to that unit, verify a
+            watchdog event results, and verify the rstmgr crash dump info records the CSR address.
 
-            A stretch goal is to check the PC corresponds to the code performing
-            the CSR access (stretch since it could be difficult to maintain this
-            check).
+            A stretch goal is to check the PC corresponds to the code performing the CSR access
+            (stretch since it could be difficult to maintain this check).
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_clkmgr_off_aes_trans",
               "chip_sw_clkmgr_off_hmac_trans",
               "chip_sw_clkmgr_off_kmac_trans",
@@ -871,22 +964,21 @@
             timers, turn off a peripheral's clock, issue a CSR access to that peripheral, verify a
             watchdog event results, and verify the rstmgr crash dump info records the CSR address.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_clkmgr_off_peri"]
     }
     {
-      name: chip_conn_clkmgr_div
+      name: chip_sw_clkmgr_div
       desc: '''Verify clk division logic is working correctly.
 
             The IP level checks the divided clocks via SVA, and these are also bound at chip level.
             Connectivity tests check peripherals are connected to the clock they expect.
             Use the clkmgr count measurement feature to verify clock division.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_clkmgr_external_clk_src_for_sw_fast",
               "chip_sw_clkmgr_external_clk_src_for_sw_slow",
               "chip_sw_clkmgr_external_clk_src_for_lc"]
-      tags: ["conn"]
     }
     {
       name: chip_sw_clkmgr_external_clk_src_for_lc
@@ -896,7 +988,7 @@
             it when lc_program completes. This also triggers divided clocks to step down. It may be
             best to verify this via SVA, unless we implement clock cycle counters.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_clkmgr_external_clk_src_for_lc"]
     }
     {
@@ -907,9 +999,12 @@
             `extclk_ctrl.sel` CSR writes. In addition `extclk_ctrl.hi_speed_sel` CSR causes the
             divided clocks to step down. Verify this via SVA bound to clkmgr, and clock cycle
             counters.
+
+            Disable external clock source and verify the AST reliably falls back to the internal
+            clock. Ensure the chip operates normally.
             X-ref with chip_sw_uart_tx_rx_alt_clk_freq, which needs to deal with this as well.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_clkmgr_external_clk_src_for_sw_fast",
               "chip_sw_clkmgr_external_clk_src_for_sw_slow"]
     }
@@ -923,7 +1018,7 @@
 
             X-ref with various specific jitter enable tests.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_clkmgr_jitter",
               "chip_sw_flash_ctrl_ops_jitter_en",
               "chip_sw_flash_ctrl_access_jitter_en",
@@ -932,7 +1027,43 @@
               "chip_sw_hmac_enc_jitter_en",
               "chip_sw_keymgr_key_derivation_jitter_en",
               "chip_sw_kmac_mode_kmac_jitter_en",
-              "chip_sw_sram_ctrl_main_scrambled_access_jitter_en"]
+              "chip_sw_sram_ctrl_scrambled_access_jitter_en",
+              "chip_sw_edn_entropy_reqs_jitter"]
+    }
+    {
+      name: chip_sw_clkmgr_extended_range
+      desc: '''Verify that the system can run at a reduced, calibrated clock frequency.
+
+            This test should check that the system can run at a reduced, calibrated clock frequency
+            (70MHz) with jitter enabled (which can lower the frequency down to ~55 MHz
+            momentarily). This option is intended as a fall-back in case there are issues running
+            the system with at 100MHz (calibrated).
+
+            This testpoint can be covered by extending the DV environment to support the extended
+            range clock option via a flag, and running several existing chip-level tests with that
+            option.
+
+            Test the following functionalities with reduced clock:
+
+            - flash_ctrl initialization
+            - flash_ctrl program, read and erase operations
+            - AES, HMAC, KMAC and OTBN operations
+            - Keymgr key derivation
+            - Scramble-enabled access from the main SRAM
+            - Csrng edn concurrency
+            '''
+      stage: V2
+      tests: ["chip_sw_clkmgr_jitter_reduced_freq",
+              "chip_sw_flash_ctrl_ops_jitter_en_reduced_freq",
+              "chip_sw_flash_ctrl_access_jitter_en_reduced_freq",
+              "chip_sw_otbn_ecdsa_op_irq_jitter_en_reduced_freq",
+              "chip_sw_aes_enc_jitter_en_reduced_freq",
+              "chip_sw_hmac_enc_jitter_en_reduced_freq",
+              "chip_sw_keymgr_key_derivation_jitter_en_reduced_freq",
+              "chip_sw_kmac_mode_kmac_jitter_en_reduced_freq",
+              "chip_sw_sram_ctrl_scrambled_access_jitter_en_reduced_freq",
+              "chip_sw_flash_init_reduced_freq",
+              "chip_sw_csrng_edn_concurrency_reduced_freq"]
     }
     {
       name: chip_sw_clkmgr_deep_sleep_frequency
@@ -942,7 +1073,7 @@
             clock measurements should be off, but the recoverable fault status should not
             be cleared.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_ast_clk_outputs"]
     }
     {
@@ -950,11 +1081,11 @@
       desc: '''Verify the frequency measurement through shallow sleep.
 
             Enable clock cycle counts. Put the chip in shallow sleep with pwrmgr's CONTROL CSR
-            randomly enabling clocks. Upon wakeup interrupt the clock measurements should be on,
-            and the recoverable fault status may have faults for only the disabled clocks.
+            keeping some clocks disabled. Upon wakeup the clock measurements should be on, and the
+            recoverable fault status should show no errors for the disabled clocks.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_clkmgr_sleep_frequency"]
     }
     {
       name: chip_sw_clkmgr_reset_frequency
@@ -964,19 +1095,31 @@
             After reset the clock measurements should be off and the recoverable fault status
             should be cleared.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_clkmgr_reset_frequency"]
     }
     {
       name: chip_sw_clkmgr_escalation_reset
       desc: '''Verify the clock manager resets to a clean state after an escalation reset.
 
-            Trigger an internal fault (measurement error timeout) and let it escalate to reset.
-            Upon alert escalation reset, the internal status should be clear and clkmgr should
-            not attempt to send out more alerts.
+            Trigger an internal fatal fault for the regfile onehot checker and let it escalate to
+            reset. Upon alert escalation reset, the internal status should be clear and clkmgr
+            should not attempt to send out more alerts.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_all_escalation_resets"]
+    }
+    {
+      name: chip_sw_flash_ctrl_escalation_reset
+      desc: '''Verify the flash ctrl fatal error does not disturb escalation process
+            and operation of ibex core.
+
+            Trigger an internal fatal fault (host_gnt_err) from flash_ctrl
+            and let it escalate to reset. Upon alert escalation reset,
+            the internal status should be clean and should not send out more alerts.
+            '''
+      stage: V2
+      tests: ["chip_sw_flash_crash_alert"]
     }
 
     // PWRMGR tests:
@@ -985,10 +1128,29 @@
       desc: '''Verify the cold boot sequence by wiggling of chip's `POR_N`.
 
             This ensures that both FSMs are properly reset on the POR signal. The check  is that
-            the processor ends up running. Also verify, the rstmgr records POR in `reset_info` CSR.
+            the processor ends up running. Also verify, the rstmgr recorded POR in `reset_info` CSR
+            by checking retention SRAM for reset_reason.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_full_aon_reset"]
+    }
+    {
+      name: chip_sw_pwrmgr_random_sleep_all_wake_ups
+      desc: '''Verify that the chip can go into random low power states and be woken up by ALL wake
+            up sources.
+
+            This verifies ALL wake up sources. This also verifies that the pwrmgr sequencing is
+            working correctly as expected. X-ref'ed with all individual IP tests. For each wakeup
+            source clear and enable `wake_info` CSR, enable the wakeup from that source with the
+            `wakeup_en` CSR, bring the chip to both normal and low power sleep, optionally
+            disabling the source's clock, have the source issue a wakeup event and verify
+            `wake_info` indicates the expected wakeup.
+
+            Each test should perform a minimum of 2 low power transitions to ensure there are no
+            state dependent corner cases with wakeup interactions.
+            '''
+      stage: V2
+      tests: ["chip_sw_pwrmgr_random_sleep_all_wake_ups"]
     }
     {
       name: chip_sw_pwrmgr_normal_sleep_all_wake_ups
@@ -998,11 +1160,11 @@
             This verifies ALL wake up sources. This also verifies that the pwrmgr sequencing is
             working correctly as expected. X-ref'ed with all individual IP tests. For each wakeup
             source clear and enable `wake_info` CSR, enable the wakeup from that source with the
-            `wakeup_en` CSR, bring the chip to low power, optionally disabling the source's clock,
-            have the source issue a wakeup event and verify `wake_info` indicates the expected
-            wakeup.
+            `wakeup_en` CSR, bring the chip to normal sleep, optionally disabling the source's
+            clock, have the source issue a wakeup event and verify `wake_info` indicates the
+            expected wakeup.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_normal_sleep_all_wake_ups"]
     }
     {
@@ -1013,9 +1175,10 @@
             This verifies ALL reset sources. This also verifies that the pwrmgr sequencing is
             working correctly as expected. X-ref'ed with all individual IP tests. For each reset
             source, enable the source and bring the chip to low power, issue a reset, and verify the
-            rstmgr's `reset_info` indicates the expected reset.
+            rstmgr's `reset_info` indicated the expected reset by checking retention SRAM for
+            reset_reason.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_aon_timer_wdog_bite_reset"]
     }
     {
@@ -1027,7 +1190,7 @@
             working correctly as expected. X-ref'ed with all individual IP tests. Similar to
             chip_pwrmgr_sleep_all_wake_ups, except `control.main_pd_n` is set to 0.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_deep_sleep_all_wake_ups"]
     }
     {
@@ -1040,7 +1203,7 @@
             - POR (HW PAD) reset, SW POR, sysrst, wdog timer reset, esc rst, SW req
             - esc reset is followd by normal mode because it does not work with sleep mode
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_deep_sleep_all_reset_reqs"]
     }
     {
@@ -1054,7 +1217,7 @@
             - esc reset is followed by normal mode and cleared by reset because it does not work
               with sleep mode
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_normal_sleep_all_reset_reqs"]
     }
     {
@@ -1065,7 +1228,7 @@
             is working correctly as expected. X-ref'ed with all individual IP tests. Similar to
             chip_pwrmgr_sleep_all_reset_reqs, except the chip is not put in low power mode.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_wdog_reset"]
     }
     {
@@ -1075,9 +1238,10 @@
 
             Pulsing the AST vcaon_supp_i input causes an AON power glitch which becomes a POR.
             This ensures that both FSMs are properly reset on the POR signal. The check is that
-            the processor ends up running. Also verify, the rstmgr records POR in `reset_info` CSR.
+            the processor ends up running. Also verify, the rstmgr recorded POR in `reset_info` CSR
+            by checking retention SRAM for reset_reason.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_full_aon_reset"]
     }
     {
@@ -1085,26 +1249,47 @@
       desc: '''Verify the effect of a glitch in main power rail.
 
             The vcmain_supp_i AST input is forced to drop once the test is running. This triggers
-            a MainPwr reset request, which is checked reading the reset_info CSR when the test
-            restarts and the POR bit is not set.
+            a MainPwr reset request, which is checked by reading retention SRAM's reset_reason to
+            see that the reset_info CSR's POR bit is not set when the test restarts.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_main_power_glitch_reset"]
+    }
+    {
+      name: chip_sw_pwrmgr_random_sleep_power_glitch_reset
+      desc: '''Verify the effect of a glitch in main power rail in random sleep states.
+
+            The vcmain_supp_i AST input is forced to drop right after putting the chip in a random
+            sleep state. This triggers a MainPwr reset request, which is checked by reading
+            retention SRAM's reset_reason to show that the reset_info CSR's POR bit is not set when
+            the test restarts.
+
+            Note: the glitch has to be sent in a very narrow window:
+            - If sent too early the chip won't have started to process deep sleep.
+            - If too late the hardware won't monitor main power okay so the glitch will have no
+              effect, and the test will timeout.
+
+            Each test should perform a minimum of 2 low power transitions to ensure there are no
+            state dependent corner cases with power glitch handling.
+            '''
+      stage: V2
+      tests: ["chip_sw_pwrmgr_random_sleep_power_glitch_reset"]
     }
     {
       name: chip_sw_pwrmgr_deep_sleep_power_glitch_reset
       desc: '''Verify the effect of a glitch in main power rail in deep sleep.
 
             The vcmain_supp_i AST input is forced to drop right after putting the chip in deep
-            sleep. This triggers a MainPwr reset request, which is checked reading the reset_info
-            CSR when the test restarts and the POR bit is not set.
+            sleep. This triggers a MainPwr reset request, which is checked by reading retention
+            SRAM's reset_reason to show that the reset_info CSR's POR bit is not set when the test
+            restarts.
 
             Note: the glitch has to be sent in a very narrow window:
             - If sent too early the chip won't have started to process deep sleep.
             - If too late the hardware won't monitor main power okay so the glitch will have no
               effect, and the test will timeout.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_deep_sleep_power_glitch_reset"]
     }
     {
@@ -1112,10 +1297,11 @@
       desc: '''Verify the effect of a glitch in main power rail in shallow sleep.
 
             The vcmain_supp_i AST input is forced to drop after putting the chip in shallow sleep.
-            This triggers a MainPwr reset request, which is checked reading the reset_info CSR when
-            the test restarts and the POR bit is not set.
+            This triggers a MainPwr reset request, which is checked by reading the retention SRAM's
+            reset_reason shows that the reset_info CSR's POR bit is not set when the
+            test restarts.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_sleep_power_glitch_reset"]
     }
     {
@@ -1126,7 +1312,7 @@
             - POR (HW PAD) reset, SW POR, sysrst, wdog timer reset, esc rst, SW req
             - esc reset is followd by normal mode because it does not work with sleep mode
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_random_sleep_all_reset_reqs"]
     }
     {
@@ -1135,8 +1321,8 @@
 
             - Read the reset cause register in rstmgr to confirm that the SW is in the POR reset
               phase.
-            - After sysrst reset is generated by forcing, read the reset cause register in rstmgr
-              to confirm that the SW is now in the sysrst reset phase.
+            - After sysrst reset is generated by forcing, read the reset cause register in rstmgr to
+              confirm that the SW is now in the sysrst reset phase.
             - Generate sysrst by driving input PAD.
             - After reset, read the reset cause register in rstmgr to confirm that the SW is now in
               the sysrst reset phase.
@@ -1146,7 +1332,7 @@
               the wdog reset phase.
             - Program the AON timer wdog to 'bark' after some time.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_sysrst_ctrl_reset"]
     }
     {
@@ -1154,17 +1340,8 @@
       desc: '''Verify that the pwrmgr sequences sleep_req and reset req coming in almost at the same
             time, one after the other. Use POR_N PAD to trigger reset.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_b2b_sleep_reset_req"]
-    }
-    {
-      name: chip_sw_pwrmgr_debug_sleep
-      desc: '''Verify low power entry is prevented when the chip is in "debuggable" state.
-
-            This is an open issue: https://github.com/lowRISC/opentitan/issues/7215
-            '''
-      milestone: V2
-      tests: []
     }
     {
       name: chip_sw_pwrmgr_sleep_disabled
@@ -1173,19 +1350,19 @@
             This calls WFI with low_power_hint disabled and pwrmgr interrupts enabled,
             and fails if the pwrmgr ISR is called.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_pwrmgr_sleep_disabled"]
     }
     {
       name: chip_sw_pwrmgr_escalation_reset
-      desc: '''Verify the power manager resets to a clean state after an internal fault
-               causes the system to escalate to reset.
+      desc: '''Verify the power manager resets to a clean state after an escalation reset.
 
-               Upon alert escalation reset, the internal status should be clear and the
-               pwrmgr should not attempt to send out more alerts.
+            Trigger an internal fatal fault for the regfile onehot checker and let it escalate to
+            reset. Upon alert escalation reset, the internal status should be clear and pwrmgr
+            should not attempt to send out more alerts.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_all_escalation_resets"]
     }
 
     // RSTMGR tests:
@@ -1193,11 +1370,11 @@
       name: chip_sw_rstmgr_non_sys_reset_info
       desc: '''Verify the `reset_info` CSR register for lc or higher resets.
 
-            Generate the 5 types of reset at `lc` level or higher, and check the `reset_info` CSR
-            is as expected. This and other rstmgr testpoints that require different resets
-            cross-reference the individual IP tests that generate those resets, and this testpoint
-            merely adds reset checks in them. Those IP blocks are `pwrmgr`, `alert_handler`,
-            `aon_timer`, and `sysrst_ctrl`.
+            Generate the 5 types of reset at `lc` level or higher, and check the retention SRAM's
+            reset_reason to show that `reset_info` CSR is as expected. This and other rstmgr
+            testpoints that require different resets cross-reference the individual IP tests that
+            generate those resets, and this testpoint merely adds reset checks in them. Those IP
+            blocks are `pwrmgr`, `alert_handler`, `aon_timer`, and `sysrst_ctrl`.
 
             This should also check the reset's destination IP to make sure some reset side-effect
             is present. Setting some `intr_enable` CSR bit when the test starts and checking it
@@ -1205,7 +1382,7 @@
             need special consideration.
             TODO(maturana) Add specific tests once they are developed.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_smoketest"]
     }
     {
@@ -1213,17 +1390,20 @@
       desc: '''Verify the `reset_info` CSR register for sys reset.
 
             Generate reset triggered by `rv_dm`, which results in a sys level reset, and check the
-            `reset_info` CSR is as expected. This testpoint cross-reference the `rv_dm` tests that
-            generate this reset, and this testpoint merely adds reset checks in them.
+            retention SRAM's reset_reason to show that the `reset_info` CSR is as expected. This
+            testpoint cross-reference the `rv_dm` tests that generate this reset, and this
+            testpoint merely adds reset checks in them.
 
             This should also check the reset's destination IP to make sure some reset side-effect
             is present. Setting some `intr_enable` CSR bit when the test starts and checking it
             after reset seems suitable. The `spi_host` IPs receive multiple resets so they will
             need special consideration.
-            TODO(maturana) Add specific tests once they are developed.
+
+            X-ref with chip_rv_dm_ndm_reset_req.
+
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_rv_dm_ndm_reset_req"]
     }
     {
       name: chip_sw_rstmgr_cpu_info
@@ -1234,7 +1414,7 @@
             the `cpu_info` register contents when reset is handled.
             Refer to `chip_*sys_rstmgr_reset_info`.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_rstmgr_cpu_info"]
     }
     {
@@ -1243,10 +1423,10 @@
 
             Generate a reset request by directly writing the `reset_req` CSR.
             The reset created should be identical to those caused by hardware sources.
-            After reset, the `reset_info` CSR should reflect that a software request was
-            the reset cause.
+            After reset, the retention SRAM's reset_reason should show that the `reset_info` CSR
+            reflects that a software request was the reset cause.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_rstmgr_sw_req"]
     }
     {
@@ -1259,7 +1439,7 @@
             verify the `alert_info` register contents when reset is handled.
             Refer to `chip_*sys_rstmgr_reset_info`.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_rstmgr_alert_info"]
     }
     {
@@ -1275,19 +1455,19 @@
 
             Notice the two `spi_host` IPs receive two different resets, `spi_host*`.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_rstmgr_sw_rst"]
     }
     {
       name: chip_sw_rstmgr_escalation_reset
-      desc: '''Verify the reset manager resets to a clean state after an internal fault
-               causes the system to escalate to reset.
+      desc: '''Verify the reset manager resets to a clean state after an escalation reset.
 
-               Upon alert escalation reset, the internal status should be clear and the
-               rstmgr should not attempt to send out more alerts.
+            Trigger an internal fatal fault for the regfile onehot checker and let it escalate to
+            reset. Upon alert escalation reset, the internal status should be clear and rstmgr
+            should not attempt to send out more alerts.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_all_escalation_resets"]
     }
 
     // ALERT_HANDLER (pre-verified IP) integration tests:
@@ -1300,7 +1480,7 @@
             - Ensure that all alerts are properly connected to the alert handler and cause the
               escalation paths to trigger.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_alert_test"]
     }
     {
@@ -1309,13 +1489,34 @@
 
             Verify all escalation paths triggered by an alert.
             - Verify the first escalation results in NMI interrupt serviced by the CPU.
-            - Verify the second results in device secrets to be wiped - read via SW to confirm.
-            - Verify the third results in device being put in scrap state, via the LC JTAG TAP.
-            - Verify the fourth results in chip reset.
+            - Verify the second results in device being put in scrap state, via the LC JTAG TAP.
+            - Verify the third results in chip reset.
             - Ensure that all escalation handshakes complete without errors.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_alert_handler_escalation"]
+    }
+    {
+      name: chip_sw_all_escalation_resets
+      desc: '''Verify escalation from all unit integrity errors
+
+            Inject integrity errors in any unit that has a one-hot checker for CSR register
+            writes, and verify escalation is triggered. Allow escalation to go through reset.
+            Use the rstmgr alert info and the unit's fault CSRs to check the alert cause is right.
+            Each run of the test randomly chooses some one-hot checker for the error to be injected.
+            Keep state across resets in flash to check the expected interrupts and the right number
+            of resets occur.
+            - Verify the integrity error results in a regular interrupt.
+            - Verify the first escalation results in NMI serviced by the CPU.
+            - Verify the alert id in both these interrupts.
+            - Verify the unit's fault CSR correctly captured the fault kind.
+            - Verify any timer interrupts are disabled by escalation.
+            - Verify after the escalation reset all faults are cleared, and that the alert
+              info captured the correct alert.
+            - Check that no additional resets occur.
+            '''
+      stage: V2
+      tests: ["chip_sw_all_escalation_resets"]
     }
     {
       name: chip_sw_alert_handler_irqs
@@ -1323,21 +1524,21 @@
 
             X-ref'ed with the automated PLIC test.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_plic_all_irqs"]
     }
     {
       name: chip_sw_alert_handler_entropy
       desc: '''Verify the alert handler entropy input to ensure pseudo-random ping timer.
 
-            - Force `alert_handler_ping_timer` input signal `wait_cyc_mask_i` to `4'bff` to shorten
-              the simulation time.
+            - Force `alert_handler_ping_timer` input signal `wait_cyc_mask_i` to `8'h07` to
+              shorten the simulation time.
             - Verify that the alert_handler can request EDN to provide entropy.
             - Ensure that the alert ping handshake to all alert sources and escalation receivers
               complete without errors.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_alert_handler_entropy"]
     }
     {
       name: chip_sw_alert_handler_crashdump
@@ -1345,9 +1546,11 @@
 
             When the chip resets due to alert escalating to cause the chip to reset, verify the
             reset cause to verify the alert crashdump.
+
+            Xref'ed with chip_sw_rstmgr_alert_info.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_rstmgr_alert_info"]
     }
     {
       name: chip_sw_alert_handler_ping_timeout
@@ -1357,7 +1560,7 @@
             alert_handler detects the ping timeout and reflects it on the `loc_alert_cause`
             register.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_alert_handler_ping_timeout"]
     }
     {
@@ -1372,8 +1575,8 @@
               all alerts are still firing after waking up.
             - Repeat the previous steps for random number of iterations.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_alert_handler_lpg_sleep_mode_alerts"]
     }
     {
       name: chip_sw_alert_handler_lpg_sleep_mode_pings
@@ -1393,8 +1596,8 @@
               This scenario ensures the ping mechanism will continue to send out pings after waking
               up from sleep modes.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_alert_handler_lpg_sleep_mode_pings"]
     }
     {
       name: chip_sw_alert_handler_lpg_clock_off
@@ -1402,11 +1605,9 @@
 
             - Configure clkmgr to randomly turn off one of the IP's clock and check alert_handler
               won't trigger a ping timeout error on that block.
-            - Trigger fatal alerts in an IP then configure clkmgr to turn off the IP clock. Check
-              the IP's fatal alert resumes after clock is turned back on.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_alert_handler_lpg_clkoff"]
     }
     {
       name: chip_sw_alert_handler_lpg_reset_toggle
@@ -1415,8 +1616,8 @@
             - Configure rstmgr to randomly toggle one IP block's SW reset and check alert_handler
               won't trigger a ping timeout error on that block.
            '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_alert_handler_lpg_reset_toggle"]
    }
    {
       name: chip_sw_alert_handler_reverse_ping_in_deep_sleep
@@ -1424,9 +1625,53 @@
 
             Check that escalation receivers located inside always-on blocks do not auto-escalate
             due to the reverse ping feature while the system is in deep sleep.
+
+            ## Reverse ping timeout calculation
+
+            The reverse ping timeout calculation is done using the following formula available in
+            `prim_esc_receiver`:
+
+            ```
+            4  * N_ESC_SEV * (2 * 2 * 2^PING_CNT_DW)
+            ```
+
+            `pwrmgr` is the only block consuming the `N_ESC_SEV` and `PING_CNT_DW` compile time
+            parameters:
+
+            ```
+            alert_handler_reg_pkg::N_ESC_SEV = 4
+            alert_handler_reg_pkg::PING_CNT_DW = 16
+            ```
+
+            The alert escalation responder inside `pwrmgr` is connected to the `io_div4` clock,
+            yielding a target 24MHz frequency. The result expected timeout based on the above
+            parameters is thus:
+
+            ```
+            reverse_ping_timeout = 0.175s = (4 * 4 ( 2 * 2 * 2^16)) / 24e6
+            ```
+
+            ## Procedure
+
+            - On POR reset:
+              - Enable all alerts assigning them to ClassA.
+              - Enable all local alerts and assign to ClassB.
+              - Set escalation configuration to trigger before test wake up time.
+              - Set ping timeout to a time less than wake up time.
+              - Lock alert configuration and enable ping mechanism.
+              - Wait for polling counters to cycle through by busy polling on Ibex for
+                `reverse_ping_timeout >> 2` usec.
+              - Configure AON to wake up device at a later time, making sure it is greater than the
+                `reverse_ping_timeout` calculated in the previous section.
+              - Enter deep sleep.
+            - On wake up from sleep:
+              - Ensure reset status is low power exit. A `kDifRstmgrResetInfoEscalation` signals
+                that there was a local escalation and should result in test failure.
+              - Disable AON timer.
+              - Check there are no flagged local alerts.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_alert_handler_reverse_ping_in_deep_sleep"]
     }
 
     // LC_CTRL (pre-verified IP) integration tests:
@@ -1436,23 +1681,19 @@
 
             - Trigger an alert to initiate the escalations.
             - Check that the escalation signals are connected to the LC ctrl:
-              - First escalation has no effect on the LC ctrl
-              - Second escalation should cause the `lc_escalation_en` output to be asserted. Read
-                the LC_STATE CSR to confirm that it is in the escalate state.
-                - Verify that the escalate_en and check_bypass_en signals are asserted. X-ref'ed
-                  with the respective IP tests that consume these signals.
-              - Third escalation should cause the LC ctrl to transition to the virtual scrap state.
-                At this stage, the CPU is not operational. Read the LC_STATE CSR via backdoor and
-                confirm that it is is in the scrap state.
-                - Verify that all decoded outputs except for escalate_en and check_bypass_en are
-                  disabled. X-ref'ed with the respective IP tests that consume these signals.
+              - First escalation has no effect on the LC ctrl.  Read LC_STATE CSR to confirm
+                this is the case.
+              - Second escalation should cause the `lc_escalation_en` output to be asserted and for
+                the LC_STATE to transition to scrap state.  Confirm by reading the LC_STATE CSR
+              - Verify that all decoded outputs except for escalate_en are
+                disabled. X-ref'ed with the respective IP tests that consume these signals.
 
-            X-ref'ed with chip_lc_ctrl_broadcast test, which verifies the connectivity of the LC
+            X-ref'ed with chip_sw_lc_ctrl_broadcast test, which verifies the connectivity of the LC
             decoded outputs to other IPs.
             X-ref'ed with alert_handler's escalation test.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_alert_handler_escalation"]
     }
     {
       name: chip_sw_lc_ctrl_jtag_access
@@ -1461,16 +1702,8 @@
             Using the JTAG agent, write and read LC ctrl CSRs, verify the read value for
             correctness.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_tap_straps_dev", "chip_tap_straps_prod", "chip_tap_straps_rma"]
-    }
-    {
-      name: chip_sw_lc_ctrl_jtag_trst
-      desc: '''Verify the JTAG test reset input connection to LC ctrl.
-
-            '''
-      milestone: V2
-      tests: []
     }
     {
       name: chip_sw_lc_ctrl_otp_hw_cfg
@@ -1480,7 +1713,7 @@
             - Read the device ID and the ID state CSRs to verify their correctness.
             - Reset the chip and repeat the first 2 steps to verify a different set of values.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_lc_ctrl_otp_hw_cfg"]
     }
     {
@@ -1493,7 +1726,7 @@
             - Verify with connectivity assertion checks, the handshake signals are connected.
             - Ensure that no interrupts or alerts are triggered.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_lc_ctrl_transition"]
     }
     {
@@ -1512,7 +1745,7 @@
 
             X-ref'ed chip_sw_otp_ctrl_program.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_lc_ctrl_transition"]
     }
     {
@@ -1525,19 +1758,8 @@
 
             X-ref'ed with chip_kmac_lc_req.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_lc_ctrl_transition"]
-    }
-    {
-      name: chip_sw_lc_ctrl_kmac_reset
-      desc: '''Verify the effect of putting the KMAC logic in reset during LC state transition.
-
-            - For a lc state transition, force a reset to KMAC when KMAC is processing lc
-              transition tokens.
-            - Verify that LC won't transfer to next state upon KMAC reset glitch.
-            '''
-      milestone: V2
-      tests: []
     }
     {
       name: chip_sw_lc_ctrl_key_div
@@ -1545,59 +1767,78 @@
 
             - Verify in different LC states, LC ctrl outputs the correct `key_div_o` to keymgr.
             - Verify that the keymgr uses the given `key_div_o` value to compute the keys.
-
-            X-ref'ed with chip_keymgr_lc_key_div_o.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_keymgr_key_derivation_prod"]
     }
     {
       name: chip_sw_lc_ctrl_broadcast
       desc: '''Verify broadcast signals from lc_ctrl.
 
-            - Preload the LC partition in the OTP ctrl with the following states: RMA, DEV,
-              TEST_LOCKED[N] & SCRAP (tested in chip_lc_ctrl_escalation).
+            - Preload the LC partition in the otp_ctrl with the following states: RMA, DEV,
+              TEST_LOCKED[N] & SCRAP.
             - Verify that the following broadcast signals are having the right effect in the
               respective IPs that consume them:
-              - lc_dft_en_o: impacts clkmgr, pinmux, OTP ctrl & AST
-              - lc_nvm_debug_en_o: impacts flash ctrl
-              - lc_hw_debug_en_o: impacts pinmux, SRAM ctrl (main and ret) & the debug module
-              - lc_cpu_en_o: impacts the CPU
-              - lc_keymgr_en: impacts keymgr
-              - lc_escalate_en_o: impacts SRAM ctrl, AES & OTP ctrl
+              - lc_dft_en_o: impacts pinmux, pwrmgr, otp_ctrl, AST
+              - lc_hw_debug_en_o: impacts pinmux, pwrmgr, sram_ctrl (main and ret) & the rv_dm
+              - lc_keymgr_en_o: impacts keymgr
               - lc_clk_byp_req_o: impacts clkmgr (handshake with lc_clk_byp_ack_i)
-              - lc_flash_rma_req_o: impacts flash ctrl (handshake with lc_flash_ram_ack_i)
-              - lc_flash_rma_seed_o: impacts flash ctrl
-              - lc_check_byp_en_o: impacts OTP ctrl
-              - lc_creator_seed_sw_rw_en_o: impacts flash ctrl & OTP ctrl
-              - lc_owner_seed_sw_rw_en_o: impacts flash ctrl
-              - lc_iso_part_sw_rd_en_o: impacts flash ctrl
-              - lc_iso_part_sw_wr_en_o: impacts flash ctrl
-              - lc_seed_hw_rd_en_o: impacts flash ctrl & OTP ctrl
-            - These outputs are enabled per the [life cycle architecture spec]({{< relref "doc/security/specs/device_life_cycle/#architecture" >}}).
+              - lc_flash_rma_req_o: impacts flash_ctrl (handshake with lc_flash_ram_ack_i)
+              - lc_flash_rma_seed_o: impacts flash_ctrl
+              - lc_check_byp_en_o: impacts otp_ctrl
+              - lc_creator_seed_sw_rw_en_o: impacts flash_ctrl & otp_ctrl
+              - lc_owner_seed_sw_rw_en_o: impacts flash_ctrl
+              - lc_iso_part_sw_rd_en_o: impacts flash_ctrl
+              - lc_iso_part_sw_wr_en_o: impacts flash_ctrl
+              - lc_seed_hw_rd_en_o: impacts flash_ctrl & otp_ctrl
+            - These outputs are enabled per the
+              [life cycle architecture spec]({{< relref "doc/security/specs/device_life_cycle/#architecture" >}}).
+
             X-ref'ed with the respective IP tests that consume these signals.
+
+            Note that the following signals are already verified with connectivity tests and SVAs:
+              - lc_dft_en_o (AST connection)
+              - lc_cpu_en_o (rv_core_ibex)
+              - lc_nvm_debug_en_o (flash_ctrl)
+              - lc_escalate_en_o (multiple)
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: [
+        "chip_prim_tl_access",                         // lc_dft_en_o: otp_ctrl
+        "chip_tap_straps_dev",                         // lc_dft_en_o, lc_hw_debug_en_o: pinmux
+        "chip_tap_straps_prod",                        // lc_dft_en_o, lc_hw_debug_en_o: pinmux
+        "chip_tap_straps_rma",                         // lc_dft_en_o, lc_hw_debug_en_o: pinmux
+        "chip_sw_rom_ctrl_integrity_check",            // lc_dft_en_o, lc_hw_debug_en_o: pwrmgr
+        "chip_sw_clkmgr_external_clk_src_for_sw_fast", // lc_hw_debug_en_o: clkmgr
+        "chip_sw_clkmgr_external_clk_src_for_sw_slow", // lc_hw_debug_en_o: clkmgr
+        "chip_sw_sram_ctrl_execution_main",            // lc_hw_debug_en_o: sram_ctrl main
+        "chip_rv_dm_lc_disabled"                       // lc_hw_debug_en_o: rv_dm
+        "chip_sw_keymgr_key_derivation",               // lc_keymgr_en_o: keymgr
+        "chip_sw_clkmgr_external_clk_src_for_lc",      // lc_clk_byp_req_o: clkmgr
+        "chip_sw_flash_rma_unlocked",                  // lc_flash_rma_req_o, lc_flash_rma_seed_o: flash_ctrl
+        "chip_sw_lc_ctrl_transition",                  // lc_check_byp_en_o: otp_ctrl
+        "chip_sw_flash_ctrl_lc_rw_en",                 // lc_creator*, lc_seed*, lc_owner*, lc_iso*: flash_ctrl
+        "chip_sw_otp_ctrl_lc_signals_test_unlocked0",  // lc_seed_hw_rd_en_i, lc_creator_seed_sw_rw_en_i, lc_keymgr_en_i: otp_ctrl
+        "chip_sw_otp_ctrl_lc_signals_dev",             // lc_seed_hw_rd_en_i, lc_creator_seed_sw_rw_en_i, lc_keymgr_en_i: otp_ctrl
+        "chip_sw_otp_ctrl_lc_signals_prod",            // lc_seed_hw_rd_en_i, lc_creator_seed_sw_rw_en_i, lc_keymgr_en_i: otp_ctrl
+        "chip_sw_otp_ctrl_lc_signals_rma",             // lc_seed_hw_rd_en_i, lc_creator_seed_sw_rw_en_i, lc_keymgr_en_i: otp_ctrl
+      ]
     }
     {
-      name: chip_conn_lc_ctrl_scanmode
-      desc: '''Verify the connectivity of scanmode to LC ctrl.
+      name: chip_sw_lc_ctrl_kmac_error
+      desc: '''
+            Verify the effect of KMAC returning an error during the hash generation of LC tokens.
 
+            - Follow the steps in `chip_sw_lc_ctrl_kmac_req` test.
+            - While the KMAC is actively computing the digest, glitch the KMAC app sparse FSM to
+              trigger a fault.
+            - Verify that KMAC returns an error signal to the LC controller.
+            - TBD
             '''
-      milestone: V2
+      stage: V3
       tests: []
-      tags: ["conn"]
     }
-    {
-      name: chip_conn_ctrl_scanmode_reset
-      desc: '''Verify the connectivity of scanmode reset to LC ctrl.
 
-            '''
-      milestone: V2
-      tests: []
-      tags: ["conn"]
-    }
 
     // SYSRST_CTRL (pre-verified IP) integration tests:
     {
@@ -1608,7 +1849,7 @@
               the chip inputs.
             - Read the pin_in_value CSR to check for correctness.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_sysrst_ctrl_inputs"]
     }
     {
@@ -1628,7 +1869,7 @@
             - Via assertion checks (or equivalent) verify that the transitions at the inputs
               immediately reflect at the outputs, if not intercepted / debounced by sysrst_ctrl.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_sysrst_ctrl_outputs"]
     }
     {
@@ -1639,13 +1880,15 @@
               pins to trigger an interrupt by writing to key_intr_ctl register.
             - Program the key_intr_debounce_ctl register to debounce an appropriate time.
             - Enable the interrupt at SYSRST ctrl as well as at the PLIC.
+            - Create glitches only for some time less than detection time and check that there is no
+            - interrupt triggered.
             - Glitch the inputs at the chip IOs before stabilizing on the programmed transitions.
             - SW services the interrupt when triggered, verifies the pin input value and
               key_intr_status for correctness and clears the interrupt status.
-            - Verify separately, eack key combination sufccessfully generates an interrupt.
+            - Verify separately, each key combination sufccessfully generates an interrupt.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_sysrst_ctrl_in_irq"]
     }
     {
       name: chip_sw_sysrst_ctrl_sleep_wakeup
@@ -1666,7 +1909,7 @@
             - Read the pin input value and the combo_intr_status CSRs to verify the correct
               combination on inputs woke up the chip from sleep.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_sysrst_ctrl_reset"]
     }
     {
@@ -1688,7 +1931,7 @@
             - Read the com_sel_ctl_* CSR in SYSRST ctrl we programmed earlier - it should have been
               reset.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_sysrst_ctrl_reset"]
     }
     {
@@ -1712,7 +1955,7 @@
             - Read the com_sel_ctl_* CSR in SYSRST ctrl we programmed earlier - it should have been
               reset.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_sysrst_ctrl_reset"]
     }
     {
@@ -1726,8 +1969,8 @@
             - Optionally, also verify ec_rst_l pulse stretching by setting the ec_rst_ctl register
               with a suitable pulse width.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_sysrst_ctrl_ec_rst_l"]
     }
     {
       name: chip_sw_sysrst_ctrl_flash_wp_l
@@ -1735,8 +1978,8 @@
 
             - Exactly the same as chip_sysrst_ctrl_ec_rst_l, but covers the flash_wp_l pin.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_sysrst_ctrl_ec_rst_l"]
     }
     {
       name: chip_sw_sysrst_ctrl_ulp_z3_wakeup
@@ -1752,8 +1995,11 @@
             - Read the ulp_wakeup register to verify that the wakeup event is detected this time.
             - Verify that the z3_wakeup output at the chip IOs is reflecting the value of 1.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: [
+        "chip_sw_adc_ctrl_sleep_debug_cable_wakeup",
+        "chip_sw_sysrst_ctrl_ulp_z3_wakeup"
+      ]
     }
 
     // ADC_CTRL (pre-verified IP) integration tests:
@@ -1776,8 +2022,8 @@
               filter caused the interrupt to fire. Read the ADC channel value register to verify the
               correctness of the detected value that was forced in the AST for each channel.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_adc_ctrl_sleep_debug_cable_wakeup"]
     }
     {
       name: chip_sw_adc_ctrl_sleep_debug_cable_wakeup
@@ -1798,9 +2044,10 @@
               that was forced in the AST.
             - Repeat for both ADC channels.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_adc_ctrl_sleep_debug_cable_wakeup"]
     }
+
     // SMC_CTRL (pre-verified IP) integration tests:
     {
       name: chip_sw_smc_ctrl
@@ -1808,7 +2055,7 @@
 
             - Program the smc_ctrl register to enable SMC core to boot.
             '''
-      milestone: V2
+      stage: V2
       tests: []
     }
     // CAM_CTRL (pre-verified IP) integration tests:
@@ -1821,7 +2068,7 @@
               generate interrupt to host's PLIC (SMC core).
             - TO-DO:  test to be added.
             '''
-      milestone: V2
+      stage: V2
       tests: []
     }
     // Mailbox (pre-verified IP) integration tests:
@@ -1838,7 +2085,7 @@
             - 
             - TO-DO: test to be aadded.
             '''
-      milestone: V2
+      stage: V2
       tests: []
     }
     ///////////////////////////////////////////////////////
@@ -1855,7 +2102,7 @@
             computation to start. Wait for the AES operation to complete by polling the status
             register. Check the digest registers for correctness against the expected digest value.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_aes_enc",
               "chip_sw_aes_enc_jitter_en"]
     }
@@ -1872,10 +2119,10 @@
             - Write the KEY_IV_DATA_IN_CLEAR and DATA_OUT_CLEAR trigger bits to 1 and wait for it to
               complete by polling the status idle bit.
             - Read back the data out CSRs - they should all read garbage values.
-            - Assertion check verifies that the IV are also garbage, i.e. different from the originally
-              written values.
+            - Assertion check verifies that the IV are also garbage, i.e. different from the
+              originally written values.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_aes_entropy"]
     }
     {
@@ -1892,17 +2139,51 @@
               clkmgr now reads 0 again (AES is disabled).
             - Write the AES clk hint to 1, read and check the AES output for correctness.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_aes_idle"]
     }
     {
       name: chip_sw_aes_sideload
       desc: '''Verify the AES sideload mechanism.
 
-            Details TBD, design updates pending.
+            - Configure the keymgr to generate an aes key.
+            - Configure the AES to use the sideloaded key.
+            - Load the plaintext into the AES.
+            - Trigger the AES encryption and wait for it to complete.
+            - Verify that the ciphertext is different from the plaintext.
+            - Load the ciphertext into the AES.
+            - Trigger the AES decryption and wait for it to complete.
+            - Verify that the output is equal to the plain text.
+            - Clear the key in the keymgr and decrypt the ciphertext again.
+            - Verify that output is not equal to the plain text.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_keymgr_sideload_aes"]
+    }
+    {
+      name: chip_sw_aes_masking_off
+      desc: '''Verify the AES masking off feature for ES.
+
+            - Perform known-answer test using CSRNG SW application interface.
+            - Verify CSRNG produces the deterministic seed leading to an all-zero output of the AES
+              masking PRNG.
+            - Configure EDN to perform a CSRNG instantiate followed by repeated generate and reseed
+              commands using the maximum amount of additional data and no entropy input in automatic
+              mode.
+            - Let CSRNG produce and forward to EDN the deterministic seed leading to an all-zero
+              output of the AES masking PRNG.
+            - Initialize AES and set the force_masks configuration bit.
+            - Configure an AES key of which the second share is zero.
+            - Trigger a reseed operation of the masking PRNG inside AES to load the deterministic
+              seed produced by CSRNG and distributed by EDN.
+            - Verify that the masking PRNG outputs an all-zero vector.
+            - Encrypt a message of multiple blocks using AES.
+            - Verify that the second share of the initial, intermediate and output state is zero.
+            - Verify that the second share of the SubBytes input and output is zero.
+            - Verify that the produced cipher text is correct.
+            '''
+      stage: V2S
+      tests: ["chip_sw_aes_masking_off"]
     }
 
     // HMAC (pre-verified IP) integration tests:
@@ -1914,8 +2195,8 @@
             the NIST vectors). SW test verifies the digest against the pre-computed value. Verify
             the HMAC done and FIFO empty interrupts as a part of this test.
             '''
-      milestone: V2
-      tests: ["chip_sw_hmac_enc_irq", "chip_sw_hmac_enc",
+      stage: V2
+      tests: ["chip_sw_hmac_enc",
               "chip_sw_hmac_enc_jitter_en"]
     }
     {
@@ -1929,13 +2210,13 @@
             - Initiate an HMAC operation with a known key, plain text and digest.
               Write HMAC clock hint to 0 and verify the HMAC clk hint status within clkmgr reads 1
               (HMAC is enabled), before the HMAC operation is complete.
-            - After the HMAC operation is complete, verify the digest for correctness.
-              Verify that the HMAC clk hint status within clkmgr now reads 0 again (HMAC is disabled).
+            - After the HMAC operation is complete, verify the digest for correctness. Verify that
+              the HMAC clk hint status within clkmgr now reads 0 again (HMAC is disabled).
             - This process is repeated for two hmac operations needed to verify the resulting hmac
               digest.
             '''
-      milestone: V2
-      tests: ["chip_sw_hmac_idle"]
+      stage: V2
+      tests: ["chip_sw_hmac_enc_idle"]
     }
 
     // KMAC pre-verified IP) integration tests:
@@ -1946,7 +2227,7 @@
             SW test verifies SHA3 operation with a known key, plain text and digest (pick one of
             the NIST vectors). SW validates the reception of kmac done and fifo empty interrupts.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_kmac_mode_cshake", "chip_sw_kmac_mode_kmac",
               "chip_sw_kmac_mode_kmac_jitter_en"]
     }
@@ -1963,8 +2244,8 @@
 
             X-ref'ed with keymgr test.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_keymgr_key_derivation"]
     }
     {
       name: chip_sw_kmac_app_lc
@@ -1976,7 +2257,7 @@
 
             X-ref'ed with LC_CTRL test/env.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_lc_ctrl_transition"]
     }
     {
@@ -1991,7 +2272,7 @@
 
             X-ref'ed with ROM_CTRL test/env.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_kmac_app_rom"]
     }
     {
@@ -2001,11 +2282,15 @@
             Requires `EnMasking` parameter to be enabled.
             SW randomly configures the KMAC in any hashing mode/strength, and enable EDN mode.
             Randomly enable/disable the `entropy_refresh`.
-            // TODO - error handling is not complete, do not enable `wait_timer` yet.
-            KMAC should send request to EDN once `CmdStart` is written, and should send out another
-            request to EDN when either:
+            Randomly configure `wait_timer` values (zero for disable, non-zero for timer expire).
+              - Program `wait_timer` to a small value.
+                Check if EDN timeout error occurs after issuing the hashing op.
+              - Adjust `wait_timer` greater than expected EDN latency (with correct `prescaler`
+                too). Then check if Digest is correct.
+            KMAC should send EDN request after `entropy_ready` is set.
+            KMAC also should send out another request to EDN when either:
               - kmac hash counter hits the configured threshold (assuming it is non-zero)
-              - a hash operation is completed, KMAC will refresh its internal entropy state
+              - Hash count exceeds the threshold.
             SW verifies that KMAC produces the correct digest value.
 
             TODO: This is pending security review discussion. It is unclear if this feature will be
@@ -2013,8 +2298,8 @@
 
             X-ref'ed with EDN test/env.
             '''
-      milestone: V3
-      tests: []
+      stage: V2
+      tests: ["chip_sw_kmac_entropy"]
     }
     {
       name: chip_sw_kmac_idle
@@ -2027,10 +2312,10 @@
             - Initiate a KMAC operation with a known key, plain text and digest.
               Write KMAC clock hint to 0 and verify the KMAC clk hint status within clkmgr reads 1
               (KMAC is enabled), before the KMAC operation is complete.
-            - After the KMAC operation is complete, verify the digest for correctness.
-              Verify that the KMAC clk hint status within clkmgr now reads 0 again (KMAC is disabled).
+            - After the KMAC operation is complete, verify the digest for correctness. Verify that
+              the KMAC clk hint status within clkmgr now reads 0 again (KMAC is disabled).
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_kmac_idle"]
     }
 
@@ -2046,17 +2331,8 @@
               the AST RNG interface.
             - Verify the correctness of the received data with assertion based connectivity checks.
             '''
-      milestone: V2
-      tests: ["chip_sw_entropy_src_ast_rgn_req"]
-    }
-    {
-      name: chip_sw_entropy_src_ast_fips
-      desc: '''Verify the connectivity of rng_fips_o feedback signal to RNG.
-
-            Details TBD.
-            '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_entropy_src_ast_rng_req"]
     }
     {
       name: chip_sw_entropy_src_csrng
@@ -2064,33 +2340,56 @@
 
             Verify the entropy valid interrupt.
             At the CSRNG, validate the reception of entropy req interrupt.
-            Details TBD.
+
+            - Disable edn0, edn1, csrng and entropy_src, as these are enabled by the test ROM.
+            - Enable entropy_src in fips mode routing data to csrng.
+            - Enable csrng and enable the entropy request interrupt.
+            - Issue csrng instantiate and reseed commands. Check that for each csrng command,
+              there is a corresponding entropy request interrupt.
+            - Generate output and ensure the data output is valid, and that csrng is not reporting
+              any errors.
+            - Issue instantiate and reseed commands from edn0 and edn1. Check that for each
+              command, there is a corresponding entropy request interrupt.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_entropy_src_csrng"]
     }
     {
       name: chip_sw_entropy_src_cs_aes_halt
-      desc: '''Verify the aes halt handshake with CSRNG.
+      desc: '''Verify the `entropy_src`'s aes halt handshake with CSRNG.
 
-            Details TBD.
+            - Through one of the application interfaces of CSRNG, issue a reseed command. This can
+              be done via a hardware peripheral requesting entropy via EDN.
+            - Through the SW application interface, issue a generate command.
+            - While the CSRNG is performing the generate operation, issue another reseed command
+              via the first application interface. Verify via backdoor probes, the SHA3 in the
+              entropy_src module is triggered at the same time the AES engine in CSRNG is
+              performing an operation.
+            - The second reseed command should trigger the entropy_src to request that the CSRNG
+              halts the AES engine until entropy is available. Verify via assertion checks, the halt
+              request successfully completed. Also verify that the AES engine is indeed paused
+              during this time.
+
+            Note: There may be existing tests that already create this scenario. It should be
+            sufficient to augment those tests with the backdoor / assertion checks.
             '''
-      milestone: V2
+      stage: V3
       tests: []
     }
     {
       name: chip_sw_entropy_src_fuse_en_fw_read
       desc: '''Verify the fuse input entropy_src.
 
-            - Initialize the OTP with this fuse bit set to 1.
-            - Perform an entropy request operation.
-            - Read the entropy_data_fifo via SW; verify that it reads valid values.
-            - Reset the chip, but this time, initialize the OTP with this fuse bit set to 0.
-            - Perform an entropy request operation.
-            - Read the internal state via SW; verify that it reads all zeros this time.
+            - Initialize the OTP with the fuse that controls whether the SW can read the entropy src
+              enabled.
+            - Read the OTP and verify that the fuse is enabled.
+            - Read the entropy_data_fifo via SW and verify that it reads valid values.
+            - Reset the chip, but this time, initialize the OTP with with the fuse disabled.
+            - Read the OTP and verify that fuse is disabled.
+            - Read the internal state via SW and verify that the entropy valid bit is zero.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_entropy_src_fuse_en_fw_read_test"]
     }
     {
       name: chip_sw_entropy_src_known_answer_tests
@@ -2100,45 +2399,57 @@
             - Feed NIST test-defined entropy sequences into the conditioner
             - Read the entropy_data_fifo via SW; verify that it reads the expected values.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_entropy_src_kat_test"]
     }
 
-    // CSRNG tests:
+    // CSRNG (pre-verified IP) integration tests:
     {
       name: chip_sw_csrng_edn_cmd
       desc: '''Verify incoming command interface from EDN.
 
-            - Have each EDN instance issue an instantiate command to CSRNG.
-            - When done, verify the reception of cmd req done interrupt.
+            - Have each EDN instance issue an instantiate, reseed and generate command to CSRNG.
+            - On each command done, verify the reception of edn cmd req done interrupt.
+            - Run OTBN randomness test to test the output from EDN0 and EDN1.
             - Check the data returned to EDN via connectivity assertion checks.
-            - TODO: explore the ability to generate predictable data and verify the received value.
-            Details TBD.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_entropy_src_csrng"]
     }
     {
       name: chip_sw_csrng_fuse_en_sw_app_read
       desc: '''Verify the fuse input to CSRNG.
 
-            - Initialize the OTP with this fuse bit set to 1.
+            - Initialize the OTP with the fuse that control whether the SW can read the CSRNG state
+              enabled.
             - Issue an instantiate command to request entropy.
-            - Verify that SW can read the internal states.
-            - Reset the chip and repeat the steps above, but this time, with OTP fuse bit set to 0.
-            - Verify that the SW reads back all zeros when reading the internal states.
+            - Verify that SW can read the internal state values.
+            - Reset the chip and repeat the steps above, but this time, initialized the OTP with
+              fuse disabled.
+            - Verify that the SW reads back all zeros when reading the internal state values.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_csrng_fuse_en_sw_app_read_test"]
     }
     {
       name: chip_sw_csrng_lc_hw_debug_en
       desc: '''Verify the effect of LC HW debug enable on CSRNG.
 
-            TODO: This is pending SCA security review and might be removed.
+            lc_hw_debug_en is used to diversify the csrng seed.
+            - Configure entropy_src into bypassing the conditioner and directly inject known
+              entropy.
+            - Instantiate CSRNG with the known entropy while in TEST state (hw_debug_en = 1).
+            - Retrieve entropy from csrng and save it in flash and reset the system.
+            - Run the process again and ensure the exact same result can be reproduced (similar to
+              KAT).
+            - Advance the device to PROD or DEV state.
+            - Again configure entropy_src to bypass the conditioner and use direct injection.
+            - Instantiate CSRNG with the same fixed seed and fetch entropy again while in the NEW
+              state.
+            - The newly fetched entropy and the old entropy stored in flash should not match.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_csrng_lc_hw_debug_en_test"]
     }
     {
       name: chip_sw_csrng_known_answer_tests
@@ -2151,8 +2462,20 @@
             - Perform generate operations as required by the test vector.
             - Compare the results to test expectations.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_csrng_kat_test"]
+    }
+    {
+      name: chip_sw_csrng_edn_error
+      desc: '''Verify the outcome of an error response generated by CSRNG when processing an EDN
+               request.
+
+              - Inject a fault in CSRNG while it is processing a request from EDN so that it returns
+                an error response to EDN.
+              - TODO(#16516): How does EDN respond to the error?
+            '''
+      stage: V3
+      tests: []
     }
 
     // EDN (pre-verified IP) integration tests:
@@ -2166,8 +2489,9 @@
             Ensure there are no deadlocks and everything works as expected.
             X'ref'ed with each IP test that requsts entropy from EDN.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_edn_entropy_reqs",
+              "chip_sw_csrng_edn_concurrency"]
     }
 
     // KEYMGR (pre-verified IP) integration tests:
@@ -2181,7 +2505,10 @@
             - For HardwareRevisionSecret, use the constant values in design.
             - Configure the keymgr and advance to `CreatorRootKey` and `OwnerIntermediateKey`.
             - Check keymgr internal keys after advance operations.
-            - Generate identity / SW output for both Attestation CDI and Sealing CDI.
+            - Generate identity / SW output for the Sealing CDI.
+               - No need to test the Attestation CDI in chip-level as the only difference is to
+                 use another set of CSR values, and the rest of inputs are the same as the Sealing
+                 CDI.
             - KMAC should finish hashing successfully (not visible to SW) and return digest to
               keymgr.
             - Read keymgr CSRs `SW_SHARE*` and verify the return values.
@@ -2199,23 +2526,28 @@
 
             X-ref'ed with kmac test.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_keymgr_key_derivation", "chip_sw_keymgr_key_derivation_jitter_en"]
     }
     {
       name: chip_sw_keymgr_sideload_kmac
-      desc: '''Verify the keymgr sideload interface to KMAC, similar to `chip_kmac_app_keymgr`.
+      desc: '''Verify the keymgr sideload interface to KMAC.
 
-            - Configure the keymgr and advance to `CreatorRootKey`.
-            - Transmit a sideloaded key to the KMAC.
-            - Configure KMAC to use the sideload key to generate digest data.
-            - Verify the digest for correctness.
-            - Advance to 2 other operational states and repeat the above sequences (optional).
+            - Configure the keymgr and advance to the `OwnerIntKey` state.
+            - Request keymgr to generate hw key for KMAC sideload key slot.
+            - Request KMAC operation with sideload key configuration.
+            - Verify the digest for correctness (should match the DV-side result).
+            - Clear keymer's KMAC sideload key slot.
+            - Request KMAC operation with sideload key configuration.
+            - Verify the digest value has changed.
+            - Request keymgr to derive the same key for the KMAC sideload key slot.
+            - Request KMAC operation with sideload key configuration.
+            - Verify the digest for correctness (should match the DV-side result again).
 
             X-ref'ed with chip_kmac_app_keymgr test.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_keymgr_sideload_kmac"]
     }
     {
       name: chip_sw_keymgr_sideload_aes
@@ -2223,8 +2555,8 @@
 
                Same as `chip_keymgr_sideload_kmac`, except, sideload to AES.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_keymgr_sideload_aes"]
     }
     {
       name: chip_sw_keymgr_sideload_otbn
@@ -2232,8 +2564,27 @@
 
                Load OTBN binary image, the rest is similar to `chip_keymgr_sideload_kmac`, except
                sideloading to otbn.
+
+               Clear the sideload key once done.
             '''
-      milestone: V2
+      stage: V2
+      tests: ["chip_sw_keymgr_sideload_otbn"]
+    }
+    {
+      name: chip_sw_keymgr_sideload_kmac_error
+      desc: '''
+            Verify the effect of KMAC returning an error during a keymgr operation.
+
+            - Configure keymgr to enter any of the 3 working states.
+            - Issue a keymgr operation.
+            - While the KMAC is actively computing the digest, glitch the KMAC app sparse FSM to
+              trigger a fault.
+            - Verify that KMAC returns an error signal to the keymgr via checking keymgr CSRs, when
+              the operation is done:
+              - Check `op_status` is set to `DONE_ERROR`.
+              - Check `fault_status.kmac_done` is set to 1.
+            '''
+      stage: V3
       tests: []
     }
 
@@ -2247,7 +2598,7 @@
             - SW verifies the correctness of the result with the expected value which is
               pre-computed using a reference model.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_otbn_ecdsa_op_irq",
               "chip_sw_otbn_ecdsa_op_irq_jitter_en"]
     }
@@ -2261,7 +2612,7 @@
               all 0s or all 1s, as a basic measure to ensure that the entropy subsystem is returning
               some data.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_otbn_randomness"]
     }
     {
@@ -2270,7 +2621,7 @@
 
             - Similar to chip_otbn_rnd_entropy, but verifies the URND bits.
             '''
-      milestone: V2
+      stage: V2
       tests:  ["chip_sw_otbn_randomness"]
     }
     {
@@ -2288,29 +2639,30 @@
               clkmgr now reads 0 again (OTBN is disabled).
             - Write the OTBN clk hint to 1, read and check the OTBN output for correctness.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_otbn_randomness"]
-    }
-    {
-      name: chip_conn_otbn_ast_ram_cfg
-      desc: '''Verify that the ram_cfg signal from AST is connected to OTBN.
-
-            - In open source, this is verified by a simple connectivity assertion check.
-            '''
-      milestone: V2
-      tests: []
-      tags: ["conn"]
     }
     {
       name: chip_sw_otbn_mem_scramble
       desc: '''Verify the OTBN can receive keys from the OTP to scramble the OTBN imem and dmem.
 
-            - Have OTBN fetch a new key and nonce from the OTP_CTRL.
-            - Write and read-check OTBN and IMEM for consistency.
-            - Fetch a new key from the OTP_CTRL and ensure that previous contents in the IMEM and
-              DMEM cannot be read anymore.
+            - Initialize the entropy_src subsystem to enable OTP_CTRL fetch random data (already
+              done by the test_rom startup code).
+            - Extract random address offsets from RV_CORE_IBEX_RND_DATA.
+            - Wait for OTBN to be idle.
+            - Write random address offsets in OTBN imem and dmem.
+            - Read back the written address offsets and compare against expected values. All values
+              must match, no integrity errors must be triggered.
+            - Have OTBN fetch new keys and nonces from the OTP_CTRL.
+            - Wait for OTBN to be idle.
+            - Read back the written address offsets. Most reads should trigger integrity errors. It
+              is possible that after re-scrambling the integrity bits are still valid. But this is
+              expected to happen rarely. If the number of observed integrity errors is below a
+              chosen threshold, the test fails.
+            - Verify the validity of EDN's output to OTP_CTRL via assertions
+              (unique, non-zero data).
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_otbn_mem_scramble"]
     }
 
@@ -2326,18 +2678,8 @@
 
             - Verify that the CPU can fetch instructions from the ROM.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_rom_ctrl_integrity_check"]
-    }
-    {
-      name: chip_conn_rom_ctrl_ast_rom_cfg
-      desc: '''Verify that the rom_cfg signal from AST is connected to ROM ctrl.
-
-            - In open source, this is verified by a simple connectivity assertion check.
-            '''
-      milestone: V2
-      tests: []
-      tags: ["conn"]
     }
     {
       name: chip_sw_rom_ctrl_integrity_check
@@ -2348,8 +2690,24 @@
             - In PROD LC state, verify that the pwrmgr does not fully power up if the computed
               digest does not match the top 8 words of the ROM.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_rom_ctrl_integrity_check"]
+    }
+    {
+      name: chip_sw_rom_ctrl_kmac_error
+      desc: '''
+            Verify the effect of KMAC reporting an error during ROM digest computation.
+
+            - Backdoor load a valid test ROM image and bring the DUT out of reset.
+            - During the ROM checker pwrmgr FSM state, while the ROM controller is actively sending
+              data to KMAC for the digest computation, glitch the KMAC app sparse FSM to trigger a
+              fault.
+            - Verify that KMAC returns an error signal to the ROM controller.
+            - Verify that the ROM controller itself transitions to invalid state and the chip is
+              effectively dead.
+            '''
+      stage: V3
+      tests: []
     }
 
     // SRAM (pre-verified IP) integration tests:
@@ -2357,27 +2715,35 @@
       name: chip_sw_sram_scrambled_access
       desc: '''Verify scrambled memory accesses to both main and retention SRAMs.
 
+            - Initialize the entropy_src subsystem to enable OTP_CTRL fetch random data (already
+              done by the test_rom startup code).
             - Trigger both SRAMs to fetch a new key and nonce from the OTP_CTRL
             - Drive the CPU to perform random accesses to both RAMs and verify these operations
               complete successfully by using the backdoor interface
-            - Fetch a new key from the OTP_CTRL and ensure that the previous contents cannot be read
-              anymore.
+            - Fetch a new key from the OTP_CTRL and ensure that the previous contents cannot be
+              read anymore.
+            - Verify the validity of EDN's output to OTP_CTRL via assertions
+              (unique, non-zero data).
             '''
-      milestone: V2
-      tests: ["chip_sw_sram_ctrl_ret_scrambled_access",
-              "chip_sw_sram_ctrl_main_scrambled_access",
-              "chip_sw_sram_ctrl_main_scrambled_access_jitter_en"]
+      stage: V2
+      tests: ["chip_sw_sram_ctrl_scrambled_access",
+              "chip_sw_sram_ctrl_scrambled_access_jitter_en"]
     }
     {
       name: chip_sw_sleep_sram_ret_contents
-      desc: '''Verify that the data within the retention SRAM survives low power entry-exit.
+      desc: '''Verify that the data within the retention SRAM survives low power entry-exit and reset.
 
-            Ensure that the data within the retention SRAM survives ALL low power entry-exit
-            variations.
-
-            TODO: how to deal with the scramble keys on low power exit?
+            Ensure that the data within the retention SRAM survives as described in this table.
+              |             Mode             | Scrambled | Data Preserved |
+              |:----------------------------:|:---------:|:--------------:|
+              |          Normal sleep        |    No     |       Yes      |
+              |           Deep sleep         |    No     |       Yes      |
+              | Reset due to a reset request |    No     |       Yes      |
+              |          Normal sleep        |    Yes    |       Yes      |
+              |           Deep sleep         |    Yes    |       Yes      |
+              | Reset due to a reset request |    Yes    |       No       |
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_sleep_sram_ret_contents"]
     }
     {
@@ -2413,7 +2779,7 @@
 
             For the retention SRAM, instruction fetch is completely disabled via design parameter.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_sram_ctrl_execution_main"]
     }
     {
@@ -2425,9 +2791,12 @@
             - Reset the system to exit the terminal escalation state.
             - Re-initialize the SRAMs and verify that they can now respond correctly to
               any further memory requests.
+
+            X-ref with chip_sw_all_escalation_resets and chip_sw_data_integrity.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_all_escalation_resets",
+              "chip_sw_data_integrity_escalation"]
     }
 
     // OTP (pre-verified IP) integration tests:
@@ -2441,7 +2810,7 @@
             - Verify with connectivity assertion checks, the handshake signals are connected.
             - Ensure that no interrupts or alerts are triggered.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_lc_ctrl_transition"]
     }
     {
@@ -2449,12 +2818,23 @@
       desc: '''Verify the proliferation of keys to security peripherals.
 
             - Verify the correctness of keys provided to SRAM ctrl (main & ret), flash ctrl, keymgr,
-              (note that keymgr does not have handshake), and OTBN.
+              (note that keymgr does not have handshake), OTBN and the CPU instruction cache.
+            - Ensure that the test requests a new key and verifies the previously written
+              data to an address now returns a garbage value.
 
-            X-ref'ed with IP tests that consume these signals.
+            X-ref'ed with the following IP tests that consume these signals:
+            - chip_sw_sram_scrambled_access
+            - chip_sw_flash_scramble
+            - chip_sw_keymgr_key_derivation
+            - chip_sw_otbn_mem_scramble
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: [// Verifies both, main and retention SRAM scrambling.
+              "chip_sw_sram_ctrl_scrambled_access",
+              "chip_sw_flash_init",
+              "chip_sw_keymgr_key_derivation",
+              "chip_sw_otbn_mem_scramble",
+              "chip_sw_rv_core_ibex_icache_invalidate"]
     }
     {
       name: chip_sw_otp_ctrl_entropy
@@ -2463,18 +2843,12 @@
             This is X-ref'ed with the chip_otp_ctrl_keys test, which needs to handshake with the EDN
             to receive some entropy bits before the keys for SRAM ctrl and OTBN are computed.
             '''
-      milestone: V2
-      tests: []
-    }
-    {
-      name: chip_sw_otp_ctrl_edn_reset
-      desc: '''Verify the effect of putting the EDN domain in reset on OTP ctrl.
-
-            Verify that the computed nonce for SRAM is reset?
-            Verify all entropy data used for various things are reset.
-            '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_sram_ctrl_scrambled_access",
+              "chip_sw_flash_init",
+              "chip_sw_keymgr_key_derivation",
+              "chip_sw_otbn_mem_scramble",
+              "chip_sw_rv_core_ibex_icache_invalidate"]
     }
     {
       name: chip_sw_otp_ctrl_program
@@ -2489,20 +2863,20 @@
             - After reset, verify that the LC state transition completed successfully by reading the
               LC state and LC count CSRs.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_lc_ctrl_transition"]
     }
     {
       name: chip_sw_otp_ctrl_program_error
       desc: '''Verify the otp program error.
 
-            - Initiate an illegal program request from LC ctrl to OTP ctrl (example: issue program
-            request when the lc_cnt is at max value).
+            - Initiate an illegal program request from LC ctrl to OTP ctrl by forcing the
+              `lc_otp_program_i`.
             - Verify that the LC ctrl triggers an alert when the OTP ctrl responds back with a
               program error.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_lc_ctrl_program_error"]
     }
     {
       name: chip_sw_otp_ctrl_hw_cfg
@@ -2513,57 +2887,67 @@
 
             Xref'ed with corresponding IP tests that receive these bits.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_lc_ctrl_otp_hw_cfg"]
     }
     {
       name: chip_sw_otp_ctrl_lc_signals
       desc: '''Verify the broadcast signals from LC ctrl.
 
-            - `lc_escalate_en_i`: read the error code CSR and verify that it reflects an FSM error
-              state due to the escalation signal triggering.
-            - `lc_creator_seed_sw_rw_en_i`: verify that the secret2 partition is locked.
+            - `lc_creator_seed_sw_rw_en_i`: verify that the SECRET2 partition is locked.
             - `lc_seed_hw_rd_en_i`: verify that the keymgr outputs a default value when enabled.
             - `lc_dft_en_i`: verify that the test interface within OTP ctrl is accessible.
             - `lc_check_byp_en_i`: verify that the background check during LC ctrl state
               programming passes when enabled.
 
-            X-ref'ed with chip_lc_ctrl_broadcast test, which verifies the connectivity of the LC
+            Note that `lc_escalate_en_i` is verified via a connectivity test.
+
+            The `lc_seed_hw_rd_en_i` signal can be tested by attempting a keymgr advance operation
+            into the CreatorRootKey state, which should fail since the root key will be tied off to
+            all-zero when the SECRET2 partition is not locked in OTP.
+
+            X-ref'ed with chip_sw_lc_ctrl_broadcast test, which verifies the connectivity of the LC
             decoded outputs to other IPs.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: [
+        // lc_dft_en_i
+        "chip_prim_tl_access",
+        // lc_check_byp_en_i
+        "chip_sw_lc_ctrl_transition",
+        // lc_seed_hw_rd_en_i, lc_creator_seed_sw_rw_en_i, also checks lc_keymgr_en_i since it uses
+        // the keymgr.
+        "chip_sw_otp_ctrl_lc_signals_test_unlocked0",
+        "chip_sw_otp_ctrl_lc_signals_dev",
+        "chip_sw_otp_ctrl_lc_signals_prod",
+        "chip_sw_otp_ctrl_lc_signals_rma",
+        ]
     }
     {
-      name: chip_sw_otp_ctrl_ast
-      desc: '''Verify the power sequencing signals to AST, as well as the alert.
+      name: chip_sw_otp_prim_tl_access
+      desc: '''Verify that the SW can read / write the prim tlul interface.
 
-            Details TBD.
+            - The prim tlul interface is a open source placeholder for the closed source CSRs that
+              will be implemented in a translation 'shim'.
+            - Verify that when `lc_dft_en_i` is On, this region can be read / written to by the SW.
+              When `lc_dft_en_i` is Off, accessing this region will result in a TLUL error.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_prim_tl_access"]
     }
     {
-      name: chip_conn_otp_ctrl_external_voltage
-      desc: '''Verify the connectivity of the external voltage signal to OTP ctrl.
+      name: chip_sw_otp_ctrl_vendor_test_csr_access
+      desc: '''
+            Verify the vendor test control access in raw, test_*, dev, prod, and rma LC states.
 
-            Details TBD.
-            TODO; This signal is not connected in the design yet.
+            - Boot the chip successively in raw, test_*, dev, prod and rma LC states.
+            - Verify that the SW is able to access the vendor test control and status registers in
+              raw, test_* and rma LC states.
+            - Verify that in dev / prod LC states, the vendor status always reads back 0s regardless
+              of what is programmed into the vendor test control register.
             '''
-      milestone: V2
+      stage: V3
       tests: []
-      tags: ["conn"]
-    }
-    {
-      name: chip_conn_otp_ctrl_scan
-      desc: '''Verify the connectivity of the scan signals to OTP ctrl.
-
-            Details TBD.
-            TODO; This signal is not connected in the design yet.
-            '''
-      milestone: V2
-      tests: []
-      tags: ["conn"]
     }
 
     // FLASH (pre-verified IP) integration tests:
@@ -2581,7 +2965,7 @@
 
             - This test needs to execute as a boot rom image.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_init"]
     }
     {
@@ -2590,7 +2974,7 @@
 
             Nothing extra to do here - most SW based tests fetch code from flash.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_ctrl_access",
               "chip_sw_flash_ctrl_access_jitter_en"]
     }
@@ -2602,7 +2986,7 @@
             all data and info partitions. Erase both, bank and page. SW validates the reception of
             prog empty, prog level, rd full, rd level and op done interrupts.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_ctrl_ops", "chip_sw_flash_ctrl_ops_jitter_en"]
     }
     {
@@ -2610,28 +2994,19 @@
       desc: '''Verify the flash memory contents can be accessed after in RMA unlock.
 
             - Provision an RMA_UNLOCK token in OTP.
-            - Reset the chip.
-            - Enable RMA mode, and verify that the SW can access the flash. Ensure that the previous
-              contents are inaccessible.
+            - Repeat the following a few times:
+              - Randomize the otp contents for device id, manufacturing state and RMA_UNLOCK token..
+              - Reset the chip.
+              - Ensure chip revision, device id and manufacturing state can be read through the LC JTAG.
+            - Enable RMA mode, and verify that the SW can access the flash after RMA completion.
 
-            - RMA entry can be on the C side as well. This should be done over C - The JTAG
-              interface to flash ctrl is actually for the closed src.
+            - RMA entry should be done through the  JTAG interface.
+
+            - X-ref'ed with manuf_ft_provision_rma_token_and_personalization from the manufacturing
+              testplan.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_rma_unlocked"]
-    }
-    {
-      name: chip_conn_flash_jtag
-      desc: '''
-            Verify that the JTAG interface for the closed source flash macro is connected from chip
-            IOs.
-
-            In open source, this JTAG interface is null-terminated, so we can only verify this
-            through a connectivity test.
-            '''
-      milestone: V2
-      tests: []
-      tags: ["conn"]
     }
     {
       name: chip_sw_flash_scramble
@@ -2645,7 +3020,7 @@
               flash with new test image that is re-scrambled with the new key.
             - Need to understand the bootstrapping requirements.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_init"]
     }
     {
@@ -2657,7 +3032,7 @@
             - Issue a WFI.
             - Ensure that the low power entry does not happen due to the ongoing flash operation.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_ctrl_idle_low_power"]
     }
     {
@@ -2667,8 +3042,8 @@
 
             X-ref'ed with keymgr test.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_keymgr_key_derivation"]
     }
     {
       name: chip_sw_flash_lc_creator_seed_sw_rw_en
@@ -2678,14 +3053,14 @@
               that this LC signal transitions from 0 to 1 and back to 0. Verify that the SW
               accessibility of the corresponding partition depending on the signal value.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_ctrl_lc_rw_en"]
     }
     {
       name: chip_sw_flash_creator_seed_wipe_on_rma
       desc: '''Verify that the creator seed is wiped by the flash ctrl on RMA entry.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_rma_unlocked"]
     }
     {
@@ -2696,7 +3071,7 @@
               that this LC signal transitions from 0 to 1 and back to 0. Verify that the SW
               accessibility of the corresponding partition depending on the signal value.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_ctrl_lc_rw_en"]
     }
     {
@@ -2707,7 +3082,7 @@
               that this LC signal transitions from 0 to 1 and back to 0. Verify that the SW
               accessibility of the corresponding partition depending on the signal value.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_ctrl_lc_rw_en"]
     }
     {
@@ -2718,7 +3093,7 @@
               that this LC signal transitions from 0 to 1 and back to 0. Verify that the SW
               accessibility of the corresponding partition depending on the signal value.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_ctrl_lc_rw_en"]
     }
     {
@@ -2730,53 +3105,34 @@
               does (or does not) read the creator and owner partitions to fetch the seeds for the
               keymgr.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_ctrl_lc_rw_en"]
     }
     {
       name: chip_sw_flash_lc_escalate_en
       desc: '''Verify the lc_escalate_en signal from LC ctrl.
 
-            - Trigger an LC escalatation signal by generating an alert.
+            - Trigger an LC escalation signal by generating an alert.
             - Verify that all flash accesses are disabled when the escalation kicks in.
-            - The CPU cannot read the flash either once escalation kicks in. This is unfortunately
-              not possible because the CPU is also disabled when the escalation is triggered.
+            - Confirm flash accesses are disabled by erroing if the device executes the ISR.
             - Use assertion based connectivity check to prove that this signal is connected to the
               flash ctrl.
+
+            X-ref with chip_sw_all_escalation_resets.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_all_escalation_resets"]
     }
     {
       name: chip_sw_flash_prim_tl_access
-      desc: '''Verify that the SW can read / write the dummy memory in flash phy.
+      desc: '''Verify that the SW can read / write the prim tlul interface in flash phy.
 
-            - The dummy memory is a open source placeholder for the closed source CSRs that will be
-              implemented in a translation 'shim'.
-            - Verify that this region can be read / written to by the SW.
-
-            - TODO: the existing CSR / mem tests may already handle this.
+            - The prim tlul interface is a open source placeholder for the closed source CSRs that
+              will be implemented in a translation 'shim'.
+            - Verify that this region can be read / written to by the SW in any LC state.
             '''
-      milestone: V2
-      tests: []
-    }
-    {
-      name: chip_conn_flash_ast
-      desc: '''Verify the connectivity of AST / top level signals.
-
-            - From AST to flash ctrl:
-               flash_power_ready_h_i, flash_power_down_h_i, flash_bist_enable_i, scanmode_i,
-               scan_en_i, scan_rst_ni.
-
-            - From top level (chip IOs):
-                flash_test_mode_a_io, flash_test_voltage_h_io.
-
-            - From flash ctrl to AST:
-                flash_alert_o.
-            '''
-      milestone: V2
-      tests: []
-      tags: ["conn"]
+      stage: V2
+      tests: ["chip_prim_tl_access"]
     }
     {
       name: chip_sw_flash_ctrl_clock_freqs
@@ -2786,18 +3142,8 @@
               to the flash.
             - This sets the test for closed source where the flash access timing matters.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_flash_ctrl_clock_freqs"]
-    }
-    {
-      name: chip_conn_flash_lc_nvm_debug_en
-      desc: '''Verify that the lc_nvm_debug_en signal from LC ctrl is connected to the flash ctrl.
-
-            - Use connectivity test in the open source, since this signal is not used..
-            '''
-      milestone: V2
-      tests: []
-      tags: ["conn"]
     }
 
     ////////////////////////
@@ -2814,35 +3160,61 @@
             and verify that upon wakeup reset the clock counters are turned off, measure ctrl
             regwen is enabled, and errors are not cleared.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_ast_clk_outputs"]
     }
     {
       name: chip_sw_ast_clk_rst_inputs
       desc: '''Verify the clk and rst inputs to AST (from `clkmgr`).
 
-            Details TBD.
+            Create different scenarios that affect the clocks and resets and see that the AST features
+            (RNG, entropy, alert, ADC) that use those clocks/resets behave correctly.
+            sequence:
+            1. Check that AST RNG generates data and fills the entropy source fifo
+            2. Create AST alerts
+            3. Activate ADC conversion
+            4. EDN entropy supply to AST
+            Enter sleep/deep sleep/ stop IO/USB clocks
+            Repeat 1-4 to check it is ok.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_ast_clk_rst_inputs"]
     }
     {
       name: chip_sw_ast_sys_clk_jitter
       desc: '''Verify that the AST sys clk jitter control.
 
-            Details TBD.
+            X-ref with chip_sw_clkmgr_jitter
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_clkmgr_jitter",
+              "chip_sw_flash_ctrl_ops_jitter_en",
+              "chip_sw_flash_ctrl_access_jitter_en",
+              "chip_sw_otbn_ecdsa_op_irq_jitter_en",
+              "chip_sw_aes_enc_jitter_en",
+              "chip_sw_hmac_enc_jitter_en",
+              "chip_sw_keymgr_key_derivation_jitter_en",
+              "chip_sw_kmac_mode_kmac_jitter_en",
+              "chip_sw_sram_ctrl_scrambled_access_jitter_en",
+              "chip_sw_edn_entropy_reqs_jitter"]
     }
     {
       name: chip_sw_ast_usb_clk_calib
       desc: '''Verify the USB clk calibration signaling.
 
-            Details TBD.
+            - First place the AST into a mode where usb clock frequency significantly deviates from
+              the ideal.
+            - Verify the clock is "off" using the clkmgr measurement mechanism.
+            - Then, turn on the usb sof calibration machinery and wait a few mS.
+            - Afterwards, measure the usb clock again using the clkmgr measurement controls, at this
+              point the clock should be significantly more accurate.
+            - Note, while the above is ideal, usbdev chip level testing is not yet ready and this
+              test fakes the usb portion through DV forces.
+            - Note also the real AST calibration logic is not available, so the sof testing in the
+              open source is effectively short-circuited.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_usb_ast_clk_calib"]
     }
     {
       name: chip_sw_ast_alerts
@@ -2850,7 +3222,7 @@
 
              X-ref'ed with `chip_sensor_ctrl_ast_alerts`.
              '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_sensor_ctrl_alert"]
     }
 
@@ -2866,7 +3238,7 @@
                For the alert handler case, make sure to test each alert configured
                as either recoverable or fatal.
              '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_sleep_sensor_ctrl_alert_wakeup",
               "chip_sw_sensor_ctrl_alert"]
     }
@@ -2878,7 +3250,7 @@
                from sensor_ctrl.  After triggering, the IO status can be read
                from a sensor_ctrl register.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_sensor_ctrl_status"]
     }
     {
@@ -2887,7 +3259,7 @@
                from sleep mode when an alert event is triggered from
                AST. X-ref'ed chip_sw_pwrmgr_sleep_all_wake_ups.
              '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_pwrmgr_sleep_sensor_ctrl_alert_wakeup"]
     }
 
@@ -2897,20 +3269,37 @@
     //////////////////
 
     {
+      name: chip_sw_nmi_irq
+      desc: '''Verify the NMI interrupt to the CPU and correctness of the cause.
+
+            Randomly use these two methods (simultaneously or choose one of them) to trigger the
+            NMI interrupt:
+            - Trigger the alert_handler escalation pair that maps to NMI.
+            - Trigger a watchdog bark.
+
+            Check rv_core_ibex's NMI interrupt register and clear the interrupt.
+            If the NMI interrupt is triggered by alert_handle and the `class_clr_regwen` register
+            is not locked, check that alert_handler can clear this NMI escalation stage. Then make
+            sure that the alert_handler won't move forward to the next escalation stage.
+            '''
+      stage: V2
+      tests: ["chip_sw_rv_core_ibex_nmi_irq"]
+    }
+    {
       name: chip_sw_rv_core_ibex_rnd
       desc: '''Verify the functionality of the random number generation CSRs.
 
                - Enable entropy complex so `RND_DATA` can get entropy.
                - Perform multiple reads from `RND_DATA` polling `RND_STATUS` in
                  between to only read valid data. Check different random bits
-                 are provided each time.
+                 are provided each time and that the random data is never zero or all ones.
                - Ensure `RND_STATUS` indicate invalid data immediately after
                  `RND_DATA` read.
                - Perform repeated reads from `RND_DATA` without `RND_STATUS`
                  polling to check read when invalid doesn't block.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_rv_core_ibex_rnd"]
     }
     {
       name: chip_sw_rv_core_ibex_address_translation
@@ -2925,29 +3314,69 @@
                - Turn off address translation and confirm regions are no longer
                  being remapped.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_rv_core_ibex_address_translation"]
    }
+   {
+     name: chip_sw_rv_core_ibex_icache_scrambled_access
+     desc: '''Verify scrambled memory accesses to CPU icache.
 
+           - Initialize the entropy_src subsystem to enable OTP_CTRL fetch random data (already
+             done by the test_rom startup code).
+           - Execute the `fence` instruction to invalidate the icache.
+           - Verify using probes, that this resulted in a new scrambling key fetched from the OTP
+             ctrl.
+           '''
+     stage: V2
+     tests: ["chip_sw_rv_core_ibex_icache_invalidate"]
+   }
    {
       name: chip_sw_rv_core_ibex_fault_dump
       desc: '''Verify the functionality of the ibex fault dump.
 
-               - Purposely create an ibex exception during execution through reads to an ummapped address.
-               - Ensure the rstmgr fault dump correctly captures the related addresses to the exception.
+               - Purposely create an ibex exception during execution through reads to an ummapped
+                 address.
+               - Ensure the rstmgr fault dump correctly captures the related addresses to the
+                 exception.
             '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["chip_sw_rstmgr_cpu_info"]
    }
-
    {
       name: chip_sw_rv_core_ibex_double_fault
       desc: '''Verify the functionality of the ibex double fault dump.
 
-               - Purposely create an ibex double exception during execution, by performing an unmapped read and in the exception handler perform another unmapped read.
-               - Ensure the rstmgr fault dump correctly captures both dumps correctly and indicates the previous dump is valid.
+               - Purposely create an ibex double exception during execution, by performing an
+                 unmapped read and in the exception handler perform another unmapped read.
+               - Ensure the rstmgr fault dump correctly captures both dumps correctly and indicates
+                 the previous dump is valid.
             '''
-      milestone: V2
+      stage: V2
+      tests: ["chip_sw_rstmgr_cpu_info"]
+   }
+   {
+    name: chip_sw_rv_core_ibex_lockstep_glitch
+    desc: '''Verify lockstep checking of the Ibex core.
+
+             Ensure suitable alerts are triggered when:
+             - Outputs from the lockstep or the main core are corrupted.
+             - Inputs into the lockstep core are corrupted.
+          '''
+    stage: V2S
+    tests: ["chip_sw_rv_core_ibex_lockstep_glitch"]
+   }
+   {
+     name: chip_sw_rv_core_ibex_alerts
+     desc: '''Inject and verify all available faults in rv_core_ibex / ibex_top.
+
+            Inject faults in the following areas and verify the alert is fired leading to an
+            escalation.
+
+            - Bus integrity error on the data and instruction TL interface (on the response channel)
+            - PC mismatch fault
+            - ECC error in the register file
+           '''
+      stage: V3
       tests: []
    }
 
@@ -2955,17 +3384,25 @@
     // System level scenarios //
     ////////////////////////////
     {
-      name: chip_sw_example_test_from_rom_or_flash
-      desc: '''Run examples tests developed for each boot stage.
+      name: chip_sw_example_tests
+      desc: '''Provide example tests for different testing scenarios / needs.
 
-            Our test infrastructure defaults to running tests out flash, at the
-            ROM_EXT stage, but also supports running tests in the ROM stage. We
-            develop example tests to demonstrate these capabilities, and need to
-            run them in DV to ensure the integrity of our infrastructure.
+            These tests do not verify the hardware. They are meant to serve as a guide for
+            developing actual tests under different testing scenarios. These example tests
+            demonstrate the capabilities of the DV infrastructure which enables these scenarios:
+
+            1. Implement test in the ROM stage itself
+            2. Implement test in the flash stage, using test ROM
+            3. Implement test in the flash stage, using production ROM
+            4. Enable external maufacturer hooks in existing tests developed in the open source
+            5. Enable concurrent threads in tests
             '''
-      milestone: V1
-      tests: ["chip_sw_example_flash",
-              "chip_sw_example_rom",
+      stage: V1
+      tests: ["chip_sw_example_rom",
+              "chip_sw_example_flash",
+              "chip_sw_uart_smoketest_signed",
+              "chip_sw_example_manufacturer",
+              "chip_sw_example_concurrency"
               ]
     }
     {
@@ -2976,7 +3413,7 @@
             alive, and can be actuated by the DIF. We need to ensure that they
             work in DV as well.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_aes_smoketest",
               "chip_sw_aon_timer_smoketest",
               "chip_sw_clkmgr_smoketest",
@@ -2987,8 +3424,8 @@
               "chip_sw_kmac_smoketest",
               "chip_sw_otbn_smoketest",
               "chip_sw_otp_ctrl_smoketest",
-              "chip_sw_rv_plic_smoketest",
               "chip_sw_pwrmgr_smoketest",
+              "chip_sw_rv_plic_smoketest",
               "chip_sw_rv_timer_smoketest",
               "chip_sw_rstmgr_smoketest",
               "chip_sw_sram_ctrl_smoketest",
@@ -3014,25 +3451,36 @@
             ]
     }
     {
-      name: chip_sw_signed
-      desc: '''Run some chip-level tests with mask ROM.
+      name: chip_sw_rom_functests
+      desc: '''Run some ROM functional tests with test ROM.
 
-            In addition to mask ROM E2E tests, we select at least one (or a few)
-            tests defined in this file to sign, and run via mask ROM instead of
-            test ROM. We need to ensure our test infrastructure and mask ROM can
+            ROM functional tests test ROM drivers and libraries by exercising
+            these components in the flash stage, launched via the test ROM. They
+            primarily are tested on the FPGA, however, we ensure they run in DV
+            as well.
+            '''
+      stage: V2
+      tests: ["rom_keymgr_functest"]
+    }
+    {
+      name: chip_sw_signed
+      desc: '''Run some chip-level tests with ROM.
+
+            In addition to ROM E2E tests, we select at least one (or a few)
+            tests defined in this file to sign, and run via ROM instead of
+            test ROM. We need to ensure our test infrastructure and ROM can
             boot and run one (or a few) of the same tests our test ROM can.
             '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_uart_smoketest_signed"]
     }
     {
       name: chip_sw_coremark
       desc: '''Run the coremark benchmark on the full chip.'''
-      milestone: V2
+      stage: V3
       tests: [
                 "chip_sw_sc_coremark",
-                "chip_sw_smc_coremark",
-                "chip_sw_ml_coremark",
+                "chip_sw_smc_coremark"
              ]
     }
     {
@@ -3048,17 +3496,61 @@
              Note: This flow will be replaced by using spi_device flash mode.
              For detail, refer to chip_spi_device_flash_mode
              '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_uart_tx_rx_bootstrap"]
     }
     {
       name: chip_sw_secure_boot
       desc: '''Verify the secure boot flow.
 
-             Details TBD.
+             X-ref rom_e2e_smoke.
+             In reality this can be any rom based test, which requires secure boot.
              '''
-      milestone: V2
-      tests: []
+      stage: V2
+      tests: ["rom_e2e_smoke"]
+    }
+    {
+      name: chip_lc_scrap
+      desc: '''Ensure it is possible to enter scrap state from every legal life cycle state.
+
+            -  Request transition to SCRAP state using the JTAG interface.
+            -  It should be possible to transition from every legal state using external clock.
+            -  Where it is allowed, transition using internal clocks should also be checked.
+            -  After transition, verify that the device is in SCRAP state through LC read.
+            -  Verify while in SCRAP state:
+               - RV JTAG interface is unavailable.
+               - Ibex is not executing.
+               - RV_DM is unreachable by the stub CPU.
+
+            - X-ref'd with manuf_scrap from the manufacturing testplan.
+            - X-ref'd with chip_lc_test_locked.
+            - X-ref'd with chip_tap_strap_sampling
+            '''
+      stage: V2
+      tests: ["chip_sw_lc_ctrl_rand_to_scrap",
+              "chip_sw_lc_ctrl_raw_to_scrap",
+              "chip_sw_lc_ctrl_rma_to_scrap",
+              "chip_sw_lc_ctrl_test_locked0_to_scrap"]
+    }
+    {
+      name: chip_lc_test_locked
+      desc: '''Transition from TEST_UNLOCKED to TEST_LOCKED using LC JTAG interface.
+
+            -  Check in TEST_UNLOCKED RV JTAG interface is available.
+            -  Verify When in TEST_LOCKED state:
+               - RV JTAG interface is unavailable.
+               - Ibex is not executing.
+               - RV_DM is unreachable by the stub CPU.
+
+            - X-ref'd with manuf_cp_test_lock from the manufacturing testplan.
+            - X-ref'd with chip_lc_scrap.
+            - X-ref'd with chip_tap_strap_sampling
+            - X-ref'd with chip_sw_lc_walkthrough
+            - X-ref'd with chip_rv_dm_lc_disabled
+            '''
+      stage: V2
+      tests: ["chip_sw_lc_walkthrough_testunlocks",
+              "chip_rv_dm_lc_disabled"]
     }
     {
       name: chip_sw_lc_walkthrough
@@ -3071,7 +3563,7 @@
                enabled.
              Verify that the features that should indeed be disabled are indeed disabled.
              '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_lc_walkthrough_dev",
               "chip_sw_lc_walkthrough_prod",
               "chip_sw_lc_walkthrough_prodend",
@@ -3079,24 +3571,160 @@
               "chip_sw_lc_walkthrough_testunlocks"]
     }
     {
+      name: chip_sw_power_max_load
+      desc: '''Concurrency test modeling maximum load conditions.
+
+      This concurrency test runs multiple blocks at the same time, to simulate
+      maximum load ("power virus test"). Should be combined with low power
+      entry and exit scenarios.
+
+      The test should be made configurable so that the type of power state and
+      the time spent in a particular power state can be configured via a
+      flag (or similar). This will make it easier to reuse the test for power
+      simulation and characterization later on.
+
+      The test should set a GPIO (mapped to the IOA2 pin) to high while the power
+      state of interest is active.
+
+      Blocks / functionality to run simulatenously in this test:
+
+        - The ADC is continuously sampling new data
+        - Staggered activation of OTBN, aes, KMAC/HMAC.
+          - KMAC / aes would need to take turns being fed data
+          - KMAC activation should be a combination of otp background, key
+            manager background and software
+          - for OTBN, any signature verification / signing event is sufficient
+        - Entropy complex ongoing
+          - reseed / update operation ongoing
+        - Flash scramble ongoing (ideally both instruction and data, but data should be sufficient
+          for now)
+          - instruction scrambling gated by script availability
+        - Simultaneous IO toggling as defined below
+          - ideally for digital activity, 3xUART / I2C modules should be activated
+            - for first pass simplicity can activate IO portion only for now through GPIO
+          - for dedicated pins, focus on SPI device quad activity
+          - USB activity should be activated
+            - for first pass simplicity activate IO portion only for now via pin forcing in usbdev.
+        - Ongoing cpu activity (icache / SRAM scrambling both activated)
+          - servicing ongoing threads and random read/write data to memory
+          - icache needs to be activated, otherwise the system may spend most of its time fetching
+            code
+        - Background checks enabled wherever possible
+          - rstmgr background checks
+          - alert_handler ping checks
+          - OTP background checks
+        - The test should be run both with / without external clock
+
+      This test should leverage the OTTF test framework for supporting
+      concurrency in a FreeRTOS environment. See also the design docs linked
+      in #14095 for more details on how to approach the implementation.
+      '''
+      stage: V3
+      tests: []
+    }
+    {
+      name: chip_sw_power_idle_load
+      desc: '''Concurrency test modeling load conditions in idle state
+
+      This concurrency test models an average idle scenarios.
+
+      The test should be made configurable so that the type of power state and
+      the time spent in a particular power state can be configured via a
+      flag (or similar). This will make it easier to reuse the test for power
+      simulation and characterization later on.
+
+      The test should set a GPIO (mapped to the IOA2 pin) to high while the power
+      state of interest is active.
+
+      The test should cover the following scenarios:
+
+        - Processor polls for nmi interrupt
+        - Background checks enabled wherever possible
+          - rstmgr background checks
+          - alert_handler ping checks
+          - OTP background checks
+        - Timers (regular and AON) are active
+        - Check whether transactional clocks should be enabled or disabled
+        - Check whether PWM should be active
+      '''
+      stage: V2
+      tests: ["chip_sw_power_idle_load"]
+    }
+    {
+      name: chip_sw_power_sleep_load
+      desc: '''Concurrency test modeling load conditions in idle state
+
+      This concurrency test models average sleep scenarios.
+
+      The test should be made configurable so that the type of power state and
+      the time spent in a particular power state can be configured via a
+      flag (or similar). This will make it easier to reuse the test for power
+      simulation and characterization later on.
+
+      The test should cover the following scenarios:
+
+        - System can be in deep or light sleep
+        - The system has the following AON / IO activity:
+          - aon_timer active
+          - adc_ctrl active in low power mode
+          - TBD: check whether sysrst_ctrl and pinmux wakeup detectors should be active
+          - TBD: check whether PWM should be active
+
+      This test should leverage the OTTF test framework for supporting
+      concurrency in a FreeRTOS environment. See also the design docs linked
+      in #14095 for more details on how to approach the implementation.
+      '''
+      stage: V2
+      tests: ["chip_sw_power_sleep_load"]
+    }
+
+    {
+      name: chip_sw_exit_test_unlocked_bootstrap
+      desc: '''End to end test to ensure rom boot strap can be performed after
+      transitioning from TEST states to PROD staets. .
+
+      - Pre-load the device into TEST_UNLOCKED state and ROM_EXEC_EN = 0.
+      - In the same power cycle, advance device to PROD, PROD_END or DEV through LC JTAG request and
+        set ROM_EXEC_EN in OTP to logically true.
+      - Reboot the device and perform boot strap of a simple image, (e.g Hello World).
+      - Ensure boot strap succeeds.
+
+      X-ref'ed with manuf_ft_exit_token from manufacturing test plan.
+      '''
+      stage: V2
+      tests: ["chip_sw_exit_test_unlocked_bootstrap"]
+    }
+
+    {
+      name: chip_sw_inject_scramble_seed
+      desc: '''End to end test to ensure boot strap can succeed after injecting scramble seeds.
+
+      - Pre-load the device into PROD, PROD_END or DEV state.
+      - Backdoor load an unscrambled value into flash isolated partition.
+      - In the test program, populate the scramble seeds (flash / sram).
+      - In the test program, populate OTP entries to inform ROM to scramble flash upon next boot.
+      - Reboot the device and perform boot strap of the same test image, ROM should now program
+        the flash image with scramble enabled.
+      - Upon successful boot strap, ROM jumps to the newly programmed image and de-scrambles the
+        instructions.
+      - In the test program, check whether the OTP partition containing the scramble seeds is
+        locked. Also check that the unscrambled value progarmmed into flash isolated partition
+        can be correctly read back when the region is set to scramble disable.
+      - If either of the above checks is incorrect, return error.
+
+
+      X-ref'ed with manuf_ft_sku_individualization from manufacturing test plan.
+      '''
+      stage: V2
+      tests: ["chip_sw_inject_scramble_seed"]
+    }
+    {
       name: chip_sw_device_ownership
       desc: '''Walk through device ownership stages and flows.
 
              Details TBD.
              '''
-      milestone: V2
-      tests: []
-    }
-    {
-      name: chip_sw_sram_nmi_wipe
-      desc: '''Verify SRAM behavior during an NMI escalation.
-
-            - Trigger an NMI through the alert handler path to cause a system shutdown.
-            - SW should trigger a memory "initialization", fully randomizing RAM contents
-              and initiating another key request.
-            - Verify that the RAMs are "wiped" once this operation completes.
-            '''
-      milestone: V2
+      stage: V2
       tests: []
     }
     {
@@ -3111,7 +3739,7 @@
             - Continue boot and ensure the image is executed correctly
             - TODO: Ask Austin to confirm.
              '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_i2c_boot"]
     }
     {
@@ -3124,7 +3752,7 @@
             - SW verifies the integrity of the image.
             - Security core enable the SMC boot and ensure the image is executed correctly
              '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_boot_smc"]
     }
     {
@@ -3137,21 +3765,8 @@
             - SW verifies the integrity of the image upon reception by reading ML memory.
             - SMC core enable the Kelvin core boot and ensure the image is executed correctly
              '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_boot_ml_kelvin_core"]
-    }
-    {
-      name: chip_sw_boot_ml_malamute_core
-      desc: '''Verify the full malamute core image download with bootstrap signal set.
-
-            - SW puts the QSPI host in firmware mode
-            - Load a Malamute core hello_world image through QSPI input pin to the ML memory.
-            - SW decrypt the message by reading the ML memory.
-            - SW verifies the integrity of the image upon reception by reading ML memory.
-            - SMC core enable the Malamute core boot and ensure the image is executed correctly
-             '''
-      milestone: V2
-      tests: ["chip_sw_boot_ml_malamute_core"]
     }
     {
       name: chip_sw_video_pipe
@@ -3164,7 +3779,7 @@
             - Ensure the image is written into correct memory location.
             - SW can be run from Security core or SMC core.
              '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_video_pipe"]
     }
     {
@@ -3177,7 +3792,7 @@
             - SW enable the ML core to run one inference and verify the result.
               workload.
              '''
-      milestone: V2
+      stage: V2
       tests: ["chip_sw_run_ml_workload"]
     }
   ]
