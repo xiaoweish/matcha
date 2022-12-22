@@ -106,4 +106,24 @@ cc_library(
     ],
 )
 
+cc_library(
+    name = "ml_top",
+    srcs = [
+        "autogen/dif_ml_top_autogen.c",
+        "autogen/dif_ml_top_autogen.h",
+        "dif_ml_top.c",
+    ],
+    hdrs = [
+        "dif_ml_top.h",
+    ],
+    deps = [
+        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+    ],
+)
+
 #TODO(b/249392661): Add unit test for each dif component.

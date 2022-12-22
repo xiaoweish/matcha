@@ -47,6 +47,25 @@ smc_flash_binary(
 )
 
 smc_flash_binary(
+    name = "smc_ml_top_irq_test",
+    srcs = [
+        "smc_ml_top_irq_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/lib/dif:ml_top",
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/lib:irq",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+smc_flash_binary(
     name = "simple_smc",
     srcs = [
         "simple_smc.c",
@@ -97,4 +116,13 @@ matcha_verilator_test(
     ml_flash_binary = "//sw/device/tests/testdata:kelvin",
     sec_flash_binary = "//sw/device/tests:simple_sec",
     smc_flash_binary = ":smc_kelvin_hello_test",
+)
+
+matcha_verilator_test(
+    name = "verilator_ml_top_irq_test",
+    timeout = "long",
+    #TODO(b/259327675): support building kelvin binaries in matcha repo
+    ml_flash_binary = "//sw/device/tests/testdata:kelvin",
+    sec_flash_binary = "//sw/device/tests:simple_sec",
+    smc_flash_binary = ":smc_ml_top_irq_test",
 )
