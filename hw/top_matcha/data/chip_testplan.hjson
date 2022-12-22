@@ -282,7 +282,8 @@
             Verify  CAM_I2C in the chip.
             '''
       stage: V2
-      tests: [TBD if it can be combined with chip_sw_i2c_host_tx_rx]
+      // TBD if it can be combined with chip_sw_i2c_host_tx_rx
+      tests: []
     }
     // USB (pre-verified IP) integration tests:
     {
