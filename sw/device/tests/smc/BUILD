@@ -94,6 +94,21 @@ smc_flash_binary(
 )
 
 smc_flash_binary(
+    name = "smc_isp_wrapper_test",
+    srcs = [
+        "smc_isp_wrapper_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/lib/dif:isp_wrapper",
+        "//sw/device/tests:test_lib_smc",
+    ],
+)
+
+smc_flash_binary(
     name = "smc_kelvin_hello_test",
     srcs = [
         "smc_kelvin_hello_test.c",
@@ -105,6 +120,25 @@ smc_flash_binary(
     deps = [
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+smc_flash_binary(
+    name = "smc_isp_wrapper_irq_test",
+    srcs = [
+        "smc_isp_wrapper_irq_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/lib/dif:isp_wrapper",
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/lib:irq",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
@@ -125,4 +159,18 @@ matcha_verilator_test(
     ml_flash_binary = "//sw/device/tests/testdata:kelvin",
     sec_flash_binary = "//sw/device/tests:simple_sec",
     smc_flash_binary = ":smc_ml_top_irq_test",
+)
+
+matcha_verilator_test(
+    name = "verilator_smc_isp_wrapper_test",
+    timeout = "long",
+    sec_flash_binary = "//sw/device/tests:simple_sec",
+    smc_flash_binary = ":smc_isp_wrapper_test",
+)
+
+matcha_verilator_test(
+    name = "verilator_smc_isp_wrapper_irq_test",
+    timeout = "long",
+    sec_flash_binary = "//sw/device/tests:simple_sec",
+    smc_flash_binary = ":smc_isp_wrapper_irq_test",
 )
