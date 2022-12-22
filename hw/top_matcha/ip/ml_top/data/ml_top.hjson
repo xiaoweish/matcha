@@ -186,7 +186,9 @@
             name: "valid"
             desc: Writing a 1 triggers the initialization to start. HW clears this bit on completion
           }
-        ]
+        ],
+        tags: [// Exclude from Csr tests
+               "excl:CsrAllTests:CsrExclAll"],
       }
 
       { name: "INIT_STATUS",
@@ -203,7 +205,9 @@
             //swaccess: rc
             desc: Indicates init operation has completed
           }
-        ]
+        ],
+        tags: [// Exclude from Csr tests
+               "excl:CsrAllTests:CsrExclAll"],
       }
     ]
 

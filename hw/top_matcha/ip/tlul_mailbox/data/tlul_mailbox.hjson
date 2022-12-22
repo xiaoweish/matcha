@@ -119,7 +119,9 @@
             resval: 0x0
             desc: "Read FIFO level is higher than the threashold set in RIRQT"
           }
-        ]
+        ],
+	tags: [ // Exclude from init or write-read check
+	       "excl:CsrAllTests:CsrExclWriteCheck"],
       }
 
       { name: "ERROR",
@@ -138,7 +140,9 @@
             resval: 0x0
             desc: "Atempted write to a full tlul_mailbox"
           }
-        ]
+        ],
+	tags: [ // Exclude from init or write-read check
+	       "excl:CsrAllTests:CsrExclWriteCheck"],
       }
 
       { name: "WIRQT",
