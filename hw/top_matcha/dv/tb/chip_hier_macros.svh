@@ -1,3 +1,4 @@
+// Copyright 2022 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -12,6 +13,9 @@
 `define CPU_HIER              `CHIP_HIER.u_rv_core_ibex_sec
 `define CPU_CORE_HIER         `CPU_HIER.u_core
 `define CPU_TL_ADAPT_D_HIER   `CPU_HIER.tl_adapter_host_d_ibex
+`define SMC_CPU_HIER              `CHIP_HIER.u_rv_core_ibex_smc
+`define SMC_CPU_CORE_HIER         `SMC_CPU_HIER.u_core
+`define SMC_CPU_TL_ADAPT_D_HIER   `SMC_CPU_HIER.tl_adapter_host_d_ibex
 `define EFLASH_HIER           `CHIP_HIER.u_flash_ctrl.u_eflash.u_flash
 `define GPIO_HIER             `CHIP_HIER.u_gpio
 `define OTP_CTRL_HIER         `CHIP_HIER.u_otp_ctrl

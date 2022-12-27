@@ -1,3 +1,4 @@
+// Copyright 2022 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -540,6 +541,11 @@ module tb;
       force `CPU_HIER.u_dbus_trans.rst_ni = 1'b0;
       force `CPU_TL_ADAPT_D_HIER.tl_out = cpu_d_tl_if.h2d;
       force cpu_d_tl_if.d2h = `CPU_TL_ADAPT_D_HIER.tl_i;
+
+      // SMC core
+      force `SMC_CPU_CORE_HIER.clk_i = 1'b0;
+      force `SMC_CPU_HIER.u_ibus_trans.rst_ni = 1'b0;
+      force `SMC_CPU_HIER.u_dbus_trans.rst_ni = 1'b0;
 
       // TL command integrity gen is in the design data path. TL driver provides correct cmd intg.
       // Here forces it to random value to ensure that design generates the cmd intg
