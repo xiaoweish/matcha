@@ -45,6 +45,18 @@
       req_fifo_pass: false,
       rsp_fifo_pass: false,
     },
+    { name:  "dma0.reader",
+      type:  "host",
+      clock: "clk_main_i",
+      reset: "rst_main_ni",
+      pipeline: false
+    },
+    { name:  "dma0.writer",
+      type:  "host",
+      clock: "clk_main_i",
+      reset: "rst_main_ni",
+      pipeline: false
+    },
     { name:      "rv_dm.regs",
       type:      "device",
       clock:     "clk_main_i",
@@ -53,6 +65,13 @@
       rsp_fifo_pass: false,
     },
     { name:      "rv_dm.rom",
+      type:      "device",
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
+      req_fifo_pass: false,
+      rsp_fifo_pass: false,
+    },
+    { name:      "dma0",
       type:      "device",
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
@@ -235,7 +254,7 @@
       "flash_ctrl.core", "flash_ctrl.prim", "flash_ctrl.mem",
       "aes", "entropy_src", "csrng", "edn0", "edn1", "hmac",
       "rv_plic", "otbn", "keymgr", "kmac", "sram_ctrl_main.regs",
-      "rv_core_ibex_sec.cfg", "smc", "tlul_mailbox_sec"
+      "rv_core_ibex_sec.cfg", "smc", "tlul_mailbox_sec", dma0
     ],
     rv_dm.sba: [
       "rv_dm.regs", "rom_ctrl.rom", "rom_ctrl.regs", "peri", "spi_host0", "spi_host1", "usbdev",
@@ -243,5 +262,7 @@
       "aes", "entropy_src", "csrng", "edn0", "edn1", "rv_plic", "otbn",
       "keymgr", "rv_core_ibex_sec.cfg", "sram_ctrl_main.regs", "sram_ctrl_main.ram", "smc", "tlul_mailbox_sec"
     ],
+    dma0.reader:  ["rom_ctrl.rom", "rv_dm.rom", "sram_ctrl_main.ram", "flash_ctrl.mem", "smc"],
+    dma0.writer:  ["rom_ctrl.rom", "rv_dm.rom", "sram_ctrl_main.ram", "flash_ctrl.mem", "smc"],
   },
 }

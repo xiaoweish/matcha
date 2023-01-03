@@ -7,7 +7,7 @@
 package rv_plic_reg_pkg;
 
   // Param list
-  parameter int NumSrc = 191;
+  parameter int NumSrc = 193;
   parameter int NumTarget = 2;
   parameter int PrioWidth = 2;
   parameter int NumAlerts = 1;
@@ -784,6 +784,14 @@ package rv_plic_reg_pkg;
   } rv_plic_reg2hw_prio190_reg_t;
 
   typedef struct packed {
+    logic [1:0]  q;
+  } rv_plic_reg2hw_prio191_reg_t;
+
+  typedef struct packed {
+    logic [1:0]  q;
+  } rv_plic_reg2hw_prio192_reg_t;
+
+  typedef struct packed {
     logic        q;
   } rv_plic_reg2hw_ie0_mreg_t;
 
@@ -839,199 +847,201 @@ package rv_plic_reg_pkg;
 
   // Register -> HW type
   typedef struct packed {
-    rv_plic_reg2hw_prio0_reg_t prio0; // [791:790]
-    rv_plic_reg2hw_prio1_reg_t prio1; // [789:788]
-    rv_plic_reg2hw_prio2_reg_t prio2; // [787:786]
-    rv_plic_reg2hw_prio3_reg_t prio3; // [785:784]
-    rv_plic_reg2hw_prio4_reg_t prio4; // [783:782]
-    rv_plic_reg2hw_prio5_reg_t prio5; // [781:780]
-    rv_plic_reg2hw_prio6_reg_t prio6; // [779:778]
-    rv_plic_reg2hw_prio7_reg_t prio7; // [777:776]
-    rv_plic_reg2hw_prio8_reg_t prio8; // [775:774]
-    rv_plic_reg2hw_prio9_reg_t prio9; // [773:772]
-    rv_plic_reg2hw_prio10_reg_t prio10; // [771:770]
-    rv_plic_reg2hw_prio11_reg_t prio11; // [769:768]
-    rv_plic_reg2hw_prio12_reg_t prio12; // [767:766]
-    rv_plic_reg2hw_prio13_reg_t prio13; // [765:764]
-    rv_plic_reg2hw_prio14_reg_t prio14; // [763:762]
-    rv_plic_reg2hw_prio15_reg_t prio15; // [761:760]
-    rv_plic_reg2hw_prio16_reg_t prio16; // [759:758]
-    rv_plic_reg2hw_prio17_reg_t prio17; // [757:756]
-    rv_plic_reg2hw_prio18_reg_t prio18; // [755:754]
-    rv_plic_reg2hw_prio19_reg_t prio19; // [753:752]
-    rv_plic_reg2hw_prio20_reg_t prio20; // [751:750]
-    rv_plic_reg2hw_prio21_reg_t prio21; // [749:748]
-    rv_plic_reg2hw_prio22_reg_t prio22; // [747:746]
-    rv_plic_reg2hw_prio23_reg_t prio23; // [745:744]
-    rv_plic_reg2hw_prio24_reg_t prio24; // [743:742]
-    rv_plic_reg2hw_prio25_reg_t prio25; // [741:740]
-    rv_plic_reg2hw_prio26_reg_t prio26; // [739:738]
-    rv_plic_reg2hw_prio27_reg_t prio27; // [737:736]
-    rv_plic_reg2hw_prio28_reg_t prio28; // [735:734]
-    rv_plic_reg2hw_prio29_reg_t prio29; // [733:732]
-    rv_plic_reg2hw_prio30_reg_t prio30; // [731:730]
-    rv_plic_reg2hw_prio31_reg_t prio31; // [729:728]
-    rv_plic_reg2hw_prio32_reg_t prio32; // [727:726]
-    rv_plic_reg2hw_prio33_reg_t prio33; // [725:724]
-    rv_plic_reg2hw_prio34_reg_t prio34; // [723:722]
-    rv_plic_reg2hw_prio35_reg_t prio35; // [721:720]
-    rv_plic_reg2hw_prio36_reg_t prio36; // [719:718]
-    rv_plic_reg2hw_prio37_reg_t prio37; // [717:716]
-    rv_plic_reg2hw_prio38_reg_t prio38; // [715:714]
-    rv_plic_reg2hw_prio39_reg_t prio39; // [713:712]
-    rv_plic_reg2hw_prio40_reg_t prio40; // [711:710]
-    rv_plic_reg2hw_prio41_reg_t prio41; // [709:708]
-    rv_plic_reg2hw_prio42_reg_t prio42; // [707:706]
-    rv_plic_reg2hw_prio43_reg_t prio43; // [705:704]
-    rv_plic_reg2hw_prio44_reg_t prio44; // [703:702]
-    rv_plic_reg2hw_prio45_reg_t prio45; // [701:700]
-    rv_plic_reg2hw_prio46_reg_t prio46; // [699:698]
-    rv_plic_reg2hw_prio47_reg_t prio47; // [697:696]
-    rv_plic_reg2hw_prio48_reg_t prio48; // [695:694]
-    rv_plic_reg2hw_prio49_reg_t prio49; // [693:692]
-    rv_plic_reg2hw_prio50_reg_t prio50; // [691:690]
-    rv_plic_reg2hw_prio51_reg_t prio51; // [689:688]
-    rv_plic_reg2hw_prio52_reg_t prio52; // [687:686]
-    rv_plic_reg2hw_prio53_reg_t prio53; // [685:684]
-    rv_plic_reg2hw_prio54_reg_t prio54; // [683:682]
-    rv_plic_reg2hw_prio55_reg_t prio55; // [681:680]
-    rv_plic_reg2hw_prio56_reg_t prio56; // [679:678]
-    rv_plic_reg2hw_prio57_reg_t prio57; // [677:676]
-    rv_plic_reg2hw_prio58_reg_t prio58; // [675:674]
-    rv_plic_reg2hw_prio59_reg_t prio59; // [673:672]
-    rv_plic_reg2hw_prio60_reg_t prio60; // [671:670]
-    rv_plic_reg2hw_prio61_reg_t prio61; // [669:668]
-    rv_plic_reg2hw_prio62_reg_t prio62; // [667:666]
-    rv_plic_reg2hw_prio63_reg_t prio63; // [665:664]
-    rv_plic_reg2hw_prio64_reg_t prio64; // [663:662]
-    rv_plic_reg2hw_prio65_reg_t prio65; // [661:660]
-    rv_plic_reg2hw_prio66_reg_t prio66; // [659:658]
-    rv_plic_reg2hw_prio67_reg_t prio67; // [657:656]
-    rv_plic_reg2hw_prio68_reg_t prio68; // [655:654]
-    rv_plic_reg2hw_prio69_reg_t prio69; // [653:652]
-    rv_plic_reg2hw_prio70_reg_t prio70; // [651:650]
-    rv_plic_reg2hw_prio71_reg_t prio71; // [649:648]
-    rv_plic_reg2hw_prio72_reg_t prio72; // [647:646]
-    rv_plic_reg2hw_prio73_reg_t prio73; // [645:644]
-    rv_plic_reg2hw_prio74_reg_t prio74; // [643:642]
-    rv_plic_reg2hw_prio75_reg_t prio75; // [641:640]
-    rv_plic_reg2hw_prio76_reg_t prio76; // [639:638]
-    rv_plic_reg2hw_prio77_reg_t prio77; // [637:636]
-    rv_plic_reg2hw_prio78_reg_t prio78; // [635:634]
-    rv_plic_reg2hw_prio79_reg_t prio79; // [633:632]
-    rv_plic_reg2hw_prio80_reg_t prio80; // [631:630]
-    rv_plic_reg2hw_prio81_reg_t prio81; // [629:628]
-    rv_plic_reg2hw_prio82_reg_t prio82; // [627:626]
-    rv_plic_reg2hw_prio83_reg_t prio83; // [625:624]
-    rv_plic_reg2hw_prio84_reg_t prio84; // [623:622]
-    rv_plic_reg2hw_prio85_reg_t prio85; // [621:620]
-    rv_plic_reg2hw_prio86_reg_t prio86; // [619:618]
-    rv_plic_reg2hw_prio87_reg_t prio87; // [617:616]
-    rv_plic_reg2hw_prio88_reg_t prio88; // [615:614]
-    rv_plic_reg2hw_prio89_reg_t prio89; // [613:612]
-    rv_plic_reg2hw_prio90_reg_t prio90; // [611:610]
-    rv_plic_reg2hw_prio91_reg_t prio91; // [609:608]
-    rv_plic_reg2hw_prio92_reg_t prio92; // [607:606]
-    rv_plic_reg2hw_prio93_reg_t prio93; // [605:604]
-    rv_plic_reg2hw_prio94_reg_t prio94; // [603:602]
-    rv_plic_reg2hw_prio95_reg_t prio95; // [601:600]
-    rv_plic_reg2hw_prio96_reg_t prio96; // [599:598]
-    rv_plic_reg2hw_prio97_reg_t prio97; // [597:596]
-    rv_plic_reg2hw_prio98_reg_t prio98; // [595:594]
-    rv_plic_reg2hw_prio99_reg_t prio99; // [593:592]
-    rv_plic_reg2hw_prio100_reg_t prio100; // [591:590]
-    rv_plic_reg2hw_prio101_reg_t prio101; // [589:588]
-    rv_plic_reg2hw_prio102_reg_t prio102; // [587:586]
-    rv_plic_reg2hw_prio103_reg_t prio103; // [585:584]
-    rv_plic_reg2hw_prio104_reg_t prio104; // [583:582]
-    rv_plic_reg2hw_prio105_reg_t prio105; // [581:580]
-    rv_plic_reg2hw_prio106_reg_t prio106; // [579:578]
-    rv_plic_reg2hw_prio107_reg_t prio107; // [577:576]
-    rv_plic_reg2hw_prio108_reg_t prio108; // [575:574]
-    rv_plic_reg2hw_prio109_reg_t prio109; // [573:572]
-    rv_plic_reg2hw_prio110_reg_t prio110; // [571:570]
-    rv_plic_reg2hw_prio111_reg_t prio111; // [569:568]
-    rv_plic_reg2hw_prio112_reg_t prio112; // [567:566]
-    rv_plic_reg2hw_prio113_reg_t prio113; // [565:564]
-    rv_plic_reg2hw_prio114_reg_t prio114; // [563:562]
-    rv_plic_reg2hw_prio115_reg_t prio115; // [561:560]
-    rv_plic_reg2hw_prio116_reg_t prio116; // [559:558]
-    rv_plic_reg2hw_prio117_reg_t prio117; // [557:556]
-    rv_plic_reg2hw_prio118_reg_t prio118; // [555:554]
-    rv_plic_reg2hw_prio119_reg_t prio119; // [553:552]
-    rv_plic_reg2hw_prio120_reg_t prio120; // [551:550]
-    rv_plic_reg2hw_prio121_reg_t prio121; // [549:548]
-    rv_plic_reg2hw_prio122_reg_t prio122; // [547:546]
-    rv_plic_reg2hw_prio123_reg_t prio123; // [545:544]
-    rv_plic_reg2hw_prio124_reg_t prio124; // [543:542]
-    rv_plic_reg2hw_prio125_reg_t prio125; // [541:540]
-    rv_plic_reg2hw_prio126_reg_t prio126; // [539:538]
-    rv_plic_reg2hw_prio127_reg_t prio127; // [537:536]
-    rv_plic_reg2hw_prio128_reg_t prio128; // [535:534]
-    rv_plic_reg2hw_prio129_reg_t prio129; // [533:532]
-    rv_plic_reg2hw_prio130_reg_t prio130; // [531:530]
-    rv_plic_reg2hw_prio131_reg_t prio131; // [529:528]
-    rv_plic_reg2hw_prio132_reg_t prio132; // [527:526]
-    rv_plic_reg2hw_prio133_reg_t prio133; // [525:524]
-    rv_plic_reg2hw_prio134_reg_t prio134; // [523:522]
-    rv_plic_reg2hw_prio135_reg_t prio135; // [521:520]
-    rv_plic_reg2hw_prio136_reg_t prio136; // [519:518]
-    rv_plic_reg2hw_prio137_reg_t prio137; // [517:516]
-    rv_plic_reg2hw_prio138_reg_t prio138; // [515:514]
-    rv_plic_reg2hw_prio139_reg_t prio139; // [513:512]
-    rv_plic_reg2hw_prio140_reg_t prio140; // [511:510]
-    rv_plic_reg2hw_prio141_reg_t prio141; // [509:508]
-    rv_plic_reg2hw_prio142_reg_t prio142; // [507:506]
-    rv_plic_reg2hw_prio143_reg_t prio143; // [505:504]
-    rv_plic_reg2hw_prio144_reg_t prio144; // [503:502]
-    rv_plic_reg2hw_prio145_reg_t prio145; // [501:500]
-    rv_plic_reg2hw_prio146_reg_t prio146; // [499:498]
-    rv_plic_reg2hw_prio147_reg_t prio147; // [497:496]
-    rv_plic_reg2hw_prio148_reg_t prio148; // [495:494]
-    rv_plic_reg2hw_prio149_reg_t prio149; // [493:492]
-    rv_plic_reg2hw_prio150_reg_t prio150; // [491:490]
-    rv_plic_reg2hw_prio151_reg_t prio151; // [489:488]
-    rv_plic_reg2hw_prio152_reg_t prio152; // [487:486]
-    rv_plic_reg2hw_prio153_reg_t prio153; // [485:484]
-    rv_plic_reg2hw_prio154_reg_t prio154; // [483:482]
-    rv_plic_reg2hw_prio155_reg_t prio155; // [481:480]
-    rv_plic_reg2hw_prio156_reg_t prio156; // [479:478]
-    rv_plic_reg2hw_prio157_reg_t prio157; // [477:476]
-    rv_plic_reg2hw_prio158_reg_t prio158; // [475:474]
-    rv_plic_reg2hw_prio159_reg_t prio159; // [473:472]
-    rv_plic_reg2hw_prio160_reg_t prio160; // [471:470]
-    rv_plic_reg2hw_prio161_reg_t prio161; // [469:468]
-    rv_plic_reg2hw_prio162_reg_t prio162; // [467:466]
-    rv_plic_reg2hw_prio163_reg_t prio163; // [465:464]
-    rv_plic_reg2hw_prio164_reg_t prio164; // [463:462]
-    rv_plic_reg2hw_prio165_reg_t prio165; // [461:460]
-    rv_plic_reg2hw_prio166_reg_t prio166; // [459:458]
-    rv_plic_reg2hw_prio167_reg_t prio167; // [457:456]
-    rv_plic_reg2hw_prio168_reg_t prio168; // [455:454]
-    rv_plic_reg2hw_prio169_reg_t prio169; // [453:452]
-    rv_plic_reg2hw_prio170_reg_t prio170; // [451:450]
-    rv_plic_reg2hw_prio171_reg_t prio171; // [449:448]
-    rv_plic_reg2hw_prio172_reg_t prio172; // [447:446]
-    rv_plic_reg2hw_prio173_reg_t prio173; // [445:444]
-    rv_plic_reg2hw_prio174_reg_t prio174; // [443:442]
-    rv_plic_reg2hw_prio175_reg_t prio175; // [441:440]
-    rv_plic_reg2hw_prio176_reg_t prio176; // [439:438]
-    rv_plic_reg2hw_prio177_reg_t prio177; // [437:436]
-    rv_plic_reg2hw_prio178_reg_t prio178; // [435:434]
-    rv_plic_reg2hw_prio179_reg_t prio179; // [433:432]
-    rv_plic_reg2hw_prio180_reg_t prio180; // [431:430]
-    rv_plic_reg2hw_prio181_reg_t prio181; // [429:428]
-    rv_plic_reg2hw_prio182_reg_t prio182; // [427:426]
-    rv_plic_reg2hw_prio183_reg_t prio183; // [425:424]
-    rv_plic_reg2hw_prio184_reg_t prio184; // [423:422]
-    rv_plic_reg2hw_prio185_reg_t prio185; // [421:420]
-    rv_plic_reg2hw_prio186_reg_t prio186; // [419:418]
-    rv_plic_reg2hw_prio187_reg_t prio187; // [417:416]
-    rv_plic_reg2hw_prio188_reg_t prio188; // [415:414]
-    rv_plic_reg2hw_prio189_reg_t prio189; // [413:412]
-    rv_plic_reg2hw_prio190_reg_t prio190; // [411:410]
-    rv_plic_reg2hw_ie0_mreg_t [190:0] ie0; // [409:219]
-    rv_plic_reg2hw_ie1_mreg_t [190:0] ie1; // [218:28]
+    rv_plic_reg2hw_prio0_reg_t prio0; // [799:798]
+    rv_plic_reg2hw_prio1_reg_t prio1; // [797:796]
+    rv_plic_reg2hw_prio2_reg_t prio2; // [795:794]
+    rv_plic_reg2hw_prio3_reg_t prio3; // [793:792]
+    rv_plic_reg2hw_prio4_reg_t prio4; // [791:790]
+    rv_plic_reg2hw_prio5_reg_t prio5; // [789:788]
+    rv_plic_reg2hw_prio6_reg_t prio6; // [787:786]
+    rv_plic_reg2hw_prio7_reg_t prio7; // [785:784]
+    rv_plic_reg2hw_prio8_reg_t prio8; // [783:782]
+    rv_plic_reg2hw_prio9_reg_t prio9; // [781:780]
+    rv_plic_reg2hw_prio10_reg_t prio10; // [779:778]
+    rv_plic_reg2hw_prio11_reg_t prio11; // [777:776]
+    rv_plic_reg2hw_prio12_reg_t prio12; // [775:774]
+    rv_plic_reg2hw_prio13_reg_t prio13; // [773:772]
+    rv_plic_reg2hw_prio14_reg_t prio14; // [771:770]
+    rv_plic_reg2hw_prio15_reg_t prio15; // [769:768]
+    rv_plic_reg2hw_prio16_reg_t prio16; // [767:766]
+    rv_plic_reg2hw_prio17_reg_t prio17; // [765:764]
+    rv_plic_reg2hw_prio18_reg_t prio18; // [763:762]
+    rv_plic_reg2hw_prio19_reg_t prio19; // [761:760]
+    rv_plic_reg2hw_prio20_reg_t prio20; // [759:758]
+    rv_plic_reg2hw_prio21_reg_t prio21; // [757:756]
+    rv_plic_reg2hw_prio22_reg_t prio22; // [755:754]
+    rv_plic_reg2hw_prio23_reg_t prio23; // [753:752]
+    rv_plic_reg2hw_prio24_reg_t prio24; // [751:750]
+    rv_plic_reg2hw_prio25_reg_t prio25; // [749:748]
+    rv_plic_reg2hw_prio26_reg_t prio26; // [747:746]
+    rv_plic_reg2hw_prio27_reg_t prio27; // [745:744]
+    rv_plic_reg2hw_prio28_reg_t prio28; // [743:742]
+    rv_plic_reg2hw_prio29_reg_t prio29; // [741:740]
+    rv_plic_reg2hw_prio30_reg_t prio30; // [739:738]
+    rv_plic_reg2hw_prio31_reg_t prio31; // [737:736]
+    rv_plic_reg2hw_prio32_reg_t prio32; // [735:734]
+    rv_plic_reg2hw_prio33_reg_t prio33; // [733:732]
+    rv_plic_reg2hw_prio34_reg_t prio34; // [731:730]
+    rv_plic_reg2hw_prio35_reg_t prio35; // [729:728]
+    rv_plic_reg2hw_prio36_reg_t prio36; // [727:726]
+    rv_plic_reg2hw_prio37_reg_t prio37; // [725:724]
+    rv_plic_reg2hw_prio38_reg_t prio38; // [723:722]
+    rv_plic_reg2hw_prio39_reg_t prio39; // [721:720]
+    rv_plic_reg2hw_prio40_reg_t prio40; // [719:718]
+    rv_plic_reg2hw_prio41_reg_t prio41; // [717:716]
+    rv_plic_reg2hw_prio42_reg_t prio42; // [715:714]
+    rv_plic_reg2hw_prio43_reg_t prio43; // [713:712]
+    rv_plic_reg2hw_prio44_reg_t prio44; // [711:710]
+    rv_plic_reg2hw_prio45_reg_t prio45; // [709:708]
+    rv_plic_reg2hw_prio46_reg_t prio46; // [707:706]
+    rv_plic_reg2hw_prio47_reg_t prio47; // [705:704]
+    rv_plic_reg2hw_prio48_reg_t prio48; // [703:702]
+    rv_plic_reg2hw_prio49_reg_t prio49; // [701:700]
+    rv_plic_reg2hw_prio50_reg_t prio50; // [699:698]
+    rv_plic_reg2hw_prio51_reg_t prio51; // [697:696]
+    rv_plic_reg2hw_prio52_reg_t prio52; // [695:694]
+    rv_plic_reg2hw_prio53_reg_t prio53; // [693:692]
+    rv_plic_reg2hw_prio54_reg_t prio54; // [691:690]
+    rv_plic_reg2hw_prio55_reg_t prio55; // [689:688]
+    rv_plic_reg2hw_prio56_reg_t prio56; // [687:686]
+    rv_plic_reg2hw_prio57_reg_t prio57; // [685:684]
+    rv_plic_reg2hw_prio58_reg_t prio58; // [683:682]
+    rv_plic_reg2hw_prio59_reg_t prio59; // [681:680]
+    rv_plic_reg2hw_prio60_reg_t prio60; // [679:678]
+    rv_plic_reg2hw_prio61_reg_t prio61; // [677:676]
+    rv_plic_reg2hw_prio62_reg_t prio62; // [675:674]
+    rv_plic_reg2hw_prio63_reg_t prio63; // [673:672]
+    rv_plic_reg2hw_prio64_reg_t prio64; // [671:670]
+    rv_plic_reg2hw_prio65_reg_t prio65; // [669:668]
+    rv_plic_reg2hw_prio66_reg_t prio66; // [667:666]
+    rv_plic_reg2hw_prio67_reg_t prio67; // [665:664]
+    rv_plic_reg2hw_prio68_reg_t prio68; // [663:662]
+    rv_plic_reg2hw_prio69_reg_t prio69; // [661:660]
+    rv_plic_reg2hw_prio70_reg_t prio70; // [659:658]
+    rv_plic_reg2hw_prio71_reg_t prio71; // [657:656]
+    rv_plic_reg2hw_prio72_reg_t prio72; // [655:654]
+    rv_plic_reg2hw_prio73_reg_t prio73; // [653:652]
+    rv_plic_reg2hw_prio74_reg_t prio74; // [651:650]
+    rv_plic_reg2hw_prio75_reg_t prio75; // [649:648]
+    rv_plic_reg2hw_prio76_reg_t prio76; // [647:646]
+    rv_plic_reg2hw_prio77_reg_t prio77; // [645:644]
+    rv_plic_reg2hw_prio78_reg_t prio78; // [643:642]
+    rv_plic_reg2hw_prio79_reg_t prio79; // [641:640]
+    rv_plic_reg2hw_prio80_reg_t prio80; // [639:638]
+    rv_plic_reg2hw_prio81_reg_t prio81; // [637:636]
+    rv_plic_reg2hw_prio82_reg_t prio82; // [635:634]
+    rv_plic_reg2hw_prio83_reg_t prio83; // [633:632]
+    rv_plic_reg2hw_prio84_reg_t prio84; // [631:630]
+    rv_plic_reg2hw_prio85_reg_t prio85; // [629:628]
+    rv_plic_reg2hw_prio86_reg_t prio86; // [627:626]
+    rv_plic_reg2hw_prio87_reg_t prio87; // [625:624]
+    rv_plic_reg2hw_prio88_reg_t prio88; // [623:622]
+    rv_plic_reg2hw_prio89_reg_t prio89; // [621:620]
+    rv_plic_reg2hw_prio90_reg_t prio90; // [619:618]
+    rv_plic_reg2hw_prio91_reg_t prio91; // [617:616]
+    rv_plic_reg2hw_prio92_reg_t prio92; // [615:614]
+    rv_plic_reg2hw_prio93_reg_t prio93; // [613:612]
+    rv_plic_reg2hw_prio94_reg_t prio94; // [611:610]
+    rv_plic_reg2hw_prio95_reg_t prio95; // [609:608]
+    rv_plic_reg2hw_prio96_reg_t prio96; // [607:606]
+    rv_plic_reg2hw_prio97_reg_t prio97; // [605:604]
+    rv_plic_reg2hw_prio98_reg_t prio98; // [603:602]
+    rv_plic_reg2hw_prio99_reg_t prio99; // [601:600]
+    rv_plic_reg2hw_prio100_reg_t prio100; // [599:598]
+    rv_plic_reg2hw_prio101_reg_t prio101; // [597:596]
+    rv_plic_reg2hw_prio102_reg_t prio102; // [595:594]
+    rv_plic_reg2hw_prio103_reg_t prio103; // [593:592]
+    rv_plic_reg2hw_prio104_reg_t prio104; // [591:590]
+    rv_plic_reg2hw_prio105_reg_t prio105; // [589:588]
+    rv_plic_reg2hw_prio106_reg_t prio106; // [587:586]
+    rv_plic_reg2hw_prio107_reg_t prio107; // [585:584]
+    rv_plic_reg2hw_prio108_reg_t prio108; // [583:582]
+    rv_plic_reg2hw_prio109_reg_t prio109; // [581:580]
+    rv_plic_reg2hw_prio110_reg_t prio110; // [579:578]
+    rv_plic_reg2hw_prio111_reg_t prio111; // [577:576]
+    rv_plic_reg2hw_prio112_reg_t prio112; // [575:574]
+    rv_plic_reg2hw_prio113_reg_t prio113; // [573:572]
+    rv_plic_reg2hw_prio114_reg_t prio114; // [571:570]
+    rv_plic_reg2hw_prio115_reg_t prio115; // [569:568]
+    rv_plic_reg2hw_prio116_reg_t prio116; // [567:566]
+    rv_plic_reg2hw_prio117_reg_t prio117; // [565:564]
+    rv_plic_reg2hw_prio118_reg_t prio118; // [563:562]
+    rv_plic_reg2hw_prio119_reg_t prio119; // [561:560]
+    rv_plic_reg2hw_prio120_reg_t prio120; // [559:558]
+    rv_plic_reg2hw_prio121_reg_t prio121; // [557:556]
+    rv_plic_reg2hw_prio122_reg_t prio122; // [555:554]
+    rv_plic_reg2hw_prio123_reg_t prio123; // [553:552]
+    rv_plic_reg2hw_prio124_reg_t prio124; // [551:550]
+    rv_plic_reg2hw_prio125_reg_t prio125; // [549:548]
+    rv_plic_reg2hw_prio126_reg_t prio126; // [547:546]
+    rv_plic_reg2hw_prio127_reg_t prio127; // [545:544]
+    rv_plic_reg2hw_prio128_reg_t prio128; // [543:542]
+    rv_plic_reg2hw_prio129_reg_t prio129; // [541:540]
+    rv_plic_reg2hw_prio130_reg_t prio130; // [539:538]
+    rv_plic_reg2hw_prio131_reg_t prio131; // [537:536]
+    rv_plic_reg2hw_prio132_reg_t prio132; // [535:534]
+    rv_plic_reg2hw_prio133_reg_t prio133; // [533:532]
+    rv_plic_reg2hw_prio134_reg_t prio134; // [531:530]
+    rv_plic_reg2hw_prio135_reg_t prio135; // [529:528]
+    rv_plic_reg2hw_prio136_reg_t prio136; // [527:526]
+    rv_plic_reg2hw_prio137_reg_t prio137; // [525:524]
+    rv_plic_reg2hw_prio138_reg_t prio138; // [523:522]
+    rv_plic_reg2hw_prio139_reg_t prio139; // [521:520]
+    rv_plic_reg2hw_prio140_reg_t prio140; // [519:518]
+    rv_plic_reg2hw_prio141_reg_t prio141; // [517:516]
+    rv_plic_reg2hw_prio142_reg_t prio142; // [515:514]
+    rv_plic_reg2hw_prio143_reg_t prio143; // [513:512]
+    rv_plic_reg2hw_prio144_reg_t prio144; // [511:510]
+    rv_plic_reg2hw_prio145_reg_t prio145; // [509:508]
+    rv_plic_reg2hw_prio146_reg_t prio146; // [507:506]
+    rv_plic_reg2hw_prio147_reg_t prio147; // [505:504]
+    rv_plic_reg2hw_prio148_reg_t prio148; // [503:502]
+    rv_plic_reg2hw_prio149_reg_t prio149; // [501:500]
+    rv_plic_reg2hw_prio150_reg_t prio150; // [499:498]
+    rv_plic_reg2hw_prio151_reg_t prio151; // [497:496]
+    rv_plic_reg2hw_prio152_reg_t prio152; // [495:494]
+    rv_plic_reg2hw_prio153_reg_t prio153; // [493:492]
+    rv_plic_reg2hw_prio154_reg_t prio154; // [491:490]
+    rv_plic_reg2hw_prio155_reg_t prio155; // [489:488]
+    rv_plic_reg2hw_prio156_reg_t prio156; // [487:486]
+    rv_plic_reg2hw_prio157_reg_t prio157; // [485:484]
+    rv_plic_reg2hw_prio158_reg_t prio158; // [483:482]
+    rv_plic_reg2hw_prio159_reg_t prio159; // [481:480]
+    rv_plic_reg2hw_prio160_reg_t prio160; // [479:478]
+    rv_plic_reg2hw_prio161_reg_t prio161; // [477:476]
+    rv_plic_reg2hw_prio162_reg_t prio162; // [475:474]
+    rv_plic_reg2hw_prio163_reg_t prio163; // [473:472]
+    rv_plic_reg2hw_prio164_reg_t prio164; // [471:470]
+    rv_plic_reg2hw_prio165_reg_t prio165; // [469:468]
+    rv_plic_reg2hw_prio166_reg_t prio166; // [467:466]
+    rv_plic_reg2hw_prio167_reg_t prio167; // [465:464]
+    rv_plic_reg2hw_prio168_reg_t prio168; // [463:462]
+    rv_plic_reg2hw_prio169_reg_t prio169; // [461:460]
+    rv_plic_reg2hw_prio170_reg_t prio170; // [459:458]
+    rv_plic_reg2hw_prio171_reg_t prio171; // [457:456]
+    rv_plic_reg2hw_prio172_reg_t prio172; // [455:454]
+    rv_plic_reg2hw_prio173_reg_t prio173; // [453:452]
+    rv_plic_reg2hw_prio174_reg_t prio174; // [451:450]
+    rv_plic_reg2hw_prio175_reg_t prio175; // [449:448]
+    rv_plic_reg2hw_prio176_reg_t prio176; // [447:446]
+    rv_plic_reg2hw_prio177_reg_t prio177; // [445:444]
+    rv_plic_reg2hw_prio178_reg_t prio178; // [443:442]
+    rv_plic_reg2hw_prio179_reg_t prio179; // [441:440]
+    rv_plic_reg2hw_prio180_reg_t prio180; // [439:438]
+    rv_plic_reg2hw_prio181_reg_t prio181; // [437:436]
+    rv_plic_reg2hw_prio182_reg_t prio182; // [435:434]
+    rv_plic_reg2hw_prio183_reg_t prio183; // [433:432]
+    rv_plic_reg2hw_prio184_reg_t prio184; // [431:430]
+    rv_plic_reg2hw_prio185_reg_t prio185; // [429:428]
+    rv_plic_reg2hw_prio186_reg_t prio186; // [427:426]
+    rv_plic_reg2hw_prio187_reg_t prio187; // [425:424]
+    rv_plic_reg2hw_prio188_reg_t prio188; // [423:422]
+    rv_plic_reg2hw_prio189_reg_t prio189; // [421:420]
+    rv_plic_reg2hw_prio190_reg_t prio190; // [419:418]
+    rv_plic_reg2hw_prio191_reg_t prio191; // [417:416]
+    rv_plic_reg2hw_prio192_reg_t prio192; // [415:414]
+    rv_plic_reg2hw_ie0_mreg_t [192:0] ie0; // [413:221]
+    rv_plic_reg2hw_ie1_mreg_t [192:0] ie1; // [220:28]
     rv_plic_reg2hw_threshold0_reg_t threshold0; // [27:26]
     rv_plic_reg2hw_cc0_reg_t cc0; // [25:16]
     rv_plic_reg2hw_threshold1_reg_t threshold1; // [15:14]
@@ -1043,7 +1053,7 @@ package rv_plic_reg_pkg;
 
   // HW -> register type
   typedef struct packed {
-    rv_plic_hw2reg_ip_mreg_t [190:0] ip; // [397:16]
+    rv_plic_hw2reg_ip_mreg_t [192:0] ip; // [401:16]
     rv_plic_hw2reg_cc0_reg_t cc0; // [15:8]
     rv_plic_hw2reg_cc1_reg_t cc1; // [7:0]
   } rv_plic_hw2reg_t;
@@ -1240,24 +1250,29 @@ package rv_plic_reg_pkg;
   parameter logic [BlockAw-1:0] RV_PLIC_PRIO188_OFFSET = 27'h 2f0;
   parameter logic [BlockAw-1:0] RV_PLIC_PRIO189_OFFSET = 27'h 2f4;
   parameter logic [BlockAw-1:0] RV_PLIC_PRIO190_OFFSET = 27'h 2f8;
+  parameter logic [BlockAw-1:0] RV_PLIC_PRIO191_OFFSET = 27'h 2fc;
+  parameter logic [BlockAw-1:0] RV_PLIC_PRIO192_OFFSET = 27'h 300;
   parameter logic [BlockAw-1:0] RV_PLIC_IP_0_OFFSET = 27'h 1000;
   parameter logic [BlockAw-1:0] RV_PLIC_IP_1_OFFSET = 27'h 1004;
   parameter logic [BlockAw-1:0] RV_PLIC_IP_2_OFFSET = 27'h 1008;
   parameter logic [BlockAw-1:0] RV_PLIC_IP_3_OFFSET = 27'h 100c;
   parameter logic [BlockAw-1:0] RV_PLIC_IP_4_OFFSET = 27'h 1010;
   parameter logic [BlockAw-1:0] RV_PLIC_IP_5_OFFSET = 27'h 1014;
+  parameter logic [BlockAw-1:0] RV_PLIC_IP_6_OFFSET = 27'h 1018;
   parameter logic [BlockAw-1:0] RV_PLIC_IE0_0_OFFSET = 27'h 2000;
   parameter logic [BlockAw-1:0] RV_PLIC_IE0_1_OFFSET = 27'h 2004;
   parameter logic [BlockAw-1:0] RV_PLIC_IE0_2_OFFSET = 27'h 2008;
   parameter logic [BlockAw-1:0] RV_PLIC_IE0_3_OFFSET = 27'h 200c;
   parameter logic [BlockAw-1:0] RV_PLIC_IE0_4_OFFSET = 27'h 2010;
   parameter logic [BlockAw-1:0] RV_PLIC_IE0_5_OFFSET = 27'h 2014;
+  parameter logic [BlockAw-1:0] RV_PLIC_IE0_6_OFFSET = 27'h 2018;
   parameter logic [BlockAw-1:0] RV_PLIC_IE1_0_OFFSET = 27'h 2100;
   parameter logic [BlockAw-1:0] RV_PLIC_IE1_1_OFFSET = 27'h 2104;
   parameter logic [BlockAw-1:0] RV_PLIC_IE1_2_OFFSET = 27'h 2108;
   parameter logic [BlockAw-1:0] RV_PLIC_IE1_3_OFFSET = 27'h 210c;
   parameter logic [BlockAw-1:0] RV_PLIC_IE1_4_OFFSET = 27'h 2110;
   parameter logic [BlockAw-1:0] RV_PLIC_IE1_5_OFFSET = 27'h 2114;
+  parameter logic [BlockAw-1:0] RV_PLIC_IE1_6_OFFSET = 27'h 2118;
   parameter logic [BlockAw-1:0] RV_PLIC_THRESHOLD0_OFFSET = 27'h 200000;
   parameter logic [BlockAw-1:0] RV_PLIC_CC0_OFFSET = 27'h 200004;
   parameter logic [BlockAw-1:0] RV_PLIC_THRESHOLD1_OFFSET = 27'h 201000;
@@ -1464,24 +1479,29 @@ package rv_plic_reg_pkg;
     RV_PLIC_PRIO188,
     RV_PLIC_PRIO189,
     RV_PLIC_PRIO190,
+    RV_PLIC_PRIO191,
+    RV_PLIC_PRIO192,
     RV_PLIC_IP_0,
     RV_PLIC_IP_1,
     RV_PLIC_IP_2,
     RV_PLIC_IP_3,
     RV_PLIC_IP_4,
     RV_PLIC_IP_5,
+    RV_PLIC_IP_6,
     RV_PLIC_IE0_0,
     RV_PLIC_IE0_1,
     RV_PLIC_IE0_2,
     RV_PLIC_IE0_3,
     RV_PLIC_IE0_4,
     RV_PLIC_IE0_5,
+    RV_PLIC_IE0_6,
     RV_PLIC_IE1_0,
     RV_PLIC_IE1_1,
     RV_PLIC_IE1_2,
     RV_PLIC_IE1_3,
     RV_PLIC_IE1_4,
     RV_PLIC_IE1_5,
+    RV_PLIC_IE1_6,
     RV_PLIC_THRESHOLD0,
     RV_PLIC_CC0,
     RV_PLIC_THRESHOLD1,
@@ -1492,7 +1512,7 @@ package rv_plic_reg_pkg;
   } rv_plic_id_e;
 
   // Register width information to check illegal writes
-  parameter logic [3:0] RV_PLIC_PERMIT [216] = '{
+  parameter logic [3:0] RV_PLIC_PERMIT [221] = '{
     4'b 0001, // index[  0] RV_PLIC_PRIO0
     4'b 0001, // index[  1] RV_PLIC_PRIO1
     4'b 0001, // index[  2] RV_PLIC_PRIO2
@@ -1684,31 +1704,36 @@ package rv_plic_reg_pkg;
     4'b 0001, // index[188] RV_PLIC_PRIO188
     4'b 0001, // index[189] RV_PLIC_PRIO189
     4'b 0001, // index[190] RV_PLIC_PRIO190
-    4'b 1111, // index[191] RV_PLIC_IP_0
-    4'b 1111, // index[192] RV_PLIC_IP_1
-    4'b 1111, // index[193] RV_PLIC_IP_2
-    4'b 1111, // index[194] RV_PLIC_IP_3
-    4'b 1111, // index[195] RV_PLIC_IP_4
-    4'b 1111, // index[196] RV_PLIC_IP_5
-    4'b 1111, // index[197] RV_PLIC_IE0_0
-    4'b 1111, // index[198] RV_PLIC_IE0_1
-    4'b 1111, // index[199] RV_PLIC_IE0_2
-    4'b 1111, // index[200] RV_PLIC_IE0_3
-    4'b 1111, // index[201] RV_PLIC_IE0_4
-    4'b 1111, // index[202] RV_PLIC_IE0_5
-    4'b 1111, // index[203] RV_PLIC_IE1_0
-    4'b 1111, // index[204] RV_PLIC_IE1_1
-    4'b 1111, // index[205] RV_PLIC_IE1_2
-    4'b 1111, // index[206] RV_PLIC_IE1_3
-    4'b 1111, // index[207] RV_PLIC_IE1_4
-    4'b 1111, // index[208] RV_PLIC_IE1_5
-    4'b 0001, // index[209] RV_PLIC_THRESHOLD0
-    4'b 0001, // index[210] RV_PLIC_CC0
-    4'b 0001, // index[211] RV_PLIC_THRESHOLD1
-    4'b 0001, // index[212] RV_PLIC_CC1
-    4'b 0001, // index[213] RV_PLIC_MSIP0
-    4'b 0001, // index[214] RV_PLIC_MSIP1
-    4'b 0001  // index[215] RV_PLIC_ALERT_TEST
+    4'b 0001, // index[191] RV_PLIC_PRIO191
+    4'b 0001, // index[192] RV_PLIC_PRIO192
+    4'b 1111, // index[193] RV_PLIC_IP_0
+    4'b 1111, // index[194] RV_PLIC_IP_1
+    4'b 1111, // index[195] RV_PLIC_IP_2
+    4'b 1111, // index[196] RV_PLIC_IP_3
+    4'b 1111, // index[197] RV_PLIC_IP_4
+    4'b 1111, // index[198] RV_PLIC_IP_5
+    4'b 0001, // index[199] RV_PLIC_IP_6
+    4'b 1111, // index[200] RV_PLIC_IE0_0
+    4'b 1111, // index[201] RV_PLIC_IE0_1
+    4'b 1111, // index[202] RV_PLIC_IE0_2
+    4'b 1111, // index[203] RV_PLIC_IE0_3
+    4'b 1111, // index[204] RV_PLIC_IE0_4
+    4'b 1111, // index[205] RV_PLIC_IE0_5
+    4'b 0001, // index[206] RV_PLIC_IE0_6
+    4'b 1111, // index[207] RV_PLIC_IE1_0
+    4'b 1111, // index[208] RV_PLIC_IE1_1
+    4'b 1111, // index[209] RV_PLIC_IE1_2
+    4'b 1111, // index[210] RV_PLIC_IE1_3
+    4'b 1111, // index[211] RV_PLIC_IE1_4
+    4'b 1111, // index[212] RV_PLIC_IE1_5
+    4'b 0001, // index[213] RV_PLIC_IE1_6
+    4'b 0001, // index[214] RV_PLIC_THRESHOLD0
+    4'b 0001, // index[215] RV_PLIC_CC0
+    4'b 0001, // index[216] RV_PLIC_THRESHOLD1
+    4'b 0001, // index[217] RV_PLIC_CC1
+    4'b 0001, // index[218] RV_PLIC_MSIP0
+    4'b 0001, // index[219] RV_PLIC_MSIP1
+    4'b 0001  // index[220] RV_PLIC_ALERT_TEST
   };
 
 endpackage

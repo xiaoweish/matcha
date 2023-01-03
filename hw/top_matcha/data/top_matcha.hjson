@@ -759,6 +759,15 @@
                           rst_otp_ni: "lc_io_div4"},
       base_addr: "0x411F0000",
     },
+    {
+      name: "dma0",
+      type: "dma",
+      clock_srcs: {clk_i: "main"},
+      clock_group: "infra",
+      reset_connections: {rst_ni: "sys"},
+      base_addr: "0x40200000",
+      attr: "reggen_top",
+    },
 
 
     // Modules for SMC complex

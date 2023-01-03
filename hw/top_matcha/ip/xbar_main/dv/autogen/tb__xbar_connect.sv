@@ -29,10 +29,13 @@ initial force dut.rst_spi_host1_ni = rst_n;
 `CONNECT_TL_HOST_IF(rv_core_ibex_sec__corei, dut, clk_main_i, rst_n)
 `CONNECT_TL_HOST_IF(rv_core_ibex_sec__cored, dut, clk_main_i, rst_n)
 `CONNECT_TL_HOST_IF(rv_dm__sba, dut, clk_main_i, rst_n)
+`CONNECT_TL_HOST_IF(dma0__reader, dut, clk_main_i, rst_n)
+`CONNECT_TL_HOST_IF(dma0__writer, dut, clk_main_i, rst_n)
 
 // Device TileLink interface connections
 `CONNECT_TL_DEVICE_IF(rv_dm__regs, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(rv_dm__rom, dut, clk_main_i, rst_n)
+`CONNECT_TL_DEVICE_IF(dma0, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(rom_ctrl__rom, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(rom_ctrl__regs, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(peri, dut, clk_fixed_i, rst_n)

@@ -511,6 +511,16 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SEC_CFG_SIZE_BYTES = 32'h1000;
 
   /**
+   * Peripheral base address for dma0 in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_DMA0_BASE_ADDR = 32'h40200000;
+
+  /**
+   * Peripheral size in bytes for dma0 in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_DMA0_SIZE_BYTES = 32'h1000;
+
+  /**
    * Peripheral base address for smc_uart in top matcha.
    */
   parameter int unsigned TOP_MATCHA_SMC_UART_BASE_ADDR = 32'h54000000;

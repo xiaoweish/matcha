@@ -11,7 +11,7 @@
  * `top_matcha_plic_peripheral_t`.
  */
 const top_matcha_plic_peripheral_t
-    top_matcha_plic_interrupt_for_peripheral[191] = {
+    top_matcha_plic_interrupt_for_peripheral[193] = {
   [kTopMatchaPlicIrqIdNone] = kTopMatchaPlicPeripheralUnknown,
   [kTopMatchaPlicIrqIdUart0TxWatermark] = kTopMatchaPlicPeripheralUart0,
   [kTopMatchaPlicIrqIdUart0RxWatermark] = kTopMatchaPlicPeripheralUart0,
@@ -200,6 +200,8 @@ const top_matcha_plic_peripheral_t
   [kTopMatchaPlicIrqIdEdn0EdnFatalErr] = kTopMatchaPlicPeripheralEdn0,
   [kTopMatchaPlicIrqIdEdn1EdnCmdReqDone] = kTopMatchaPlicPeripheralEdn1,
   [kTopMatchaPlicIrqIdEdn1EdnFatalErr] = kTopMatchaPlicPeripheralEdn1,
+  [kTopMatchaPlicIrqIdDma0WriterDone] = kTopMatchaPlicPeripheralDma0,
+  [kTopMatchaPlicIrqIdDma0ReaderDone] = kTopMatchaPlicPeripheralDma0,
   [kTopMatchaPlicIrqIdTlulMailboxSecWtirq] = kTopMatchaPlicPeripheralTlulMailboxSec,
   [kTopMatchaPlicIrqIdTlulMailboxSecRtirq] = kTopMatchaPlicPeripheralTlulMailboxSec,
   [kTopMatchaPlicIrqIdTlulMailboxSecEirq] = kTopMatchaPlicPeripheralTlulMailboxSec,

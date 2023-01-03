@@ -37,11 +37,14 @@ clk_rst_if clk_rst_if_io_div4(.clk(clk_io_div4), .rst_n(rst_n));
 tl_if rv_core_ibex_sec__corei_tl_if(clk_main, rst_n);
 tl_if rv_core_ibex_sec__cored_tl_if(clk_main, rst_n);
 tl_if rv_dm__sba_tl_if(clk_main, rst_n);
+tl_if dma0__reader_tl_if(clk_main, rst_n);
+tl_if dma0__writer_tl_if(clk_main, rst_n);
 tl_if rv_core_ibex_smc__corei_tl_if(clk_main, rst_n);
 tl_if rv_core_ibex_smc__cored_tl_if(clk_main, rst_n);
 
 tl_if rv_dm__regs_tl_if(clk_main, rst_n);
 tl_if rv_dm__rom_tl_if(clk_main, rst_n);
+tl_if dma0_tl_if(clk_main, rst_n);
 tl_if rom_ctrl__rom_tl_if(clk_main, rst_n);
 tl_if rom_ctrl__regs_tl_if(clk_main, rst_n);
 tl_if spi_host0_tl_if(clk_io, rst_n);
@@ -146,8 +149,11 @@ initial begin
     `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_sec__corei, rv_core_ibex_sec, corei_tl_h)
     `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_sec__cored, rv_core_ibex_sec, cored_tl_h)
     `DRIVE_CHIP_TL_HOST_IF(rv_dm__sba, rv_dm, sba_tl_h)
+    `DRIVE_CHIP_TL_HOST_IF(dma0__reader, dma0, reader_tl_h)
+    `DRIVE_CHIP_TL_HOST_IF(dma0__writer, dma0, writer_tl_h)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_dm__regs, rv_dm, regs_tl_d)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_dm__rom, rv_dm, rom_tl_d)
+    `DRIVE_CHIP_TL_DEVICE_IF(dma0, dma0, reader_tl_h)
     `DRIVE_CHIP_TL_DEVICE_IF(rom_ctrl__rom, rom_ctrl, rom_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(rom_ctrl__regs, rom_ctrl, regs_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(spi_host0, spi_host0, tl)

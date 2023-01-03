@@ -95,6 +95,7 @@
       rv_core_ibex_sec.cfg
       smc
       tlul_mailbox_sec
+      dma0
     ]
     rv_dm.sba:
     [
@@ -123,6 +124,22 @@
       sram_ctrl_main.ram
       smc
       tlul_mailbox_sec
+    ]
+    dma0.reader:
+    [
+      rom_ctrl.rom
+      rv_dm.rom
+      sram_ctrl_main.ram
+      flash_ctrl.mem
+      smc
+    ]
+    dma0.writer:
+    [
+      rom_ctrl.rom
+      rv_dm.rom
+      sram_ctrl_main.ram
+      flash_ctrl.mem
+      smc
     ]
   }
   nodes:
@@ -164,6 +181,30 @@
       pipeline: true
     }
     {
+      name: dma0.reader
+      type: host
+      clock: clk_main_i
+      reset: rst_main_ni
+      pipeline: false
+      xbar: false
+      stub: false
+      inst_type: ""
+      req_fifo_pass: true
+      rsp_fifo_pass: true
+    }
+    {
+      name: dma0.writer
+      type: host
+      clock: clk_main_i
+      reset: rst_main_ni
+      pipeline: false
+      xbar: false
+      stub: false
+      inst_type: ""
+      req_fifo_pass: true
+      rsp_fifo_pass: true
+    }
+    {
       name: rv_dm.regs
       type: device
       clock: clk_main_i
@@ -194,6 +235,25 @@
       [
         {
           base_addr: 0x10000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+    {
+      name: dma0
+      type: device
+      clock: clk_main_i
+      reset: rst_main_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: dma
+      addr_range:
+      [
+        {
+          base_addr: 0x40200000
           size_byte: 0x1000
         }
       ]

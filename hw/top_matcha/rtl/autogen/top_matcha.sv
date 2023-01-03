@@ -108,6 +108,7 @@ module top_matcha #(
   parameter int unsigned RvCoreIbexSecDmExceptionAddr =
       tl_main_pkg::ADDR_SPACE_RV_DM__ROM + dm::ExceptionAddress[31:0],
   parameter bit RvCoreIbexSecPipeLine = 0,
+  // parameters for dma0
   // parameters for smc_uart
   // parameters for rv_timer_smc
   // parameters for smc_ctrl
@@ -399,6 +400,7 @@ module top_matcha #(
   // sram_ctrl_main
   // rom_ctrl
   // rv_core_ibex_sec
+  // dma0
   // smc_uart
   logic        cio_smc_uart_rx_p2d;
   logic        cio_smc_uart_tx_d2p;
@@ -428,7 +430,7 @@ module top_matcha #(
   // rv_core_ibex_smc
 
 
-  logic [190:0]  sec_intr_vector;
+  logic [192:0]  sec_intr_vector;
   // Interrupt source list for Security core
   logic intr_uart0_tx_watermark;
   logic intr_uart0_rx_watermark;
@@ -586,6 +588,8 @@ module top_matcha #(
   logic intr_edn0_edn_fatal_err;
   logic intr_edn1_edn_cmd_req_done;
   logic intr_edn1_edn_fatal_err;
+  logic intr_dma0_writer_done;
+  logic intr_dma0_reader_done;
   logic intr_tlul_mailbox_sec_wtirq;
   logic intr_tlul_mailbox_sec_rtirq;
   logic intr_tlul_mailbox_sec_eirq;
@@ -743,10 +747,16 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       main_tl_rv_core_ibex_sec__cored_rsp;
   tlul_pkg::tl_h2d_t       main_tl_rv_dm__sba_req;
   tlul_pkg::tl_d2h_t       main_tl_rv_dm__sba_rsp;
+  tlul_pkg::tl_h2d_t       main_tl_dma0__reader_req;
+  tlul_pkg::tl_d2h_t       main_tl_dma0__reader_rsp;
+  tlul_pkg::tl_h2d_t       main_tl_dma0__writer_req;
+  tlul_pkg::tl_d2h_t       main_tl_dma0__writer_rsp;
   tlul_pkg::tl_h2d_t       rv_dm_regs_tl_d_req;
   tlul_pkg::tl_d2h_t       rv_dm_regs_tl_d_rsp;
   tlul_pkg::tl_h2d_t       rv_dm_rom_tl_d_req;
   tlul_pkg::tl_d2h_t       rv_dm_rom_tl_d_rsp;
+  tlul_pkg::tl_h2d_t       dma0_tl_d_req;
+  tlul_pkg::tl_d2h_t       dma0_tl_d_rsp;
   tlul_pkg::tl_h2d_t       rom_ctrl_rom_tl_req;
   tlul_pkg::tl_d2h_t       rom_ctrl_rom_tl_rsp;
   tlul_pkg::tl_h2d_t       rom_ctrl_regs_tl_req;
@@ -2820,6 +2830,24 @@ module top_matcha #(
       .rst_esc_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel]),
       .rst_otp_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
+  dma u_dma0 (
+
+      // Interrupt
+      .intr_writer_done_o (intr_dma0_writer_done),
+      .intr_reader_done_o (intr_dma0_reader_done),
+
+      // Inter-module signals
+      .writer_tl_h_o(main_tl_dma0__writer_req),
+      .writer_tl_h_i(main_tl_dma0__writer_rsp),
+      .reader_tl_h_o(main_tl_dma0__reader_req),
+      .reader_tl_h_i(main_tl_dma0__reader_rsp),
+      .tl_d_i(dma0_tl_d_req),
+      .tl_d_o(dma0_tl_d_rsp),
+
+      // Clock and reset connections
+      .clk_i (clkmgr_aon_clocks.clk_main_infra),
+      .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
+  );
   uart #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[61:61])
   ) u_smc_uart (
@@ -3145,9 +3173,11 @@ module top_matcha #(
 
   // security core interrupt assignments
   assign sec_intr_vector = {
-      intr_tlul_mailbox_sec_eirq, // IDs [190 +: 1]
-      intr_tlul_mailbox_sec_rtirq, // IDs [189 +: 1]
-      intr_tlul_mailbox_sec_wtirq, // IDs [188 +: 1]
+      intr_tlul_mailbox_sec_eirq, // IDs [192 +: 1]
+      intr_tlul_mailbox_sec_rtirq, // IDs [191 +: 1]
+      intr_tlul_mailbox_sec_wtirq, // IDs [190 +: 1]
+      intr_dma0_reader_done, // IDs [189 +: 1]
+      intr_dma0_writer_done, // IDs [188 +: 1]
       intr_edn1_edn_fatal_err, // IDs [187 +: 1]
       intr_edn1_edn_cmd_req_done, // IDs [186 +: 1]
       intr_edn0_edn_fatal_err, // IDs [185 +: 1]
@@ -3373,6 +3403,14 @@ module top_matcha #(
     .tl_rv_dm__sba_i(main_tl_rv_dm__sba_req),
     .tl_rv_dm__sba_o(main_tl_rv_dm__sba_rsp),
 
+    // port: tl_dma0__reader
+    .tl_dma0__reader_i(main_tl_dma0__reader_req),
+    .tl_dma0__reader_o(main_tl_dma0__reader_rsp),
+
+    // port: tl_dma0__writer
+    .tl_dma0__writer_i(main_tl_dma0__writer_req),
+    .tl_dma0__writer_o(main_tl_dma0__writer_rsp),
+
     // port: tl_rv_dm__regs
     .tl_rv_dm__regs_o(rv_dm_regs_tl_d_req),
     .tl_rv_dm__regs_i(rv_dm_regs_tl_d_rsp),
@@ -3380,6 +3418,10 @@ module top_matcha #(
     // port: tl_rv_dm__rom
     .tl_rv_dm__rom_o(rv_dm_rom_tl_d_req),
     .tl_rv_dm__rom_i(rv_dm_rom_tl_d_rsp),
+
+    // port: tl_dma0
+    .tl_dma0_o(dma0_tl_d_req),
+    .tl_dma0_i(dma0_tl_d_rsp),
 
     // port: tl_rom_ctrl__rom
     .tl_rom_ctrl__rom_o(rom_ctrl_rom_tl_req),

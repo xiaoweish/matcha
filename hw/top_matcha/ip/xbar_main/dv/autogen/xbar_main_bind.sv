@@ -24,6 +24,18 @@ module xbar_main_bind;
     .h2d    (tl_rv_dm__sba_i),
     .d2h    (tl_rv_dm__sba_o)
   );
+  bind xbar_main tlul_assert #(.EndpointType("Device")) tlul_assert_host_dma0__reader (
+    .clk_i  (clk_main_i),
+    .rst_ni (rst_main_ni),
+    .h2d    (tl_dma0__reader_i),
+    .d2h    (tl_dma0__reader_o)
+  );
+  bind xbar_main tlul_assert #(.EndpointType("Device")) tlul_assert_host_dma0__writer (
+    .clk_i  (clk_main_i),
+    .rst_ni (rst_main_ni),
+    .h2d    (tl_dma0__writer_i),
+    .d2h    (tl_dma0__writer_o)
+  );
 
   // Device interfaces
   bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_rv_dm__regs (
@@ -37,6 +49,12 @@ module xbar_main_bind;
     .rst_ni (rst_main_ni),
     .h2d    (tl_rv_dm__rom_o),
     .d2h    (tl_rv_dm__rom_i)
+  );
+  bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_dma0 (
+    .clk_i  (clk_main_i),
+    .rst_ni (rst_main_ni),
+    .h2d    (tl_dma0_o),
+    .d2h    (tl_dma0_i)
   );
   bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_rom_ctrl__rom (
     .clk_i  (clk_main_i),

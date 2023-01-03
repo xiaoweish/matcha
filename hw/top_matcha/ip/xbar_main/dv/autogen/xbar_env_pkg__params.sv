@@ -13,6 +13,9 @@ tl_device_t xbar_devices[$] = '{
     '{"rv_dm__rom", '{
         '{32'h00010000, 32'h00010fff}
     }},
+    '{"dma0", '{
+        '{32'h40200000, 32'h40200fff}
+    }},
     '{"rom_ctrl__rom", '{
         '{32'h00008000, 32'h0000ffff}
     }},
@@ -121,7 +124,8 @@ tl_host_t xbar_hosts[$] = '{
         "sram_ctrl_main__regs",
         "rv_core_ibex_sec__cfg",
         "smc",
-        "tlul_mailbox_sec"}}
+        "tlul_mailbox_sec",
+        "dma0"}}
     ,
     '{"rv_dm__sba", 2, '{
         "rv_dm__regs",
@@ -149,4 +153,18 @@ tl_host_t xbar_hosts[$] = '{
         "sram_ctrl_main__ram",
         "smc",
         "tlul_mailbox_sec"}}
+    ,
+    '{"dma0__reader", 3, '{
+        "rom_ctrl__rom",
+        "rv_dm__rom",
+        "sram_ctrl_main__ram",
+        "flash_ctrl__mem",
+        "smc"}}
+    ,
+    '{"dma0__writer", 4, '{
+        "rom_ctrl__rom",
+        "rv_dm__rom",
+        "sram_ctrl_main__ram",
+        "flash_ctrl__mem",
+        "smc"}}
 };

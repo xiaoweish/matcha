@@ -12,6 +12,7 @@ filesets:
       - lowrisc:ip:gpio
       - google:ip:smc_ctrl
       - google:ip:cam_ctrl
+      - google:ip:dma
       - lowrisc:ip:rv_core_ibex
       - google:ip:rv_core_smc
       - lowrisc:ip:rv_dm
