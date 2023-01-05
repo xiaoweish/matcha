@@ -924,6 +924,17 @@
       stage: V2
       tests: []
     }
+    {
+      name: chip_sw_smc_plic_vsi_irq
+      desc: '''Verify the interrupts from VSI ips to the SMC_CPU.
+
+            - SW configure camera with test pattern which generate irqs.
+            - SW configure isp with test pattern which generate irqs.
+            - SW check if the expected irqs are received.
+            '''
+      stage: V2
+      tests: ["chip_sw_smc_plic_vsi_irq"]
+    }
     // CLKMGR tests:
     {
       name: chip_sw_clkmgr_idle_trans
@@ -3769,18 +3780,98 @@
       tests: ["chip_sw_boot_ml_kelvin_core"]
     }
     {
-      name: chip_sw_video_pipe
+      name: chip_sw_smc_isp_simple_test_data
+      desc: '''Verify ISP control path and data path
+
+            - SW configure ISP to generate known test pattern.
+            - SW configure ISP interal blocks to send raw data.
+            - SW configure write DMA to send one frame of data to ML_DMEM location.
+            - SW check back data and compare with the golden pattern. 
+             '''
+      stage: V2
+      tests: ["chip_sw_smc_isp_simple_test_data"]
+    }
+    {
+      name: chip_sw_smc_isp_dma_smoketest
+      desc: '''Verify the ISP setups dma and transfers data between ISP and sram.
+
+            - SW configure the ISP ctrl registers to generate golden data with different settings.
+            - SW configure the ISP DMA to set different destination memory locations
+            - SW enable ISP to grab one frame of image for each setting.
+            - SW check back data and compare with the golden pattern.
+             '''
+      stage: V2
+      tests: ["chip_sw_smc_isp_dma_smoketest"]
+    }
+    {
+      name: chip_sw_smc_cam_irq
+      desc: '''Verify cam raise irq with right input data
+
+            - SW configure camera to stream out test pattern.
+            - SW check whether a cam irq is expected to be received based on the test pattern.
+             '''
+      stage: V2
+      tests: ["chip_sw_smc_cam_irq"]
+    }
+    {
+      name: chip_sw_smc_isp_irq
+      desc: '''Verify isp raise irq with right input data
+
+            - SW configure isp to generate test pattern.
+            - SW check whether a isp irq is expected to be received based on the test pattern.
+             '''
+      stage: V2
+      tests: ["chip_sw_smc_isp_irq"]
+    }
+    {
+      name: chip_sw_smc_cam_raw_data
+      desc: '''Verify test datapath from camera raw data to ML_DMEM
+
+            - SW configure camera with test pattern: size 324x324, 8bits DVP,  frame rate (1fps)
+            - SW configure ISP interal blocks to bypass most of blocks and send raw data to WDMA.
+            - SW configure write DMA to send one frame of data to ML_DMEM location.
+            - SW read back data, compare to the golden pattern to decide pass or fail.
+             '''
+      stage: V2
+      tests: ["chip_sw_smc_cam_raw_data"]
+    }
+    {
+      name: chip_sw_smc_cam_mono_data
+      desc: '''Verify test datapath from camera mono data to ML_DMEM
+
+            - SW configure camera with test pattern: mono, size 324x324, 8bits DVP,  frame rate (1fps)
+            - SW configure ISP interal blocks to bypass most of blocks and send mono data to WDMA.
+            - SW configure write DMA to send one frame of data to ML_DMEM location.
+            - SW read back data, compare to the golden pattern to decide pass or fail.
+             '''
+      stage: V2
+      tests: ["chip_sw_smc_cam_mono_data"]
+    }
+    {
+      name: chip_sw_smc_cam_color_data
+      desc: '''Verify test datapath from camera color data to ML_DMEM
+
+            - SW configure camera with test pattern: color, size 324x324, 8bits DVP,  frame rate (1fps)
+            - SW configure ISP interal blocks to bypass most of blocks and send color data to WDMA.
+            - SW configure write DMA to send one frame of data to ML_DMEM location.
+            - SW read back data, compare to the golden pattern to decide pass or fail.
+             '''
+      stage: V2
+      tests: ["chip_sw_smc_cam_mono_data"]
+    }
+    {
+      name: chip_sw_video_pipe_smoketest
       desc: '''Verify the video pipeline from image sensor to ML memory.
 
             - SW configure the camera sensor through CAM_I2C interface.
             - SW configure the ISP ctrl register.
             - SW configure the ISP DMA to set destination memory location.
             - SW enable both camera and ISP to grab one frame of image.
-            - Ensure the image is written into correct memory location.
+            - Ensure the image is written into correct memory location for each config.
             - SW can be run from Security core or SMC core.
              '''
       stage: V2
-      tests: ["chip_sw_video_pipe"]
+      tests: ["chip_sw_video_pipe_smoketest"]
     }
     {
       name: chip_sw_run_ml_workload
