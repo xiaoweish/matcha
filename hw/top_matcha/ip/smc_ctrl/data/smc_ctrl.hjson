@@ -35,15 +35,9 @@
           desc: "Register write enable for software controllable boot enable.",
           resval: "1",
         },
-        {
-          bits: "31:1",
-          name: "reserved",
-          desc: "Reserved for future use.",
-          resval: "0",
-          tags: [// Exclude from Csr tests
-                 "excl:CsrAllTests:CsrExclAll"],
-        },
-      ],
+      ]
+      tags: [// Exclude from Csr tests
+             "excl:CsrAllTests:CsrExclAll"],
     }
     { name:  "SMC_BOOT_EN_CTRL",
       desc:  '''
@@ -59,12 +53,6 @@
           bits: "0",
           name: "en_ctrl",
           desc: "Software boot enable.",
-          resval: "0",
-        },
-        {
-          bits: "31:1",
-          name: "reserved",
-          desc: "Reserved for future use.",
           resval: "0",
         },
       ],
