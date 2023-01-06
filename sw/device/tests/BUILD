@@ -213,3 +213,15 @@ test_suite(
         "//sw/device/tests/smc:verilator_ml_top_irq_test",
     ],
 )
+
+test_suite(
+    name = "verilator_vsi_test_suite",
+    tags = [
+        "verilator",
+    ],
+    tests = [
+        # TODO(ykwang): move cam targets into this test suite.
+        "//sw/device/tests/smc:verilator_smc_isp_wrapper_irq_test",
+        "//sw/device/tests/smc:verilator_smc_isp_wrapper_test",
+    ],
+)
