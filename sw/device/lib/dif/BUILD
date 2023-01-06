@@ -54,6 +54,7 @@ cc_library(
     ],
     hdrs = [
         "dif_isp_wrapper.h",
+        "@isp//isppico/simulator_linux/code_sample/includeISP:isp_wrapper_register_address.h",
     ],
     deps = [
         "//hw/top_matcha/ip/isp_wrapper/data:isp_wrapper_regs",
