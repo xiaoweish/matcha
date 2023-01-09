@@ -95,46 +95,48 @@ set_property -dict { PACKAGE_PIN AW38  IOSTANDARD LVCMOS18 } [get_ports { IOC9 }
 
 ## Parallel Camera V6 SMC J14 pins for HPS
 #FORMAT: ASSIGNMENT #SIGNAL_DESCRIPTION  #NEXUS_SIGNAL_NAME #V6_SIGNAL_NAME
-set_property -dict { PACKAGE_PIN BE35  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D0 }];    #PCAM_D0      #FMC_LA021_P
-set_property -dict { PACKAGE_PIN BD30  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D1 }];    #PCAM_D1      #FMC_LA12_P
-set_property -dict { PACKAGE_PIN BB36  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D2 }];    #PCAM_D2      #FMC_LA26_P
-set_property -dict { PACKAGE_PIN BF30  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D3 }];    #PCAM_D3      #FMC_LA011_P
-set_property -dict { PACKAGE_PIN BA35  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D4 }];    #PCAM_D4      #FMC_LA27_P
-set_property -dict { PACKAGE_PIN BD32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D5 }];    #PCAM_D5      #FMC_LA16_P
-set_property -dict { PACKAGE_PIN BC35  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D6 }];    #PCAM_D6      #FMC_LA25_P
-set_property -dict { PACKAGE_PIN BE32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D7 }];    #PCAM_D7      #FMC_LA015_P
-set_property -dict { PACKAGE_PIN AY32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_PCLK}];   #PCAM_PCLK    #FMC_LA18_CC_P
-#set_property -dict { PACKAGE_PIN AW31  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_MCLK }];  #PCAM_MCLK    #FMC_LA17_CC_P
-set_property -dict { PACKAGE_PIN BF26  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_VSYNC }]; #PCAM_FVLD    #FMC_LA04_P
-set_property -dict { PACKAGE_PIN BE29  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_HSYNC }]; #PCAM_LVLD    #FMC_LA07_P
-## TO-DO(pbf): Later we may switch CAM_I2C pin to MIO instead of DIO, so IOR10 and IOR7 was reserved for it.
-#set_property -dict { PACKAGE_PIN   IOSTANDARD LVCMOS18 } [get_ports { IOR10 }];            #PCAM_SCL/PMOD2_9_FPGA
-#set_property -dict { PACKAGE_PIN   IOSTANDARD LVCMOS18 } [get_ports { IOR7 }];             #PCAM_SDA/PMOD2_3_FPGA
-set_property -dict { PACKAGE_PIN BE34  IOSTANDARD LVCMOS18 } [get_ports { CAM_SCL }];       #PCAM_SCL     #FMC_LA019_P
-set_property -dict { PACKAGE_PIN BC33  IOSTANDARD LVCMOS18 } [get_ports { CAM_SDA }];       #PCAM_SDA     #FMC_LA20_P
-set_property -dict { PACKAGE_PIN BD28  IOSTANDARD LVCMOS18 } [get_ports { CAM_INT }];       #             #FMC_LA08_P
-set_property -dict { PACKAGE_PIN AT37  IOSTANDARD LVCMOS18 } [get_ports { CAM_TRIG }];      #PMOD2_10_FPGA #NOT USED IN HPS > left at pmod
+#set_property -dict { PACKAGE_PIN BE35  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D0 }];    #PCAM_D0      #FMC_LA021_P
+#set_property -dict { PACKAGE_PIN BD30  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D1 }];    #PCAM_D1      #FMC_LA12_P
+#set_property -dict { PACKAGE_PIN BB36  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D2 }];    #PCAM_D2      #FMC_LA26_P
+#set_property -dict { PACKAGE_PIN BF30  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D3 }];    #PCAM_D3      #FMC_LA011_P
+#set_property -dict { PACKAGE_PIN BA35  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D4 }];    #PCAM_D4      #FMC_LA27_P
+#set_property -dict { PACKAGE_PIN BD32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D5 }];    #PCAM_D5      #FMC_LA16_P
+#set_property -dict { PACKAGE_PIN BC35  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D6 }];    #PCAM_D6      #FMC_LA25_P
+#set_property -dict { PACKAGE_PIN BE32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D7 }];    #PCAM_D7      #FMC_LA015_P
+#set_property -dict { PACKAGE_PIN AY32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_PCLK}];   #PCAM_PCLK    #FMC_LA18_CC_P
+##set_property -dict { PACKAGE_PIN AW31  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_MCLK }];  #PCAM_MCLK    #FMC_LA17_CC_P
+#set_property -dict { PACKAGE_PIN BF26  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_VSYNC }]; #PCAM_FVLD    #FMC_LA04_P
+#set_property -dict { PACKAGE_PIN BE29  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_HSYNC }]; #PCAM_LVLD    #FMC_LA07_P
+### TO-DO(pbf): Later we may switch CAM_I2C pin to MIO instead of DIO, so IOR10 and IOR7 was reserved for it.
+##set_property -dict { PACKAGE_PIN   IOSTANDARD LVCMOS18 } [get_ports { IOR10 }];            #PCAM_SCL/PMOD2_9_FPGA
+##set_property -dict { PACKAGE_PIN   IOSTANDARD LVCMOS18 } [get_ports { IOR7 }];             #PCAM_SDA/PMOD2_3_FPGA
+#set_property -dict { PACKAGE_PIN BE34  IOSTANDARD LVCMOS18 } [get_ports { CAM_SCL }];       #PCAM_SCL     #FMC_LA019_P
+#set_property -dict { PACKAGE_PIN BC33  IOSTANDARD LVCMOS18 } [get_ports { CAM_SDA }];       #PCAM_SDA     #FMC_LA20_P
+#set_property -dict { PACKAGE_PIN BD28  IOSTANDARD LVCMOS18 } [get_ports { CAM_INT }];       #             #FMC_LA08_P
+#set_property -dict { PACKAGE_PIN AT37  IOSTANDARD LVCMOS18 } [get_ports { CAM_TRIG }];      #PMOD2_10_FPGA #NOT USED IN HPS > left at pmod
+
+
 ### Nexus PMOD1 and 2 for Valiant camera parallel interace Connector (J255), Bank63 LVCMOS18
 ### Placeholder for now, will enable when RTL code ready for ISP and Camera interface.
-##set_property -dict { PACKAGE_PIN AK29  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D0 }];   #PMOD1_7_FPGA
-##set_property -dict { PACKAGE_PIN AL29  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D1 }];   #PMOD1_1_FPGA
-##set_property -dict { PACKAGE_PIN AL31  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D2 }];   #PMOD1_8_FPGA
-##set_property -dict { PACKAGE_PIN AL32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D3 }];   #PMOD1_2_FPGA
-##set_property -dict { PACKAGE_PIN AL30  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D4 }];   #PMOD1_9_FPGA
-##set_property -dict { PACKAGE_PIN AM29  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D5 }];   #PMOD1_3_FPGA
-##set_property -dict { PACKAGE_PIN AM33  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D6 }];   #PMOD1_10_FPGA
-##set_property -dict { PACKAGE_PIN AM32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D7 }];   #PMOD1_4_FPGA
-##set_property -dict { PACKAGE_PIN AN33  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_PCLK}];  #PMOD2_1_FPGA
-##set_property -dict { PACKAGE_PIN AN34  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_MCLK }]; #PMOD2_7_FPGA
-##set_property -dict { PACKAGE_PIN AM31  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_VSYNC }; #PMOD2_2_FPGA
-##set_property -dict { PACKAGE_PIN AP33  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_HSYNC }; #PMOD2_8_FPGA
-### TO-DO(pbf): Later we may switch CAM_I2C pin to MIO instead of DIO, so IOR10 and IOR7 was reserved for it.
-##set_property -dict { PACKAGE_PIN AR35  IOSTANDARD LVCMOS18 } [get_ports { IOR10 }];        #PCAM_SCL/PMOD2_9_FPGA
-##set_property -dict { PACKAGE_PIN AT35  IOSTANDARD LVCMOS18 } [get_ports { IOR7 }];         #PCAM_SDA/PMOD2_3_FPGA
-#set_property -dict { PACKAGE_PIN AR35  IOSTANDARD LVCMOS18 } [get_ports { CAM_SCL }];       #PCAM_SCL/PMOD2_9_FPGA
-#set_property -dict { PACKAGE_PIN AT35  IOSTANDARD LVCMOS18 } [get_ports { CAM_SDA }];       #PCAM_SDA/PMOD2_3_FPGA
-#set_property -dict { PACKAGE_PIN AT36  IOSTANDARD LVCMOS18 } [get_ports { CAM_INT }];       #PMOD2_4_FPGA
-#set_property -dict { PACKAGE_PIN AT37  IOSTANDARD LVCMOS18 } [get_ports { CAM_TRIG }];      #PMOD2_10_FPGA
+set_property -dict { PACKAGE_PIN AK29  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D0 }];   #PMOD1_7_FPGA
+set_property -dict { PACKAGE_PIN AL29  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D1 }];   #PMOD1_1_FPGA
+set_property -dict { PACKAGE_PIN AL31  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D2 }];   #PMOD1_8_FPGA
+set_property -dict { PACKAGE_PIN AL32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D3 }];   #PMOD1_2_FPGA
+set_property -dict { PACKAGE_PIN AL30  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D4 }];   #PMOD1_9_FPGA
+set_property -dict { PACKAGE_PIN AM29  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D5 }];   #PMOD1_3_FPGA
+set_property -dict { PACKAGE_PIN AM33  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D6 }];   #PMOD1_10_FPGA
+set_property -dict { PACKAGE_PIN AM32  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D7 }];   #PMOD1_4_FPGA
+set_property -dict { PACKAGE_PIN AN33  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_PCLK}];  #PMOD2_1_FPGA
+#set_property -dict { PACKAGE_PIN AN34  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_MCLK }]; #PMOD2_7_FPGA
+set_property -dict { PACKAGE_PIN AM31  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_VSYNC }]; #PMOD2_2_FPGA
+set_property -dict { PACKAGE_PIN AP33  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_HSYNC }]; #PMOD2_8_FPGA
+## TO-DO(pbf): Later we may switch CAM_I2C pin to MIO instead of DIO, so IOR10 and IOR7 was reserved for it.
+#set_property -dict { PACKAGE_PIN AR35  IOSTANDARD LVCMOS18 } [get_ports { IOR10 }];        #PCAM_SCL/PMOD2_9_FPGA
+#set_property -dict { PACKAGE_PIN AT35  IOSTANDARD LVCMOS18 } [get_ports { IOR7 }];         #PCAM_SDA/PMOD2_3_FPGA
+set_property -dict { PACKAGE_PIN AR35  IOSTANDARD LVCMOS18 } [get_ports { CAM_SCL }];       #PCAM_SCL/PMOD2_9_FPGA
+set_property -dict { PACKAGE_PIN AT35  IOSTANDARD LVCMOS18 } [get_ports { CAM_SDA }];       #PCAM_SDA/PMOD2_3_FPGA
+set_property -dict { PACKAGE_PIN AT36  IOSTANDARD LVCMOS18 } [get_ports { CAM_INT }];       #PMOD2_4_FPGA
+set_property -dict { PACKAGE_PIN AT37  IOSTANDARD LVCMOS18 } [get_ports { CAM_TRIG }];      #PMOD2_10_FPGA
 
 
 ## Nexus PMOD4 Connector (J264) Bank63 LVCMOS18
