@@ -157,7 +157,7 @@
       [
         {
           base_addr: 0x50000000
-          size_byte: 0x100000
+          size_byte: 0x400000
         }
       ]
       xbar: false

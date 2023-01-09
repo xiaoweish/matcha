@@ -648,7 +648,7 @@ package top_matcha_pkg;
   /**
    * Memory size for ram_smc in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RAM_SMC_SIZE_BYTES = 32'h100000;
+  parameter int unsigned TOP_MATCHA_RAM_SMC_SIZE_BYTES = 32'h400000;
 
   /**
    * Memory base address for ram_ret_aon in top matcha.

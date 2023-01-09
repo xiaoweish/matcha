@@ -21,7 +21,7 @@ package tl_smc_pkg;
 
   localparam logic [31:0] ADDR_MASK_RV_PLIC_SMC           = 32'h 07ffffff;
   localparam logic [31:0] ADDR_MASK_RV_CORE_IBEX_SMC__CFG = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_RAM_SMC               = 32'h 000fffff;
+  localparam logic [31:0] ADDR_MASK_RAM_SMC               = 32'h 003fffff;
   localparam logic [31:0] ADDR_MASK_SMC_UART              = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_RV_TIMER_SMC          = 32'h 00000fff;
   localparam logic [31:0] ADDR_MASK_TLUL_MAILBOX_SMC      = 32'h 00000fff;

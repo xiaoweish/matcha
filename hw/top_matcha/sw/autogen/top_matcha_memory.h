@@ -80,7 +80,7 @@
 /**
  * Memory size for ram_smc in top matcha.
  */
-#define TOP_MATCHA_RAM_SMC_SIZE_BYTES 0x100000
+#define TOP_MATCHA_RAM_SMC_SIZE_BYTES 0x400000
 
 
 /**

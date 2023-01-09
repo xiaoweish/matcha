@@ -1168,7 +1168,7 @@ extern "C" {
 /**
  * Memory size for ram_smc in top matcha.
  */
-#define TOP_MATCHA_RAM_SMC_SIZE_BYTES 0x100000u
+#define TOP_MATCHA_RAM_SMC_SIZE_BYTES 0x400000u
 
 /**
  * Memory base address for ram_ret_aon in top matcha.

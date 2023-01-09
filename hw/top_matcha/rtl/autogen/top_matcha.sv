@@ -992,7 +992,7 @@ module top_matcha #(
   // sram device
   logic        ram_smc_req;
   logic        ram_smc_we;
-  logic [17:0] ram_smc_addr;
+  logic [19:0] ram_smc_addr;
   logic [31:0] ram_smc_wdata;
   logic [31:0] ram_smc_wmask;
   logic [31:0] ram_smc_rdata;
@@ -1021,7 +1021,7 @@ module top_matcha #(
 
   prim_ram_1p_adv #(
     .Width(32),
-    .Depth(262144),
+    .Depth(1048576),
     .DataBitsPerMask(8),
     // TODO: enable parity once supported by the simulation infrastructure
     .EnableParity(0)
