@@ -127,4 +127,24 @@ cc_library(
     ],
 )
 
+cc_library(
+    name = "dma",
+    srcs = [
+        "autogen/dif_dma_autogen.c",
+        "autogen/dif_dma_autogen.h",
+        "dif_dma.c",
+    ],
+    hdrs = [
+        "dif_dma.h",
+    ],
+    deps = [
+        "//hw/top_matcha/ip/dma/data:dma_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+    ],
+)
+
 #TODO(b/249392661): Add unit test for each dif component.
