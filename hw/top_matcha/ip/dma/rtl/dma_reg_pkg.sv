@@ -7,40 +7,11 @@
 package dma_reg_pkg;
 
   // Address widths within the block
-  parameter int BlockAw = 7;
+  parameter int BlockAw = 6;
 
   ////////////////////////////
   // Typedefs for registers //
   ////////////////////////////
-
-  typedef struct packed {
-    struct packed {
-      logic        q;
-    } writer_done;
-    struct packed {
-      logic        q;
-    } reader_done;
-  } dma_reg2hw_intr_state_reg_t;
-
-  typedef struct packed {
-    struct packed {
-      logic        q;
-    } writer_done;
-    struct packed {
-      logic        q;
-    } reader_done;
-  } dma_reg2hw_intr_enable_reg_t;
-
-  typedef struct packed {
-    struct packed {
-      logic        q;
-      logic        qe;
-    } writer_done;
-    struct packed {
-      logic        q;
-      logic        qe;
-    } reader_done;
-  } dma_reg2hw_intr_test_reg_t;
 
   typedef struct packed {
     struct packed {
@@ -79,7 +50,7 @@ package dma_reg_pkg;
     struct packed {
       logic        q;
     } rdr_mask;
-  } dma_reg2hw_intr_mask_reg_t;
+  } dma_reg2hw_intr_enable_reg_t;
 
   typedef struct packed {
     struct packed {
@@ -88,7 +59,7 @@ package dma_reg_pkg;
     struct packed {
       logic        q;
     } rdr_intr;
-  } dma_reg2hw_intr_status_reg_t;
+  } dma_reg2hw_intr_state_reg_t;
 
   typedef struct packed {
     logic [31:0] q;
@@ -134,17 +105,6 @@ package dma_reg_pkg;
     struct packed {
       logic        d;
       logic        de;
-    } writer_done;
-    struct packed {
-      logic        d;
-      logic        de;
-    } reader_done;
-  } dma_hw2reg_intr_state_reg_t;
-
-  typedef struct packed {
-    struct packed {
-      logic        d;
-      logic        de;
     } wtr_start;
     struct packed {
       logic        d;
@@ -177,7 +137,7 @@ package dma_reg_pkg;
       logic        d;
       logic        de;
     } rdr_mask;
-  } dma_hw2reg_intr_mask_reg_t;
+  } dma_hw2reg_intr_enable_reg_t;
 
   typedef struct packed {
     struct packed {
@@ -188,7 +148,7 @@ package dma_reg_pkg;
       logic        d;
       logic        de;
     } rdr_intr;
-  } dma_hw2reg_intr_status_reg_t;
+  } dma_hw2reg_intr_state_reg_t;
 
   typedef struct packed {
     logic [31:0] d;
@@ -232,13 +192,10 @@ package dma_reg_pkg;
 
   // Register -> HW type
   typedef struct packed {
-    dma_reg2hw_intr_state_reg_t intr_state; // [339:338]
-    dma_reg2hw_intr_enable_reg_t intr_enable; // [337:336]
-    dma_reg2hw_intr_test_reg_t intr_test; // [335:332]
     dma_reg2hw_ctrl_reg_t ctrl; // [331:326]
     dma_reg2hw_status_reg_t status; // [325:324]
-    dma_reg2hw_intr_mask_reg_t intr_mask; // [323:322]
-    dma_reg2hw_intr_status_reg_t intr_status; // [321:320]
+    dma_reg2hw_intr_enable_reg_t intr_enable; // [323:322]
+    dma_reg2hw_intr_state_reg_t intr_state; // [321:320]
     dma_reg2hw_rdr_start_addr_reg_t rdr_start_addr; // [319:288]
     dma_reg2hw_rdr_length_reg_t rdr_length; // [287:256]
     dma_reg2hw_rdr_line_cnt_reg_t rdr_line_cnt; // [255:224]
@@ -253,10 +210,9 @@ package dma_reg_pkg;
 
   // HW -> register type
   typedef struct packed {
-    dma_hw2reg_intr_state_reg_t intr_state; // [287:284]
     dma_hw2reg_ctrl_reg_t ctrl; // [283:272]
-    dma_hw2reg_intr_mask_reg_t intr_mask; // [271:268]
-    dma_hw2reg_intr_status_reg_t intr_status; // [267:264]
+    dma_hw2reg_intr_enable_reg_t intr_enable; // [271:268]
+    dma_hw2reg_intr_state_reg_t intr_state; // [267:264]
     dma_hw2reg_rdr_start_addr_reg_t rdr_start_addr; // [263:231]
     dma_hw2reg_rdr_length_reg_t rdr_length; // [230:198]
     dma_hw2reg_rdr_line_cnt_reg_t rdr_line_cnt; // [197:165]
@@ -268,38 +224,27 @@ package dma_reg_pkg;
   } dma_hw2reg_t;
 
   // Register offsets
-  parameter logic [BlockAw-1:0] DMA_INTR_STATE_OFFSET = 7'h 0;
-  parameter logic [BlockAw-1:0] DMA_INTR_ENABLE_OFFSET = 7'h 4;
-  parameter logic [BlockAw-1:0] DMA_INTR_TEST_OFFSET = 7'h 8;
-  parameter logic [BlockAw-1:0] DMA_CTRL_OFFSET = 7'h c;
-  parameter logic [BlockAw-1:0] DMA_STATUS_OFFSET = 7'h 10;
-  parameter logic [BlockAw-1:0] DMA_INTR_MASK_OFFSET = 7'h 14;
-  parameter logic [BlockAw-1:0] DMA_INTR_STATUS_OFFSET = 7'h 18;
-  parameter logic [BlockAw-1:0] DMA_RDR_START_ADDR_OFFSET = 7'h 1c;
-  parameter logic [BlockAw-1:0] DMA_RDR_LENGTH_OFFSET = 7'h 20;
-  parameter logic [BlockAw-1:0] DMA_RDR_LINE_CNT_OFFSET = 7'h 24;
-  parameter logic [BlockAw-1:0] DMA_RDR_STRIDE_OFFSET = 7'h 28;
-  parameter logic [BlockAw-1:0] DMA_WTR_START_ADDR_OFFSET = 7'h 2c;
-  parameter logic [BlockAw-1:0] DMA_WTR_LENGTH_OFFSET = 7'h 30;
-  parameter logic [BlockAw-1:0] DMA_WTR_LINE_CNT_OFFSET = 7'h 34;
-  parameter logic [BlockAw-1:0] DMA_WTR_STRIDE_OFFSET = 7'h 38;
-  parameter logic [BlockAw-1:0] DMA_VERSION_OFFSET = 7'h 3c;
-  parameter logic [BlockAw-1:0] DMA_CONFIG_INFO_OFFSET = 7'h 40;
-
-  // Reset values for hwext registers and their fields
-  parameter logic [1:0] DMA_INTR_TEST_RESVAL = 2'h 0;
-  parameter logic [0:0] DMA_INTR_TEST_WRITER_DONE_RESVAL = 1'h 0;
-  parameter logic [0:0] DMA_INTR_TEST_READER_DONE_RESVAL = 1'h 0;
+  parameter logic [BlockAw-1:0] DMA_CTRL_OFFSET = 6'h 0;
+  parameter logic [BlockAw-1:0] DMA_STATUS_OFFSET = 6'h 4;
+  parameter logic [BlockAw-1:0] DMA_INTR_ENABLE_OFFSET = 6'h 8;
+  parameter logic [BlockAw-1:0] DMA_INTR_STATE_OFFSET = 6'h c;
+  parameter logic [BlockAw-1:0] DMA_RDR_START_ADDR_OFFSET = 6'h 10;
+  parameter logic [BlockAw-1:0] DMA_RDR_LENGTH_OFFSET = 6'h 14;
+  parameter logic [BlockAw-1:0] DMA_RDR_LINE_CNT_OFFSET = 6'h 18;
+  parameter logic [BlockAw-1:0] DMA_RDR_STRIDE_OFFSET = 6'h 1c;
+  parameter logic [BlockAw-1:0] DMA_WTR_START_ADDR_OFFSET = 6'h 20;
+  parameter logic [BlockAw-1:0] DMA_WTR_LENGTH_OFFSET = 6'h 24;
+  parameter logic [BlockAw-1:0] DMA_WTR_LINE_CNT_OFFSET = 6'h 28;
+  parameter logic [BlockAw-1:0] DMA_WTR_STRIDE_OFFSET = 6'h 2c;
+  parameter logic [BlockAw-1:0] DMA_VERSION_OFFSET = 6'h 30;
+  parameter logic [BlockAw-1:0] DMA_CONFIG_INFO_OFFSET = 6'h 34;
 
   // Register index
   typedef enum int {
-    DMA_INTR_STATE,
-    DMA_INTR_ENABLE,
-    DMA_INTR_TEST,
     DMA_CTRL,
     DMA_STATUS,
-    DMA_INTR_MASK,
-    DMA_INTR_STATUS,
+    DMA_INTR_ENABLE,
+    DMA_INTR_STATE,
     DMA_RDR_START_ADDR,
     DMA_RDR_LENGTH,
     DMA_RDR_LINE_CNT,
@@ -313,24 +258,21 @@ package dma_reg_pkg;
   } dma_id_e;
 
   // Register width information to check illegal writes
-  parameter logic [3:0] DMA_PERMIT [17] = '{
-    4'b 0001, // index[ 0] DMA_INTR_STATE
-    4'b 0001, // index[ 1] DMA_INTR_ENABLE
-    4'b 0001, // index[ 2] DMA_INTR_TEST
-    4'b 0001, // index[ 3] DMA_CTRL
-    4'b 0001, // index[ 4] DMA_STATUS
-    4'b 0001, // index[ 5] DMA_INTR_MASK
-    4'b 0001, // index[ 6] DMA_INTR_STATUS
-    4'b 1111, // index[ 7] DMA_RDR_START_ADDR
-    4'b 1111, // index[ 8] DMA_RDR_LENGTH
-    4'b 1111, // index[ 9] DMA_RDR_LINE_CNT
-    4'b 1111, // index[10] DMA_RDR_STRIDE
-    4'b 1111, // index[11] DMA_WTR_START_ADDR
-    4'b 1111, // index[12] DMA_WTR_LENGTH
-    4'b 1111, // index[13] DMA_WTR_LINE_CNT
-    4'b 1111, // index[14] DMA_WTR_STRIDE
-    4'b 1111, // index[15] DMA_VERSION
-    4'b 1111  // index[16] DMA_CONFIG_INFO
+  parameter logic [3:0] DMA_PERMIT [14] = '{
+    4'b 0001, // index[ 0] DMA_CTRL
+    4'b 0001, // index[ 1] DMA_STATUS
+    4'b 0001, // index[ 2] DMA_INTR_ENABLE
+    4'b 0001, // index[ 3] DMA_INTR_STATE
+    4'b 1111, // index[ 4] DMA_RDR_START_ADDR
+    4'b 1111, // index[ 5] DMA_RDR_LENGTH
+    4'b 1111, // index[ 6] DMA_RDR_LINE_CNT
+    4'b 1111, // index[ 7] DMA_RDR_STRIDE
+    4'b 1111, // index[ 8] DMA_WTR_START_ADDR
+    4'b 1111, // index[ 9] DMA_WTR_LENGTH
+    4'b 1111, // index[10] DMA_WTR_LINE_CNT
+    4'b 1111, // index[11] DMA_WTR_STRIDE
+    4'b 1111, // index[12] DMA_VERSION
+    4'b 1111  // index[13] DMA_CONFIG_INFO
   };
 
 endpackage

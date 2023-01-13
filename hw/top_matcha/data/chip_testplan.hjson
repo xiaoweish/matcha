@@ -2069,6 +2069,7 @@
       stage: V2
       tests: []
     }
+
     // CAM_CTRL (pre-verified IP) integration tests:
     {
       name: chip_sw_cam_ctrl
@@ -2093,8 +2094,30 @@
             - SMC core SW write data into tlul_mailbox till it exceed threshould, and verify if Security
               core receive the interrupt.
             - Security core  read out the data from tlul_mailbox, and make sure the interrupt un-asserted.
-            - 
+            -
             - TO-DO: test to be aadded.
+            '''
+      stage: V2
+      tests: []
+    }
+
+    // DMA integration tests:
+    {
+    // TODO(hoangm): Rename DMA test(s) once DMA is added to the SMC xbar
+      name: chip_sw_dma_main_test
+      desc: '''Verify that the DMA can perform a memory to memory transaction intiated
+               by the secure core and propagate interrupts to the PLIC.
+
+            - Read DMA configuration register and verify bus interfaces are congfigured for TLUL.
+            - Configure both the reader and writer start addresses to the main SRAM and SMC SRAM
+              respectively, with arbitary offsets.
+            - Configure the reader and writer to transfer four 32 bit messages and enable their
+              interrupts.
+            - Configure the PLIC to enable the write interrupt from the DMA and set its priority.
+            - Begin the transaction, set the secure core to sleep, and check the data in the SMC
+              SRAM to verify the transction completed.
+            - Write 1 to the IP writer bit in the interrupt register to clear it and verify only
+              it was cleared.
             '''
       stage: V2
       tests: []
@@ -3441,11 +3464,10 @@
               "chip_sw_rstmgr_smoketest",
               "chip_sw_sram_ctrl_smoketest",
               "chip_sw_uart_smoketest",
-              "chip_sw_i2c_host_smoketest",
+              "chip_sw_dma_main_smoketest",
               "chip_sw_i2c_device_smoketest",
-              "chip_sw_spi_host_smoketest",
-              "chip_sw_spi_device_smoketest",
-              "chip_sw_tlul_mailbox_smoketest",
+              "chip_sw_i2c_host_smoketest",
+              "chip_sw_ml_sram_smoketest",
               "chip_sw_smc_i2c_device_smoketest",
               "chip_sw_smc_sram_smoketest",
               "chip_sw_smc_plic_smoketest",
@@ -3458,7 +3480,9 @@
               "chip_sw_smc_tlul_mailbox_smoketest",
               "chip_sw_smc_gpio_smoketest",
               "chip_sw_smc_ml_sram_smoketest",
-              "chip_sw_ml_sram_smoketest",
+              "chip_sw_spi_host_smoketest",
+              "chip_sw_spi_device_smoketest",
+              "chip_sw_tlul_mailbox_smoketest",
             ]
     }
     {

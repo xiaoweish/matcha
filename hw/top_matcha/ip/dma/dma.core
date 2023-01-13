@@ -12,6 +12,7 @@ filesets:
 
     files:
       - rtl/dma.sv
+      - rtl/DMATopTL_TL_TL.v
     file_type: systemVerilogSource
 
   files_verilator_waiver:

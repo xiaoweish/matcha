@@ -24,7 +24,7 @@ module dma_reg_top (
 
   import dma_reg_pkg::* ;
 
-  localparam int AW = 7;
+  localparam int AW = 6;
   localparam int DW = 32;
   localparam int DBW = DW/8;                    // Byte Width
 
@@ -55,9 +55,9 @@ module dma_reg_top (
 
   // also check for spurious write enables
   logic reg_we_err;
-  logic [16:0] reg_we_check;
+  logic [13:0] reg_we_check;
   prim_reg_we_check #(
-    .OneHotWidth(17)
+    .OneHotWidth(14)
   ) u_prim_reg_we_check (
     .clk_i(clk_i),
     .rst_ni(rst_ni),
@@ -121,19 +121,6 @@ module dma_reg_top (
   // Define SW related signals
   // Format: <reg>_<field>_{wd|we|qs}
   //        or <reg>_{wd|we|qs} if field == 1 or 0
-  logic intr_state_we;
-  logic intr_state_writer_done_qs;
-  logic intr_state_writer_done_wd;
-  logic intr_state_reader_done_qs;
-  logic intr_state_reader_done_wd;
-  logic intr_enable_we;
-  logic intr_enable_writer_done_qs;
-  logic intr_enable_writer_done_wd;
-  logic intr_enable_reader_done_qs;
-  logic intr_enable_reader_done_wd;
-  logic intr_test_we;
-  logic intr_test_writer_done_wd;
-  logic intr_test_reader_done_wd;
   logic ctrl_we;
   logic ctrl_wtr_start_qs;
   logic ctrl_wtr_start_wd;
@@ -149,16 +136,16 @@ module dma_reg_top (
   logic ctrl_rdr_loop_wd;
   logic status_wtr_busy_qs;
   logic status_rdr_busy_qs;
-  logic intr_mask_we;
-  logic intr_mask_wtr_mask_qs;
-  logic intr_mask_wtr_mask_wd;
-  logic intr_mask_rdr_mask_qs;
-  logic intr_mask_rdr_mask_wd;
-  logic intr_status_we;
-  logic intr_status_wtr_intr_qs;
-  logic intr_status_wtr_intr_wd;
-  logic intr_status_rdr_intr_qs;
-  logic intr_status_rdr_intr_wd;
+  logic intr_enable_we;
+  logic intr_enable_wtr_mask_qs;
+  logic intr_enable_wtr_mask_wd;
+  logic intr_enable_rdr_mask_qs;
+  logic intr_enable_rdr_mask_wd;
+  logic intr_state_we;
+  logic intr_state_wtr_intr_qs;
+  logic intr_state_wtr_intr_wd;
+  logic intr_state_rdr_intr_qs;
+  logic intr_state_rdr_intr_wd;
   logic rdr_start_addr_we;
   logic [31:0] rdr_start_addr_qs;
   logic [31:0] rdr_start_addr_wd;
@@ -187,151 +174,6 @@ module dma_reg_top (
   logic [31:0] config_info_qs;
 
   // Register instances
-  // R[intr_state]: V(False)
-  //   F[writer_done]: 0:0
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessW1C),
-    .RESVAL  (1'h0)
-  ) u_intr_state_writer_done (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (intr_state_we),
-    .wd     (intr_state_writer_done_wd),
-
-    // from internal hardware
-    .de     (hw2reg.intr_state.writer_done.de),
-    .d      (hw2reg.intr_state.writer_done.d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.intr_state.writer_done.q),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (intr_state_writer_done_qs)
-  );
-
-  //   F[reader_done]: 1:1
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessW1C),
-    .RESVAL  (1'h0)
-  ) u_intr_state_reader_done (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (intr_state_we),
-    .wd     (intr_state_reader_done_wd),
-
-    // from internal hardware
-    .de     (hw2reg.intr_state.reader_done.de),
-    .d      (hw2reg.intr_state.reader_done.d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.intr_state.reader_done.q),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (intr_state_reader_done_qs)
-  );
-
-
-  // R[intr_enable]: V(False)
-  //   F[writer_done]: 0:0
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_intr_enable_writer_done (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (intr_enable_we),
-    .wd     (intr_enable_writer_done_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.intr_enable.writer_done.q),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (intr_enable_writer_done_qs)
-  );
-
-  //   F[reader_done]: 1:1
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_intr_enable_reader_done (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (intr_enable_we),
-    .wd     (intr_enable_reader_done_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.intr_enable.reader_done.q),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (intr_enable_reader_done_qs)
-  );
-
-
-  // R[intr_test]: V(True)
-  logic intr_test_qe;
-  logic [1:0] intr_test_flds_we;
-  assign intr_test_qe = &intr_test_flds_we;
-  //   F[writer_done]: 0:0
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_intr_test_writer_done (
-    .re     (1'b0),
-    .we     (intr_test_we),
-    .wd     (intr_test_writer_done_wd),
-    .d      ('0),
-    .qre    (),
-    .qe     (intr_test_flds_we[0]),
-    .q      (reg2hw.intr_test.writer_done.q),
-    .ds     (),
-    .qs     ()
-  );
-  assign reg2hw.intr_test.writer_done.qe = intr_test_qe;
-
-  //   F[reader_done]: 1:1
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_intr_test_reader_done (
-    .re     (1'b0),
-    .we     (intr_test_we),
-    .wd     (intr_test_reader_done_wd),
-    .d      ('0),
-    .qre    (),
-    .qe     (intr_test_flds_we[1]),
-    .q      (reg2hw.intr_test.reader_done.q),
-    .ds     (),
-    .qs     ()
-  );
-  assign reg2hw.intr_test.reader_done.qe = intr_test_qe;
-
-
   // R[ctrl]: V(False)
   //   F[wtr_start]: 0:0
   prim_subreg #(
@@ -544,31 +386,31 @@ module dma_reg_top (
   );
 
 
-  // R[intr_mask]: V(False)
+  // R[intr_enable]: V(False)
   //   F[wtr_mask]: 0:0
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_intr_mask_wtr_mask (
+  ) u_intr_enable_wtr_mask (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (intr_mask_we),
-    .wd     (intr_mask_wtr_mask_wd),
+    .we     (intr_enable_we),
+    .wd     (intr_enable_wtr_mask_wd),
 
     // from internal hardware
-    .de     (hw2reg.intr_mask.wtr_mask.de),
-    .d      (hw2reg.intr_mask.wtr_mask.d),
+    .de     (hw2reg.intr_enable.wtr_mask.de),
+    .d      (hw2reg.intr_enable.wtr_mask.d),
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.intr_mask.wtr_mask.q),
+    .q      (reg2hw.intr_enable.wtr_mask.q),
     .ds     (),
 
     // to register interface (read)
-    .qs     (intr_mask_wtr_mask_qs)
+    .qs     (intr_enable_wtr_mask_qs)
   );
 
   //   F[rdr_mask]: 1:1
@@ -576,53 +418,53 @@ module dma_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
-  ) u_intr_mask_rdr_mask (
+  ) u_intr_enable_rdr_mask (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (intr_mask_we),
-    .wd     (intr_mask_rdr_mask_wd),
+    .we     (intr_enable_we),
+    .wd     (intr_enable_rdr_mask_wd),
 
     // from internal hardware
-    .de     (hw2reg.intr_mask.rdr_mask.de),
-    .d      (hw2reg.intr_mask.rdr_mask.d),
+    .de     (hw2reg.intr_enable.rdr_mask.de),
+    .d      (hw2reg.intr_enable.rdr_mask.d),
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.intr_mask.rdr_mask.q),
+    .q      (reg2hw.intr_enable.rdr_mask.q),
     .ds     (),
 
     // to register interface (read)
-    .qs     (intr_mask_rdr_mask_qs)
+    .qs     (intr_enable_rdr_mask_qs)
   );
 
 
-  // R[intr_status]: V(False)
+  // R[intr_state]: V(False)
   //   F[wtr_intr]: 0:0
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW1C),
     .RESVAL  (1'h0)
-  ) u_intr_status_wtr_intr (
+  ) u_intr_state_wtr_intr (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (intr_status_we),
-    .wd     (intr_status_wtr_intr_wd),
+    .we     (intr_state_we),
+    .wd     (intr_state_wtr_intr_wd),
 
     // from internal hardware
-    .de     (hw2reg.intr_status.wtr_intr.de),
-    .d      (hw2reg.intr_status.wtr_intr.d),
+    .de     (hw2reg.intr_state.wtr_intr.de),
+    .d      (hw2reg.intr_state.wtr_intr.d),
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.intr_status.wtr_intr.q),
+    .q      (reg2hw.intr_state.wtr_intr.q),
     .ds     (),
 
     // to register interface (read)
-    .qs     (intr_status_wtr_intr_qs)
+    .qs     (intr_state_wtr_intr_qs)
   );
 
   //   F[rdr_intr]: 1:1
@@ -630,25 +472,25 @@ module dma_reg_top (
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW1C),
     .RESVAL  (1'h0)
-  ) u_intr_status_rdr_intr (
+  ) u_intr_state_rdr_intr (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (intr_status_we),
-    .wd     (intr_status_rdr_intr_wd),
+    .we     (intr_state_we),
+    .wd     (intr_state_rdr_intr_wd),
 
     // from internal hardware
-    .de     (hw2reg.intr_status.rdr_intr.de),
-    .d      (hw2reg.intr_status.rdr_intr.d),
+    .de     (hw2reg.intr_state.rdr_intr.de),
+    .d      (hw2reg.intr_state.rdr_intr.d),
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.intr_status.rdr_intr.q),
+    .q      (reg2hw.intr_state.rdr_intr.q),
     .ds     (),
 
     // to register interface (read)
-    .qs     (intr_status_rdr_intr_qs)
+    .qs     (intr_state_rdr_intr_qs)
   );
 
 
@@ -923,26 +765,23 @@ module dma_reg_top (
 
 
 
-  logic [16:0] addr_hit;
+  logic [13:0] addr_hit;
   always_comb begin
     addr_hit = '0;
-    addr_hit[ 0] = (reg_addr == DMA_INTR_STATE_OFFSET);
-    addr_hit[ 1] = (reg_addr == DMA_INTR_ENABLE_OFFSET);
-    addr_hit[ 2] = (reg_addr == DMA_INTR_TEST_OFFSET);
-    addr_hit[ 3] = (reg_addr == DMA_CTRL_OFFSET);
-    addr_hit[ 4] = (reg_addr == DMA_STATUS_OFFSET);
-    addr_hit[ 5] = (reg_addr == DMA_INTR_MASK_OFFSET);
-    addr_hit[ 6] = (reg_addr == DMA_INTR_STATUS_OFFSET);
-    addr_hit[ 7] = (reg_addr == DMA_RDR_START_ADDR_OFFSET);
-    addr_hit[ 8] = (reg_addr == DMA_RDR_LENGTH_OFFSET);
-    addr_hit[ 9] = (reg_addr == DMA_RDR_LINE_CNT_OFFSET);
-    addr_hit[10] = (reg_addr == DMA_RDR_STRIDE_OFFSET);
-    addr_hit[11] = (reg_addr == DMA_WTR_START_ADDR_OFFSET);
-    addr_hit[12] = (reg_addr == DMA_WTR_LENGTH_OFFSET);
-    addr_hit[13] = (reg_addr == DMA_WTR_LINE_CNT_OFFSET);
-    addr_hit[14] = (reg_addr == DMA_WTR_STRIDE_OFFSET);
-    addr_hit[15] = (reg_addr == DMA_VERSION_OFFSET);
-    addr_hit[16] = (reg_addr == DMA_CONFIG_INFO_OFFSET);
+    addr_hit[ 0] = (reg_addr == DMA_CTRL_OFFSET);
+    addr_hit[ 1] = (reg_addr == DMA_STATUS_OFFSET);
+    addr_hit[ 2] = (reg_addr == DMA_INTR_ENABLE_OFFSET);
+    addr_hit[ 3] = (reg_addr == DMA_INTR_STATE_OFFSET);
+    addr_hit[ 4] = (reg_addr == DMA_RDR_START_ADDR_OFFSET);
+    addr_hit[ 5] = (reg_addr == DMA_RDR_LENGTH_OFFSET);
+    addr_hit[ 6] = (reg_addr == DMA_RDR_LINE_CNT_OFFSET);
+    addr_hit[ 7] = (reg_addr == DMA_RDR_STRIDE_OFFSET);
+    addr_hit[ 8] = (reg_addr == DMA_WTR_START_ADDR_OFFSET);
+    addr_hit[ 9] = (reg_addr == DMA_WTR_LENGTH_OFFSET);
+    addr_hit[10] = (reg_addr == DMA_WTR_LINE_CNT_OFFSET);
+    addr_hit[11] = (reg_addr == DMA_WTR_STRIDE_OFFSET);
+    addr_hit[12] = (reg_addr == DMA_VERSION_OFFSET);
+    addr_hit[13] = (reg_addr == DMA_CONFIG_INFO_OFFSET);
   end
 
   assign addrmiss = (reg_re || reg_we) ? ~|addr_hit : 1'b0 ;
@@ -963,29 +802,11 @@ module dma_reg_top (
                (addr_hit[10] & (|(DMA_PERMIT[10] & ~reg_be))) |
                (addr_hit[11] & (|(DMA_PERMIT[11] & ~reg_be))) |
                (addr_hit[12] & (|(DMA_PERMIT[12] & ~reg_be))) |
-               (addr_hit[13] & (|(DMA_PERMIT[13] & ~reg_be))) |
-               (addr_hit[14] & (|(DMA_PERMIT[14] & ~reg_be))) |
-               (addr_hit[15] & (|(DMA_PERMIT[15] & ~reg_be))) |
-               (addr_hit[16] & (|(DMA_PERMIT[16] & ~reg_be)))));
+               (addr_hit[13] & (|(DMA_PERMIT[13] & ~reg_be)))));
   end
 
   // Generate write-enables
-  assign intr_state_we = addr_hit[0] & reg_we & !reg_error;
-
-  assign intr_state_writer_done_wd = reg_wdata[0];
-
-  assign intr_state_reader_done_wd = reg_wdata[1];
-  assign intr_enable_we = addr_hit[1] & reg_we & !reg_error;
-
-  assign intr_enable_writer_done_wd = reg_wdata[0];
-
-  assign intr_enable_reader_done_wd = reg_wdata[1];
-  assign intr_test_we = addr_hit[2] & reg_we & !reg_error;
-
-  assign intr_test_writer_done_wd = reg_wdata[0];
-
-  assign intr_test_reader_done_wd = reg_wdata[1];
-  assign ctrl_we = addr_hit[3] & reg_we & !reg_error;
+  assign ctrl_we = addr_hit[0] & reg_we & !reg_error;
 
   assign ctrl_wtr_start_wd = reg_wdata[0];
 
@@ -998,61 +819,58 @@ module dma_reg_top (
   assign ctrl_wtr_loop_wd = reg_wdata[4];
 
   assign ctrl_rdr_loop_wd = reg_wdata[5];
-  assign intr_mask_we = addr_hit[5] & reg_we & !reg_error;
+  assign intr_enable_we = addr_hit[2] & reg_we & !reg_error;
 
-  assign intr_mask_wtr_mask_wd = reg_wdata[0];
+  assign intr_enable_wtr_mask_wd = reg_wdata[0];
 
-  assign intr_mask_rdr_mask_wd = reg_wdata[1];
-  assign intr_status_we = addr_hit[6] & reg_we & !reg_error;
+  assign intr_enable_rdr_mask_wd = reg_wdata[1];
+  assign intr_state_we = addr_hit[3] & reg_we & !reg_error;
 
-  assign intr_status_wtr_intr_wd = reg_wdata[0];
+  assign intr_state_wtr_intr_wd = reg_wdata[0];
 
-  assign intr_status_rdr_intr_wd = reg_wdata[1];
-  assign rdr_start_addr_we = addr_hit[7] & reg_we & !reg_error;
+  assign intr_state_rdr_intr_wd = reg_wdata[1];
+  assign rdr_start_addr_we = addr_hit[4] & reg_we & !reg_error;
 
   assign rdr_start_addr_wd = reg_wdata[31:0];
-  assign rdr_length_we = addr_hit[8] & reg_we & !reg_error;
+  assign rdr_length_we = addr_hit[5] & reg_we & !reg_error;
 
   assign rdr_length_wd = reg_wdata[31:0];
-  assign rdr_line_cnt_we = addr_hit[9] & reg_we & !reg_error;
+  assign rdr_line_cnt_we = addr_hit[6] & reg_we & !reg_error;
 
   assign rdr_line_cnt_wd = reg_wdata[31:0];
-  assign rdr_stride_we = addr_hit[10] & reg_we & !reg_error;
+  assign rdr_stride_we = addr_hit[7] & reg_we & !reg_error;
 
   assign rdr_stride_wd = reg_wdata[31:0];
-  assign wtr_start_addr_we = addr_hit[11] & reg_we & !reg_error;
+  assign wtr_start_addr_we = addr_hit[8] & reg_we & !reg_error;
 
   assign wtr_start_addr_wd = reg_wdata[31:0];
-  assign wtr_length_we = addr_hit[12] & reg_we & !reg_error;
+  assign wtr_length_we = addr_hit[9] & reg_we & !reg_error;
 
   assign wtr_length_wd = reg_wdata[31:0];
-  assign wtr_line_cnt_we = addr_hit[13] & reg_we & !reg_error;
+  assign wtr_line_cnt_we = addr_hit[10] & reg_we & !reg_error;
 
   assign wtr_line_cnt_wd = reg_wdata[31:0];
-  assign wtr_stride_we = addr_hit[14] & reg_we & !reg_error;
+  assign wtr_stride_we = addr_hit[11] & reg_we & !reg_error;
 
   assign wtr_stride_wd = reg_wdata[31:0];
 
   // Assign write-enables to checker logic vector.
   always_comb begin
     reg_we_check = '0;
-    reg_we_check[0] = intr_state_we;
-    reg_we_check[1] = intr_enable_we;
-    reg_we_check[2] = intr_test_we;
-    reg_we_check[3] = ctrl_we;
-    reg_we_check[4] = 1'b0;
-    reg_we_check[5] = intr_mask_we;
-    reg_we_check[6] = intr_status_we;
-    reg_we_check[7] = rdr_start_addr_we;
-    reg_we_check[8] = rdr_length_we;
-    reg_we_check[9] = rdr_line_cnt_we;
-    reg_we_check[10] = rdr_stride_we;
-    reg_we_check[11] = wtr_start_addr_we;
-    reg_we_check[12] = wtr_length_we;
-    reg_we_check[13] = wtr_line_cnt_we;
-    reg_we_check[14] = wtr_stride_we;
-    reg_we_check[15] = 1'b0;
-    reg_we_check[16] = 1'b0;
+    reg_we_check[0] = ctrl_we;
+    reg_we_check[1] = 1'b0;
+    reg_we_check[2] = intr_enable_we;
+    reg_we_check[3] = intr_state_we;
+    reg_we_check[4] = rdr_start_addr_we;
+    reg_we_check[5] = rdr_length_we;
+    reg_we_check[6] = rdr_line_cnt_we;
+    reg_we_check[7] = rdr_stride_we;
+    reg_we_check[8] = wtr_start_addr_we;
+    reg_we_check[9] = wtr_length_we;
+    reg_we_check[10] = wtr_line_cnt_we;
+    reg_we_check[11] = wtr_stride_we;
+    reg_we_check[12] = 1'b0;
+    reg_we_check[13] = 1'b0;
   end
 
   // Read data return
@@ -1060,21 +878,6 @@ module dma_reg_top (
     reg_rdata_next = '0;
     unique case (1'b1)
       addr_hit[0]: begin
-        reg_rdata_next[0] = intr_state_writer_done_qs;
-        reg_rdata_next[1] = intr_state_reader_done_qs;
-      end
-
-      addr_hit[1]: begin
-        reg_rdata_next[0] = intr_enable_writer_done_qs;
-        reg_rdata_next[1] = intr_enable_reader_done_qs;
-      end
-
-      addr_hit[2]: begin
-        reg_rdata_next[0] = '0;
-        reg_rdata_next[1] = '0;
-      end
-
-      addr_hit[3]: begin
         reg_rdata_next[0] = ctrl_wtr_start_qs;
         reg_rdata_next[1] = ctrl_rdr_start_qs;
         reg_rdata_next[2] = ctrl_wtr_sync_dis_qs;
@@ -1083,58 +886,58 @@ module dma_reg_top (
         reg_rdata_next[5] = ctrl_rdr_loop_qs;
       end
 
-      addr_hit[4]: begin
+      addr_hit[1]: begin
         reg_rdata_next[0] = status_wtr_busy_qs;
         reg_rdata_next[1] = status_rdr_busy_qs;
       end
 
-      addr_hit[5]: begin
-        reg_rdata_next[0] = intr_mask_wtr_mask_qs;
-        reg_rdata_next[1] = intr_mask_rdr_mask_qs;
+      addr_hit[2]: begin
+        reg_rdata_next[0] = intr_enable_wtr_mask_qs;
+        reg_rdata_next[1] = intr_enable_rdr_mask_qs;
       end
 
-      addr_hit[6]: begin
-        reg_rdata_next[0] = intr_status_wtr_intr_qs;
-        reg_rdata_next[1] = intr_status_rdr_intr_qs;
+      addr_hit[3]: begin
+        reg_rdata_next[0] = intr_state_wtr_intr_qs;
+        reg_rdata_next[1] = intr_state_rdr_intr_qs;
       end
 
-      addr_hit[7]: begin
+      addr_hit[4]: begin
         reg_rdata_next[31:0] = rdr_start_addr_qs;
       end
 
-      addr_hit[8]: begin
+      addr_hit[5]: begin
         reg_rdata_next[31:0] = rdr_length_qs;
       end
 
-      addr_hit[9]: begin
+      addr_hit[6]: begin
         reg_rdata_next[31:0] = rdr_line_cnt_qs;
       end
 
-      addr_hit[10]: begin
+      addr_hit[7]: begin
         reg_rdata_next[31:0] = rdr_stride_qs;
       end
 
-      addr_hit[11]: begin
+      addr_hit[8]: begin
         reg_rdata_next[31:0] = wtr_start_addr_qs;
       end
 
-      addr_hit[12]: begin
+      addr_hit[9]: begin
         reg_rdata_next[31:0] = wtr_length_qs;
       end
 
-      addr_hit[13]: begin
+      addr_hit[10]: begin
         reg_rdata_next[31:0] = wtr_line_cnt_qs;
       end
 
-      addr_hit[14]: begin
+      addr_hit[11]: begin
         reg_rdata_next[31:0] = wtr_stride_qs;
       end
 
-      addr_hit[15]: begin
+      addr_hit[12]: begin
         reg_rdata_next[31:0] = version_qs;
       end
 
-      addr_hit[16]: begin
+      addr_hit[13]: begin
         reg_rdata_next[31:0] = config_info_qs;
       end
 

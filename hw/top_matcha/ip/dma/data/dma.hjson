@@ -8,20 +8,19 @@
     { protocol: "tlul", direction: "host",   name: "reader" },
     { protocol: "tlul", direction: "device"                 }
   ],
-  // scan: "true",       // Enable `scanmode_i` port
-  // scan_reset: "true", // Enable `scan_rst_ni` port
-  interrupt_list: [
-    { name: "writer_done"
-      desc: "Raised if writer interrupt has occurred. Write 1 to clear."
-    }
-    { name: "reader_done"
-      desc: "Raised if reader interrupt has occurred. Write 1 to clear."
-    }
-  ],
 
-  // TODO(hoangm): Determine desired alert signals from DMA
-  // alert_list: [
-  // ],
+  // Don't create interrupt registers beginning at 0x0 in order
+  // to follow IP's register map. This means that dif_dma_autogen.c was
+  // manually changed to not include undefined macros that were autogen.
+  no_auto_intr_regs: "true",
+  interrupt_list: [
+    { name: "writer_done",
+      desc: "raised when the writer has completed a requested transfer. Write 1 to clear.",
+    },
+    { name: "reader_done",
+      desc: "raised when the reader has completed a requested transfer. Write 1 to clear."
+    }
+  ]
 
   regwidth: "32",
   registers: [
@@ -97,8 +96,10 @@
         ]
       },
 
-      { name: "INTR_MASK",
-        desc: "Interrupt mask register",
+      // "INTR_ENABLE" is used here instead of IP name of "INTR_MASK" to match the
+      // auto-generated DIF macros with dma_reg.h.
+      { name: "INTR_ENABLE",
+        desc: "Interrupt enable register",
         swaccess: "rw",
         hwaccess: "hrw",
         fields: [
@@ -117,7 +118,9 @@
         ]
       },
 
-      { name: "INTR_STATUS",
+      // "INTR_STATE" is used here instead of IP name of "INTR_STATUS" to match the
+      // auto-generated DIF macros with dma_reg.h.
+      { name: "INTR_STATE",
         desc: "Interrupt status register",
         swaccess: "rw1c",
         hwaccess: "hrw",
