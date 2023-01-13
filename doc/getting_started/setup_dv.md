@@ -1,4 +1,5 @@
 ## Design Verification Setup in matcha
+*Revision 1.1*
 
 
 
@@ -23,13 +24,21 @@ export PYTHONPATH=$ROOTDIR/hw/matcha/util:$titan_root/util:$titan_root/util/dvsi
 
 ```
 cd $ROOTDIR/hw/matcha
-util/dvsim_match/dvsim.py hw/top_matcha/dv/chip_sim_cfg.hjson -i <test_name>
+util/dvsim_match/dvsim.py \
+    hw/top_matcha/dv/chip_sim_cfg.hjson \
+    -i <test_name>
 ```
 
 
 ### Generate Waveform
 
-To dump waveforms from the simulation, pass the `--waves` argument to dvsim.py
+To dump waveforms from the simulation, use the `-v` or `--waves` option to pass the argument to dvsim.py. For example:
+```
+util/dvsim_match/dvsim.py \
+    hw/top_matcha/dv/chip_sim_cfg.hjson \
+    -i <test_name> \
+    -w fsdb
+```
 
 
 ### Debug with Verdi
@@ -43,6 +52,21 @@ To debug with Verdi:
   ```
   3. Load the waveform (fsdb, vcd, etc)
   4. Trace the signals with Verdi
+
+
+### Run DV tests with bazel in air-gapped environment
+
+[Sparrow HW DV Notes](https://docs.google.com/document/d/10LiU3v8PBc06KkpTVaceIhJqqcdVIvO2GzFaJh7x_bY/edit) describes how to set up the bazel runs on EDACloud.
+
+In an air-gapped environment like EDACloud, DV tests can be invoked from hw/matcha with bazel. Here is the sample bazel command:
+```
+bazel run //util/dvsim_matcha:dvsim.py \
+          --distdir=`pwd` \
+          -- hw/top_matcha/dv/chip_sim_cfg.hjson \
+          -i chip_sw_uart_tx_rx
+```
+
+
 
 ### Notes
 #### Known issues

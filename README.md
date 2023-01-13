@@ -172,6 +172,6 @@ item.*
 <matcha_root_dir>/bazel-bin/hw/bitstream/vivado/build.fpga_v6/synth-vivado/google_systems_chip_matcha_v6_0.1.runs/synth_1/*.rpt
 
 
-## To-Be-Added:
-
- DV flow
+## DV flow 
+ 
+ [Setup DV flow](doc/getting_started/setup_dv.md)
