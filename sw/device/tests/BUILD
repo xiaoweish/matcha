@@ -112,6 +112,26 @@ sec_flash_binary(
     ],
 )
 
+sec_flash_binary(
+    name = "dma_main_test",
+    srcs = [
+        "dma_main.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "//hw/top_matcha/ip/dma/data:dma_regs",
+        "//sw/device/lib/dif:dma",
+        "//sw/device/lib/dif:rv_plic_sec",
+        "@lowrisc_opentitan//sw/device/lib:irq",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
 cc_library(
     name = "test_lib",
     target_compatible_with = [OPENTITAN_CPU],
@@ -196,6 +216,11 @@ matcha_verilator_test(
     smc_flash_binary = "//sw/device/tests/smc:smc_env_test",
 )
 
+matcha_verilator_test(
+    name = "verilator_dma_main_test",
+    sec_flash_binary = ":dma_main_test",
+)
+
 # All the verilator tests should be added to this test suite
 # TODO(ykwang): The tests run in sequential. It is more ideal to
 # run tests in parallel and log each test seperately.
@@ -207,6 +232,7 @@ test_suite(
     tests = [
         "verilator_cam_ctrl_test",
         "verilator_cam_irq_test",
+        "verilator_dma_main_test",
         "verilator_mem_test",
         "verilator_smc_ctrl_test",
         "verilator_smc_env_test",
