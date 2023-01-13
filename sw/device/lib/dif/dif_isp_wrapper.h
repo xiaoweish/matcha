@@ -20,6 +20,7 @@ extern "C" {
 #endif  // __cplusplus
 
 dif_result_t dif_isp_wrapper_set_en(const dif_isp_wrapper_t *isp_wrapper);
+dif_result_t dif_isp_wrapper_set_tpg_64_64_en(const dif_isp_wrapper_t *isp_wrapper);
 dif_result_t dif_isp_wrapper_clear_en(const dif_isp_wrapper_t *isp_wrapper);
 dif_result_t dif_isp_wrapper_isp_irq_mask(const dif_isp_wrapper_t *isp_wrapper);
 dif_result_t dif_isp_wrapper_mi_irq_mask(const dif_isp_wrapper_t *isp_wrapper);

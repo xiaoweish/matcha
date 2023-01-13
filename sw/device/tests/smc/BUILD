@@ -109,6 +109,21 @@ smc_flash_binary(
 )
 
 smc_flash_binary(
+    name = "smc_isp_wrapper_tpg_64_64_test",
+    srcs = [
+        "smc_isp_wrapper_tpg_64_64_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/lib/dif:isp_wrapper",
+        "//sw/device/tests:test_lib_smc",
+    ],
+)
+
+smc_flash_binary(
     name = "smc_kelvin_hello_test",
     srcs = [
         "smc_kelvin_hello_test.c",
@@ -173,4 +188,11 @@ matcha_verilator_test(
     timeout = "long",
     sec_flash_binary = "//sw/device/tests:simple_sec",
     smc_flash_binary = ":smc_isp_wrapper_irq_test",
+)
+
+matcha_verilator_test(
+    name = "verilator_smc_isp_wrapper_tpg_64_64_test",
+    timeout = "eternal",
+    sec_flash_binary = "//sw/device/tests:simple_sec",
+    smc_flash_binary = ":smc_isp_wrapper_tpg_64_64_test",
 )

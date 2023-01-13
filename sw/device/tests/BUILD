@@ -223,5 +223,6 @@ test_suite(
         # TODO(ykwang): move cam targets into this test suite.
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_irq_test",
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_test",
+        "//sw/device/tests/smc:verilator_smc_isp_wrapper_tpg_64_64_test",
     ],
 )
