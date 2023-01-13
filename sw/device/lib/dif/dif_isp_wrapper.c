@@ -11,159 +11,206 @@
 #include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/dif/dif_base.h"
 
+#include "external/isp/isppico/simulator_linux/code_sample/includeISP/isp_wrapper_register_address.h"
 #include "isp_wrapper_regs.h"  // Generated.
 
+// ISP configuration:
+// size: 120 * 64, colar bar, force triggering interrupts(isp_irq and mi_irq)
 dif_result_t dif_isp_wrapper_set_en(const dif_isp_wrapper_t *isp_wrapper) {
   if (isp_wrapper == NULL) {
     return kDifBadArg;
   }
 
-  mmio_region_write32(isp_wrapper->base_addr, 0x000 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x010 , 0x00000049);
-  mmio_region_write32(isp_wrapper->base_addr, 0x014 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x400 , 0x00206016);
-  mmio_region_write32(isp_wrapper->base_addr, 0x404 , 0x00000011);
-  mmio_region_write32(isp_wrapper->base_addr, 0x408 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x40c , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x410 , 0x00000078);
-  mmio_region_write32(isp_wrapper->base_addr, 0x414 , 0x00000040);
-  mmio_region_write32(isp_wrapper->base_addr, 0x504 , 0x00d9c054);
-  mmio_region_write32(isp_wrapper->base_addr, 0x508 , 0x001e0040);
-  mmio_region_write32(isp_wrapper->base_addr, 0x50c , 0x002e400f);
-  mmio_region_write32(isp_wrapper->base_addr, 0x510 , 0x00484004);
-  mmio_region_write32(isp_wrapper->base_addr, 0x514 , 0x00454001);
-  mmio_region_write32(isp_wrapper->base_addr, 0x518 , 0x000a0015);
-  mmio_region_write32(isp_wrapper->base_addr, 0x51c , 0x0000000f);
-  mmio_region_write32(isp_wrapper->base_addr, 0x520 , 0x4d777439);
-  mmio_region_write32(isp_wrapper->base_addr, 0x524 , 0x00000003);
-  mmio_region_write32(isp_wrapper->base_addr, 0x600 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x604 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x608 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x60c , 0x00000078);
-  mmio_region_write32(isp_wrapper->base_addr, 0x610 , 0x00000040);
-  mmio_region_write32(isp_wrapper->base_addr, 0x624 , 0x00010001);
-  mmio_region_write32(isp_wrapper->base_addr, 0x628 , 0x01580393);
-  mmio_region_write32(isp_wrapper->base_addr, 0x700 , 0x00000001);
-  mmio_region_write32(isp_wrapper->base_addr, 0x704 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x708 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x70c , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x710 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x720 , 0x80000001);
-  mmio_region_write32(isp_wrapper->base_addr, 0x724 , 0x0000000c);
-  mmio_region_write32(isp_wrapper->base_addr, 0x728 , 0x00000008);
-  mmio_region_write32(isp_wrapper->base_addr, 0x72c , 0x00000015);
-  mmio_region_write32(isp_wrapper->base_addr, 0x730 , 0x00000008);
-  mmio_region_write32(isp_wrapper->base_addr, 0x800 , 0x011a0109);
-  mmio_region_write32(isp_wrapper->base_addr, 0x804 , 0x01260109);
-  mmio_region_write32(isp_wrapper->base_addr, 0x810 , 0x00000004);
-  mmio_region_write32(isp_wrapper->base_addr, 0x814 , 0x000003f3);
-  mmio_region_write32(isp_wrapper->base_addr, 0x818 , 0x0000001a);
-  mmio_region_write32(isp_wrapper->base_addr, 0x81c , 0x0000000f);
-  mmio_region_write32(isp_wrapper->base_addr, 0x820 , 0x00000029);
-  mmio_region_write32(isp_wrapper->base_addr, 0x824 , 0x00000043);
-  mmio_region_write32(isp_wrapper->base_addr, 0x828 , 0x00032040);
-  mmio_region_write32(isp_wrapper->base_addr, 0x82c , 0x0000000c);
-  mmio_region_write32(isp_wrapper->base_addr, 0x830 , 0x0000000a);
-  mmio_region_write32(isp_wrapper->base_addr, 0x834 , 0x00000008);
-  mmio_region_write32(isp_wrapper->base_addr, 0x838 , 0x00000004);
-  mmio_region_write32(isp_wrapper->base_addr, 0x83c , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x870 , 0x0000000c);
-  mmio_region_write32(isp_wrapper->base_addr, 0x874 , 0x0020003c);
-  mmio_region_write32(isp_wrapper->base_addr, 0x878 , 0x002b01e5);
-  mmio_region_write32(isp_wrapper->base_addr, 0x87c , 0x01f10014);
-  mmio_region_write32(isp_wrapper->base_addr, 0x880 , 0x01fa0000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x884 , 0x00050010);
-  mmio_region_write32(isp_wrapper->base_addr, 0x888 , 0x00050010);
-  mmio_region_write32(isp_wrapper->base_addr, 0x900 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0x904 , 0x000000f6);
-  mmio_region_write32(isp_wrapper->base_addr, 0x908 , 0x00000252);
-  mmio_region_write32(isp_wrapper->base_addr, 0x90c , 0x000000c9);
-  mmio_region_write32(isp_wrapper->base_addr, 0x910 , 0x000000db);
-  mmio_region_write32(isp_wrapper->base_addr, 0x914 , 0x00000036);
-  mmio_region_write32(isp_wrapper->base_addr, 0x918 , 0x00000269);
-  mmio_region_write32(isp_wrapper->base_addr, 0x91c , 0x0000008a);
-  mmio_region_write32(isp_wrapper->base_addr, 0x920 , 0x00000299);
-  mmio_region_write32(isp_wrapper->base_addr, 0x924 , 0x00000217);
-  mmio_region_write32(isp_wrapper->base_addr, 0x928 , 0x00000118);
-  mmio_region_write32(isp_wrapper->base_addr, 0x92c , 0x000001d1);
-  mmio_region_write32(isp_wrapper->base_addr, 0x930 , 0x000003ed);
-  mmio_region_write32(isp_wrapper->base_addr, 0x934 , 0x000001c1);
-  mmio_region_write32(isp_wrapper->base_addr, 0x938 , 0x000000f8);
-  mmio_region_write32(isp_wrapper->base_addr, 0x93c , 0x0000026a);
-  mmio_region_write32(isp_wrapper->base_addr, 0x940 , 0x000002f4);
-  mmio_region_write32(isp_wrapper->base_addr, 0x944 , 0x0000024e);
-  mmio_region_write32(isp_wrapper->base_addr, 0x950 , 0x80000006);
-  mmio_region_write32(isp_wrapper->base_addr, 0x954 , 0x00000060);
-  mmio_region_write32(isp_wrapper->base_addr, 0x958 , 0x0000002f);
-  mmio_region_write32(isp_wrapper->base_addr, 0x95c , 0x00000009);
-  mmio_region_write32(isp_wrapper->base_addr, 0x960 , 0x0000000d);
-  mmio_region_write32(isp_wrapper->base_addr, 0x964 , 0x00000002);
-  mmio_region_write32(isp_wrapper->base_addr, 0x968 , 0x0000a504);
-  mmio_region_write32(isp_wrapper->base_addr, 0x96c , 0x11b98318);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa00 , 0x00000026);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa04 , 0x0000004b);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa08 , 0x0000000f);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa0c , 0x000001ea);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa10 , 0x000001d6);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa14 , 0x00000040);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa18 , 0x00000040);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa1c , 0x000001ca);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa20 , 0x000001f6);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa24 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa30 , 0x000000dd);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa34 , 0x000007c6);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa38 , 0x000007df);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa3c , 0x000007bf);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa40 , 0x000000ec);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa44 , 0x000007de);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa48 , 0x00000002);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa4c , 0x000007ae);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa50 , 0x000000e0);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa54 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa58 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xa5c , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xb00 , 0x0004007c);
-  mmio_region_write32(isp_wrapper->base_addr, 0xb0c , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xb10 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xb18 , 0x00000001);
-  mmio_region_write32(isp_wrapper->base_addr, 0xc04 , 0x00008c10);
-  mmio_region_write32(isp_wrapper->base_addr, 0xc08 , 0x000041f5);
-  mmio_region_write32(isp_wrapper->base_addr, 0xc0c , 0x0000604f);
-  mmio_region_write32(isp_wrapper->base_addr, 0xc10 , 0x0000bad1);
-  mmio_region_write32(isp_wrapper->base_addr, 0xc14 , 0x0000d46c);
-  mmio_region_write32(isp_wrapper->base_addr, 0xc18 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xc1c , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xc20 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xc24 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xc6c , 0x0000006a);
-  mmio_region_write32(isp_wrapper->base_addr, 0xe08 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xe0c , 0x00001e00);
-  mmio_region_write32(isp_wrapper->base_addr, 0xe10 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xe18 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xe1c , 0x00002000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xe20 , 0x00001e00);
-  mmio_region_write32(isp_wrapper->base_addr, 0xe24 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xe2c , 0x00004000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xe30 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xe34 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xef8 , 0x0000007d);
-  mmio_region_write32(isp_wrapper->base_addr, 0xf04 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xf08 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xf10 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xf30 , 0x00008000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xf34 , 0x0000a000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xf38 , 0x0000c000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xf50 , 0x00000078);
-  mmio_region_write32(isp_wrapper->base_addr, 0xf5c , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xf60 , 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, 0xf64 , 0x00000078);
-  mmio_region_write32(isp_wrapper->base_addr, 0xf68 , 0x00000040);
-  mmio_region_write32(isp_wrapper->base_addr, 0xf6c , 0x00001e00);
-  mmio_region_write32(isp_wrapper->base_addr, 0xe00 , 0x007a2801);
-  mmio_region_write32(isp_wrapper->base_addr, 0x500 , 0x00000c63);
-  mmio_region_write32(isp_wrapper->base_addr, 0x400 , 0x00207257);
-  mmio_region_write32(isp_wrapper->base_addr, 0xc00 , 0x00000120);
-  mmio_region_write32(isp_wrapper->base_addr, 0xe04 , 0x00000050);
+  mmio_region_write32(isp_wrapper->base_addr, ISP1_BASE_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_VI_ICCL, 0x00000049);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_VI_IRCL, 0x00000000);
+
+  // Setup ACQ
+  mmio_region_write32(isp_wrapper->base_addr, ISP_BASE_ADDR, 0x00206016);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_ACQ_PROP, 0x00000011);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_ACQ_H_OFFS, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_ACQ_V_OFFS, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_ACQ_H_SIZE, 0x00000078);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_ACQ_V_SIZE, 0x00000040);
+
+  // Setup TPG
+  mmio_region_write32(isp_wrapper->base_addr, ISP_TPG_TOTAL_IN_ADDR, 0x00d9c054);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_TPG_ACT_IN_ADDR, 0x001e0040);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_TPG_FP_IN_ADDR, 0x002e400f);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_TPG_BP_IN_ADDR, 0x00484004);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_TPG_W_IN_ADDR, 0x00454001);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_TPG_GAP_IN_ADDR, 0x000a0015);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_TPG_GAP_STD_IN_ADDR, 0x0000000f);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_TPG_RANDOM_SEED_ADDR, 0x4d777439);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_TPG_FRAME_NUM_ADDR, 0x00000003);
+
+  // Setup Frame
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FRAME_RATE, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_OUT_H_OFFS, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_OUT_V_OFFS, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_OUT_H_SIZE, 0x00000078);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_OUT_V_SIZE, 0x00000040);
+
+  // Setup Binning
+  mmio_region_write32(isp_wrapper->base_addr, ISP_BINNING_SIZE, 0x00010001);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_BINNING_NUM, 0x01580393);
+
+  // Setup BLS
+  mmio_region_write32(isp_wrapper->base_addr, ISP_BLS_CTRL, 0x00000001);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_BLS_A_FIXED, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_BLS_B_FIXED, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_BLS_C_FIXED, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_BLS_D_FIXED, 0x00000000);
+
+  // Setup EXP
+  mmio_region_write32(isp_wrapper->base_addr, ISP_EXP_CONF, 0x80000001);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_EXP_H_OFFSET, 0x0000000c);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_EXP_V_OFFSET, 0x00000008);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_EXP_H_SIZE, 0x00000015);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_EXP_V_SIZE, 0x00000008);
+
+  // Setup DGAIN
+  mmio_region_write32(isp_wrapper->base_addr, ISP_DIGITAL_GAIN_RB, 0x011a0109);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_DIGITAL_GAIN_G, 0x01260109);
+
+  // Setup DEMOSAIC
+  mmio_region_write32(isp_wrapper->base_addr, ISP_DEMOSAIC, 0x00000004);
+
+  // Setup FILT
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FILT_MODE, 0x000003f3);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FILT_BLUR_THR_0, 0x0000001a);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FILT_BLUR_THR_1, 0x0000000f);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FILT_SH_0_THR, 0x00000029);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FILT_SH_1_THR, 0x00000043);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FILT_LUM_WEIGHT, 0x00032040);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FILT_FAC_SH_1, 0x0000000c);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FILT_FAC_SH_0, 0x0000000a);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FILT_FAC_MID, 0x00000008);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FILT_FAC_BLUR, 0x00000004);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FILT_FAC_BLUR_MAX, 0x00000000);
+
+  // Setup CAC
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CAC_CTRL, 0x0000000c);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CAC_COUNT_START, 0x0020003c);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CAC_A, 0x002b01e5);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CAC_B, 0x01f10014);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CAC_C, 0x01fa0000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CAC_X_NORM, 0x00050010);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CAC_Y_NORM, 0x00050010);
+
+
+  // Setup GAMMA OUT
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_MODE, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_0, 0x000000f6);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_1, 0x00000252);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_2, 0x000000c9);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_3, 0x000000db);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_4, 0x00000036);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_5, 0x00000269);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_6, 0x0000008a);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_7, 0x00000299);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_8, 0x00000217);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_9, 0x00000118);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_10, 0x000001d1);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_11, 0x000003ed);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_12, 0x000001c1);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_13, 0x000000f8);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_14, 0x0000026a);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_15, 0x000002f4);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_GAMMA_OUT_Y_16, 0x0000024e);
+
+  // Setup AWB
+  mmio_region_write32(isp_wrapper->base_addr, ISP_AWB_PROP, 0x80000006);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_AWB_H_OFFS, 0x00000060);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_AWB_V_OFFS, 0x0000002f);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_AWB_H_SIZE, 0x00000009);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_AWB_V_SIZE, 0x0000000d);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_AWB_FRAMES, 0x00000002);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_AWB_REF, 0x0000a504);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_AWB_THRESH, 0x11b98318);
+
+
+  // Setup CSM
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CC_COEFF_0, 0x00000026);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CC_COEFF_1, 0x0000004b);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CC_COEFF_2, 0x0000000f);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CC_COEFF_3, 0x000001ea);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CC_COEFF_4, 0x000001d6);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CC_COEFF_5, 0x00000040);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CC_COEFF_6, 0x00000040);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CC_COEFF_7, 0x000001ca);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CC_COEFF_8 , 0x000001f6);
+
+  // Setup FORMAT_CONV
+  mmio_region_write32(isp_wrapper->base_addr, ISP_FORMAT_CONV_CTRL, 0x00000000);
+
+
+  // Setup CT
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CT_COEFF_0, 0x000000dd);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CT_COEFF_1, 0x000007c6);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CT_COEFF_2, 0x000007df);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CT_COEFF_3, 0x000007bf);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CT_COEFF_4, 0x000000ec);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CT_COEFF_5, 0x000007de);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CT_COEFF_6, 0x00000002);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CT_COEFF_7, 0x000007ae);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CT_COEFF_8, 0x000000e0);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CT_OFFSET_R, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CT_OFFSET_G, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CT_OFFSET_B, 0x00000000);
+
+  mmio_region_write32(isp_wrapper->base_addr, ISP_IMSC, 0x0004007c);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_ICR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_ISR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_ERR_CLR, 0x00000001);
+
+
+  // Setup MRSZ
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_SCALE_HY_ADDR, 0x00008c10);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_SCALE_HCB_ADDR, 0x000041f5);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_SCALE_HCR_ADDR, 0x0000604f);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_SCALE_VY_ADDR, 0x0000bad1);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_SCALE_VC_ADDR, 0x0000d46c);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_PHASE_HY_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_PHASE_HC_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_PHASE_VY_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_PHASE_VC_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_FORMAT_CONV_CTRL_ADDR, 0x0000006a);
+
+  // Setup MI_MP
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_BASE_AD_INIT_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_SIZE_INIT_ADDR, 0x00001e00);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_OFFS_CNT_INIT_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_IRQ_OFFS_INIT_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CB_BASE_AD_INIT_ADDR, 0x00002000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CB_SIZE_INIT_ADDR, 0x00001e00);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CB_OFFS_CNT_INIT_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CR_BASE_AD_INIT_ADDR, 0x00004000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CR_SIZE_INIT_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CR_OFFS_CNT_INIT_ADDR, 0x00000000);
+
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_IMSC_ADDR, 0x0000007d);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_ICR_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_ISR_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_STATUS_CLR_ADDR , 0x00000000);
+
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_BASE_AD_INIT2_ADDR, 0x00008000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CB_BASE_AD_INIT2_ADDR, 0x0000a000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CR_BASE_AD_INIT2_ADDR, 0x0000c000);
+
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_LLENGTH_ADDR, 0x00000078);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_OUTPUT_ALIGN_FORMAT, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_OUTPUT_FIFO_SIZE, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_PIC_WIDTH_ADDR, 0x00000078);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_PIC_HEIGHT_ADDR, 0x00000040);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_PIC_SIZE_ADDR, 0x00001e00);
+
+  // Init MI
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_CTRL_ADDR, 0x007a2801);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_TPG_CTRL_ADDR, 0x00000c63);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_CTRL, 0x00207257);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_CTRL_ADDR, 0x00000120);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_INIT_ADDR, 0x00000050);
   return kDifOk;
 }
 
