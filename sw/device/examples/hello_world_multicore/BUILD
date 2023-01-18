@@ -1,0 +1,83 @@
+# Copyright Google LLC 2023
+# Copyright lowRISC contributors.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+load("//rules:matcha.bzl", "OPENTITAN_CPU", "sec_flash_binary", "smc_flash_binary", "device_deps")
+
+# At the moment, this is only set up to run on the fpga_nexus target.
+sec_flash_binary(
+    name = "hello_world_multicore_sc",
+    srcs = [
+        "hello_world_multicore_sc.c",
+        "hello_world_multicore_smc_fpga_nexus_bin.h",
+        "kelvin_sim_verilator_bin.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/dif:smc_ctrl",
+        "//sw/device/lib/testing/test_framework:ottf_start",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+smc_flash_binary(
+    name = "hello_world_multicore_smc",
+    srcs = [
+        "hello_world_multicore_smc.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+genrule(
+    name = "hello_world_multicore_smc_xxd",
+    srcs = [
+        ":hello_world_multicore_smc_fpga_nexus_bin",
+    ],
+    outs = [
+        "hello_world_multicore_smc_fpga_nexus_bin.h"
+    ],
+    cmd = """
+        xxd -n hello_world_multicore_smc_fpga_nexus_bin -i $(location :hello_world_multicore_smc_fpga_nexus_bin) > $@;
+        sed -i -e 's/unsigned/const unsigned/g' $@
+        """,
+)
+
+genrule(
+    name = "kelvin_sim_verilator_bin_objcopy",
+    srcs = ["//sw/device/tests/testdata:kelvin_sim_verilator_elf"],
+    outs = [
+        "kelvin_sim_verilator.bin",
+    ],
+    cmd = "$(location @com_lowrisc_toolchain_rv32imc_compiler//:bin/riscv32-unknown-elf-objcopy) -O binary -g $(location //sw/device/tests/testdata:kelvin_sim_verilator_elf) $@",
+    tools = [
+        "@com_lowrisc_toolchain_rv32imc_compiler//:bin/riscv32-unknown-elf-objcopy",
+    ]
+)
+
+genrule(
+    name = "kelvin_sim_verilator_bin_xxd",
+    srcs = [":kelvin_sim_verilator.bin"],
+    outs = [
+        "kelvin_sim_verilator_bin.h",
+    ],
+    cmd = """
+        xxd -n kelvin_sim_verilator_bin -i $(location :kelvin_sim_verilator.bin) > $@;
+        sed -i -e 's/unsigned/const unsigned/g' $@
+        """,
+)
