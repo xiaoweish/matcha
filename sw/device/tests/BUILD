@@ -197,6 +197,8 @@ matcha_verilator_test(
 )
 
 # All the verilator tests should be added to this test suite
+# TODO(ykwang): The tests run in sequential. It is more ideal to
+# run tests in parallel and log each test seperately.
 test_suite(
     name = "verilator_test_suite",
     tags = [
@@ -211,16 +213,6 @@ test_suite(
         "verilator_tlul_mailbox_test",
         "//sw/device/tests/smc:verilator_kelvin_hello_test",
         "//sw/device/tests/smc:verilator_ml_top_irq_test",
-    ],
-)
-
-test_suite(
-    name = "verilator_vsi_test_suite",
-    tags = [
-        "verilator",
-    ],
-    tests = [
-        # TODO(ykwang): move cam targets into this test suite.
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_irq_test",
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_test",
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_tpg_64_64_test",
