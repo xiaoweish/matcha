@@ -20,6 +20,8 @@ initial force dut.rst_peri_ni = rst_n;
 `CONNECT_TL_HOST_IF(main, dut, clk_smc_i, rst_n)
 `CONNECT_TL_HOST_IF(rv_core_ibex_smc__corei, dut, clk_smc_i, rst_n)
 `CONNECT_TL_HOST_IF(rv_core_ibex_smc__cored, dut, clk_smc_i, rst_n)
+`CONNECT_TL_HOST_IF(dma_smc__reader, dut, clk_smc_i, rst_n)
+`CONNECT_TL_HOST_IF(dma_smc__writer, dut, clk_smc_i, rst_n)
 
 // Device TileLink interface connections
 `CONNECT_TL_DEVICE_IF(rv_plic_smc, dut, clk_smc_i, rst_n)
@@ -34,3 +36,4 @@ initial force dut.rst_peri_ni = rst_n;
 `CONNECT_TL_DEVICE_IF(ml_top__dmem, dut, clk_smc_i, rst_n)
 `CONNECT_TL_DEVICE_IF(ml_top__core, dut, clk_smc_i, rst_n)
 `CONNECT_TL_DEVICE_IF(isp_wrapper, dut, clk_smc_i, rst_n)
+`CONNECT_TL_DEVICE_IF(dma_smc, dut, clk_smc_i, rst_n)

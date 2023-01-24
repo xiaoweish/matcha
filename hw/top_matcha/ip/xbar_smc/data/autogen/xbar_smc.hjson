@@ -30,6 +30,18 @@
       act:    "rsp"
       package: "tlul_pkg"
     }
+    { struct: "tl"
+      type:   "req_rsp"
+      name:   "tl_dma_smc__reader"
+      act:    "rsp"
+      package: "tlul_pkg"
+    }
+    { struct: "tl"
+      type:   "req_rsp"
+      name:   "tl_dma_smc__writer"
+      act:    "rsp"
+      package: "tlul_pkg"
+    }
     // device
     { struct: "tl"
       type:   "req_rsp"
@@ -100,6 +112,12 @@
     { struct: "tl"
       type:   "req_rsp"
       name:   "tl_isp_wrapper"
+      act:    "req"
+      package: "tlul_pkg"
+    }
+    { struct: "tl"
+      type:   "req_rsp"
+      name:   "tl_dma_smc"
       act:    "req"
       package: "tlul_pkg"
     }

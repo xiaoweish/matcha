@@ -581,6 +581,16 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_ISP_WRAPPER_SIZE_BYTES = 32'h1000;
 
   /**
+   * Peripheral base address for dma_smc in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_DMA_SMC_BASE_ADDR = 32'h54070000;
+
+  /**
+   * Peripheral size in bytes for dma_smc in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_DMA_SMC_SIZE_BYTES = 32'h1000;
+
+  /**
    * Peripheral base address for rv_plic_smc in top matcha.
    */
   parameter int unsigned TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR = 32'h60000000;

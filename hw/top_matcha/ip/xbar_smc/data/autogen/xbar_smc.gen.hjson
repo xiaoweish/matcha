@@ -50,6 +50,7 @@
       ml_top.dmem
       ml_top.core
       isp_wrapper
+      dma_smc
     ]
     rv_core_ibex_smc.corei:
     [
@@ -68,6 +69,17 @@
       ml_top.dmem
       ml_top.core
       isp_wrapper
+      dma_smc
+    ]
+    dma_smc.reader:
+    [
+      ram_smc
+      ml_top.dmem
+    ]
+    dma_smc.writer:
+    [
+      ram_smc
+      ml_top.dmem
     ]
   }
   nodes:
@@ -98,6 +110,30 @@
     }
     {
       name: rv_core_ibex_smc.cored
+      type: host
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      xbar: false
+      stub: false
+      inst_type: ""
+      req_fifo_pass: true
+      rsp_fifo_pass: true
+    }
+    {
+      name: dma_smc.reader
+      type: host
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      xbar: false
+      stub: false
+      inst_type: ""
+      req_fifo_pass: true
+      rsp_fifo_pass: true
+    }
+    {
+      name: dma_smc.writer
       type: host
       clock: clk_smc_i
       reset: rst_smc_ni
@@ -325,6 +361,24 @@
       [
         {
           base_addr: 0x54060000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      req_fifo_pass: true
+    }
+    {
+      name: dma_smc
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      inst_type: dma
+      addr_range:
+      [
+        {
+          base_addr: 0x54070000
           size_byte: 0x1000
         }
       ]

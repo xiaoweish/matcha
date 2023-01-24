@@ -42,6 +42,9 @@ tl_device_t xbar_devices[$] = '{
     }},
     '{"isp_wrapper", '{
         '{32'h54060000, 32'h54060fff}
+    }},
+    '{"dma_smc", '{
+        '{32'h54070000, 32'h54070fff}
 }}};
 
   // List of Xbar hosts
@@ -55,7 +58,8 @@ tl_host_t xbar_hosts[$] = '{
         "cam_ctrl",
         "ml_top__dmem",
         "ml_top__core",
-        "isp_wrapper"}}
+        "isp_wrapper",
+        "dma_smc"}}
     ,
     '{"rv_core_ibex_smc__corei", 1, '{
     ,
@@ -70,5 +74,14 @@ tl_host_t xbar_hosts[$] = '{
         "cam_ctrl",
         "ml_top__dmem",
         "ml_top__core",
-        "isp_wrapper"}}
+        "isp_wrapper",
+        "dma_smc"}}
+    ,
+    '{"dma_smc__reader", 3, '{
+        "ram_smc",
+        "ml_top__dmem"}}
+    ,
+    '{"dma_smc__writer", 4, '{
+        "ram_smc",
+        "ml_top__dmem"}}
 };

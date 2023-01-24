@@ -117,6 +117,7 @@ module top_matcha #(
   // parameters for isp_wrapper
   parameter int IspWrapperAhbLiteDataWidth = 32,
   parameter int IspWrapperTimeoutLimit = 65535,
+  // parameters for dma_smc
   // parameters for rv_plic_smc
   // parameters for tlul_mailbox_sec
   parameter int TlulMailboxSecMailboxDepth = 8,
@@ -423,6 +424,7 @@ module top_matcha #(
   logic [7:0]  cio_isp_wrapper_s_data_p2d;
   logic        cio_isp_wrapper_s_hsync_p2d;
   logic        cio_isp_wrapper_s_vsync_p2d;
+  // dma_smc
   // rv_plic_smc
   // tlul_mailbox_sec
   // tlul_mailbox_smc
@@ -595,7 +597,7 @@ module top_matcha #(
   logic intr_tlul_mailbox_sec_eirq;
 
   // smc_intr_vector for SMC core
-   logic [35:0]  smc_intr_vector;
+   logic [37:0]  smc_intr_vector;
   // Interrupt source list for SMC core
   logic intr_smc_uart_tx_watermark;
   logic intr_smc_uart_rx_watermark;
@@ -625,6 +627,8 @@ module top_matcha #(
   logic intr_cam_ctrl_cam_motion_detect;
   logic intr_isp_wrapper_isp;
   logic intr_isp_wrapper_mi;
+  logic intr_dma_smc_writer_done;
+  logic intr_dma_smc_reader_done;
   logic intr_tlul_mailbox_smc_wtirq;
   logic intr_tlul_mailbox_smc_rtirq;
   logic intr_tlul_mailbox_smc_eirq;
@@ -861,6 +865,10 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       smc_tl_rv_core_ibex_smc__corei_rsp;
   tlul_pkg::tl_h2d_t       smc_tl_rv_core_ibex_smc__cored_req;
   tlul_pkg::tl_d2h_t       smc_tl_rv_core_ibex_smc__cored_rsp;
+  tlul_pkg::tl_h2d_t       smc_tl_dma_smc__reader_req;
+  tlul_pkg::tl_d2h_t       smc_tl_dma_smc__reader_rsp;
+  tlul_pkg::tl_h2d_t       smc_tl_dma_smc__writer_req;
+  tlul_pkg::tl_d2h_t       smc_tl_dma_smc__writer_rsp;
   tlul_pkg::tl_h2d_t       rv_plic_smc_tl_req;
   tlul_pkg::tl_d2h_t       rv_plic_smc_tl_rsp;
   tlul_pkg::tl_h2d_t       rv_core_ibex_smc_cfg_tl_d_req;
@@ -885,6 +893,8 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       ml_top_core_tl_rsp;
   tlul_pkg::tl_h2d_t       isp_wrapper_tl_req;
   tlul_pkg::tl_d2h_t       isp_wrapper_tl_rsp;
+  tlul_pkg::tl_h2d_t       dma_smc_tl_d_req;
+  tlul_pkg::tl_d2h_t       dma_smc_tl_d_rsp;
   clkmgr_pkg::clkmgr_out_t       clkmgr_aon_clocks;
   clkmgr_pkg::clkmgr_cg_en_t       clkmgr_aon_cg_en;
   rstmgr_pkg::rstmgr_out_t       rstmgr_aon_resets;
@@ -3025,6 +3035,24 @@ module top_matcha #(
       .clk_axi_i (clkmgr_aon_clocks.clk_main_peri),
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
+  dma u_dma_smc (
+
+      // Interrupt
+      .intr_writer_done_o (intr_dma_smc_writer_done),
+      .intr_reader_done_o (intr_dma_smc_reader_done),
+
+      // Inter-module signals
+      .writer_tl_h_o(smc_tl_dma_smc__writer_req),
+      .writer_tl_h_i(smc_tl_dma_smc__writer_rsp),
+      .reader_tl_h_o(smc_tl_dma_smc__reader_req),
+      .reader_tl_h_i(smc_tl_dma_smc__reader_rsp),
+      .tl_d_i(dma_smc_tl_d_req),
+      .tl_d_o(dma_smc_tl_d_rsp),
+
+      // Clock and reset connections
+      .clk_i (clkmgr_aon_clocks.clk_main_infra),
+      .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
+  );
   rv_plic_smc #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[64:64])
   ) u_rv_plic_smc (
@@ -3339,13 +3367,15 @@ module top_matcha #(
 
   // smc core interrupt assignments
   assign smc_intr_vector = {
-      intr_ml_top_data_fault, // IDs [35 +: 1]
-      intr_ml_top_fault, // IDs [34 +: 1]
-      intr_ml_top_finish, // IDs [33 +: 1]
-      intr_ml_top_host_req, // IDs [32 +: 1]
-      intr_tlul_mailbox_smc_eirq, // IDs [31 +: 1]
-      intr_tlul_mailbox_smc_rtirq, // IDs [30 +: 1]
-      intr_tlul_mailbox_smc_wtirq, // IDs [29 +: 1]
+      intr_ml_top_data_fault, // IDs [37 +: 1]
+      intr_ml_top_fault, // IDs [36 +: 1]
+      intr_ml_top_finish, // IDs [35 +: 1]
+      intr_ml_top_host_req, // IDs [34 +: 1]
+      intr_tlul_mailbox_smc_eirq, // IDs [33 +: 1]
+      intr_tlul_mailbox_smc_rtirq, // IDs [32 +: 1]
+      intr_tlul_mailbox_smc_wtirq, // IDs [31 +: 1]
+      intr_dma_smc_reader_done, // IDs [30 +: 1]
+      intr_dma_smc_writer_done, // IDs [29 +: 1]
       intr_isp_wrapper_mi, // IDs [28 +: 1]
       intr_isp_wrapper_isp, // IDs [27 +: 1]
       intr_cam_ctrl_cam_motion_detect, // IDs [26 +: 1]
@@ -3659,6 +3689,14 @@ module top_matcha #(
     .tl_rv_core_ibex_smc__cored_i(smc_tl_rv_core_ibex_smc__cored_req),
     .tl_rv_core_ibex_smc__cored_o(smc_tl_rv_core_ibex_smc__cored_rsp),
 
+    // port: tl_dma_smc__reader
+    .tl_dma_smc__reader_i(smc_tl_dma_smc__reader_req),
+    .tl_dma_smc__reader_o(smc_tl_dma_smc__reader_rsp),
+
+    // port: tl_dma_smc__writer
+    .tl_dma_smc__writer_i(smc_tl_dma_smc__writer_req),
+    .tl_dma_smc__writer_o(smc_tl_dma_smc__writer_rsp),
+
     // port: tl_rv_plic_smc
     .tl_rv_plic_smc_o(rv_plic_smc_tl_req),
     .tl_rv_plic_smc_i(rv_plic_smc_tl_rsp),
@@ -3706,6 +3744,10 @@ module top_matcha #(
     // port: tl_isp_wrapper
     .tl_isp_wrapper_o(isp_wrapper_tl_req),
     .tl_isp_wrapper_i(isp_wrapper_tl_rsp),
+
+    // port: tl_dma_smc
+    .tl_dma_smc_o(dma_smc_tl_d_req),
+    .tl_dma_smc_i(dma_smc_tl_d_rsp),
 
 
     .scanmode_i

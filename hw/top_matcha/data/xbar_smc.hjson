@@ -28,6 +28,18 @@
       reset:    "rst_smc_ni",
       pipeline: "false"
     },
+    { name:     "dma_smc.reader",
+      type:     "host",
+      clock:    "clk_smc_i",
+      reset:    "rst_smc_ni",
+      pipeline: "false"
+    },
+    { name:     "dma_smc.writer",
+      type:     "host",
+      clock:    "clk_smc_i",
+      reset:    "rst_smc_ni",
+      pipeline: "false"
+    },
     { name:         "rv_plic_smc",
       type:         "device",
       clock:        "clk_smc_i",
@@ -107,6 +119,12 @@
       reset:     "rst_smc_ni",
       pipeline:  "false"
     },
+    { name:      "dma_smc",
+      type:      "device",
+      clock:     "clk_smc_i",
+      reset:     "rst_smc_ni",
+      pipeline:  "false"
+    },
   ],
   connections: {
     // TO-DO(pbf): the connection from main(security core) to some of SMC subsystem peripheral,
@@ -114,10 +132,12 @@
     //             optional to allow software test running from security core, they may be removed
     //             in the final silicon netlist.
     main:  ["ram_smc", "smc_ctrl", "smc_uart", "rv_timer_smc", "cam_i2c", "cam_ctrl",
-            "ml_top.dmem","ml_top.core", "isp_wrapper"],
+             "ml_top.dmem","ml_top.core", "isp_wrapper", "dma_smc"],
     rv_core_ibex_smc.corei:  ["ram_smc"],
     rv_core_ibex_smc.cored:  [ "ram_smc", "rv_core_ibex_smc.cfg",
       "smc_uart", "rv_timer_smc", "rv_plic_smc", "tlul_mailbox_smc", "cam_i2c", "cam_ctrl",
-       "ml_top.dmem", "ml_top.core", "isp_wrapper"],
+      "ml_top.dmem", "ml_top.core", "isp_wrapper", "dma_smc"],
+     dma_smc.reader:  ["ram_smc", "ml_top.dmem"],
+     dma_smc.writer:  ["ram_smc", "ml_top.dmem"],
   },
 }

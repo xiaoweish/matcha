@@ -24,6 +24,18 @@ module xbar_smc_bind;
     .h2d    (tl_rv_core_ibex_smc__cored_i),
     .d2h    (tl_rv_core_ibex_smc__cored_o)
   );
+  bind xbar_smc tlul_assert #(.EndpointType("Device")) tlul_assert_host_dma_smc__reader (
+    .clk_i  (clk_smc_i),
+    .rst_ni (rst_smc_ni),
+    .h2d    (tl_dma_smc__reader_i),
+    .d2h    (tl_dma_smc__reader_o)
+  );
+  bind xbar_smc tlul_assert #(.EndpointType("Device")) tlul_assert_host_dma_smc__writer (
+    .clk_i  (clk_smc_i),
+    .rst_ni (rst_smc_ni),
+    .h2d    (tl_dma_smc__writer_i),
+    .d2h    (tl_dma_smc__writer_o)
+  );
 
   // Device interfaces
   bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_rv_plic_smc (
@@ -97,6 +109,12 @@ module xbar_smc_bind;
     .rst_ni (rst_smc_ni),
     .h2d    (tl_isp_wrapper_o),
     .d2h    (tl_isp_wrapper_i)
+  );
+  bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_dma_smc (
+    .clk_i  (clk_smc_i),
+    .rst_ni (rst_smc_ni),
+    .h2d    (tl_dma_smc_o),
+    .d2h    (tl_dma_smc_i)
   );
 
 endmodule

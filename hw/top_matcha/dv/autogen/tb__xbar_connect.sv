@@ -41,6 +41,8 @@ tl_if dma0__reader_tl_if(clk_main, rst_n);
 tl_if dma0__writer_tl_if(clk_main, rst_n);
 tl_if rv_core_ibex_smc__corei_tl_if(clk_main, rst_n);
 tl_if rv_core_ibex_smc__cored_tl_if(clk_main, rst_n);
+tl_if dma_smc__reader_tl_if(clk_main, rst_n);
+tl_if dma_smc__writer_tl_if(clk_main, rst_n);
 
 tl_if rv_dm__regs_tl_if(clk_main, rst_n);
 tl_if rv_dm__rom_tl_if(clk_main, rst_n);
@@ -106,6 +108,7 @@ tl_if cam_ctrl_tl_if(clk_io_div4, rst_n);
 tl_if ml_top__dmem_tl_if(clk_main, rst_n);
 tl_if ml_top__core_tl_if(clk_main, rst_n);
 tl_if isp_wrapper_tl_if(clk_main, rst_n);
+tl_if dma_smc_tl_if(clk_main, rst_n);
 
 initial begin
   bit xbar_mode;
@@ -205,6 +208,8 @@ initial begin
     `DRIVE_CHIP_TL_EXT_DEVICE_IF(ast, ast_tl)
     `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_smc__corei, rv_core_ibex_smc, corei_tl_h)
     `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_smc__cored, rv_core_ibex_smc, cored_tl_h)
+    `DRIVE_CHIP_TL_HOST_IF(dma_smc__reader, dma_smc, reader_tl_h)
+    `DRIVE_CHIP_TL_HOST_IF(dma_smc__writer, dma_smc, writer_tl_h)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_plic_smc, rv_plic_smc, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_core_ibex_smc__cfg, rv_core_ibex_smc, cfg_tl_d)
     `DRIVE_CHIP_TL_DEVICE_IF(ram_smc, tl_adapter_ram_smc, tl)
@@ -217,6 +222,7 @@ initial begin
     `DRIVE_CHIP_TL_DEVICE_IF(ml_top__dmem, ml_top, dmem_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(ml_top__core, ml_top, core_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(isp_wrapper, isp_wrapper, tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(dma_smc, dma_smc, reader_tl_h)
   end
 end
 

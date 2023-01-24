@@ -198,6 +198,9 @@ tl_device_t xbar_devices[$] = '{
     }},
     '{"isp_wrapper", '{
         '{32'h54060000, 32'h54060fff}
+    }},
+    '{"dma_smc", '{
+        '{32'h54070000, 32'h54070fff}
     }}};
 
   // List of Xbar hosts
@@ -268,6 +271,7 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__dmem",
         "ml_top__core",
         "isp_wrapper",
+        "dma_smc",
         "ram_smc",
         "ram_smc",
         "rv_core_ibex_smc__cfg",
@@ -280,6 +284,11 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__dmem",
         "ml_top__core",
         "isp_wrapper",
+        "dma_smc",
+        "ram_smc",
+        "ml_top__dmem",
+        "ram_smc",
+        "ml_top__dmem",
         "tlul_mailbox_sec",
         "dma0"}}
     ,
@@ -342,6 +351,7 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__dmem",
         "ml_top__core",
         "isp_wrapper",
+        "dma_smc",
         "ram_smc",
         "ram_smc",
         "rv_core_ibex_smc__cfg",
@@ -354,6 +364,11 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__dmem",
         "ml_top__core",
         "isp_wrapper",
+        "dma_smc",
+        "ram_smc",
+        "ml_top__dmem",
+        "ram_smc",
+        "ml_top__dmem",
         "tlul_mailbox_sec"}}
     ,
     '{"dma0__reader", 3, '{
@@ -370,6 +385,7 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__dmem",
         "ml_top__core",
         "isp_wrapper",
+        "dma_smc",
         "ram_smc",
         "ram_smc",
         "rv_core_ibex_smc__cfg",
@@ -381,7 +397,12 @@ tl_host_t xbar_hosts[$] = '{
         "cam_ctrl",
         "ml_top__dmem",
         "ml_top__core",
-        "isp_wrapper"}}
+        "isp_wrapper",
+        "dma_smc",
+        "ram_smc",
+        "ml_top__dmem",
+        "ram_smc",
+        "ml_top__dmem"}}
     ,
     '{"dma0__writer", 4, '{
         "rom_ctrl__rom",
@@ -397,6 +418,7 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__dmem",
         "ml_top__core",
         "isp_wrapper",
+        "dma_smc",
         "ram_smc",
         "ram_smc",
         "rv_core_ibex_smc__cfg",
@@ -408,5 +430,10 @@ tl_host_t xbar_hosts[$] = '{
         "cam_ctrl",
         "ml_top__dmem",
         "ml_top__core",
-        "isp_wrapper"}}
+        "isp_wrapper",
+        "dma_smc",
+        "ram_smc",
+        "ml_top__dmem",
+        "ram_smc",
+        "ml_top__dmem"}}
 };
