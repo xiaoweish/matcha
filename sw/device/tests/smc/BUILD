@@ -56,13 +56,13 @@ smc_flash_binary(
         "-ffreestanding",
     ],
     per_device_deps = {
-        "fpga_nexus":[NEXUS_CORE_TARGETS.get("smc")],
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("smc")],
     },
     deps = [
+        "//sw/device/lib:camera_hm01b0",
         "//sw/device/lib/dif:cam_ctrl",
         "//sw/device/lib/dif:isp_wrapper",
         "//sw/device/lib/dif:rv_plic_sec",
-        "//sw/device/lib:camera_hm01b0",
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/lib:irq",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
@@ -177,6 +177,22 @@ smc_flash_binary(
         "@lowrisc_opentitan//sw/device/lib:irq",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+smc_flash_binary(
+    name = "smc_ml_dmem_test",
+    srcs = [
+        "smc_ml_dmem_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )

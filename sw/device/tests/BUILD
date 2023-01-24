@@ -77,6 +77,23 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
+    name = "ml_dmem_sc_test",
+    srcs = [
+        "ml_dmem_sc_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:smc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+sec_flash_binary(
     name = "tlul_mailbox_test",
     srcs = [
         "tlul_mailbox_test.c",
@@ -207,7 +224,7 @@ matcha_dv_test(
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/arch:device",
-	"//sw/device/lib/dif:isp_wrapper",
+        "//sw/device/lib/dif:isp_wrapper",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rstmgr",
         "//sw/device/lib/testing/test_framework:ottf_main",
@@ -276,6 +293,13 @@ matcha_verilator_test(
     sec_flash_binary = ":dma_main_test",
 )
 
+matcha_verilator_test(
+    name = "verilator_ml_dmem_test",
+    timeout = "eternal",
+    sec_flash_binary = ":ml_dmem_sc_test",
+    smc_flash_binary = "//sw/device/tests/smc:smc_ml_dmem_test",
+)
+
 # All the verilator tests should be added to this test suite
 # TODO(ykwang): The tests run in sequential. It is more ideal to
 # run tests in parallel and log each test seperately.
@@ -289,6 +313,7 @@ test_suite(
         "verilator_cam_irq_test",
         "verilator_dma_main_test",
         "verilator_mem_test",
+        "verilator_ml_dmem_test",
         "verilator_smc_ctrl_test",
         "verilator_smc_env_test",
         "verilator_tlul_mailbox_test",
