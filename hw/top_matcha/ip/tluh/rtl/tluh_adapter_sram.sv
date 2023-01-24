@@ -44,7 +44,7 @@ module tluh_adapter_sram
   tlu_interface #(
       .TLAddressWidth(top_pkg::TL_AW),
       .TLDataWidth   (top_pkg::TL_DW),
-      .TLIDWidth     (top_pkg::TL_DBW)
+      .TLIDWidth     (top_pkg::TL_AIW)
   ) tluh_if();
 
 

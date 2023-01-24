@@ -14,7 +14,7 @@ module tluh_mem_bridge #(
     parameter MaxBurstSize  = 12,
 
     localparam int DataWidth = top_pkg::TL_DW,
-    localparam int IDWidth = (DataWidth / 8),
+    localparam int IDWidth   = top_pkg::TL_AIW,
     localparam int BusAddrWidth = top_pkg::TL_AW,
     localparam int MemAddrWidth = BusAddrWidth - $clog2(DataWidth / 8)
 ) (
