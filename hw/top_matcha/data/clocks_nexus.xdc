@@ -43,6 +43,10 @@ set_input_delay -clock clk_spi 5 [get_ports SPI_DEV_D1]
 set_output_delay -clock clk_spi 5 [get_ports SPI_DEV_D0] -add_delay
 set_output_delay -clock clk_spi 5 [get_ports SPI_DEV_D1] -add_delay
 
+## Camera Clock
+#8-bit, QVGA 60FPS @ 6MHz > setting to 10M to keep numbers round
+create_clock -add -name clk_cam_pclk  -period 100.00 -waveform {0 50} [get_ports ISP_DVP_PCLK]
+
 # set clock sense on the input to spi buffers to help the tool understand the clocks are shifted versions of each other
 # This can also be accomplished through create_genearted_clocks.
 
