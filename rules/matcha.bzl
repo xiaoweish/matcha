@@ -2,6 +2,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@rules_pkg//:pkg.bzl", "pkg_tar")
 load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain")
 load(
     "@lowrisc_opentitan//rules:cc_side_outputs.bzl",
@@ -356,4 +357,35 @@ def smc_flash_binary(
         signing_keys = signing_keys,
         output_signed = output_signed,
         **kwargs
+    )
+
+
+
+def matcha_extflash_tar(
+    name,
+    sc_binary,
+    smc_binary = None,
+    kelvin_binary = None,
+    data = None):
+    """A rule for creating a tarball containing program code and resources.
+
+    Args:
+        @param name: The name of the output tarball. The .tar extension is automatically added.
+        @param sc_binary: The binary for the secure core. This will be named matcha-tock-bundle.bin.
+        @param smc_binary: The binary for the system management core. This will be named smc.bin, and is optional.
+        @param kelvin_binary: The binary for the Kelvin core. This will be named kelvin.bin, and is optional.
+        @param data: A dictionary of extra files to add to the archive. The key is the input file, and the value is filename in the archive.
+    """
+    files = {
+        sc_binary: "matcha-tock-bundle.bin",
+    }
+    if smc_binary:
+        files[smc_binary] = "smc.bin"
+    if kelvin_binary:
+        files[kelvin_binary] = "kelvin.bin"
+    if data:
+        files.update(data)
+    pkg_tar(
+        name = name,
+        files = files,
     )
