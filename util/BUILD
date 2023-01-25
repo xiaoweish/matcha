@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("@rules_python//python:defs.bzl", "py_binary")
+load("@ot_python_deps//:requirements.bzl", "requirement")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -36,6 +37,19 @@ py_binary(
         "@lowrisc_opentitan//util/topgen",
         "@lowrisc_opentitan//util/topgen:c_test",
         "@lowrisc_opentitan//util/topgen:gen_dv",
+    ],
+)
+
+py_binary(
+    name = "image_to_c",
+    srcs = [
+        "image_to_c.py",
+    ],
+    data = [
+        "//sw/device/examples/testdata/hps_images:image_files",
+    ],
+    deps = [
+        requirement("Pillow"),
     ],
 )
 
