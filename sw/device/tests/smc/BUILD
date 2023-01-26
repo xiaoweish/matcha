@@ -47,6 +47,29 @@ smc_flash_binary(
 )
 
 smc_flash_binary(
+    name = "smc_cam_i2c_test",
+    srcs = [
+        "smc_cam_i2c_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/lib/dif:cam_ctrl",
+        "//sw/device/lib/dif:isp_wrapper",
+        "//sw/device/lib/dif:rv_plic_sec",
+        "//sw/device/lib:camera_hm01b0",
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/lib:irq",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+    tags = [
+        "fpga",
+    ],
+)
+
+smc_flash_binary(
     name = "smc_ml_top_irq_test",
     srcs = [
         "smc_ml_top_irq_test.c",

@@ -22,3 +22,21 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
     ],
 )
+
+cc_library(
+    name = "camera_hm01b0",
+    srcs = [
+        "camera_hm01b0.c",
+    ],
+    hdrs = [
+        "camera_hm01b0.h",
+        "camera_hm01b0_regs.h",
+    ],
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/dif:rv_plic_sec",
+        "@lowrisc_opentitan//sw/device/lib/dif:i2c",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+    ],
+)
