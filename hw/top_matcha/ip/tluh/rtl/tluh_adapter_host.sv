@@ -118,7 +118,7 @@ module tluh_adapter_host
 
   // For TL-UL Get opcode all active bytes must have their mask bit set, so all reads get all tl_be
   // bits set. For writes the supplied be_i is used as the mask.
-  assign tl_be = (data_cmd != LOAD) ? {top_pkg::TL_DBW{1'b1}} : be_i;
+  assign tl_be = (data_cmd == LOAD) ? {top_pkg::TL_DBW{1'b1}} : be_i;
 
   always_comb begin
 
