@@ -11,10 +11,16 @@
 # available):
 #    As CLI:
 #    $ mkdir -p /tmp/fake_home
+#    $ cat << EOF > /tmp/fake_home/.gitconfig
+#      [user]
+#         name = foo
+#         email = bar@example.com
+#      EOF
 #    $ docker run --mount type=bind,src=${PWD},dst=/workdir \
 #        --mount type=bind,src=/tmp/fake_home,dst=/root \
-#        --user="$(id -u):$(id -g)" centos7_airgap \
+#        --user="$(id -u):$(id -g)" \
 #        --env FORCE_REBUILD=true \
+#        centos7_airgap \
 #        bash -eo pipefail -c "cd hw/matcha && ./util/prep-bazel-airgapped-build.sh"
 #    Interactively:
 #    $ mkdir -p /tmp/fake_home
