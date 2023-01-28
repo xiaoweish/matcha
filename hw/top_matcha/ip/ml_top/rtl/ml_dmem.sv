@@ -137,7 +137,7 @@ module ml_dmem
     .SramAw          (17),  // TO-DO(pbf): 4MB size, use DMemAw late
     .SramDw          (256),
     .Outstanding     (1),
-    .ByteAccess      (0),
+    .ByteAccess      (1),
     .ErrOnRead       (0),
     .EnableDataIntgPt(0)
   ) u_tlul_adapter_sram_dmem (
