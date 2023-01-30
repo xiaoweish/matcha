@@ -23,80 +23,81 @@ void _ottf_main(void) {
   uint32_t mem_val;
   uint32_t intr_state;
 
-  CHECK_DIF_OK(
-      dif_uart_init(mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR), &smc_uart));
+  CHECK_DIF_OK(dif_uart_init(
+      mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR), &smc_uart));
   CHECK_DIF_OK(
       dif_uart_configure(&smc_uart, (dif_uart_config_t){
-                                    .baudrate = kUartBaudrate,
-                                    .clk_freq_hz = kClockFreqPeripheralHz,
-                                    .parity_enable = kDifToggleDisabled,
-                                    .parity = kDifUartParityEven,
-                                }));
+                                        .baudrate = kUartBaudrate,
+                                        .clk_freq_hz = kClockFreqPeripheralHz,
+                                        .parity_enable = kDifToggleDisabled,
+                                        .parity = kDifUartParityEven,
+                                    }));
   base_uart_stdout(&smc_uart);
 
-  base_printf("Hello Shodan! let's do a Kelvin core simple test!\n");
+  LOG_INFO("Hello Shodan! let's do a Kelvin core simple test!");
 
   // Start testing ML_TOP_Core
   test_status_set(kTestStatusInTest);
 
-  base_printf("Test ML_TOP Control!\n");
+  LOG_INFO("Test ML_TOP Control!");
   mmio_region_t base_addr =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR);
-  base_printf("ML_TOP_Core_Baseaddress - readout: %x\n", base_addr);
+  LOG_INFO("ML_TOP_Core_Baseaddress - readout: %x", base_addr);
 
   intr_state = mmio_region_read32(base_addr, 0x0);
-  base_printf("ML_TOP_Core offset 0 INTR_STATE - Expected: 0 | Actual: %x\n",
+  LOG_INFO("ML_TOP_Core offset 0 INTR_STATE - Expected: 0 | Actual: %x",
            intr_state);
-  base_printf("Write 1 to clear INTR_STATE!\n");
+  LOG_INFO("Write 1 to clear INTR_STATE!");
   mmio_region_write32(base_addr, 0x0, 0x1);
   intr_state = mmio_region_read32(base_addr, 0x0);
-  base_printf(
-      "ML_TOP_Core offset 0 INTR_STATE  read  again - Expected: 0 | Actual: %x\n",
+  LOG_INFO(
+      "ML_TOP_Core offset 0 INTR_STATE  read  again - Expected: 0 | Actual: "
+      "%x",
       intr_state);
 
   mem_val = mmio_region_read32(base_addr, 0x4);
-  base_printf("ML_TOP_TOP offset 4 INTR_ENABLE - Expected: 0 | Actual: %x\n",
+  LOG_INFO("ML_TOP_TOP offset 4 INTR_ENABLE - Expected: 0 | Actual: %x",
            mem_val);
   mem_val = mmio_region_read32(base_addr, 0x8);
-  base_printf("ML_TOP_TOP offset 8 INTR_TEST  - Expected: 0 | Actual: %x\n",
+  LOG_INFO("ML_TOP_TOP offset 8 INTR_TEST  - Expected: 0 | Actual: %x",
            mem_val);
 
   mem_val = mmio_region_read32(base_addr, 0xc);
-  base_printf("ML_TOP_TOP offset 0xc ML_CTRL  - Expected: 2 | Actual: %x\n",
+  LOG_INFO("ML_TOP_TOP offset 0xc ML_CTRL  - Expected: 2 | Actual: %x",
            mem_val);
 
-  base_printf("Un-freeze clock and Reset the ML_TOP !\n");
+  LOG_INFO("Un-freeze clock and Reset the ML_TOP !");
   mmio_region_write32(base_addr, 0xc, 0x2);
   mem_val = mmio_region_read32(base_addr, 0xc);
-  base_printf("ML_TOP_CTRL - Expected: 0x2 | Actual: %x\n", mem_val);
+  LOG_INFO("ML_TOP_CTRL - Expected: 0x2 | Actual: %x", mem_val);
   CHECK(mem_val == 0x2, "ML_TOP_CTRL read out: expected : 0x2 | actual: %x",
         mem_val);
 
-  base_printf("Release the Reset the ML_TOP !\n");
+  LOG_INFO("Release the Reset the ML_TOP !");
   mmio_region_write32(base_addr, 0xc, 0x0);
   mem_val = mmio_region_read32(base_addr, 0xc);
-  base_printf("ML_TOP_CTRL - Expected: 0x0 | Actual: %x\n", mem_val);
+  LOG_INFO("ML_TOP_CTRL - Expected: 0x0 | Actual: %x", mem_val);
   CHECK(mem_val == 0x0, "ML_TOP_CTRL read out: expected : 0x0 | actual: %x",
         mem_val);
 
-  base_printf("Wait for a interrupt\n");
+  LOG_INFO("Wait for a interrupt");
   intr_state = mmio_region_read32(base_addr, 0x0);
-  base_printf("ML_TOP_Core offset 0 INTR_STATE - Expected: 00 | Actual: %x\n",
+  LOG_INFO("ML_TOP_Core offset 0 INTR_STATE - Expected: 00 | Actual: %x",
            intr_state);
 
   while (intr_state == 0x0) {
     intr_state = mmio_region_read32(base_addr, 0x0);
-    base_printf("ML_TOP_Core offset 0 INTR_STATE - Received: %x\n", intr_state);
+    LOG_INFO("ML_TOP_Core offset 0 INTR_STATE - Received: %x", intr_state);
 
     busy_spin_micros(10 * 1000);
   }
 
-  base_printf(
-      "Received interrupts from Kelvin core, check if only FINISH asserted\n");
-  base_printf("INTR_STATE read out: expected : 0x2  | Actual: %x\n", intr_state);
+  LOG_INFO(
+      "Received interrupts from Kelvin core, check if only FINISH asserted.");
+  LOG_INFO("INTR_STATE read out: expected : 0x2  | Actual: %x", intr_state);
   CHECK(intr_state == 0x2, "INTR_STATE read out: expected : 0x2 | actual: %x",
         intr_state);
 
-  base_printf("End of kelvin_hello_test.\n");
+  LOG_INFO("End of kelvin_hello_test.");
   test_status_set(kTestStatusPassed);
 }

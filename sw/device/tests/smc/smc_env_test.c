@@ -31,7 +31,7 @@ void _ottf_main(void) {
                                     }));
   base_uart_stdout(&smc_uart);
 
-  base_printf("Hello from the SMC!\n");
+  LOG_INFO("Hello from the SMC!");
 
   // Note: passing a test in the SMC ends the simulation, even if the secure
   // core is in the middle of a test.

@@ -3,28 +3,26 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
-// ISP TPG mode with user defined resolution: 120x64, which covers the reg access, two interrupts, dma to dl_mem path.
+// ISP TPG mode with user defined resolution: 120x64, which covers the reg
+// access, two interrupts, dma to dl_mem path.
 
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
+#include "sw/device/lib/dif/dif_isp_wrapper.h"
+#include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/dif/dif_uart.h"
-#include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/irq.h"
+#include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
-
-#include "sw/device/lib/dif/dif_isp_wrapper.h"
-#include "sw/device/lib/dif/dif_rv_plic.h"
-
-#include "hw/top_matcha/sw/autogen/top_matcha.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
 static dif_uart_t smc_uart;
 static dif_isp_wrapper_t isp_wrapper;
 static dif_rv_plic_t plic_smc;
-
 
 uint32_t en_result;
 uint32_t mem_val;
@@ -36,26 +34,25 @@ uint32_t mem_val;
 static volatile bool isp_wrapper_isp_handled;
 static volatile bool isp_wrapper_mi_handled;
 
-
 static void handle_isp_ctrl_isr(const dif_rv_plic_irq_id_t interrupt_id) {
   // NOTE: This initialization is superfluous, since the `default` case below
   // is effectively noreturn, but the compiler is unable to prove this.
-//  dif_isp_wrapper_irq_t isp_ctrl_irq = 0;
+  //  dif_isp_wrapper_irq_t isp_ctrl_irq = 0;
 
   switch (interrupt_id) {
     case kTopMatchaPlicIrqIdIspWrapperIsp:
-	CHECK(!isp_wrapper_isp_handled,
+      CHECK(!isp_wrapper_isp_handled,
             "ISP_WRAPPER isp IRQ asserted more than once");
-        isp_wrapper_isp_handled = true;
-        CHECK_DIF_OK(dif_isp_wrapper_isp_irq_mask(&isp_wrapper));
-        base_printf("ISP Wrapper isp interrupt occurred!\n");
+      isp_wrapper_isp_handled = true;
+      CHECK_DIF_OK(dif_isp_wrapper_isp_irq_mask(&isp_wrapper));
+      LOG_INFO("ISP Wrapper isp interrupt occurred!");
       break;
     case kTopMatchaPlicIrqIdIspWrapperMi:
       CHECK(!isp_wrapper_mi_handled,
             "ISP_WRAPPER mi IRQ asserted more than once");
-        isp_wrapper_mi_handled = true;
-        CHECK_DIF_OK(dif_isp_wrapper_mi_irq_mask(&isp_wrapper));
-        base_printf("ISP Wrapper mi interrupt occurred!\n");
+      isp_wrapper_mi_handled = true;
+      CHECK_DIF_OK(dif_isp_wrapper_mi_irq_mask(&isp_wrapper));
+      LOG_INFO("ISP Wrapper mi interrupt occurred!");
       break;
     default:
       LOG_FATAL("ISR is not implemented!");
@@ -65,9 +62,10 @@ static void handle_isp_ctrl_isr(const dif_rv_plic_irq_id_t interrupt_id) {
 void ottf_external_isr(void) {
   // Claim the IRQ by reading the Ibex specific CC register.
   dif_rv_plic_irq_id_t interrupt_id;
-  base_printf("Interrupt Enterred!\n");
+  LOG_INFO("Interrupt Entered!");
 
-  CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_smc, kTopMatchaPlicTargetIbex0Smc, &interrupt_id));
+  CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_smc, kTopMatchaPlicTargetIbex0Smc,
+                                     &interrupt_id));
 
   // Check if the interrupted peripheral is ISP WRAPPER.
   top_matcha_plic_peripheral_smc_t peripheral_id =
@@ -84,7 +82,8 @@ void ottf_external_isr(void) {
 
   // Complete the IRQ by writing the IRQ source to the Ibex specific CC
   // register.
-  CHECK_DIF_OK(dif_rv_plic_irq_complete(&plic_smc, kTopMatchaPlicTargetIbex0Smc, interrupt_id));
+  CHECK_DIF_OK(dif_rv_plic_irq_complete(&plic_smc, kTopMatchaPlicTargetIbex0Smc,
+                                        interrupt_id));
 }
 
 /*
@@ -128,56 +127,62 @@ void _ottf_main(void) {
                                         .parity = kDifUartParityEven,
                                     }));
   base_uart_stdout(&smc_uart);
-  base_printf("Hello from the SMC!\n");
+  LOG_INFO("Hello from the SMC!");
+  LOG_INFO("ISP_WRAPPER test start.");
+
+  CHECK_DIF_OK(dif_isp_wrapper_init(
+      mmio_region_from_addr(TOP_MATCHA_ISP_WRAPPER_BASE_ADDR), &isp_wrapper));
+  LOG_INFO("Configure isp into TPG mode.");
+  CHECK_DIF_OK(dif_isp_wrapper_set_en(&isp_wrapper));
 
   CHECK_DIF_OK(dif_rv_plic_init(
       mmio_region_from_addr(TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR), &plic_smc));
   plic_smc_configure_irqs(&plic_smc);
-  base_printf("ISP Interrupt Enabled!\n");
-
-  base_printf("ISP_WRAPPER test start\n");
-
-  CHECK_DIF_OK(dif_isp_wrapper_init(
-      mmio_region_from_addr(TOP_MATCHA_ISP_WRAPPER_BASE_ADDR), &isp_wrapper));
-  base_printf("Configure isp into TPG mode.\n");
-  CHECK_DIF_OK(dif_isp_wrapper_set_en(&isp_wrapper));
+  LOG_INFO("ISP Interrupt Enabled!");
 
   while (isp_wrapper_isp_handled != true) {
-    base_printf("isp_wrapper isp irq loop.\n");
+    LOG_INFO("isp_wrapper isp irq loop.");
     busy_spin_micros(10);
   }
-  base_printf("ISP isp irq Interrupt handled.\n");
+  LOG_INFO("ISP isp irq Interrupt handled.");
 
   while (isp_wrapper_mi_handled != true) {
-    base_printf("isp_wrapper isp mi loop.\n");
+    LOG_INFO("isp_wrapper isp mi loop.");
     busy_spin_micros(10);
   }
-  base_printf("ISP mi irq Interrupt handled.\n");
+  LOG_INFO("ISP mi irq Interrupt handled.");
 
-  // Note: passing a test in the SMC ends the simulation, even if the secure
-  // core is in the middle of a test.
-  mmio_region_t ml_dmem_base_addr = mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
-  base_printf("ML_DMEM_Base_address - readout: %x \n", ml_dmem_base_addr);
+  mmio_region_t ml_dmem_base_addr =
+      mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
+  LOG_INFO("ML_DMEM_Base_address - readout: %x", ml_dmem_base_addr);
 
   mem_val = mmio_region_read32(ml_dmem_base_addr, 0x2000);
-  CHECK(mem_val == 0x80808080,
-        "ISP Write to ML_DMEM value offset 0x2000 - Expected: 0x80808080");
-  base_printf("ISP Write to ML_DMEM value offset 0x2000 - Expected: 0x80808080 | Actual: %x \n", mem_val);
+  LOG_INFO(
+      "ISP Write to ML_DMEM value offset 0x2000 - Expected: 0x80808080 | "
+      "Actual: %x",
+      mem_val);
+  CHECK(mem_val == 0x80808080);
 
   mem_val = mmio_region_read32(ml_dmem_base_addr, 0x203C);
-  CHECK(mem_val == 0xEEC7C374,
-        "ISP Write to ML_DMEM value offset 0x203C - Expected: 0xEEC7C374");
-  base_printf("ISP Write to ML_DMEM value offset 0x203C - Expected: 0xEEC7C374 | Actual: %x \n", mem_val);
+  LOG_INFO(
+      "ISP Write to ML_DMEM value offset 0x203C - Expected: 0xEEC7C374 | "
+      "Actual: %x",
+      mem_val);
+  CHECK(mem_val == 0xEEC7C374);
 
   mem_val = mmio_region_read32(ml_dmem_base_addr, 0x0000);
-  CHECK(mem_val == 0xFFFFFFFF,
-        "ISP Write to ML_DMEM value offset 0x0000 - Expected: 0xFFFFFFFF");
-  base_printf("ISP Write to ML_DMEM value offset 0x0000 - Expected: 0xFFFFFFFF | Actual: %x \n", mem_val);
+  LOG_INFO(
+      "ISP Write to ML_DMEM value offset 0x0000 - Expected: 0xFFFFFFFF | "
+      "Actual: %x",
+      mem_val);
+  CHECK(mem_val == 0xFFFFFFFF);
 
   mem_val = mmio_region_read32(ml_dmem_base_addr, 0x000C);
-  CHECK(mem_val == 0xE1E9FDF8,
-        "ISP Write to ML_DMEM value offset 0x000C - Expected: 0xE1E9FDF8");
-  base_printf("ISP Write to ML_DMEM value offset 0x000C - Expected: 0xE1E9FDF8 | Actual: %x \n", mem_val);
+  LOG_INFO(
+      "ISP Write to ML_DMEM value offset 0x000C - Expected: 0xE1E9FDF8 | "
+      "Actual: %x",
+      mem_val);
+  CHECK(mem_val == 0xE1E9FDF8);
 
   test_status_set(kTestStatusPassed);
 }

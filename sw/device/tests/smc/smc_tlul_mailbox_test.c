@@ -5,9 +5,9 @@
 
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
-#include "sw/device/lib/dif/dif_tlul_mailbox.h"
 #include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/dif/dif_smc_ctrl.h"
+#include "sw/device/lib/dif/dif_tlul_mailbox.h"
 #include "sw/device/lib/runtime/hart.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/runtime/print.h"
@@ -21,13 +21,14 @@ static dif_tlul_mailbox_t tlul_mailbox;
 static dif_rv_plic_t plic_smc;
 
 void ottf_external_isr(void) {
-  base_printf("SMC woken!\n");
+  LOG_INFO("SMC woken!");
 
   uint32_t tx, rx;
   dif_rv_plic_irq_id_t plic_irq_id;
 
   // Clear IRQ from the tlul_mailbox and claim it from the PLIC.
-  CHECK_DIF_OK(dif_tlul_mailbox_irq_acknowledge(&tlul_mailbox, kDifTlulMailboxIrqRtirq));
+  CHECK_DIF_OK(
+      dif_tlul_mailbox_irq_acknowledge(&tlul_mailbox, kDifTlulMailboxIrqRtirq));
   CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_smc, kTopMatchaPlicTargetIbex0Smc,
                                      &plic_irq_id));
 
@@ -63,17 +64,18 @@ void _ottf_main(void) {
                                     }));
   base_uart_stdout(&smc_uart);
 
-  base_printf("Hello from the SMC!\n");
-  base_printf("Enabling tlul_mailbox interrupts...\n");
+  LOG_INFO("Hello from the SMC!");
+  LOG_INFO("Enabling tlul_mailbox interrupts...");
 
   CHECK_DIF_OK(dif_tlul_mailbox_init(
-      mmio_region_from_addr(TOP_MATCHA_TLUL_MAILBOX_SMC_BASE_ADDR), &tlul_mailbox));
-  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(&tlul_mailbox, kDifTlulMailboxIrqRtirq,
-                                           kDifToggleEnabled));
-  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(&tlul_mailbox, kDifTlulMailboxIrqWtirq,
-                                           kDifToggleEnabled));
-  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(&tlul_mailbox, kDifTlulMailboxIrqEirq,
-                                           kDifToggleEnabled));
+      mmio_region_from_addr(TOP_MATCHA_TLUL_MAILBOX_SMC_BASE_ADDR),
+      &tlul_mailbox));
+  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(
+      &tlul_mailbox, kDifTlulMailboxIrqRtirq, kDifToggleEnabled));
+  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(
+      &tlul_mailbox, kDifTlulMailboxIrqWtirq, kDifToggleEnabled));
+  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(
+      &tlul_mailbox, kDifTlulMailboxIrqEirq, kDifToggleEnabled));
 
   CHECK_DIF_OK(dif_rv_plic_init(
       mmio_region_from_addr(TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR), &plic_smc));

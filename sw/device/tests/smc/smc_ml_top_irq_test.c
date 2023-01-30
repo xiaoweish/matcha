@@ -3,18 +3,16 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
+#include "sw/device/lib/dif/dif_ml_top.h"
+#include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/irq.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
-
-#include "sw/device/lib/dif/dif_ml_top.h"
-#include "sw/device/lib/dif/dif_rv_plic.h"
-
-#include "hw/top_matcha/sw/autogen/top_matcha.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -71,7 +69,8 @@ static void handle_ml_top_isr(const dif_rv_plic_irq_id_t interrupt_id) {
 void ottf_external_isr(void) {
   //// Claim the IRQ by reading the Ibex specific CC register.
   dif_rv_plic_irq_id_t interrupt_id;
-  CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_smc, kTopMatchaPlicTargetIbex0Smc, &interrupt_id));
+  CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_smc, kTopMatchaPlicTargetIbex0Smc,
+                                     &interrupt_id));
 
   // Check if the interrupted peripheral is UART.
   top_matcha_plic_peripheral_smc_t peripheral_id =
@@ -88,7 +87,8 @@ void ottf_external_isr(void) {
 
   // Complete the IRQ by writing the IRQ source to the Ibex specific CC
   // register.
-  CHECK_DIF_OK(dif_rv_plic_irq_complete(&plic_smc, kTopMatchaPlicTargetIbex0Smc, interrupt_id));
+  CHECK_DIF_OK(dif_rv_plic_irq_complete(&plic_smc, kTopMatchaPlicTargetIbex0Smc,
+                                        interrupt_id));
 }
 
 static void uart_initialise(mmio_region_t base_addr, dif_uart_t *uart) {
@@ -107,11 +107,10 @@ static void uart_initialise(mmio_region_t base_addr, dif_uart_t *uart) {
  * Configures all the relevant interrupts in ML_TOP.
  */
 static void ml_top_configure_irqs(dif_ml_top_t *ml_top) {
+  CHECK_DIF_OK(dif_ml_top_irq_set_enabled(ml_top, kDifMlTopIrqFinish,
+                                          kDifToggleEnabled));
   CHECK_DIF_OK(
-    dif_ml_top_irq_set_enabled(ml_top, kDifMlTopIrqFinish,
-                                 kDifToggleEnabled));
-  CHECK_DIF_OK(
-    dif_ml_top_irq_set_enabled(ml_top, kDifMlTopIrqFault, kDifToggleEnabled));
+      dif_ml_top_irq_set_enabled(ml_top, kDifMlTopIrqFault, kDifToggleEnabled));
 }
 
 /**
@@ -121,20 +120,20 @@ static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
   // Set IRQ priorities to MAX
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
       plic, kTopMatchaPlicIrqIdMlTopFinish, kDifRvPlicMaxPriority));
-  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
-      plic, kTopMatchaPlicIrqIdMlTopFault, kDifRvPlicMaxPriority));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(plic, kTopMatchaPlicIrqIdMlTopFault,
+                                            kDifRvPlicMaxPriority));
 
   // Set Ibex IRQ priority threshold level
   CHECK_DIF_OK(dif_rv_plic_target_set_threshold(
       plic, kTopMatchaPlicTargetIbex0Smc, kDifRvPlicMinPriority));
 
   // Enable IRQs in PLIC
-  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
-      plic, kTopMatchaPlicIrqIdMlTopFinish,
-      kTopMatchaPlicTargetIbex0Smc, kDifToggleEnabled));
-  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
-      plic, kTopMatchaPlicIrqIdMlTopFault, kTopMatchaPlicTargetIbex0Smc,
-      kDifToggleEnabled));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(plic, kTopMatchaPlicIrqIdMlTopFinish,
+                                           kTopMatchaPlicTargetIbex0Smc,
+                                           kDifToggleEnabled));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(plic, kTopMatchaPlicIrqIdMlTopFault,
+                                           kTopMatchaPlicTargetIbex0Smc,
+                                           kDifToggleEnabled));
 }
 
 static void execute_test() {
@@ -157,20 +156,18 @@ static void execute_test() {
 }
 
 void _ottf_main(void) {
-  uart_initialise(
-      mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR), &smc_uart);
-  base_printf("Hello Shodan! let's do a Kelvin core IRQ test!\n");
+  uart_initialise(mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR),
+                  &smc_uart);
+  LOG_INFO("Hello Shodan! let's do a Kelvin core IRQ test!");
   test_status_set(kTestStatusInTest);
   irq_global_ctrl(true);
   irq_external_ctrl(true);
 
   // Initialize each dif device.
-  CHECK_DIF_OK(
-    dif_rv_plic_init(mmio_region_from_addr(TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR),
-                     &plic_smc));
-  CHECK_DIF_OK(
-    dif_ml_top_init(mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR),
-                      &ml_top));
+  CHECK_DIF_OK(dif_rv_plic_init(
+      mmio_region_from_addr(TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR), &plic_smc));
+  CHECK_DIF_OK(dif_ml_top_init(
+      mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR), &ml_top));
 
   // Configure irqs for ml_top.
   ml_top_configure_irqs(&ml_top);
@@ -178,6 +175,6 @@ void _ottf_main(void) {
 
   execute_test();
 
-  base_printf("End of Kelvin_core IRQ test.\n");
+  LOG_INFO("End of Kelvin_core IRQ test.");
   test_status_set(kTestStatusPassed);
 }
