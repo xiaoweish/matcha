@@ -16,11 +16,6 @@ new_local_repository(
     path = "../../hw/ip/isp",
 )
 
-# C/C++ Library Dependencies
-load("@lowrisc_opentitan//third_party/cc:repos.bzl", "cc_repos")
-
-cc_repos()
-
 # Bazel Embedded; Bazel platform configuration for embedded environments.
 load("@lowrisc_opentitan//third_party/bazel_embedded:repos.bzl", "bazel_embedded_repos")
 
@@ -39,6 +34,10 @@ load("@lowrisc_opentitan//third_party/lowrisc_toolchain:deps.bzl", "lowrisc_tool
 
 lowrisc_toolchain_deps()
 
+# C/C++ Library Dependencies
+load("@lowrisc_opentitan//third_party/cc:repos.bzl", "cc_repos")
+
+cc_repos()
 
 # Python Toolchain + PIP Dependencies
 load("@lowrisc_opentitan//third_party/python:repos.bzl", "python_repos")
