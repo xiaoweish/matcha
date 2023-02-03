@@ -98,6 +98,12 @@ module dma
     data_intg: '0  // no memory ecc
   };
 
+  logic [2:0] dma_control_d_opcode;
+  assign tl_d_o_pre.d_opcode = tlul_pkg::tl_d_op_e'(dma_control_d_opcode);
+  logic [2:0] dma_read_a_opcode;
+  assign reader_tl_h_o_pre.a_opcode = tlul_pkg::tl_a_op_e'(dma_read_a_opcode);
+  logic [2:0] dma_write_a_opcode;
+  assign writer_tl_h_o_pre.a_opcode = tlul_pkg::tl_a_op_e'(dma_write_a_opcode);
 
   DMATopTL_TL_TL u_fastvdma (
 
@@ -118,7 +124,7 @@ module dma
     .io_control_a_ready    (  tl_d_o_pre.a_ready           ),
 
     // Control outputs
-    .io_control_d_opcode   (  tl_d_o_pre.d_opcode          ),
+    .io_control_d_opcode   (  dma_control_d_opcode         ),
     .io_control_d_param    (  tl_d_o_pre.d_param           ),
     .io_control_d_size     (  tl_d_o_pre.d_size            ),
     .io_control_d_source   (  tl_d_o_pre.d_source          ),
@@ -132,7 +138,7 @@ module dma
 
 
     // Reader outputs
-    .io_read_a_opcode      (  reader_tl_h_o_pre.a_opcode   ),
+    .io_read_a_opcode      (  dma_read_a_opcode            ),
     .io_read_a_param       (  reader_tl_h_o_pre.a_param    ),
     .io_read_a_size        (  reader_tl_h_o_pre.a_size     ),
     .io_read_a_source      (  reader_tl_h_o_pre.a_source   ),
@@ -159,7 +165,7 @@ module dma
 
 
     //// Writer outputs
-    .io_write_a_opcode     (  writer_tl_h_o_pre.a_opcode   ),
+    .io_write_a_opcode     (  dma_write_a_opcode           ),
     .io_write_a_param      (  writer_tl_h_o_pre.a_param    ),
     .io_write_a_size       (  writer_tl_h_o_pre.a_size     ),
     .io_write_a_source     (  writer_tl_h_o_pre.a_source   ),
