@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("@lowrisc_opentitan//rules:fusesoc.bzl", "fusesoc_build")
+load("@lowrisc_opentitan//rules:splice.bzl", "bitstream_splice")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -15,11 +16,11 @@ package(default_visibility = ["//visibility:public"])
 _PREFIX = "../../../../../../../../../.."
 
 # TODO(ykwang): Support fpga v6 and nexus boards.
-_FPGA_CW310_TESTROM = "//sw/device/lib/testing/test_rom:test_rom_fpga_cw310_scr_vmem"
+_FPGA_NEXUS_TESTROM = "//sw/device/lib/testing/test_rom:test_rom_fpga_nexus_scr_vmem"
 
 _FPGA_CW310_OTP_RMA = "@lowrisc_opentitan//hw/ip/otp_ctrl/data:img_rma"
 
-_FPGA_CW310_TESTROM_PATH = "{}/$(location {})".format(_PREFIX, _FPGA_CW310_TESTROM)
+_FPGA_NEXUS_TESTROM_PATH = "{}/$(location {})".format(_PREFIX, _FPGA_NEXUS_TESTROM)
 
 _FPGA_CW310_OTP_RMA_PATH = "{}/$(location {})".format(_PREFIX, _FPGA_CW310_OTP_RMA)
 
@@ -31,13 +32,13 @@ fusesoc_build(
     name = "fpga_v6",
     srcs = [
         "//hw:all_files",
-        _FPGA_CW310_TESTROM,
+        _FPGA_NEXUS_TESTROM,
         _FPGA_CW310_OTP_RMA,
     ],
     cores = ["//:cores"],
     data = ["@lowrisc_opentitan//hw/ip/otbn:all_files"],
     flags = [
-        "--BootRomInitFile=" + _FPGA_CW310_TESTROM_PATH,
+        "--BootRomInitFile=" + _FPGA_NEXUS_TESTROM_PATH,
         "--OtpCtrlMemInitFile=" + _FPGA_CW310_OTP_RMA_PATH,
     ],
     output_groups = {
@@ -53,13 +54,13 @@ fusesoc_build(
     name = "fpga_nexus",
     srcs = [
         "//hw:all_files",
-        _FPGA_CW310_TESTROM,
+        _FPGA_NEXUS_TESTROM,
         _FPGA_CW310_OTP_RMA,
     ],
     cores = ["//:cores"],
     data = ["@lowrisc_opentitan//hw/ip/otbn:all_files"],
     flags = [
-        "--BootRomInitFile=" + _FPGA_CW310_TESTROM_PATH,
+        "--BootRomInitFile=" + _FPGA_NEXUS_TESTROM_PATH,
         "--OtpCtrlMemInitFile=" + _FPGA_CW310_OTP_RMA_PATH,
     ],
     output_groups = {
@@ -69,4 +70,27 @@ fusesoc_build(
     systems = ["google:systems:chip_matcha_nexus"],
     tags = ["manual"],
     target = "synth",
+)
+
+filegroup(
+    name = "fpga_nexus_test_rom",
+    srcs = [":fpga_nexus"],
+    output_group = "bitstream",
+    tags = ["manual"],
+)
+
+filegroup(
+    name = "rom_mmi",
+    srcs = [":fpga_nexus"],
+    output_group = "rom_mmi",
+    tags = ["manual"],
+)
+
+# TODO(hcindyl): Add other rom images.
+bitstream_splice(
+    name = "fpga_nexus_mask_test_rom",
+    src = ":fpga_nexus_test_rom",
+    data = "//sw/device/lib/testing/test_rom:test_rom_fpga_nexus_scr_vmem",
+    meminfo = ":rom_mmi",
+    tags = ["manual"],
 )
