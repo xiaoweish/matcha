@@ -95,36 +95,10 @@ static size_t find_file_in_tar(const char* filename, size_t* size_out) {
   return 0;
 }
 
-// Possible improvements here: use mmio_region_write32 where possible.
-static void* ml_dmem_memcpy(void* dst, const void* src, size_t count) {
-  if ((uintptr_t)dst % sizeof(uint32_t) != 0 || count % sizeof(uint32_t) != 0) {
-    return NULL;
-  }
-  mmio_region_t ml_dmem =
-      mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
-  const uint32_t* src_u32 = (const uint32_t*)src;
-  for (int i = 0; i < count / sizeof(uint32_t); ++i) {
-    mmio_region_write32(ml_dmem, i * sizeof(uint32_t), src_u32[i]);
-  }
-  return dst;
-}
-
-typedef void* (*memcpy_like)(void*, const void*, size_t);
-static memcpy_like get_memcpy_for_region(uintptr_t addr) {
-  if (addr >= TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR &&
-      addr < TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR +
-                 TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES) {
-    return ml_dmem_memcpy;
-  }
-  return memcpy;
-}
-
 dif_result_t load_file_from_tar(const char* filename, void* addr) {
   size_t size = 0;
   size_t bin_offset = find_file_in_tar(filename, &size);
   if (!bin_offset) return kDifError;
-
-  memcpy_like memcpy_fn = get_memcpy_for_region((uintptr_t)addr);
 
   uint8_t page[SPI_PAGE_SIZE];
   size_t remaining = size;
@@ -133,7 +107,7 @@ dif_result_t load_file_from_tar(const char* filename, void* addr) {
     size_t offset = size - remaining;
     CHECK_DIF_OK(spi_flash_read_page(bin_offset + offset, page));
     void* dst = (uint8_t*)addr + offset;
-    if (memcpy_fn(dst, page, page_used) != dst) {
+    if (memcpy(dst, page, page_used) != dst) {
       return kDifError;
     }
     remaining -= page_used;

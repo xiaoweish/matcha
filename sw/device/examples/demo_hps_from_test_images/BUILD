@@ -3,7 +3,13 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//rules:matcha.bzl", "bin_to_c_file", "sec_flash_binary", "smc_flash_binary")
+load(
+    "//rules:matcha.bzl",
+    "bin_to_c_file",
+    "matcha_extflash_tar",
+    "sec_flash_binary",
+    "smc_flash_binary",
+)
 
 # At the moment, this is only set up to run on the fpga_nexus target.
 sec_flash_binary(
@@ -32,6 +38,27 @@ sec_flash_binary(
     srcs = [
         "kelvin_checksum_sc.c",
         "kelvin_checksum_smc_bin.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/dif:smc_ctrl",
+        "//sw/device/lib/testing/test_framework:ottf_start",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+sec_flash_binary(
+    name = "kelvin_model",
+    srcs = [
+        "kelvin_model_sc.c",
+        "kelvin_model_smc_bin.h",
     ],
     copts = [
         "-nostdlib",
@@ -84,6 +111,26 @@ smc_flash_binary(
     ],
 )
 
+smc_flash_binary(
+    name = "kelvin_model_smc",
+    srcs = [
+        "kelvin_model_smc.c",
+        "//sw/device/examples/testdata:kelvin_model_ml_bin.h",
+        "//sw/device/examples/testdata/hps_images:hps_images.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/dif:ml_top",
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
 bin_to_c_file(
     name = "ml_sram_readiness_smc_bin",
     srcs = [
@@ -98,4 +145,19 @@ bin_to_c_file(
         ":kelvin_checksum_smc_fpga_nexus_bin",
     ],
     var_name = "smc_bin",
+)
+
+bin_to_c_file(
+    name = "kelvin_model_smc_bin",
+    srcs = [
+        ":kelvin_model_smc_fpga_nexus_bin",
+    ],
+    var_name = "smc_bin",
+)
+
+# Write the tarball into nexus before running kelvin model demo app
+matcha_extflash_tar(
+    name = "kelvin_model_ml_bin_tarball",
+    kelvin_binary = "//sw/device/examples/testdata:kelvin_model.bin",
+    sc_binary = ":kelvin_model_sc_fpga_nexus_bin",
 )

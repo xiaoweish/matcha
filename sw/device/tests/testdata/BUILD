@@ -7,6 +7,7 @@ filegroup(
     srcs = glob(["**"]),
 )
 
+# TODO(b/268228671): Remove binary kelvin_sim_verilator_elf.
 genrule(
     name = "kelvin_sim_verilator_bin_objcopy",
     srcs = ["//sw/device/tests/testdata:kelvin_sim_verilator_elf"],

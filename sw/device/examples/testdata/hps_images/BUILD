@@ -13,6 +13,7 @@ filegroup(
 )
 
 # grayscale, 320*240
+# TODO(ykwang): Load image from spi instead of using c include file.
 genrule(
     name = "hps_images",
     srcs = [
