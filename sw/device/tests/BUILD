@@ -113,6 +113,25 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
+    name = "cam_i2c_test",
+    srcs = [
+        "cam_i2c_test.c",
+        "smc_cam_i2c_test_fpga_nexus_bin.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:smc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib:irq",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+sec_flash_binary(
     name = "dma_main_test",
     srcs = [
         "dma_main.c",
@@ -169,6 +188,20 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:status",
     ],
+)
+
+genrule(
+    name = "smc_cam_i2c_test_xxd",
+    srcs = [
+        "//sw/device/tests/smc:smc_cam_i2c_test_fpga_nexus_bin",
+    ],
+    outs = [
+        "smc_cam_i2c_test_fpga_nexus_bin.h",
+    ],
+    cmd = """
+        xxd -n smc_bin -i $< > $@;
+        sed -i -e 's/unsigned/const unsigned/g' $@
+        """,
 )
 
 # To test the following targets:

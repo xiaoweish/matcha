@@ -1,0 +1,39 @@
+#ifndef SW_DEVICE_LIB_CAMERA_HM01B0_H_
+#define SW_DEVICE_LIB_CAMERA_HM01B0_H_
+
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
+#include "sw/device/lib/dif/dif_base.h"
+#include "sw/device/lib/dif/dif_rv_plic.h"
+
+#if defined(__cplusplus)
+extern "C" {
+#endif
+
+typedef enum camera_hm01b0_test_pattern {
+  kCameraHm01b0TestPatternNone = 0x0,
+  kCameraHm01b0TestPatternColorBar = 0x1,
+  kCameraHm01b0TestPatternWalkingOnes = 0x11,
+} camera_hm01b0_test_pattern_t;
+
+typedef enum camera_hm01b0_resolution {
+  kCameraHm01b0Resolution324x324,
+  kCameraHm01b0Resolution320x240,
+} camera_hm01b0_resolution_t;
+
+dif_result_t camera_hm01b0_init(void);
+dif_result_t camera_hm01b0_set_default_registers(
+    camera_hm01b0_resolution_t resolution);
+dif_result_t camera_hm01b0_set_test_pattern(
+    camera_hm01b0_test_pattern_t pattern);
+dif_result_t camera_hm01b0_irq_init(const dif_rv_plic_t* plic,
+                                    const top_matcha_plic_target_smc_t target);
+dif_result_t camera_hm01b0_irq_handler(dif_rv_plic_irq_id_t interrupt_id);
+dif_result_t camera_hm01b0_validate_test_pattern(
+    const uint8_t* addr, camera_hm01b0_test_pattern_t pattern,
+    camera_hm01b0_resolution_t resolution);
+
+#if defined(__cplusplus)
+}
+#endif
+
+#endif  // SW_DEVICE_LIB_CAMERA_HM01B0_H_
