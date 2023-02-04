@@ -159,6 +159,7 @@
       { name: "spi_device",     gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true }
       { name: "spi_host0",      gen: true,  type: "top", parent: "sys_src", clk: "io",      sw: true }
       { name: "spi_host1",      gen: true,  type: "top", parent: "sys_src", clk: "io",      sw: true }
+      { name: "spi_host2",      gen: true,  type: "top", parent: "sys_src", clk: "io",      sw: true }
       { name: "usb",            gen: true,  type: "top", parent: "sys_src", clk: "usb",     sw: true }
       { name: "usb_aon",        gen: true,  type: "top", parent: "sys_src", clk: "aon",     sw: true }
       { name: "i2c0",           gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
@@ -889,6 +890,14 @@
       attr: "reggen_top",
       intr_to: "smc",
     },
+    { name: "spi_host2",
+      type: "spi_host",
+      clock_srcs: {clk_i: "io"},
+      clock_group: "peri",
+      reset_connections: {rst_ni: "spi_host2"},
+      base_addr: "0x54090000",  //NEEDS A REAL ADDRESS
+      intr_to: "smc",
+    },
     { name: "rv_core_ibex_smc",
       type: "rv_core_smc",
       param_decl: {PMPEnable: "0",
@@ -921,7 +930,6 @@
       base_addr: "0x54030000",
       attr: "reggen_top",
     },
-
 
   ]
   // Memories (ROM, RAM, eFlash) are defined at the top.
@@ -1318,11 +1326,12 @@
       reset_connections: {rst_peri_ni: "sys_io_div4"},
     },
     { name: "smc",
-      clock_srcs: {clk_smc_i: "main", clk_peri_i: "io_div4"},
+      clock_srcs: {clk_smc_i: "main", clk_peri_i: "io_div4", clk_spi_host2_i: "io"},
       clock_group: "infra",
       reset: "sys",
       reset_connections: {rst_smc_ni:       "sys",
-                          rst_peri_ni:      "sys_io_div4"
+                          rst_peri_ni:      "sys_io_div4",
+                          rst_spi_host2_ni: "sys_io"
                          },
     },
   ],
@@ -1373,6 +1382,12 @@
       { name: 'SPI_HOST_D3'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
       { name: 'SPI_HOST_CLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host clock'},
       { name: 'SPI_HOST_CS_L'   , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host chip select'},
+      { name: 'SPI_HOST2_D0'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
+      { name: 'SPI_HOST2_D1'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
+      { name: 'SPI_HOST2_D2'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
+      { name: 'SPI_HOST2_D3'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
+      { name: 'SPI_HOST2_CLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host clock'},
+      { name: 'SPI_HOST2_CS_L'   , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host chip select'},
       { name: 'SPI_DEV_D0'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device data'},
       { name: 'SPI_DEV_D1'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device data'},
       { name: 'SPI_DEV_D2'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device data'},
@@ -1497,6 +1512,13 @@
       { instance: 'spi_host0',       port: 'sd[1]',          connection: 'direct', pad: 'SPI_HOST_D1'  , desc: ''},
       { instance: 'spi_host0',       port: 'sd[2]',          connection: 'direct', pad: 'SPI_HOST_D2'  , desc: ''},
       { instance: 'spi_host0',       port: 'sd[3]',          connection: 'direct', pad: 'SPI_HOST_D3'  , desc: ''},
+      // SPI Host1
+      { instance: 'spi_host2',       port: 'sck',            connection: 'direct', pad: 'SPI_HOST2_CLK' , desc: ''},
+      { instance: 'spi_host2',       port: 'csb',            connection: 'direct', pad: 'SPI_HOST2_CS_L', desc: ''},
+      { instance: 'spi_host2',       port: 'sd[0]',          connection: 'direct', pad: 'SPI_HOST2_D0'  , desc: ''},
+      { instance: 'spi_host2',       port: 'sd[1]',          connection: 'direct', pad: 'SPI_HOST2_D1'  , desc: ''},
+      { instance: 'spi_host2',       port: 'sd[2]',          connection: 'direct', pad: 'SPI_HOST2_D2'  , desc: ''},
+      { instance: 'spi_host2',       port: 'sd[3]',          connection: 'direct', pad: 'SPI_HOST2_D3'  , desc: ''},
       // SPI Device
       { instance: 'spi_device',      port: 'sck',            connection: 'direct', pad: 'SPI_DEV_CLK'  , desc: ''},
       { instance: 'spi_device',      port: 'csb',            connection: 'direct', pad: 'SPI_DEV_CS_L' , desc: ''},

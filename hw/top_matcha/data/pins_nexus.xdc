@@ -139,17 +139,37 @@ set_property -dict { PACKAGE_PIN AT36  IOSTANDARD LVCMOS18 } [get_ports { CAM_IN
 set_property -dict { PACKAGE_PIN AT37  IOSTANDARD LVCMOS18 } [get_ports { CAM_TRIG }];      #PMOD2_10_FPGA
 
 
-## Nexus PMOD4 Connector (J264) Bank63 LVCMOS18
-set_property -dict { PACKAGE_PIN AY38 IOSTANDARD LVCMOS18 } [get_ports { IO_TRIGGER }]; #J264 PIN 1 PMOD4_1_FPGA- Capture Trigger
-set_property -dict { PACKAGE_PIN BA39 IOSTANDARD LVCMOS18 } [get_ports { IO_CLKOUT }];  #J264 PIN 2 PMOD4_2_FPGA - Target clock
+
+# PMOD4: (Bank62) Temporarily repurposed for demo display. SPI + 2x (incl CS) + 2x GPIO Required.
+set_property -dict { PACKAGE_PIN AY38 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST2_D0 }];      #PMOD4_1_FPGA
+set_property -dict { PACKAGE_PIN BA39 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST2_D1 }];      #PMOD4_2_FPGA
+set_property -dict { PACKAGE_PIN AW35 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST2_D2 }];      #PMOD4_3_FPGA
+set_property -dict { PACKAGE_PIN AY35 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST2_D3 }];      #PMOD4_4_FPGA
+set_property -dict { PACKAGE_PIN AY40 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST2_CLK  }];    #PMOD4_7_FPGA
+set_property -dict { PACKAGE_PIN BA40 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST2_CS_L }];    #PMOD4_8_FPGA
+set_property -dict { PACKAGE_PIN AW36 IOSTANDARD LVCMOS18 } [get_ports { IOB7 }];              #PMOD4_9_FPGA
+set_property -dict { PACKAGE_PIN BC40 IOSTANDARD LVCMOS18 } [get_ports { IOB8 }];              #PMOD4_10_FPGA
+
+# IO_TRIGGER, IO_CLKOUT and USB signals moved to J271. Bank 63
+set_property -dict { PACKAGE_PIN AK30 IOSTANDARD LVCMOS18 } [get_ports { IO_TRIGGER }];        #EXP1x10_J271_P1 - Capture Trigger
+set_property -dict { PACKAGE_PIN AJ30 IOSTANDARD LVCMOS18 } [get_ports { IO_CLKOUT }];         #EXP1x10_J271_P3 - Target clock
+set_property -dict { PACKAGE_PIN AH30 IOSTANDARD LVCMOS18 } [get_ports { USB_P }];             #EXP1x10_J271_P5  <<<< NEW_J271_GROUP
+set_property -dict { PACKAGE_PIN AJ31 IOSTANDARD LVCMOS18 } [get_ports { USB_N }];             #EXP1x10_J271_P7  << Moved to clear PMOD4
+set_property -dict { PACKAGE_PIN AG31 IOSTANDARD LVCMOS18 } [get_ports { IO_USB_SENSE0 }];     #EXP1x10_J271_P9
+set_property -dict { PACKAGE_PIN AH31 IOSTANDARD LVCMOS18 } [get_ports { IO_USB_DNPULLUP0 }];  #EXP1x10_J271_P11
+set_property -dict { PACKAGE_PIN AG32 IOSTANDARD LVCMOS18 } [get_ports { IO_USB_DPPULLUP0 }];  #EXP1x10_J271_P13
+#EXP1x10_J271_P19 held by IO_UPHY_DPPULLUP
+#EXP1x10_J271_P17 unused
+set_property -dict { PACKAGE_PIN AG33   IOSTANDARD LVCMOS18 } [get_ports { IOB9 }];            #EXP1x10_J271_P19
+
 
 ## TI TUSB1T1105AMHX USB Transceiver "usbdev" testing, Bank 64 LVCMOS18
 set_property -dict { PACKAGE_PIN AW23  IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DP_TX }]; #USB0_VPO
 set_property -dict { PACKAGE_PIN AW22  IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DN_TX }]; #USB0_VMO
 set_property -dict { PACKAGE_PIN AY22   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DP_RX }]; #USB0_VP
 set_property -dict { PACKAGE_PIN BA22   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DN_RX }]; #USB0_VM
-## USRUSB_SOFTCONN(not used, conneted to PMOD4_10_FPGA as placeholder)
-set_property -dict { PACKAGE_PIN BC40  IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DPPULLUP }];
+## USRUSB_SOFTCONN(not used, conneted to xxxxx as placeholder)
+set_property -dict { PACKAGE_PIN AH33  IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_DPPULLUP }]; ## MOVED TO EXP1x10_J271_P15 to clear up PMOD4
 ## Roman added USB voltage sense pin to AY17 of Bank65  of Nexus FPGA in the latest revision board.
 set_property -dict { PACKAGE_PIN AY17   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_SENSE }]; #USB0_VBUS_SENSEB
 set_property -dict { PACKAGE_PIN AU21  IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_OE_N }]; #USB0_OEB
@@ -157,18 +177,6 @@ set_property -dict { PACKAGE_PIN AV21   IOSTANDARD LVCMOS18 } [get_ports { IO_UP
 ## TODO(pbf): Re-use port IO_UPHY_SPD/SUS for MODE/CFG of TI USB1T1105A tranciver. Need to tie either high or low with logic.
 set_property -dict { PACKAGE_PIN BA21  IOSTANDARD LVCMOS18 PULLTYPE PULLUP} [get_ports { IO_UPHY_SPD }]; #USB0_MODE
 set_property -dict { PACKAGE_PIN AT21  IOSTANDARD LVCMOS18 PULLTYPE PULLUP} [get_ports { IO_UPHY_SUS }]; #USB0_CFG
-
-## Not used - route to header PMOD4 for now. Bank62 LVCMOS18
-set_property -dict { PACKAGE_PIN AW35   IOSTANDARD LVCMOS18 } [get_ports { USB_P }]; #PMOD4_3_FPGA
-set_property -dict { PACKAGE_PIN AY35   IOSTANDARD LVCMOS18 } [get_ports { USB_N }]; #PMOD4_4_FPGA
-set_property -dict { PACKAGE_PIN AY40   IOSTANDARD LVCMOS18 } [get_ports { IO_USB_SENSE0 }]; #PMOD4_7_FPGA
-set_property -dict { PACKAGE_PIN BA40   IOSTANDARD LVCMOS18 } [get_ports { IO_USB_DNPULLUP0 }]; #PMOD4_8_FPGA
-set_property -dict { PACKAGE_PIN AW36   IOSTANDARD LVCMOS18 } [get_ports { IO_USB_DPPULLUP0 }]; #PMOD4_9_FPGA
-
-## Not used - - route to header  J271 for now. Bank63 LVCMOS18
-set_property -dict { PACKAGE_PIN AJ30   IOSTANDARD LVCMOS18 } [get_ports { IOB7 }]; #EXP1x10_J271_P3
-set_property -dict { PACKAGE_PIN AH30   IOSTANDARD LVCMOS18 } [get_ports { IOB8 }]; #EXP1x10_J271_P5
-set_property -dict { PACKAGE_PIN AJ31   IOSTANDARD LVCMOS18 } [get_ports { IOB9 }]; #EXP1x10_J271_P7
 
 ## UART0 (Security Core UART0, default connect to FTDI CDBUS, late may map to SOM_FPGA_GPIO for in-system monitor)
 ## Bank 65, LVCMOS18

@@ -641,6 +641,16 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES = 32'h400000;
 
   /**
+   * Peripheral base address for spi_host2 in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_SPI_HOST2_BASE_ADDR = 32'h54090000;
+
+  /**
+   * Peripheral size in bytes for spi_host2 in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_SPI_HOST2_SIZE_BYTES = 32'h1000;
+
+  /**
    * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
    */
   parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_BASE_ADDR = 32'h54030000;
@@ -870,32 +880,38 @@ package top_matcha_pkg;
     DioSpiHost0Sd1 = 3,
     DioSpiHost0Sd2 = 4,
     DioSpiHost0Sd3 = 5,
-    DioSpiDeviceSd0 = 6,
-    DioSpiDeviceSd1 = 7,
-    DioSpiDeviceSd2 = 8,
-    DioSpiDeviceSd3 = 9,
-    DioCamI2cSda = 10,
-    DioCamI2cScl = 11,
-    DioSysrstCtrlAonEcRstL = 12,
-    DioSysrstCtrlAonFlashWpL = 13,
-    DioSpiDeviceSck = 14,
-    DioSpiDeviceCsb = 15,
-    DioIspWrapperSPclk = 16,
-    DioIspWrapperSData0 = 17,
-    DioIspWrapperSData1 = 18,
-    DioIspWrapperSData2 = 19,
-    DioIspWrapperSData3 = 20,
-    DioIspWrapperSData4 = 21,
-    DioIspWrapperSData5 = 22,
-    DioIspWrapperSData6 = 23,
-    DioIspWrapperSData7 = 24,
-    DioIspWrapperSHsync = 25,
-    DioIspWrapperSVsync = 26,
-    DioCamCtrlCamInt = 27,
-    DioSpiHost0Sck = 28,
-    DioSpiHost0Csb = 29,
-    DioCamCtrlCamTrig = 30,
-    DioCount = 31
+    DioSpiHost2Sd0 = 6,
+    DioSpiHost2Sd1 = 7,
+    DioSpiHost2Sd2 = 8,
+    DioSpiHost2Sd3 = 9,
+    DioSpiDeviceSd0 = 10,
+    DioSpiDeviceSd1 = 11,
+    DioSpiDeviceSd2 = 12,
+    DioSpiDeviceSd3 = 13,
+    DioCamI2cSda = 14,
+    DioCamI2cScl = 15,
+    DioSysrstCtrlAonEcRstL = 16,
+    DioSysrstCtrlAonFlashWpL = 17,
+    DioSpiDeviceSck = 18,
+    DioSpiDeviceCsb = 19,
+    DioIspWrapperSPclk = 20,
+    DioIspWrapperSData0 = 21,
+    DioIspWrapperSData1 = 22,
+    DioIspWrapperSData2 = 23,
+    DioIspWrapperSData3 = 24,
+    DioIspWrapperSData4 = 25,
+    DioIspWrapperSData5 = 26,
+    DioIspWrapperSData6 = 27,
+    DioIspWrapperSData7 = 28,
+    DioIspWrapperSHsync = 29,
+    DioIspWrapperSVsync = 30,
+    DioCamCtrlCamInt = 31,
+    DioSpiHost0Sck = 32,
+    DioSpiHost0Csb = 33,
+    DioSpiHost2Sck = 34,
+    DioSpiHost2Csb = 35,
+    DioCamCtrlCamTrig = 36,
+    DioCount = 37
   } dio_e;
 
   // Raw MIO/DIO input array indices on chip-level.
@@ -970,27 +986,33 @@ package top_matcha_pkg;
     DioPadSpiHostD3 = 14,
     DioPadSpiHostClk = 15,
     DioPadSpiHostCsL = 16,
-    DioPadSpiDevD0 = 17,
-    DioPadSpiDevD1 = 18,
-    DioPadSpiDevD2 = 19,
-    DioPadSpiDevD3 = 20,
-    DioPadSpiDevClk = 21,
-    DioPadSpiDevCsL = 22,
-    DioPadIspDvpPclk = 23,
-    DioPadIspDvpD0 = 24,
-    DioPadIspDvpD1 = 25,
-    DioPadIspDvpD2 = 26,
-    DioPadIspDvpD3 = 27,
-    DioPadIspDvpD4 = 28,
-    DioPadIspDvpD5 = 29,
-    DioPadIspDvpD6 = 30,
-    DioPadIspDvpD7 = 31,
-    DioPadIspDvpHsync = 32,
-    DioPadIspDvpVsync = 33,
-    DioPadCamTrig = 34,
-    DioPadCamInt = 35,
-    DioPadIor8 = 36,
-    DioPadIor9 = 37,
+    DioPadSpiHost2D0 = 17,
+    DioPadSpiHost2D1 = 18,
+    DioPadSpiHost2D2 = 19,
+    DioPadSpiHost2D3 = 20,
+    DioPadSpiHost2Clk = 21,
+    DioPadSpiHost2CsL = 22,
+    DioPadSpiDevD0 = 23,
+    DioPadSpiDevD1 = 24,
+    DioPadSpiDevD2 = 25,
+    DioPadSpiDevD3 = 26,
+    DioPadSpiDevClk = 27,
+    DioPadSpiDevCsL = 28,
+    DioPadIspDvpPclk = 29,
+    DioPadIspDvpD0 = 30,
+    DioPadIspDvpD1 = 31,
+    DioPadIspDvpD2 = 32,
+    DioPadIspDvpD3 = 33,
+    DioPadIspDvpD4 = 34,
+    DioPadIspDvpD5 = 35,
+    DioPadIspDvpD6 = 36,
+    DioPadIspDvpD7 = 37,
+    DioPadIspDvpHsync = 38,
+    DioPadIspDvpVsync = 39,
+    DioPadCamTrig = 40,
+    DioPadCamInt = 41,
+    DioPadIor8 = 42,
+    DioPadIor9 = 43,
     DioPadCount
   } dio_pad_e;
 

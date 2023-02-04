@@ -28,6 +28,12 @@ module chip_matcha_asic (
   inout SPI_HOST_D3, // Dedicated Pad for spi_host0_sd
   inout SPI_HOST_CLK, // Dedicated Pad for spi_host0_sck
   inout SPI_HOST_CS_L, // Dedicated Pad for spi_host0_csb
+  inout SPI_HOST2_D0, // Dedicated Pad for spi_host2_sd
+  inout SPI_HOST2_D1, // Dedicated Pad for spi_host2_sd
+  inout SPI_HOST2_D2, // Dedicated Pad for spi_host2_sd
+  inout SPI_HOST2_D3, // Dedicated Pad for spi_host2_sd
+  inout SPI_HOST2_CLK, // Dedicated Pad for spi_host2_sck
+  inout SPI_HOST2_CS_L, // Dedicated Pad for spi_host2_csb
   inout SPI_DEV_D0, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_D1, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_D2, // Dedicated Pad for spi_device_sd
@@ -136,6 +142,8 @@ module chip_matcha_asic (
     // Pad types for attribute WARL behavior
     dio_pad_type: {
       BidirStd, // DIO cam_ctrl_cam_trig
+      BidirStd, // DIO spi_host2_csb
+      BidirStd, // DIO spi_host2_sck
       BidirStd, // DIO spi_host0_csb
       BidirStd, // DIO spi_host0_sck
       InputStd, // DIO cam_ctrl_cam_int
@@ -160,6 +168,10 @@ module chip_matcha_asic (
       BidirStd, // DIO spi_device_sd
       BidirStd, // DIO spi_device_sd
       BidirStd, // DIO spi_device_sd
+      BidirStd, // DIO spi_host2_sd
+      BidirStd, // DIO spi_host2_sd
+      BidirStd, // DIO spi_host2_sd
+      BidirStd, // DIO spi_host2_sd
       BidirStd, // DIO spi_host0_sd
       BidirStd, // DIO spi_host0_sd
       BidirStd, // DIO spi_host0_sd
@@ -277,7 +289,7 @@ module chip_matcha_asic (
   padring #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
-    .NDioPads(39),
+    .NDioPads(45),
     .NMioPads(47),
     .PhysicalPads(1),
     .NIoBanks(int'(IoBankCount)),
@@ -304,6 +316,12 @@ module chip_matcha_asic (
       scan_role_pkg::DioPadSpiDevD2ScanRole,
       scan_role_pkg::DioPadSpiDevD1ScanRole,
       scan_role_pkg::DioPadSpiDevD0ScanRole,
+      scan_role_pkg::DioPadSpiHost2CsLScanRole,
+      scan_role_pkg::DioPadSpiHost2ClkScanRole,
+      scan_role_pkg::DioPadSpiHost2D3ScanRole,
+      scan_role_pkg::DioPadSpiHost2D2ScanRole,
+      scan_role_pkg::DioPadSpiHost2D1ScanRole,
+      scan_role_pkg::DioPadSpiHost2D0ScanRole,
       scan_role_pkg::DioPadSpiHostCsLScanRole,
       scan_role_pkg::DioPadSpiHostClkScanRole,
       scan_role_pkg::DioPadSpiHostD3ScanRole,
@@ -394,6 +412,12 @@ module chip_matcha_asic (
       IoBankVioa, // SPI_DEV_D2
       IoBankVioa, // SPI_DEV_D1
       IoBankVioa, // SPI_DEV_D0
+      IoBankVioa, // SPI_HOST2_CS_L
+      IoBankVioa, // SPI_HOST2_CLK
+      IoBankVioa, // SPI_HOST2_D3
+      IoBankVioa, // SPI_HOST2_D2
+      IoBankVioa, // SPI_HOST2_D1
+      IoBankVioa, // SPI_HOST2_D0
       IoBankVioa, // SPI_HOST_CS_L
       IoBankVioa, // SPI_HOST_CLK
       IoBankVioa, // SPI_HOST_D3
@@ -484,6 +508,12 @@ module chip_matcha_asic (
       BidirStd, // SPI_DEV_D2
       BidirStd, // SPI_DEV_D1
       BidirStd, // SPI_DEV_D0
+      BidirStd, // SPI_HOST2_CS_L
+      BidirStd, // SPI_HOST2_CLK
+      BidirStd, // SPI_HOST2_D3
+      BidirStd, // SPI_HOST2_D2
+      BidirStd, // SPI_HOST2_D1
+      BidirStd, // SPI_HOST2_D0
       BidirStd, // SPI_HOST_CS_L
       BidirStd, // SPI_HOST_CLK
       BidirStd, // SPI_HOST_D3
@@ -580,6 +610,12 @@ module chip_matcha_asic (
       SPI_DEV_D2,
       SPI_DEV_D1,
       SPI_DEV_D0,
+      SPI_HOST2_CS_L,
+      SPI_HOST2_CLK,
+      SPI_HOST2_D3,
+      SPI_HOST2_D2,
+      SPI_HOST2_D1,
+      SPI_HOST2_D0,
       SPI_HOST_CS_L,
       SPI_HOST_CLK,
       SPI_HOST_D3,
@@ -673,6 +709,12 @@ module chip_matcha_asic (
         dio_in[DioSpiDeviceSd2],
         dio_in[DioSpiDeviceSd1],
         dio_in[DioSpiDeviceSd0],
+        dio_in[DioSpiHost2Csb],
+        dio_in[DioSpiHost2Sck],
+        dio_in[DioSpiHost2Sd3],
+        dio_in[DioSpiHost2Sd2],
+        dio_in[DioSpiHost2Sd1],
+        dio_in[DioSpiHost2Sd0],
         dio_in[DioSpiHost0Csb],
         dio_in[DioSpiHost0Sck],
         dio_in[DioSpiHost0Sd3],
@@ -714,6 +756,12 @@ module chip_matcha_asic (
         dio_out[DioSpiDeviceSd2],
         dio_out[DioSpiDeviceSd1],
         dio_out[DioSpiDeviceSd0],
+        dio_out[DioSpiHost2Csb],
+        dio_out[DioSpiHost2Sck],
+        dio_out[DioSpiHost2Sd3],
+        dio_out[DioSpiHost2Sd2],
+        dio_out[DioSpiHost2Sd1],
+        dio_out[DioSpiHost2Sd0],
         dio_out[DioSpiHost0Csb],
         dio_out[DioSpiHost0Sck],
         dio_out[DioSpiHost0Sd3],
@@ -755,6 +803,12 @@ module chip_matcha_asic (
         dio_oe[DioSpiDeviceSd2],
         dio_oe[DioSpiDeviceSd1],
         dio_oe[DioSpiDeviceSd0],
+        dio_oe[DioSpiHost2Csb],
+        dio_oe[DioSpiHost2Sck],
+        dio_oe[DioSpiHost2Sd3],
+        dio_oe[DioSpiHost2Sd2],
+        dio_oe[DioSpiHost2Sd1],
+        dio_oe[DioSpiHost2Sd0],
         dio_oe[DioSpiHost0Csb],
         dio_oe[DioSpiHost0Sck],
         dio_oe[DioSpiHost0Sd3],
@@ -796,6 +850,12 @@ module chip_matcha_asic (
         dio_attr[DioSpiDeviceSd2],
         dio_attr[DioSpiDeviceSd1],
         dio_attr[DioSpiDeviceSd0],
+        dio_attr[DioSpiHost2Csb],
+        dio_attr[DioSpiHost2Sck],
+        dio_attr[DioSpiHost2Sd3],
+        dio_attr[DioSpiHost2Sd2],
+        dio_attr[DioSpiHost2Sd1],
+        dio_attr[DioSpiHost2Sd0],
         dio_attr[DioSpiHost0Csb],
         dio_attr[DioSpiHost0Sck],
         dio_attr[DioSpiHost0Sd3],
