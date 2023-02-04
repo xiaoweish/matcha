@@ -3,24 +3,18 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("//rules:matcha.bzl", "OPENTITAN_CPU", "matcha_extflash_tar", "sec_flash_binary", "smc_flash_binary")
+
 package(default_visibility = ["//visibility:public"])
 
-load("//rules:matcha.bzl", "OPENTITAN_CPU", "sec_flash_binary", "smc_flash_binary", "device_deps", "matcha_extflash_tar")
-
 # At the moment, this is only set up to run on the fpga_nexus target.
-sec_flash_binary(
-    name = "hello_world_multicore_sc_embedded",
-    srcs = [
-        "hello_world_multicore_sc.c",
-        "hello_world_multicore_sc_loaders_embedded.c",
+
+cc_library(
+    name = "hello_world_multicore_sc_base",
+    hdrs = [
         "hello_world_multicore_sc_loaders.h",
-        "hello_world_multicore_smc_fpga_nexus_bin.h",
-        "kelvin_sim_verilator_bin.h",
     ],
-    copts = [
-        "-nostdlib",
-        "-ffreestanding",
-    ],
+    target_compatible_with = [OPENTITAN_CPU],
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",
@@ -32,26 +26,38 @@ sec_flash_binary(
     ],
 )
 
+# The source code with _ottf_main() needs to be included in
+# `opentitan_flash_binary` target.
 sec_flash_binary(
-    name = "hello_world_multicore_sc_extflash",
+    name = "hello_world_multicore_sc_embedded",
     srcs = [
         "hello_world_multicore_sc.c",
-        "hello_world_multicore_sc_loaders_extflash.c",
-        "hello_world_multicore_sc_loaders.h",
+        "hello_world_multicore_sc_loaders_embedded.c",
+        "hello_world_multicore_smc_fpga_nexus_bin.h",
+        "kelvin_sim_verilator_bin.h",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
     ],
     deps = [
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
-        "//sw/device/lib/dif:smc_ctrl",
-        "//sw/device/lib/testing/test_framework:ottf_start",
+        ":hello_world_multicore_sc_base",
+    ],
+)
+
+sec_flash_binary(
+    name = "hello_world_multicore_sc_extflash",
+    srcs = [
+        "hello_world_multicore_sc.c",
+        "hello_world_multicore_sc_loaders_extflash.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":hello_world_multicore_sc_base",
         "//sw/device/lib:spi_flash",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -77,7 +83,7 @@ genrule(
         ":hello_world_multicore_smc_fpga_nexus_bin",
     ],
     outs = [
-        "hello_world_multicore_smc_fpga_nexus_bin.h"
+        "hello_world_multicore_smc_fpga_nexus_bin.h",
     ],
     cmd = """
         xxd -n hello_world_multicore_smc_fpga_nexus_bin -i $< > $@;
@@ -99,7 +105,7 @@ genrule(
 
 matcha_extflash_tar(
     name = "hello_world_multicore_extflash",
+    kelvin_binary = "//sw/device/tests/testdata:kelvin_sim_verilator.bin",
     sc_binary = ":hello_world_multicore_sc_embedded_fpga_nexus_bin",
     smc_binary = "//sw/device/examples/hello_world_multicore:hello_world_multicore_smc_fpga_nexus_bin",
-    kelvin_binary = "//sw/device/tests/testdata:kelvin_sim_verilator.bin",
 )
