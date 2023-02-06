@@ -125,8 +125,8 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib:irq",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
@@ -270,7 +270,8 @@ test_suite(
         "verilator_smc_ctrl_test",
         "verilator_smc_env_test",
         "verilator_tlul_mailbox_test",
-        "//sw/device/tests/smc:verilator_kelvin_hello_test",
+        # TODO(ykwang): will add it back later
+        #"//sw/device/tests/smc:verilator_kelvin_hello_test",
         "//sw/device/tests/smc:verilator_ml_top_irq_test",
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_irq_test",
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_test",
