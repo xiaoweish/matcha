@@ -86,11 +86,18 @@ filegroup(
     tags = ["manual"],
 )
 
-# TODO(hcindyl): Add other rom images.
 bitstream_splice(
     name = "fpga_nexus_mask_test_rom",
     src = ":fpga_nexus_test_rom",
     data = "//sw/device/lib/testing/test_rom:test_rom_fpga_nexus_scr_vmem",
+    meminfo = ":rom_mmi",
+    tags = ["manual"],
+)
+
+bitstream_splice(
+    name = "fpga_nexus_mask_puppeteer_rom",
+    src = ":fpga_nexus_test_rom",
+    data = "//sw/device/lib/testing/test_rom:puppeteer_rom_fpga_nexus_scr_vmem",
     meminfo = ":rom_mmi",
     tags = ["manual"],
 )

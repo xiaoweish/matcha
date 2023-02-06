@@ -7,16 +7,24 @@ package(default_visibility = ["//visibility:public"])
 load("@lowrisc_opentitan//rules:opentitan.bzl", "OPENTITAN_CPU")
 
 cc_library(
+    name = "tar_header",
+    hdrs = [
+        "tar.h",
+    ],
+    target_compatible_with = [OPENTITAN_CPU],
+)
+
+cc_library(
     name = "spi_flash",
     srcs = [
         "spi_flash.c",
     ],
     hdrs = [
         "spi_flash.h",
-        "tar.h",
     ],
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
+        ":tar_header",
         "//hw/top_matcha/sw/autogen:top_matcha",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",

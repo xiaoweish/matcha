@@ -47,6 +47,42 @@
   // NOTE: The "ax" flag below is necessary to ensure that this section
   // is allocated executable space in ROM by the linker.
   .section .vectors, "ax"
+#ifdef PUPPETEER_ROM
+bootrom_vector_table:
+  j default_irq_handler // Exception 0, Reserved
+  j default_irq_handler // Exception 1, Supervisor software interrupt
+  j default_irq_handler // Exception 2, Reserved
+  j default_irq_handler // Exception 3, Machine software interrupt
+  j default_irq_handler // Exception 4, Reserved
+  j default_irq_handler // Exception 5, Supervisor software interrupt
+  j default_irq_handler // Exception 6, Reserved
+  j default_irq_handler // Exception 7, Machine timer interrupt
+  j default_irq_handler // Exception 8, Reserved
+  j default_irq_handler // Exception 9, Supervisor external interrupt
+  j default_irq_handler // Exception 10, Reserved
+  j default_irq_handler // Exception 11, Machine external interrupt
+  j default_irq_handler // Exception 12, Reserved
+  j default_irq_handler // Exception 13, Reserved
+  j default_irq_handler // Exception 14, Reserved
+  j default_irq_handler // Exception 15, Reserved
+  j default_irq_handler // Exception 16, Ibex fast interrupt handler 0
+  j default_irq_handler // Exception 17, Ibex fast interrupt handler 1
+  j default_irq_handler // Exception 18, Ibex fast interrupt handler 2
+  j default_irq_handler // Exception 19, Ibex fast interrupt handler 3
+  j default_irq_handler // Exception 20, Ibex fast interrupt handler 4
+  j default_irq_handler // Exception 21, Ibex fast interrupt handler 5
+  j default_irq_handler // Exception 22, Ibex fast interrupt handler 6
+  j default_irq_handler // Exception 23, Ibex fast interrupt handler 7
+  j default_irq_handler // Exception 24, Ibex fast interrupt handler 8
+  j default_irq_handler // Exception 25, Ibex fast interrupt handler 9
+  j default_irq_handler // Exception 26, Ibex fast interrupt handler 10
+  j default_irq_handler // Exception 27, Ibex fast interrupt handler 11
+  j default_irq_handler // Exception 28, Ibex fast interrupt handler 12
+  j default_irq_handler // Exception 29, Ibex fast interrupt handler 13
+  j default_irq_handler // Exception 30, Ibex fast interrupt handler 14
+  j default_irq_handler // Exception 31, Ibex NMI handler
+  j _reset_start        // Ibex reset vector @ 0x8080
+#else
   .balign 256
   .global _test_rom_interrupt_vector
   .type _test_rom_interrupt_vector, @function
@@ -68,10 +104,26 @@ _test_rom_interrupt_vector:
   // Pop Mask ROM interrupt vector options.
   //
   // Re-enable compressed instructions, linker relaxation.
+#endif
   .option pop
 
 // -----------------------------------------------------------------------------
+#ifdef PUPPETEER_ROM
+// The default interrupt handler during the first stage boot does nothing
+// useful and just spins in a wfi loop.
 
+.section .crt, "ax"
+default_irq_handler:
+  wfi
+  j default_irq_handler
+
+//------------------------------------------------------------------------------
+// Bare-metal entry point for Shodan's first-stage bootloader, stored in the
+// on-die boot rom.
+
+.section .crt, "ax"
+.global _reset_start
+#else
 /**
  * Test ROM runtime initialization code.
  */
@@ -87,6 +139,8 @@ _test_rom_interrupt_vector:
   .balign 4
   .global _reset_start
   .type _reset_start, @function
+#endif
+
 _reset_start:
   // Clobber all writeable registers.
   li  x1, 0x0
@@ -121,6 +175,28 @@ _reset_start:
   li  x30, 0x0
   li  x31, 0x0
 
+#ifdef PUPPETEER_ROM
+  // Set up the stack and global pointers. This requires that we disable linker
+  // relaxations or it will be relaxed to `mv gp, gp`.
+.option push
+.option norelax
+  la  sp, _stack_end
+  la  gp, __global_pointer$
+.option pop
+
+  // With GP and SP set we can now technically run C code, but we need some
+  // additional configuration work to enable Ibex's security systems. Those are
+  // handled by _start below.
+  j   _start
+
+//------------------------------------------------------------------------------
+// C-callable entry point for the first stage bootloader. Initializes AST,
+// entropy sources, SRAM scrambling, and then clears RAM and jumps to
+// _boot_start.
+
+.section .crt, "ax"
+.global _start
+#else
   // Set up the stack.
   la  sp, _stack_end
 
@@ -145,6 +221,7 @@ _reset_start:
   .balign 4
   .global _start
   .type _start, @function
+#endif
 _start:
   // Re-enable all SW gateable clocks in case the clkmgr was not reset.
   li   a0, TOP_MATCHA_CLKMGR_AON_BASE_ADDR
@@ -208,15 +285,19 @@ _start:
 
   // Scramble and initialize main memory (main SRAM).
   // Memory accesses will stall until initialization is complete.
+#ifndef PUPPETEER_ROM
   // Skip SRAM initialization for DV sim device type, as the testbench handles
   // this to optimize test run times.
   lw    t0, kDeviceType
   beqz  t0, .L_sram_init_skip
+#endif
   li    a0, TOP_MATCHA_SRAM_CTRL_MAIN_REGS_BASE_ADDR
   li    t0, (1 << SRAM_CTRL_CTRL_INIT_BIT)
   sw    t0, SRAM_CTRL_CTRL_REG_OFFSET(a0)
 
+#ifndef PUPPETEER_ROM
 .L_sram_init_skip:
+#endif
   // Remove address space protections by configuring entry 15 as
   // read-write-execute for the entire address space and then clearing
   // all other entries.
@@ -231,6 +312,14 @@ _start:
   // Zero out the `.bss` segment.
   la   a0, _bss_start
   la   a1, _bss_end
+
+#ifdef PUPPETEER_ROM
+  call crt_section_clear
+
+  // Zero out the stack
+  la   a0, _stack_start
+  la   a1, _stack_end
+#endif
   call crt_section_clear
 
   // Initialize the `.data` segment from the `.idata` segment.
@@ -265,6 +354,8 @@ _start:
 .L_wfi_loop:
   wfi
   j   .L_wfi_loop
+
+#ifndef PUPPETEER_ROM
   .size _start, .-_start
 
 // -----------------------------------------------------------------------------
@@ -280,3 +371,4 @@ _test_rom_irq_handler:
   wfi
   j _test_rom_irq_handler
   .size _test_rom_irq_handler, .-_test_rom_irq_handler
+#endif

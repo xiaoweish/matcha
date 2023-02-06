@@ -3,7 +3,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//rules:matcha.bzl", "OPENTITAN_CPU", "opentitan_rom_binary")
+load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "opentitan_rom_binary")
 load("@lowrisc_opentitan//rules:autogen.bzl", "autogen_chip_info")
 load("@lowrisc_opentitan//rules:linker.bzl", "ld_library")
 
@@ -69,5 +69,61 @@ cc_library(
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib/drivers:retention_sram",
         "@lowrisc_opentitan//sw/device/silicon_creator/mask_rom:bootstrap",
+    ],
+)
+
+ld_library(
+    name = "puppeteer_linker_script",
+    script = "puppeteer_rom.ld",
+    deps = [
+        "//hw/top_matcha/sw/autogen:top_matcha_memory",
+    ],
+)
+
+# Only build for nexus FPGA.
+opentitan_rom_binary(
+    name = "puppeteer_rom",
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
+    },
+    deps = [
+        ":puppeteer_linker_script",
+        ":puppeteer_rom_lib",
+    ],
+)
+
+cc_library(
+    name = "puppeteer_rom_lib",
+    srcs = [
+        "puppeteer.cc",
+        "puppeteer_rom.cc",
+        "test_rom_start.S",
+    ],
+    hdrs = [
+        "puppeteer.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-DPUPPETEER_ROM",
+    ],
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        "//hw/top_matcha/ip/ast/data:ast_regs",
+        "//hw/top_matcha/ip/clkmgr/data/autogen:clkmgr_regs",
+        "//hw/top_matcha/ip/pinmux/data/autogen:pinmux_regs",
+        "//hw/top_matcha/ip/sensor_ctrl/data:sensor_ctrl_regs",
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/testing/test_rom/puppeteer_utils",
+        "@lowrisc_opentitan//hw/ip/csrng/data:csrng_regs",
+        "@lowrisc_opentitan//hw/ip/edn/data:edn_regs",
+        "@lowrisc_opentitan//hw/ip/entropy_src/data:entropy_src_regs",
+        "@lowrisc_opentitan//hw/ip/sram_ctrl/data:sram_ctrl_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/crt",
+        "@lowrisc_opentitan//sw/device/lib/dif:flash_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/drivers:flash_ctrl",
     ],
 )
