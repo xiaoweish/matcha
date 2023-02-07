@@ -70,6 +70,9 @@ void _ottf_main(void) {
                             TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR);
   mmio_region_t ml_core =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR);
+  mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET, ML_TOP_CTRL_REG_RESVAL);
+
+  // Run ML models and verify HPS images.
   for (int frame_idx = 0; frame_idx < num_of_frames; ++frame_idx) {
     // Load HPS images 0-6 into ML DMEM.
     // Read HPS images 0-6 from ML DMEM and compute checksum.
@@ -85,10 +88,7 @@ void _ottf_main(void) {
     }
 
     // Start up Kelvin.
-    mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET,
-                        ML_TOP_CTRL_REG_RESVAL);
-    mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET,
-                        ~( 1 << ML_TOP_CTRL_ML_RESET_BIT));
+    mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET, 0x0);
     LOG_INFO("[SMC] Kelvin starts computing checksum.");
     uint32_t intr_state =
         mmio_region_read32(ml_core, ML_TOP_INTR_STATE_REG_OFFSET);
@@ -96,7 +96,9 @@ void _ottf_main(void) {
       intr_state = mmio_region_read32(ml_core, ML_TOP_INTR_STATE_REG_OFFSET);
       busy_spin_micros(10); // Wait for 10ms.
     }
-    mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET, 0x0);
+    mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET,
+                        ML_TOP_CTRL_REG_RESVAL);
+    mmio_region_write32(ml_core, ML_TOP_INTR_STATE_REG_OFFSET, intr_state);
     LOG_INFO("[SMC] Kelvin finished computing checksum.");
 
     // Verify checksum
@@ -105,6 +107,7 @@ void _ottf_main(void) {
                               TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR);
     const uint32_t checksum_val = mmio_region_read32(
                               ml_checksum_base, 0);
+    mmio_region_write32(ml_checksum_base, 0, 0x0);
     CHECK(checksum_val == golden_checksum[frame_idx],
           "[Frame %d] Checksum is wrong - Expected: 0x%08x | Actual: 0x%08x",
           frame_idx, golden_checksum[frame_idx], checksum_val);
