@@ -87,11 +87,20 @@
     }
   ]
 
-  // TODO(hoangm): Describe covergroups that capture interesting cases.
   covergroups: [
     {
-      name: reader_status_cg
-      desc: '''Describe the functionality covered by this covergroup.'''
+      name: stride_cg
+      desc: '''
+            Cover various stride configurations in different transactions.
+            '''
+    }
+    {
+      name: interrupt_completion_cg
+      desc: '''
+            Confirm that data being read/written has already made it from/to memory when the
+            interrupt has been raised, since the TLUL bus can arbitrate another message as
+            higher priority than a DMA request.
+            '''
     }
   ]
 }
