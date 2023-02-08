@@ -315,6 +315,7 @@ def sec_flash_binary(
             "test_key_0": "@//sw/device/silicon_creator/mask_rom/keys:test_private_key_0",
         },
         output_signed = False,
+        per_device_deps = device_deps("secure_core"),
         **kwargs):
     """A helper macro for generating secure core binary artifacts, using the flash_binary wrapper.
 
@@ -322,13 +323,14 @@ def sec_flash_binary(
       @param name: The name of this rule.
       @param signing_keys: The signing keys for to sign each BIN file with.
       @param output_signed: Whether or not to emit signed binary/VMEM files.
+      @param per_device_deps: The deps for each of the hardware target.
       @param **kwargs: Arguments to forward to `flash_binary`.
     """
 
     flash_binary(
         name = name,
         platform = OPENTITAN_PLATFORM,
-        per_device_deps = device_deps("secure_core"),
+        per_device_deps = per_device_deps,
         signing_keys = signing_keys,
         output_signed = output_signed,
         **kwargs
@@ -340,6 +342,7 @@ def smc_flash_binary(
             "test_key_0": "@//sw/device/silicon_creator/mask_rom/keys:test_private_key_0",
         },
         output_signed = False,
+        per_device_deps = device_deps("smc"),
         **kwargs):
     """A helper macro for generating SMC binary artifacts, using the flash_binary_wrapper.
 
@@ -347,13 +350,14 @@ def smc_flash_binary(
       @param name: The name of this rule.
       @param signing_keys: The signing keys for to sign each BIN file with.
       @param output_signed: Whether or not to emit signed binary/VMEM files.
+      @param per_device_deps: The deps for each of the hardware target.
       @param **kwargs: Arguments to forward to `flash_binary`.
     """
 
     flash_binary(
         name = name,
         platform = SMC_PLATFORM,
-        per_device_deps = device_deps("smc"),
+        per_device_deps = per_device_deps,
         signing_keys = signing_keys,
         output_signed = output_signed,
         **kwargs

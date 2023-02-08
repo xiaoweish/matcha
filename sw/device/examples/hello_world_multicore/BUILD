@@ -3,7 +3,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//rules:matcha.bzl", "OPENTITAN_CPU", "matcha_extflash_tar", "sec_flash_binary", "smc_flash_binary")
+load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "matcha_extflash_tar", "sec_flash_binary", "smc_flash_binary")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -40,6 +40,9 @@ sec_flash_binary(
         "-nostdlib",
         "-ffreestanding",
     ],
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
+    },
     deps = [
         ":hello_world_multicore_sc_base",
     ],
@@ -55,6 +58,9 @@ sec_flash_binary(
         "-nostdlib",
         "-ffreestanding",
     ],
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
+    },
     deps = [
         ":hello_world_multicore_sc_base",
         "//sw/device/lib:spi_flash",
@@ -70,6 +76,9 @@ smc_flash_binary(
         "-nostdlib",
         "-ffreestanding",
     ],
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("smc")],
+    },
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/tests:test_lib_smc",

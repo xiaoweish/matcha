@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("//rules:matcha_test.bzl", "matcha_verilator_test")
-load("//rules:matcha.bzl", "OPENTITAN_CPU", "smc_flash_binary")
+load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "smc_flash_binary")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -55,6 +55,9 @@ smc_flash_binary(
         "-nostdlib",
         "-ffreestanding",
     ],
+    per_device_deps = {
+        "fpga_nexus":[NEXUS_CORE_TARGETS.get("smc")],
+    },
     deps = [
         "//sw/device/lib/dif:cam_ctrl",
         "//sw/device/lib/dif:isp_wrapper",
@@ -63,9 +66,6 @@ smc_flash_binary(
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/lib:irq",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
-    ],
-    tags = [
-        "fpga",
     ],
 )
 
