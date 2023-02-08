@@ -61,7 +61,7 @@ def matcha_verilator_test(
         "$(location %s)" % (smc_verilator_binary),
     ]
     if ml_verilator_binary:
-        sh_test_args += ["$(location %s)" % (ml_verilator_binary)]
+        sh_test_args.append("$(location %s)" % (ml_verilator_binary))
     sh_test_data = [
         verilator_testbench,
         rom_img,
@@ -70,7 +70,7 @@ def matcha_verilator_test(
         smc_verilator_binary,
     ]
     if ml_verilator_binary:
-        sh_test_data += [ml_verilator_binary]
+        sh_test_data.append(ml_verilator_binary)
 
     native.sh_test(
         name = name,

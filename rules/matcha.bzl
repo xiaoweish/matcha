@@ -2,15 +2,9 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+"""Rules to build Matcha for the RiscV target"""
+
 load("@rules_pkg//:pkg.bzl", "pkg_tar")
-load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain")
-load(
-    "@lowrisc_opentitan//rules:cc_side_outputs.bzl",
-    "rv_asm",
-    "rv_llvm_ir",
-    "rv_preprocess",
-    "rv_relink_with_linkmap",
-)
 load(
     "@lowrisc_opentitan//rules:rv.bzl",
     "rv_rule",
@@ -21,25 +15,16 @@ load(
 load(
     "@lowrisc_opentitan//rules:opentitan.bzl",
     "bin_to_vmem",
-    "elf_to_disassembly",
-    "gen_sim_dv_logs_db",
-    "obj_transform",
     "opentitan_binary",
     "scramble_flash_vmem",
     "sign_bin",
 )
-
-"""Rules to build OpenTitan for the RiscV target"""
 
 # Re-exports of names from transition.bzl; many files in the repo use opentitan.bzl
 # to get to them.
 OPENTITAN_CPU = _OPENTITAN_CPU
 OPENTITAN_PLATFORM = _OPENTITAN_PLATFORM
 opentitan_transition = _opentitan_transition
-
-_targets_compatible_with = {
-    OPENTITAN_PLATFORM: [OPENTITAN_CPU],
-}
 
 # Currently set to secure core's IMC extensions.
 SMC_PLATFORM = OPENTITAN_PLATFORM
@@ -129,11 +114,12 @@ def opentitan_rom_binary(
     unscrambled (ROM) VMEM file, and the scrambled (ROM) VMEM file. Each of
     these output targets performs a bazel transition to the RV32I toolchain to
     build the target under the correct compiler.
+
     Args:
-      @param name: The name of this rule.
-      @param platform: The target platform for the artifacts.
-      @param per_device_deps: The deps for each of the hardware target.
-      @param **kwargs: Arguments to forward to `opentitan_binary`.
+      name: The name of this rule.
+      platform: The target platform for the artifacts.
+      per_device_deps: The deps for each of the hardware target.
+      **kwargs: Arguments to forward to `opentitan_binary`.
     Emits rules:
       For each device in per_device_deps entry:
         cc_binary                 named: <name>_<device>
@@ -207,13 +193,16 @@ def flash_binary(
     unsigned flash VMEM file, and a (signed and) unsigned scrambled flash VMEM
     file. Some of these output targets perform a bazel transition to the RV32I
     toolchain to build the target under the correct compiler.
+
     Args:
-      @param name: The name of this rule.
-      @param platform: The target platform for the artifacts.
-      @param signing_keys: The signing keys for to sign each BIN file with.
-      @param per_device_deps: The deps for each of the hardware target.
-      @param output_signed: Whether or not to emit signed binary/VMEM files.
-      @param **kwargs: Arguments to forward to `opentitan_binary`.
+      name: The name of this rule.
+      platform: The target platform for the artifacts.
+      signing_keys: The signing keys for to sign each BIN file with.
+      per_device_deps: The deps for each of the hardware target.
+      output_signed: Whether or not to emit signed binary/VMEM files.
+      manifest: The manifest used to sign the binary
+      **kwargs: Arguments to forward to `opentitan_binary`.
+
     Emits rules:
       For each device in per_device_deps entry:
         cc_binary              named: <name>_<device>
@@ -363,23 +352,22 @@ def smc_flash_binary(
         **kwargs
     )
 
-
-
 def matcha_extflash_tar(
-    name,
-    sc_binary,
-    smc_binary = None,
-    kelvin_binary = None,
-    data = None):
+        name,
+        sc_binary,
+        smc_binary = None,
+        kelvin_binary = None,
+        data = None):
     """A rule for creating a tarball containing program code and resources.
 
     Args:
-        @param name: The name of the output tarball. The .tar extension is automatically added.
-        @param sc_binary: The binary for the secure core. This will be named matcha-tock-bundle.bin.
-        @param smc_binary: The binary for the system management core. This will be named smc.bin, and is optional.
-        @param kelvin_binary: The binary for the Kelvin core. This will be named kelvin.bin, and is optional.
-        @param data: A dictionary of extra files to add to the archive. The key is the input file, and the value is filename in the archive.
+        name: The name of the output tarball. The .tar extension is automatically added.
+        sc_binary: The binary for the secure core. This will be named matcha-tock-bundle.bin.
+        smc_binary: The binary for the system management core. This will be named smc.bin, and is optional.
+        kelvin_binary: The binary for the Kelvin core. This will be named kelvin.bin, and is optional.
+        data: A dictionary of extra files to add to the archive. The key is the input file, and the value is filename in the archive.
     """
+
     files = {
         sc_binary: "matcha-tock-bundle.bin",
     }
