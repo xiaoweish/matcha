@@ -1,5 +1,7 @@
 # Copyright 2023 Google contributors.
 
+load("//rules:matcha.bzl", "bin_to_c_file")
+
 package(default_visibility = ["//visibility:public"])
 
 filegroup(
@@ -9,14 +11,8 @@ filegroup(
 
 # This is a binary running on Kelvin core. It is built from repo
 # experimental-hw/kelvin/sw/checksum
-genrule(
-    name = "kelvin_checksum_ml_bin_xxd",
+bin_to_c_file(
+    name = "kelvin_checksum_ml_bin",
     srcs = ["kelvin_checksum.bin"],
-    outs = [
-        "kelvin_checksum_ml_fpga_nexus_bin.h",
-    ],
-    cmd = """
-        xxd -n kelvin_bin -i $< > $@;
-        sed -i -e 's/unsigned/const unsigned/g' $@
-        """,
+    var_name = "kelvin_bin",
 )
