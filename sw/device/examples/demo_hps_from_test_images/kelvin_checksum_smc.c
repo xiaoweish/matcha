@@ -1,13 +1,12 @@
+#include "hw/top_matcha/ip/ml_top/data/ml_top_regs.h"  // Generated.
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
+#include "sw/device/examples/testdata/hps_images/hps_images.h"
+#include "sw/device/examples/testdata/kelvin_checksum_ml_bin.h"
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
-
-#include "hw/top_matcha/ip/ml_top/data/ml_top_regs.h" // Generated.
-#include "hw/top_matcha/sw/autogen/top_matcha.h"
-#include "sw/device/examples/testdata/hps_images/hps_images.h"
-#include "sw/device/examples/testdata/kelvin_checksum_ml_fpga_nexus_bin.h"
 
 #define TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR  0x00300000
 #define TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR  0x00380000

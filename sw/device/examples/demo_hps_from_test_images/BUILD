@@ -3,14 +3,14 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//rules:matcha.bzl", "OPENTITAN_CPU", "device_deps", "sec_flash_binary", "smc_flash_binary")
+load("//rules:matcha.bzl", "bin_to_c_file", "sec_flash_binary", "smc_flash_binary")
 
 # At the moment, this is only set up to run on the fpga_nexus target.
 sec_flash_binary(
     name = "ml_sram_readiness",
     srcs = [
         "ml_sram_readiness_sc.c",
-        "ml_sram_readiness_smc_fpga_nexus_bin.h",
+        "ml_sram_readiness_smc_bin.h",
     ],
     copts = [
         "-nostdlib",
@@ -31,7 +31,7 @@ sec_flash_binary(
     name = "kelvin_checksum",
     srcs = [
         "kelvin_checksum_sc.c",
-        "kelvin_checksum_smc_fpga_nexus_bin.h",
+        "kelvin_checksum_smc_bin.h",
     ],
     copts = [
         "-nostdlib",
@@ -69,7 +69,7 @@ smc_flash_binary(
     name = "kelvin_checksum_smc",
     srcs = [
         "kelvin_checksum_smc.c",
-        "//sw/device/examples/testdata:kelvin_checksum_ml_fpga_nexus_bin.h",
+        "//sw/device/examples/testdata:kelvin_checksum_ml_bin.h",
         "//sw/device/examples/testdata/hps_images:hps_images.h",
     ],
     copts = [
@@ -84,31 +84,18 @@ smc_flash_binary(
     ],
 )
 
-# TODO(ykwang): move the intermediate process into helper functions.
-genrule(
-    name = "ml_sram_readiness_smc_xxd",
+bin_to_c_file(
+    name = "ml_sram_readiness_smc_bin",
     srcs = [
         ":ml_sram_readiness_smc_fpga_nexus_bin",
     ],
-    outs = [
-        "ml_sram_readiness_smc_fpga_nexus_bin.h",
-    ],
-    cmd = """
-        xxd -n smc_bin -i $< > $@;
-        sed -i -e 's/unsigned/const unsigned/g' $@
-        """,
+    var_name = "smc_bin",
 )
 
-genrule(
-    name = "kelvin_checksum_smc_xxd",
+bin_to_c_file(
+    name = "kelvin_checksum_smc_bin",
     srcs = [
         ":kelvin_checksum_smc_fpga_nexus_bin",
     ],
-    outs = [
-        "kelvin_checksum_smc_fpga_nexus_bin.h",
-    ],
-    cmd = """
-        xxd -n smc_bin -i $< > $@;
-        sed -i -e 's/unsigned/const unsigned/g' $@
-        """,
+    var_name = "smc_bin",
 )

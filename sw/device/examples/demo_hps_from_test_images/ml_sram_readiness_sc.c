@@ -1,13 +1,12 @@
+#include "hw/top_matcha/ip/ml_top/data/ml_top_regs.h"  // Generated.
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
+#include "sw/device/examples/demo_hps_from_test_images/ml_sram_readiness_smc_bin.h"  // Generated.
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_smc_ctrl.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
-
-#include "hw/top_matcha/ip/ml_top/data/ml_top_regs.h" // Generated.
-#include "hw/top_matcha/sw/autogen/top_matcha.h"
-#include "sw/device/examples/demo_hps_from_test_images/ml_sram_readiness_smc_fpga_nexus_bin.h" // Generated.
 
 /*
  * Sample program to run some code on all cores in the system.
