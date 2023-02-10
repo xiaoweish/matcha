@@ -3,7 +3,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "matcha_extflash_tar", "sec_flash_binary", "smc_flash_binary")
+load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "bin_to_c_file", "matcha_extflash_tar", "sec_flash_binary", "smc_flash_binary")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -33,7 +33,7 @@ sec_flash_binary(
     srcs = [
         "hello_world_multicore_sc.c",
         "hello_world_multicore_sc_loaders_embedded.c",
-        "hello_world_multicore_smc_fpga_nexus_bin.h",
+        "hello_world_multicore_smc_bin.h",
         "kelvin_sim_verilator_bin.h",
     ],
     copts = [
@@ -86,30 +86,18 @@ smc_flash_binary(
     ],
 )
 
-genrule(
-    name = "hello_world_multicore_smc_xxd",
+bin_to_c_file(
+    name = "hello_world_multicore_smc_bin",
     srcs = [
         ":hello_world_multicore_smc_fpga_nexus_bin",
     ],
-    outs = [
-        "hello_world_multicore_smc_fpga_nexus_bin.h",
-    ],
-    cmd = """
-        xxd -n hello_world_multicore_smc_fpga_nexus_bin -i $< > $@;
-        sed -i -e 's/unsigned/const unsigned/g' $@
-        """,
+    var_name = "hello_world_multicore_smc_fpga_nexus_bin",
 )
 
-genrule(
-    name = "kelvin_sim_verilator_bin_xxd",
+bin_to_c_file(
+    name = "kelvin_sim_verilator_bin",
     srcs = ["//sw/device/tests/testdata:kelvin_sim_verilator.bin"],
-    outs = [
-        "kelvin_sim_verilator_bin.h",
-    ],
-    cmd = """
-        xxd -n kelvin_sim_verilator_bin -i $< > $@;
-        sed -i -e 's/unsigned/const unsigned/g' $@
-        """,
+    var_name = "kelvin_sim_verilator_bin",
 )
 
 matcha_extflash_tar(

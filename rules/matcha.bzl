@@ -395,9 +395,11 @@ def bin_to_c_file(
     """
 
     xxd_cmd = """
-        xxd -n {} -i $< > $@;
+        xxd -i $< > $@;
+        sed -i -e 's#[a-zA-Z]*_.*_len#{}_len#g' $@;
+        sed -i -e "s#[a-zA-Z]*_.*\\[\\]#{}\\[\\]#g" $@;
         sed -i -e 's/unsigned/const unsigned/g' $@
-        """.format(var_name)
+        """.format(var_name, var_name)
 
     outs = ["{}.{}".format(name, "h")]
 

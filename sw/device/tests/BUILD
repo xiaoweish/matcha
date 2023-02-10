@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("//rules:matcha_test.bzl", "matcha_verilator_test")
-load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "sec_flash_binary")
+load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "bin_to_c_file", "sec_flash_binary")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -116,7 +116,7 @@ sec_flash_binary(
     name = "cam_i2c_test",
     srcs = [
         "cam_i2c_test.c",
-        "smc_cam_i2c_test_fpga_nexus_bin.h",
+        "smc_cam_i2c_test_bin.h",
     ],
     copts = [
         "-nostdlib",
@@ -193,18 +193,12 @@ cc_library(
     ],
 )
 
-genrule(
-    name = "smc_cam_i2c_test_xxd",
+bin_to_c_file(
+    name = "smc_cam_i2c_test_bin",
     srcs = [
         "//sw/device/tests/smc:smc_cam_i2c_test_fpga_nexus_bin",
     ],
-    outs = [
-        "smc_cam_i2c_test_fpga_nexus_bin.h",
-    ],
-    cmd = """
-        xxd -n smc_bin -i $< > $@;
-        sed -i -e 's/unsigned/const unsigned/g' $@
-        """,
+    var_name = "smc_bin",
 )
 
 # To test the following targets:

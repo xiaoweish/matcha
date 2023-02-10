@@ -5,7 +5,7 @@
 
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/examples/hello_world_multicore/hello_world_multicore_sc_loaders.h"
-#include "sw/device/examples/hello_world_multicore/hello_world_multicore_smc_fpga_nexus_bin.h"  // Generated.
+#include "sw/device/examples/hello_world_multicore/hello_world_multicore_smc_bin.h"  // Generated.
 #include "sw/device/examples/hello_world_multicore/kelvin_sim_verilator_bin.h"  // Generated.
 #include "sw/device/lib/base/mmio.h"
 
