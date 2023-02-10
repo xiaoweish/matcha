@@ -6,8 +6,8 @@
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/examples/hello_world_multicore/hello_world_multicore_sc_loaders.h"
 #include "sw/device/examples/hello_world_multicore/hello_world_multicore_smc_bin.h"  // Generated.
-#include "sw/device/examples/hello_world_multicore/kelvin_sim_verilator_bin.h"  // Generated.
 #include "sw/device/lib/base/mmio.h"
+#include "sw/device/tests/testdata/kelvin_sim_verilator_bin.h"  // Generated.
 
 void load_smc(void) {
   memcpy((void *)TOP_MATCHA_RAM_SMC_BASE_ADDR,
