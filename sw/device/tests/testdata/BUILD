@@ -1,11 +1,8 @@
 # Copyright 2022 Google contributors.
 
-package(default_visibility = ["//visibility:public"])
+load("//rules:matcha.bzl", "bin_to_c_file")
 
-filegroup(
-    name = "all_files",
-    srcs = glob(["**"]),
-)
+package(default_visibility = ["//visibility:public"])
 
 # TODO(b/268228671): Remove binary kelvin_sim_verilator_elf.
 genrule(
@@ -18,4 +15,10 @@ genrule(
     tools = [
         "@com_lowrisc_toolchain_rv32imc_compiler//:bin/riscv32-unknown-elf-objcopy",
     ]
+)
+
+bin_to_c_file(
+    name = "kelvin_sim_verilator_bin",
+    srcs = [":kelvin_sim_verilator.bin"],
+    var_name = "kelvin_sim_verilator_bin",
 )
