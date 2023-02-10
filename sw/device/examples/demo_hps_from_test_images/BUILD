@@ -3,13 +3,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load(
-    "//rules:matcha.bzl",
-    "bin_to_c_file",
-    "matcha_extflash_tar",
-    "sec_flash_binary",
-    "smc_flash_binary",
-)
+load("//rules:matcha.bzl", "bin_to_c_file", "sec_flash_binary", "smc_flash_binary")
 
 # At the moment, this is only set up to run on the fpga_nexus target.
 sec_flash_binary(
@@ -153,11 +147,4 @@ bin_to_c_file(
         ":kelvin_model_smc_fpga_nexus_bin",
     ],
     var_name = "smc_bin",
-)
-
-# Write the tarball into nexus before running kelvin model demo app
-matcha_extflash_tar(
-    name = "kelvin_model_ml_bin_tarball",
-    kelvin_binary = "//sw/device/examples/testdata:kelvin_model.bin",
-    sc_binary = ":kelvin_model_sc_fpga_nexus_bin",
 )
