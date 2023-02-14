@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+# Copyright 2023 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""
+Run a live camera stream from Nexus board
+"""
+
+import argparse
+from datetime import datetime
+from functools import reduce
+import serial
+from PIL import Image, ImageDraw, ImageFont
+
+
+def main():
+    """Args:
+      smc_uart_port: SMC uart port
+      baudrate: Baud rate of smc uart
+      input_shape: Input image shape
+      input_mode: Input image mode
+  """
+    parser = argparse.ArgumentParser(
+        description='Generate inputs for ML models.')
+    parser.add_argument("--smc_uart_port",
+                        "-p",
+                        dest='port',
+                        required=True,
+                        help="SMC uart port")
+    parser.add_argument("--baudrate",
+                        "-b",
+                        default=115200,
+                        type=int,
+                        help='Baud rate of smc uart (example: 115200)')
+    parser.add_argument("--input_shape",
+                        "-s",
+                        default=[320, 240],
+                        nargs='+',
+                        type=int,
+                        help='Input image shape (example: "320 240")')
+    parser.add_argument("--input_mode",
+                        "-m",
+                        default="L",
+                        help='Input image mode (example: "RGB")')
+    args = parser.parse_args()
+
+    ser = serial.Serial(port=args.port, baudrate=args.baudrate)
+
+    while True:
+        line = ser.readline()
+        try:
+            if "Start of a frame." not in line.decode():
+                # Drop the current frame and process the next available frame.
+                continue
+        except:
+            continue
+        current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        # Load the frame from uart
+        byte_str = ser.read_until(expected="End of a frame",
+                                  size=reduce(lambda x, y: x * y,
+                                              args.input_shape))
+
+        im_obj = Image.frombytes(mode=args.input_mode,
+                                 size=tuple(args.input_shape),
+                                 data=byte_str)
+        im_width = args.input_shape[0]
+        im_height = args.input_shape[1]
+
+        draw = ImageDraw.Draw(im_obj)
+        # Put dummy scores.
+        text = f"Score 0: {0:4}, Score 1: {0:4}"
+        font = ImageFont.load_default()
+        draw.text((im_width * 0.95 - font.getlength(text), im_height * 0.90),
+                  text=text,
+                  fill=255)
+        # Add timestamp
+        draw.text(
+            (im_width * 0.95 - font.getlength(current_time), im_height * 0.05),
+            text=current_time,
+            fill=255)
+
+        im_obj.save('/tmp/HPS_DEMO.png')
+        print("Finish the frame at ", current_time)
+
+
+if __name__ == "__main__":
+    main()

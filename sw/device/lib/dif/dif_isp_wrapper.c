@@ -690,6 +690,7 @@ dif_result_t dif_isp_wrapper_clear_en(const dif_isp_wrapper_t *isp_wrapper) {
   return kDifOk;
 }
 
+// TODO(ykwang): replace mask function with done which clears status registers.
 dif_result_t dif_isp_wrapper_isp_irq_mask(const dif_isp_wrapper_t *isp_wrapper) {
   if (isp_wrapper == NULL) {
     return kDifBadArg;
@@ -705,6 +706,26 @@ dif_result_t dif_isp_wrapper_mi_irq_mask(const dif_isp_wrapper_t *isp_wrapper) {
   }
   //MI_IMSC Interrupt mask, 0 active
   mmio_region_write32(isp_wrapper->base_addr, 0xef8, 0x00000000);
+  return kDifOk;
+}
+
+dif_result_t dif_isp_wrapper_isp_irq_done(
+    const dif_isp_wrapper_t *isp_wrapper) {
+  if (isp_wrapper == NULL) {
+    return kDifBadArg;
+  }
+  uint32_t irq_status = mmio_region_read32(isp_wrapper->base_addr, ISP_MIS);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_ICR, irq_status);
+  return kDifOk;
+}
+
+dif_result_t dif_isp_wrapper_mi_irq_done(const dif_isp_wrapper_t *isp_wrapper) {
+  if (isp_wrapper == NULL) {
+    return kDifBadArg;
+  }
+  uint32_t irq_status =
+      mmio_region_read32(isp_wrapper->base_addr, ISP_MI_MIS_ADDR);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_ICR_ADDR, irq_status);
   return kDifOk;
 }
 

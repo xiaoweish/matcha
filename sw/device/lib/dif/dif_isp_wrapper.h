@@ -3,8 +3,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-#ifndef MATCHA_SW_DEVICE_LIB_DIF_DIF_ISP_WRAPPER_H_
-#define MATCHA_SW_DEVICE_LIB_DIF_DIF_ISP_WRAPPER_H_
+#ifndef SW_DEVICE_LIB_DIF_DIF_ISP_WRAPPER_H_
+#define SW_DEVICE_LIB_DIF_DIF_ISP_WRAPPER_H_
 
 /**
  * @file
@@ -20,7 +20,8 @@ extern "C" {
 #endif  // __cplusplus
 
 dif_result_t dif_isp_wrapper_set_en(const dif_isp_wrapper_t *isp_wrapper);
-dif_result_t dif_isp_wrapper_set_tpg_64_64_en(const dif_isp_wrapper_t *isp_wrapper);
+dif_result_t dif_isp_wrapper_set_tpg_64_64_en(
+    const dif_isp_wrapper_t *isp_wrapper);
 dif_result_t dif_isp_wrapper_set_raw_320x240_byp_320x240_en(
     const dif_isp_wrapper_t *isp_wrapper);
 dif_result_t dif_isp_wrapper_set_raw_324x324_byp_324x324_en(
@@ -29,12 +30,18 @@ dif_result_t dif_isp_wrapper_set_raw_324x324_byp_324x324_en(
 dif_result_t dif_isp_wrapper_clear_en(const dif_isp_wrapper_t *isp_wrapper);
 dif_result_t dif_isp_wrapper_isp_irq_mask(const dif_isp_wrapper_t *isp_wrapper);
 dif_result_t dif_isp_wrapper_mi_irq_mask(const dif_isp_wrapper_t *isp_wrapper);
+dif_result_t dif_isp_wrapper_isp_irq_done(const dif_isp_wrapper_t *isp_wrapper);
+dif_result_t dif_isp_wrapper_mi_irq_done(const dif_isp_wrapper_t *isp_wrapper);
 dif_result_t dif_isp_wrapper_read_en(const dif_isp_wrapper_t *isp_wrapper,
                                      uint32_t *result);
-dif_result_t dif_isp_wrapper_read_mi_mis(const dif_isp_wrapper_t *isp_wrapper, uint32_t *result);
-dif_result_t dif_isp_wrapper_read_isp_mis(const dif_isp_wrapper_t *isp_wrapper, uint32_t *result);
-dif_result_t dif_isp_wrapper_write_isp_icr(const dif_isp_wrapper_t *isp_wrapper, uint32_t val);
-dif_result_t dif_isp_wrapper_write_mi_icr(const dif_isp_wrapper_t *isp_wrapper, uint32_t val);
+dif_result_t dif_isp_wrapper_read_mi_mis(const dif_isp_wrapper_t *isp_wrapper,
+                                         uint32_t *result);
+dif_result_t dif_isp_wrapper_read_isp_mis(const dif_isp_wrapper_t *isp_wrapper,
+                                          uint32_t *result);
+dif_result_t dif_isp_wrapper_write_isp_icr(const dif_isp_wrapper_t *isp_wrapper,
+                                           uint32_t val);
+dif_result_t dif_isp_wrapper_write_mi_icr(const dif_isp_wrapper_t *isp_wrapper,
+                                          uint32_t val);
 
 /**
  * Below functions are auto-generated. Keep them here for now for reference.
@@ -135,4 +142,4 @@ dif_result_t dif_isp_wrapper_is_locked(
 }  // extern "C"
 #endif  // __cplusplus
 
-#endif  // MATCHA_SW_DEVICE_LIB_DIF_DIF_ISP_WRAPPER_H_
+#endif  // SW_DEVICE_LIB_DIF_DIF_ISP_WRAPPER_H_
