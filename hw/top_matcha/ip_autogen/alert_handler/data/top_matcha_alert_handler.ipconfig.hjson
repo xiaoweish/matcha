@@ -5,7 +5,7 @@
   instance_name: top_matcha_alert_handler
   param_values:
   {
-    n_alerts: 69
+    n_alerts: 70
     esc_cnt_dw: 32
     accu_cnt_dw: 16
     async_on:
@@ -79,9 +79,10 @@
       1'b1
       1'b1
       1'b1
+      1'b1
     ]
     n_classes: 4
-    n_lpg: 23
+    n_lpg: 24
     lpg_map:
     [
       5'd0
@@ -149,6 +150,7 @@
       5'd5
       5'd0
       5'd18
+      5'd23
       5'd18
       5'd18
       5'd18

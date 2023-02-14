@@ -6,7 +6,7 @@
   param_values:
   {
     prio: 3
-    src: 38
+    src: 40
     target: 1
     module_instance_name: rv_plic_smc
   }

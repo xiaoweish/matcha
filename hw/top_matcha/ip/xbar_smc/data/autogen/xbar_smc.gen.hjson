@@ -12,6 +12,7 @@
   {
     clk_smc_i: main
     clk_peri_i: io_div4
+    clk_spi_host2_i: io
   }
   clock_group: infra
   reset: rst_smc_ni
@@ -27,11 +28,17 @@
       name: sys_io_div4
       domain: "0"
     }
+    rst_spi_host2_ni:
+    {
+      name: sys_io
+      domain: "0"
+    }
   }
   clock_connections:
   {
     clk_smc_i: clkmgr_aon_clocks.clk_main_infra
     clk_peri_i: clkmgr_aon_clocks.clk_io_div4_infra
+    clk_spi_host2_i: clkmgr_aon_clocks.clk_io_infra
   }
   domain:
   [
@@ -51,6 +58,7 @@
       ml_top.core
       isp_wrapper
       dma_smc
+      spi_host2
     ]
     rv_core_ibex_smc.corei:
     [
@@ -70,6 +78,7 @@
       ml_top.core
       isp_wrapper
       dma_smc
+      spi_host2
     ]
     dma_smc.reader:
     [
@@ -385,6 +394,25 @@
       xbar: false
       stub: false
       req_fifo_pass: true
+    }
+    {
+      name: spi_host2
+      type: device
+      clock: clk_spi_host2_i
+      reset: rst_spi_host2_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: spi_host
+      addr_range:
+      [
+        {
+          base_addr: 0x54090000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
     }
   ]
   clock: clk_smc_i

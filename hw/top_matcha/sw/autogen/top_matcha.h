@@ -1160,6 +1160,24 @@ extern "C" {
 #define TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES 0x400000u
 
 /**
+ * Peripheral base address for spi_host2 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_SPI_HOST2_BASE_ADDR 0x54090000u
+
+/**
+ * Peripheral size for spi_host2 in top matcha.
+ *
+ * This is the size (in bytes) of the peripheral's reserved memory area. All
+ * memory-mapped registers associated with this peripheral should have an
+ * address between #TOP_MATCHA_SPI_HOST2_BASE_ADDR and
+ * `TOP_MATCHA_SPI_HOST2_BASE_ADDR + TOP_MATCHA_SPI_HOST2_SIZE_BYTES`.
+ */
+#define TOP_MATCHA_SPI_HOST2_SIZE_BYTES 0x1000u
+
+/**
  * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
@@ -1292,7 +1310,8 @@ typedef enum top_matcha_plic_peripheral_smc {
   kTopMatchaPlicPeripheralDmaSmc = 6, /**< dma_smc */
   kTopMatchaPlicPeripheralTlulMailboxSmc = 7, /**< tlul_mailbox_smc */
   kTopMatchaPlicPeripheralMlTop = 8, /**< ml_top */
-  kTopMatchaPlicPeripheralLastSmc = 8, /**< \internal Final PLIC peripheral */
+  kTopMatchaPlicPeripheralSpiHost2 = 9, /**< spi_host2 */
+  kTopMatchaPlicPeripheralLastSmc = 9, /**< \internal Final PLIC peripheral */
 } top_matcha_plic_peripheral_smc_t;
 
 /**
@@ -1537,7 +1556,9 @@ typedef enum top_matcha_plic_irq_id_smc {
   kTopMatchaPlicIrqIdMlTopFinish = 35, /**< ml_top_finish */
   kTopMatchaPlicIrqIdMlTopFault = 36, /**< ml_top_fault */
   kTopMatchaPlicIrqIdMlTopDataFault = 37, /**< ml_top_data_fault */
-  kTopMatchaPlicIrqIdLastSmc = 37, /**< \internal The Last Valid Interrupt ID. */
+  kTopMatchaPlicIrqIdSpiHost2Error = 38, /**< spi_host2_error */
+  kTopMatchaPlicIrqIdSpiHost2SpiEvent = 39, /**< spi_host2_spi_event */
+  kTopMatchaPlicIrqIdLastSmc = 39, /**< \internal The Last Valid Interrupt ID. */
 } top_matcha_plic_irq_id_smc_t;
 
 /**
@@ -1550,7 +1571,7 @@ extern const top_matcha_plic_peripheral_t
     top_matcha_plic_interrupt_for_peripheral[193];
 
 extern const top_matcha_plic_peripheral_smc_t
-    top_matcha_plic_interrupt_for_peripheral_smc[38];
+    top_matcha_plic_interrupt_for_peripheral_smc[40];
 
 /**
  * PLIC Interrupt Target.
@@ -1621,8 +1642,9 @@ typedef enum top_matcha_alert_peripheral {
   kTopMatchaAlertPeripheralRvTimerSmc = 42, /**< rv_timer_smc */
   kTopMatchaAlertPeripheralCamI2c = 43, /**< cam_i2c */
   kTopMatchaAlertPeripheralRvPlicSmc = 44, /**< rv_plic_smc */
-  kTopMatchaAlertPeripheralRvCoreIbexSmc = 45, /**< rv_core_ibex_smc */
-  kTopMatchaAlertPeripheralLast = 45, /**< \internal Final Alert peripheral */
+  kTopMatchaAlertPeripheralSpiHost2 = 45, /**< spi_host2 */
+  kTopMatchaAlertPeripheralRvCoreIbexSmc = 46, /**< rv_core_ibex_smc */
+  kTopMatchaAlertPeripheralLast = 46, /**< \internal Final Alert peripheral */
 } top_matcha_alert_peripheral_t;
 
 /**
@@ -1697,11 +1719,12 @@ typedef enum top_matcha_alert_id {
   kTopMatchaAlertIdRvTimerSmcFatalFault = 62, /**< rv_timer_smc_fatal_fault */
   kTopMatchaAlertIdCamI2cFatalFault = 63, /**< cam_i2c_fatal_fault */
   kTopMatchaAlertIdRvPlicSmcFatalFault = 64, /**< rv_plic_smc_fatal_fault */
-  kTopMatchaAlertIdRvCoreIbexSmcFatalSwErr = 65, /**< rv_core_ibex_smc_fatal_sw_err */
-  kTopMatchaAlertIdRvCoreIbexSmcRecovSwErr = 66, /**< rv_core_ibex_smc_recov_sw_err */
-  kTopMatchaAlertIdRvCoreIbexSmcFatalHwErr = 67, /**< rv_core_ibex_smc_fatal_hw_err */
-  kTopMatchaAlertIdRvCoreIbexSmcRecovHwErr = 68, /**< rv_core_ibex_smc_recov_hw_err */
-  kTopMatchaAlertIdLast = 68, /**< \internal The Last Valid Alert ID. */
+  kTopMatchaAlertIdSpiHost2FatalFault = 65, /**< spi_host2_fatal_fault */
+  kTopMatchaAlertIdRvCoreIbexSmcFatalSwErr = 66, /**< rv_core_ibex_smc_fatal_sw_err */
+  kTopMatchaAlertIdRvCoreIbexSmcRecovSwErr = 67, /**< rv_core_ibex_smc_recov_sw_err */
+  kTopMatchaAlertIdRvCoreIbexSmcFatalHwErr = 68, /**< rv_core_ibex_smc_fatal_hw_err */
+  kTopMatchaAlertIdRvCoreIbexSmcRecovHwErr = 69, /**< rv_core_ibex_smc_recov_hw_err */
+  kTopMatchaAlertIdLast = 69, /**< \internal The Last Valid Alert ID. */
 } top_matcha_alert_id_t;
 
 /**
@@ -1711,14 +1734,14 @@ typedef enum top_matcha_alert_id {
  * `top_matcha_alert_peripheral_t`.
  */
 extern const top_matcha_alert_peripheral_t
-    top_matcha_alert_for_peripheral[69];
+    top_matcha_alert_for_peripheral[70];
 
 #define PINMUX_MIO_PERIPH_INSEL_IDX_OFFSET 2
 
 // PERIPH_INSEL ranges from 0 to NUM_MIO_PADS + 2 -1}
 //  0 and 1 are tied to value 0 and 1
 #define NUM_MIO_PADS 47
-#define NUM_DIO_PADS 31
+#define NUM_DIO_PADS 37
 
 #define PINMUX_PERIPH_OUTSEL_IDX_OFFSET 3
 
@@ -2001,16 +2024,17 @@ typedef enum top_matcha_reset_manager_sw_resets {
   kTopMatchaResetManagerSwResetsSpiDevice = 0, /**<  */
   kTopMatchaResetManagerSwResetsSpiHost0 = 1, /**<  */
   kTopMatchaResetManagerSwResetsSpiHost1 = 2, /**<  */
-  kTopMatchaResetManagerSwResetsUsb = 3, /**<  */
-  kTopMatchaResetManagerSwResetsUsbAon = 4, /**<  */
-  kTopMatchaResetManagerSwResetsI2c0 = 5, /**<  */
-  kTopMatchaResetManagerSwResetsI2c1 = 6, /**<  */
-  kTopMatchaResetManagerSwResetsI2c2 = 7, /**<  */
-  kTopMatchaResetManagerSwResetsSmcCore = 8, /**<  */
-  kTopMatchaResetManagerSwResetsMlTop = 9, /**<  */
-  kTopMatchaResetManagerSwResetsSmcFetchEn = 10, /**<  */
-  kTopMatchaResetManagerSwResetsVpFetchEn = 11, /**<  */
-  kTopMatchaResetManagerSwResetsLast = 11, /**< \internal Last valid rstmgr software reset request */
+  kTopMatchaResetManagerSwResetsSpiHost2 = 3, /**<  */
+  kTopMatchaResetManagerSwResetsUsb = 4, /**<  */
+  kTopMatchaResetManagerSwResetsUsbAon = 5, /**<  */
+  kTopMatchaResetManagerSwResetsI2c0 = 6, /**<  */
+  kTopMatchaResetManagerSwResetsI2c1 = 7, /**<  */
+  kTopMatchaResetManagerSwResetsI2c2 = 8, /**<  */
+  kTopMatchaResetManagerSwResetsSmcCore = 9, /**<  */
+  kTopMatchaResetManagerSwResetsMlTop = 10, /**<  */
+  kTopMatchaResetManagerSwResetsSmcFetchEn = 11, /**<  */
+  kTopMatchaResetManagerSwResetsVpFetchEn = 12, /**<  */
+  kTopMatchaResetManagerSwResetsLast = 12, /**< \internal Last valid rstmgr software reset request */
 } top_matcha_reset_manager_sw_resets_t;
 
 /**

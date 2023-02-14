@@ -125,6 +125,7 @@ module top_matcha #(
   parameter int TlulMailboxSmcMailboxDepth = 8,
   // parameters for ml_top
   parameter bit MlTopml_test_param = 0,
+  // parameters for spi_host2
   // parameters for rv_core_ibex_smc
   parameter bit RvCoreIbexSmcPMPEnable = 0,
   parameter int unsigned RvCoreIbexSmcPMPGranularity = 0,
@@ -159,9 +160,9 @@ module top_matcha #(
   output logic [46:0] mio_out_o,
   output logic [46:0] mio_oe_o,
   // Dedicated I/O
-  input        [30:0] dio_in_i,
-  output logic [30:0] dio_out_o,
-  output logic [30:0] dio_oe_o,
+  input        [36:0] dio_in_i,
+  output logic [36:0] dio_out_o,
+  output logic [36:0] dio_oe_o,
 
   // pad attributes to padring
   output prim_pad_wrapper_pkg::pad_attr_t [pinmux_reg_pkg::NMioPads-1:0] mio_attr_o,
@@ -253,9 +254,9 @@ module top_matcha #(
   logic [56:0] mio_p2d;
   logic [74:0] mio_d2p;
   logic [74:0] mio_en_d2p;
-  logic [30:0] dio_p2d;
-  logic [30:0] dio_d2p;
-  logic [30:0] dio_en_d2p;
+  logic [36:0] dio_p2d;
+  logic [36:0] dio_d2p;
+  logic [36:0] dio_en_d2p;
   // uart0
   logic        cio_uart0_rx_p2d;
   logic        cio_uart0_tx_d2p;
@@ -429,6 +430,14 @@ module top_matcha #(
   // tlul_mailbox_sec
   // tlul_mailbox_smc
   // ml_top
+  // spi_host2
+  logic [3:0]  cio_spi_host2_sd_p2d;
+  logic        cio_spi_host2_sck_d2p;
+  logic        cio_spi_host2_sck_en_d2p;
+  logic        cio_spi_host2_csb_d2p;
+  logic        cio_spi_host2_csb_en_d2p;
+  logic [3:0]  cio_spi_host2_sd_d2p;
+  logic [3:0]  cio_spi_host2_sd_en_d2p;
   // rv_core_ibex_smc
 
 
@@ -597,7 +606,7 @@ module top_matcha #(
   logic intr_tlul_mailbox_sec_eirq;
 
   // smc_intr_vector for SMC core
-   logic [37:0]  smc_intr_vector;
+   logic [39:0]  smc_intr_vector;
   // Interrupt source list for SMC core
   logic intr_smc_uart_tx_watermark;
   logic intr_smc_uart_rx_watermark;
@@ -636,6 +645,8 @@ module top_matcha #(
   logic intr_ml_top_finish;
   logic intr_ml_top_fault;
   logic intr_ml_top_data_fault;
+  logic intr_spi_host2_error;
+  logic intr_spi_host2_spi_event;
 
 
   // Alert list
@@ -895,6 +906,8 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       isp_wrapper_tl_rsp;
   tlul_pkg::tl_h2d_t       dma_smc_tl_d_req;
   tlul_pkg::tl_d2h_t       dma_smc_tl_d_rsp;
+  tlul_pkg::tl_h2d_t       spi_host2_tl_req;
+  tlul_pkg::tl_d2h_t       spi_host2_tl_rsp;
   clkmgr_pkg::clkmgr_out_t       clkmgr_aon_clocks;
   clkmgr_pkg::clkmgr_cg_en_t       clkmgr_aon_cg_en;
   rstmgr_pkg::rstmgr_out_t       rstmgr_aon_resets;
@@ -1123,6 +1136,9 @@ module top_matcha #(
   // peri_sys_0
   assign lpg_cg_en[22] = clkmgr_aon_cg_en.main_peri;
   assign lpg_rst_en[22] = rstmgr_aon_rst_en.sys[rstmgr_pkg::Domain0Sel];
+  // peri_spi_host2_0
+  assign lpg_cg_en[23] = clkmgr_aon_cg_en.io_peri;
+  assign lpg_rst_en[23] = rstmgr_aon_rst_en.spi_host2[rstmgr_pkg::Domain0Sel];
 
 // tie-off unused connections
     prim_mubi_pkg::mubi4_t unused_cg_en_0;
@@ -1222,33 +1238,35 @@ module top_matcha #(
     prim_mubi_pkg::mubi4_t unused_rst_en_31;
     assign unused_rst_en_31 = rstmgr_aon_rst_en.spi_host1[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_32;
-    assign unused_rst_en_32 = rstmgr_aon_rst_en.usb[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_32 = rstmgr_aon_rst_en.spi_host2[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_33;
-    assign unused_rst_en_33 = rstmgr_aon_rst_en.usb_aon[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_33 = rstmgr_aon_rst_en.usb[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_34;
-    assign unused_rst_en_34 = rstmgr_aon_rst_en.usb_aon[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_34 = rstmgr_aon_rst_en.usb_aon[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_35;
-    assign unused_rst_en_35 = rstmgr_aon_rst_en.i2c0[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_35 = rstmgr_aon_rst_en.usb_aon[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_36;
-    assign unused_rst_en_36 = rstmgr_aon_rst_en.i2c1[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_36 = rstmgr_aon_rst_en.i2c0[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_37;
-    assign unused_rst_en_37 = rstmgr_aon_rst_en.i2c2[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_37 = rstmgr_aon_rst_en.i2c1[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_38;
-    assign unused_rst_en_38 = rstmgr_aon_rst_en.smc_core[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_38 = rstmgr_aon_rst_en.i2c2[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_39;
-    assign unused_rst_en_39 = rstmgr_aon_rst_en.smc_core[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_39 = rstmgr_aon_rst_en.smc_core[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_40;
-    assign unused_rst_en_40 = rstmgr_aon_rst_en.ml_top[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_40 = rstmgr_aon_rst_en.smc_core[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_41;
-    assign unused_rst_en_41 = rstmgr_aon_rst_en.ml_top[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_41 = rstmgr_aon_rst_en.ml_top[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_42;
-    assign unused_rst_en_42 = rstmgr_aon_rst_en.smc_fetch_en[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_42 = rstmgr_aon_rst_en.ml_top[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_43;
-    assign unused_rst_en_43 = rstmgr_aon_rst_en.smc_fetch_en[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_43 = rstmgr_aon_rst_en.smc_fetch_en[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_44;
-    assign unused_rst_en_44 = rstmgr_aon_rst_en.vp_fetch_en[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_44 = rstmgr_aon_rst_en.smc_fetch_en[rstmgr_pkg::Domain0Sel];
     prim_mubi_pkg::mubi4_t unused_rst_en_45;
-    assign unused_rst_en_45 = rstmgr_aon_rst_en.vp_fetch_en[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_45 = rstmgr_aon_rst_en.vp_fetch_en[rstmgr_pkg::DomainAonSel];
+    prim_mubi_pkg::mubi4_t unused_rst_en_46;
+    assign unused_rst_en_46 = rstmgr_aon_rst_en.vp_fetch_en[rstmgr_pkg::Domain0Sel];
 
   // Peripheral Instantiation
 
@@ -3123,8 +3141,40 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_main_peri),
       .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
   );
+  spi_host #(
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[65:65])
+  ) u_spi_host2 (
+
+      // Input
+      .cio_sd_i     (cio_spi_host2_sd_p2d),
+
+      // Output
+      .cio_sck_o    (cio_spi_host2_sck_d2p),
+      .cio_sck_en_o (cio_spi_host2_sck_en_d2p),
+      .cio_csb_o    (cio_spi_host2_csb_d2p),
+      .cio_csb_en_o (cio_spi_host2_csb_en_d2p),
+      .cio_sd_o     (cio_spi_host2_sd_d2p),
+      .cio_sd_en_o  (cio_spi_host2_sd_en_d2p),
+
+      // Interrupt
+      .intr_error_o     (intr_spi_host2_error),
+      .intr_spi_event_o (intr_spi_host2_spi_event),
+      // [65]: fatal_fault
+      .alert_tx_o  ( alert_tx[65:65] ),
+      .alert_rx_i  ( alert_rx[65:65] ),
+
+      // Inter-module signals
+      .passthrough_i(spi_device_pkg::PASSTHROUGH_REQ_DEFAULT),
+      .passthrough_o(),
+      .tl_i(spi_host2_tl_req),
+      .tl_o(spi_host2_tl_rsp),
+
+      // Clock and reset connections
+      .clk_i (clkmgr_aon_clocks.clk_io_peri),
+      .rst_ni (rstmgr_aon_resets.rst_spi_host2_n[rstmgr_pkg::Domain0Sel])
+  );
   rv_core_smc #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[68:65]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[69:66]),
     .RndCnstLfsrSeed(RndCnstRvCoreIbexSmcLfsrSeed),
     .RndCnstLfsrPerm(RndCnstRvCoreIbexSmcLfsrPerm),
     .RndCnstIbexKeyDefault(RndCnstRvCoreIbexSmcIbexKeyDefault),
@@ -3155,12 +3205,12 @@ module top_matcha #(
     .DTLBEntries(RvCoreIbexSmcDTLBEntries),
     .ASIDWidth(RvCoreIbexSmcASIDWidth)
   ) u_rv_core_ibex_smc (
-      // [65]: fatal_sw_err
-      // [66]: recov_sw_err
-      // [67]: fatal_hw_err
-      // [68]: recov_hw_err
-      .alert_tx_o  ( alert_tx[68:65] ),
-      .alert_rx_i  ( alert_rx[68:65] ),
+      // [66]: fatal_sw_err
+      // [67]: recov_sw_err
+      // [68]: fatal_hw_err
+      // [69]: recov_hw_err
+      .alert_tx_o  ( alert_tx[69:66] ),
+      .alert_rx_i  ( alert_rx[69:66] ),
 
       // Inter-module signals
       .rst_cpu_n_o(),
@@ -3367,6 +3417,8 @@ module top_matcha #(
 
   // smc core interrupt assignments
   assign smc_intr_vector = {
+      intr_spi_host2_spi_event, // IDs [39 +: 1]
+      intr_spi_host2_error, // IDs [38 +: 1]
       intr_ml_top_data_fault, // IDs [37 +: 1]
       intr_ml_top_fault, // IDs [36 +: 1]
       intr_ml_top_finish, // IDs [35 +: 1]
@@ -3674,8 +3726,10 @@ module top_matcha #(
   xbar_smc u_xbar_smc (
     .clk_smc_i (clkmgr_aon_clocks.clk_main_infra),
     .clk_peri_i (clkmgr_aon_clocks.clk_io_div4_infra),
+    .clk_spi_host2_i (clkmgr_aon_clocks.clk_io_infra),
     .rst_smc_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
     .rst_peri_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel]),
+    .rst_spi_host2_ni (rstmgr_aon_resets.rst_sys_io_n[rstmgr_pkg::Domain0Sel]),
 
     // port: tl_main
     .tl_main_i(main_tl_smc_req),
@@ -3748,6 +3802,10 @@ module top_matcha #(
     // port: tl_dma_smc
     .tl_dma_smc_o(dma_smc_tl_d_req),
     .tl_dma_smc_i(dma_smc_tl_d_rsp),
+
+    // port: tl_spi_host2
+    .tl_spi_host2_o(spi_host2_tl_req),
+    .tl_spi_host2_i(spi_host2_tl_rsp),
 
 
     .scanmode_i
@@ -3968,7 +4026,7 @@ module top_matcha #(
   assign mio_en_d2p[MioOutSysrstCtrlAonZ3Wakeup] = cio_sysrst_ctrl_aon_z3_wakeup_en_d2p;
 
   // All dedicated inputs
-  logic [30:0] unused_dio_p2d;
+  logic [36:0] unused_dio_p2d;
   assign unused_dio_p2d = dio_p2d;
   assign cio_usbdev_usb_dp_p2d = dio_p2d[DioUsbdevUsbDp];
   assign cio_usbdev_usb_dn_p2d = dio_p2d[DioUsbdevUsbDn];
@@ -3976,6 +4034,10 @@ module top_matcha #(
   assign cio_spi_host0_sd_p2d[1] = dio_p2d[DioSpiHost0Sd1];
   assign cio_spi_host0_sd_p2d[2] = dio_p2d[DioSpiHost0Sd2];
   assign cio_spi_host0_sd_p2d[3] = dio_p2d[DioSpiHost0Sd3];
+  assign cio_spi_host2_sd_p2d[0] = dio_p2d[DioSpiHost2Sd0];
+  assign cio_spi_host2_sd_p2d[1] = dio_p2d[DioSpiHost2Sd1];
+  assign cio_spi_host2_sd_p2d[2] = dio_p2d[DioSpiHost2Sd2];
+  assign cio_spi_host2_sd_p2d[3] = dio_p2d[DioSpiHost2Sd3];
   assign cio_spi_device_sd_p2d[0] = dio_p2d[DioSpiDeviceSd0];
   assign cio_spi_device_sd_p2d[1] = dio_p2d[DioSpiDeviceSd1];
   assign cio_spi_device_sd_p2d[2] = dio_p2d[DioSpiDeviceSd2];
@@ -4006,6 +4068,10 @@ module top_matcha #(
   assign dio_d2p[DioSpiHost0Sd1] = cio_spi_host0_sd_d2p[1];
   assign dio_d2p[DioSpiHost0Sd2] = cio_spi_host0_sd_d2p[2];
   assign dio_d2p[DioSpiHost0Sd3] = cio_spi_host0_sd_d2p[3];
+  assign dio_d2p[DioSpiHost2Sd0] = cio_spi_host2_sd_d2p[0];
+  assign dio_d2p[DioSpiHost2Sd1] = cio_spi_host2_sd_d2p[1];
+  assign dio_d2p[DioSpiHost2Sd2] = cio_spi_host2_sd_d2p[2];
+  assign dio_d2p[DioSpiHost2Sd3] = cio_spi_host2_sd_d2p[3];
   assign dio_d2p[DioSpiDeviceSd0] = cio_spi_device_sd_d2p[0];
   assign dio_d2p[DioSpiDeviceSd1] = cio_spi_device_sd_d2p[1];
   assign dio_d2p[DioSpiDeviceSd2] = cio_spi_device_sd_d2p[2];
@@ -4030,6 +4096,8 @@ module top_matcha #(
   assign dio_d2p[DioCamCtrlCamInt] = 1'b0;
   assign dio_d2p[DioSpiHost0Sck] = cio_spi_host0_sck_d2p;
   assign dio_d2p[DioSpiHost0Csb] = cio_spi_host0_csb_d2p;
+  assign dio_d2p[DioSpiHost2Sck] = cio_spi_host2_sck_d2p;
+  assign dio_d2p[DioSpiHost2Csb] = cio_spi_host2_csb_d2p;
   assign dio_d2p[DioCamCtrlCamTrig] = cio_cam_ctrl_cam_trig_d2p;
 
   // All dedicated output enables
@@ -4039,6 +4107,10 @@ module top_matcha #(
   assign dio_en_d2p[DioSpiHost0Sd1] = cio_spi_host0_sd_en_d2p[1];
   assign dio_en_d2p[DioSpiHost0Sd2] = cio_spi_host0_sd_en_d2p[2];
   assign dio_en_d2p[DioSpiHost0Sd3] = cio_spi_host0_sd_en_d2p[3];
+  assign dio_en_d2p[DioSpiHost2Sd0] = cio_spi_host2_sd_en_d2p[0];
+  assign dio_en_d2p[DioSpiHost2Sd1] = cio_spi_host2_sd_en_d2p[1];
+  assign dio_en_d2p[DioSpiHost2Sd2] = cio_spi_host2_sd_en_d2p[2];
+  assign dio_en_d2p[DioSpiHost2Sd3] = cio_spi_host2_sd_en_d2p[3];
   assign dio_en_d2p[DioSpiDeviceSd0] = cio_spi_device_sd_en_d2p[0];
   assign dio_en_d2p[DioSpiDeviceSd1] = cio_spi_device_sd_en_d2p[1];
   assign dio_en_d2p[DioSpiDeviceSd2] = cio_spi_device_sd_en_d2p[2];
@@ -4063,6 +4135,8 @@ module top_matcha #(
   assign dio_en_d2p[DioCamCtrlCamInt] = 1'b0;
   assign dio_en_d2p[DioSpiHost0Sck] = cio_spi_host0_sck_en_d2p;
   assign dio_en_d2p[DioSpiHost0Csb] = cio_spi_host0_csb_en_d2p;
+  assign dio_en_d2p[DioSpiHost2Sck] = cio_spi_host2_sck_en_d2p;
+  assign dio_en_d2p[DioSpiHost2Csb] = cio_spi_host2_csb_en_d2p;
   assign dio_en_d2p[DioCamCtrlCamTrig] = cio_cam_ctrl_cam_trig_en_d2p;
 
 

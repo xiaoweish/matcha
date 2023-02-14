@@ -109,6 +109,7 @@ tl_if ml_top__dmem_tl_if(clk_main, rst_n);
 tl_if ml_top__core_tl_if(clk_main, rst_n);
 tl_if isp_wrapper_tl_if(clk_main, rst_n);
 tl_if dma_smc_tl_if(clk_main, rst_n);
+tl_if spi_host2_tl_if(clk_io, rst_n);
 
 initial begin
   bit xbar_mode;
@@ -138,6 +139,7 @@ initial begin
     force tb.dut.top_matcha.u_xbar_peri.clk_peri_i = clk_io_div4;
     force tb.dut.top_matcha.u_xbar_smc.clk_smc_i = clk_main;
     force tb.dut.top_matcha.u_xbar_smc.clk_peri_i = clk_io_div4;
+    force tb.dut.top_matcha.u_xbar_smc.clk_spi_host2_i = clk_io;
 
     // bypass rstmgr, force resets directly
     force tb.dut.top_matcha.u_xbar_main.rst_main_ni = rst_n;
@@ -148,6 +150,7 @@ initial begin
     force tb.dut.top_matcha.u_xbar_peri.rst_peri_ni = rst_n;
     force tb.dut.top_matcha.u_xbar_smc.rst_smc_ni = rst_n;
     force tb.dut.top_matcha.u_xbar_smc.rst_peri_ni = rst_n;
+    force tb.dut.top_matcha.u_xbar_smc.rst_spi_host2_ni = rst_n;
 
     `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_sec__corei, rv_core_ibex_sec, corei_tl_h)
     `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_sec__cored, rv_core_ibex_sec, cored_tl_h)
@@ -223,6 +226,7 @@ initial begin
     `DRIVE_CHIP_TL_DEVICE_IF(ml_top__core, ml_top, core_tl)
     `DRIVE_CHIP_TL_DEVICE_IF(isp_wrapper, isp_wrapper, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(dma_smc, dma_smc, reader_tl_h)
+    `DRIVE_CHIP_TL_DEVICE_IF(spi_host2, spi_host2, tl)
   end
 end
 

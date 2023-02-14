@@ -201,6 +201,9 @@ tl_device_t xbar_devices[$] = '{
     }},
     '{"dma_smc", '{
         '{32'h54070000, 32'h54070fff}
+    }},
+    '{"spi_host2", '{
+        '{32'h54090000, 32'h54090fff}
     }}};
 
   // List of Xbar hosts
@@ -272,6 +275,7 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__core",
         "isp_wrapper",
         "dma_smc",
+        "spi_host2",
         "ram_smc",
         "ram_smc",
         "rv_core_ibex_smc__cfg",
@@ -285,6 +289,7 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__core",
         "isp_wrapper",
         "dma_smc",
+        "spi_host2",
         "ram_smc",
         "ml_top__dmem",
         "ram_smc",
@@ -352,6 +357,7 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__core",
         "isp_wrapper",
         "dma_smc",
+        "spi_host2",
         "ram_smc",
         "ram_smc",
         "rv_core_ibex_smc__cfg",
@@ -365,6 +371,7 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__core",
         "isp_wrapper",
         "dma_smc",
+        "spi_host2",
         "ram_smc",
         "ml_top__dmem",
         "ram_smc",
@@ -386,6 +393,7 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__core",
         "isp_wrapper",
         "dma_smc",
+        "spi_host2",
         "ram_smc",
         "ram_smc",
         "rv_core_ibex_smc__cfg",
@@ -399,6 +407,7 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__core",
         "isp_wrapper",
         "dma_smc",
+        "spi_host2",
         "ram_smc",
         "ml_top__dmem",
         "ram_smc",
@@ -419,6 +428,7 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__core",
         "isp_wrapper",
         "dma_smc",
+        "spi_host2",
         "ram_smc",
         "ram_smc",
         "rv_core_ibex_smc__cfg",
@@ -432,6 +442,7 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__core",
         "isp_wrapper",
         "dma_smc",
+        "spi_host2",
         "ram_smc",
         "ml_top__dmem",
         "ram_smc",

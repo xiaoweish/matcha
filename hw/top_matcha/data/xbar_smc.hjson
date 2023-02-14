@@ -4,9 +4,9 @@
 { name: "smc",
   type: "xbar",
   clock_primary: "clk_smc_i", // Main clock, used in sockets
-  other_clock_list: [ "clk_peri_i" ], // Secondary clocks used by specific nodes
+  other_clock_list: [ "clk_peri_i", "clk_spi_host2_i" ], // Secondary clocks used by specific nodes
   reset_primary: "rst_smc_ni", // Main reset, used in sockets
-  other_reset_list: [ "rst_peri_ni" ], // Secondary clocks used by specific nodes
+  other_reset_list: [ "rst_peri_ni", "rst_spi_host2_ni" ], // Secondary clocks used by specific nodes
 
   nodes: [
     { name:     "main",
@@ -125,6 +125,13 @@
       reset:     "rst_smc_ni",
       pipeline:  "false"
     },
+    { name:      "spi_host2",
+      type:      "device",
+      clock:     "clk_spi_host2_i",
+      reset:     "rst_spi_host2_ni",
+      req_fifo_pass: false,
+      rsp_fifo_pass: false,
+    },
   ],
   connections: {
     // TO-DO(pbf): the connection from main(security core) to some of SMC subsystem peripheral,
@@ -132,11 +139,11 @@
     //             optional to allow software test running from security core, they may be removed
     //             in the final silicon netlist.
     main:  ["ram_smc", "smc_ctrl", "smc_uart", "rv_timer_smc", "cam_i2c", "cam_ctrl",
-             "ml_top.dmem","ml_top.core", "isp_wrapper", "dma_smc"],
+             "ml_top.dmem","ml_top.core", "isp_wrapper", "dma_smc", "spi_host2"],
     rv_core_ibex_smc.corei:  ["ram_smc"],
     rv_core_ibex_smc.cored:  [ "ram_smc", "rv_core_ibex_smc.cfg",
       "smc_uart", "rv_timer_smc", "rv_plic_smc", "tlul_mailbox_smc", "cam_i2c", "cam_ctrl",
-      "ml_top.dmem", "ml_top.core", "isp_wrapper", "dma_smc"],
+      "ml_top.dmem", "ml_top.core", "isp_wrapper", "dma_smc", "spi_host2"],
      dma_smc.reader:  ["ram_smc", "ml_top.dmem"],
      dma_smc.writer:  ["ram_smc", "ml_top.dmem"],
   },

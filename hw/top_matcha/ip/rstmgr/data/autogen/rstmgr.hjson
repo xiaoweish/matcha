@@ -91,7 +91,7 @@
     { name: "NumSwResets",
       desc: "Number of software resets",
       type: "int",
-      default: "12",
+      default: "13",
       local: "true"
     },
 

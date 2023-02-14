@@ -121,5 +121,11 @@
       act:    "req"
       package: "tlul_pkg"
     }
+    { struct: "tl"
+      type:   "req_rsp"
+      name:   "tl_spi_host2"
+      act:    "req"
+      package: "tlul_pkg"
+    }
   ]
 }
