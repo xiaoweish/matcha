@@ -2,10 +2,7 @@
 
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/testing/test_framework/check.h"
-
-#ifndef MIN
-#define MIN(X, Y) (X < Y ? X : Y)
-#endif
+#include "sw/device/lib/util.h"
 
 #define kTxWatermarkBytes (128)
 #define kRxWatermarkBytes (8)

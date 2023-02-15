@@ -7,6 +7,14 @@ package(default_visibility = ["//visibility:public"])
 load("@lowrisc_opentitan//rules:opentitan.bzl", "OPENTITAN_CPU")
 
 cc_library(
+    name = "util",
+    hdrs = [
+        "util.h",
+    ],
+    target_compatible_with = [OPENTITAN_CPU],
+)
+
+cc_library(
     name = "tar_header",
     hdrs = [
         "tar.h",

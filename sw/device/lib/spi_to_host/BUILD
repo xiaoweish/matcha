@@ -6,6 +6,7 @@ cc_library(
     hdrs = ["spi_to_host.h"],
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib:util",
         "@lowrisc_opentitan//sw/device/lib/dif:gpio",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
