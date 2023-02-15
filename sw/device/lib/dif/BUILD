@@ -147,4 +147,22 @@ cc_library(
     ],
 )
 
+cc_library(
+    name = "rstmgr",
+    srcs = [
+        "@lowrisc_opentitan//sw/device/lib/dif:autogen/dif_rstmgr_autogen.c",
+        "@lowrisc_opentitan//sw/device/lib/dif:dif_rstmgr.c",
+    ],
+    deps = [
+        "//hw/top_matcha/ip/rstmgr/data/autogen:rstmgr_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:bitfield",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+        "@lowrisc_opentitan//sw/device/lib/dif:rstmgr_intf",
+    ],
+)
+
 #TODO(b/249392661): Add unit test for each dif component.

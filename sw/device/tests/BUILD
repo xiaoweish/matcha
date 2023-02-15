@@ -3,7 +3,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//rules:matcha_test.bzl", "matcha_verilator_test")
+load("//rules:matcha_test.bzl", "matcha_dv_test", "matcha_verilator_test")
 load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "bin_to_c_file", "sec_flash_binary")
 
 package(default_visibility = ["//visibility:public"])
@@ -199,6 +199,29 @@ bin_to_c_file(
         "//sw/device/tests/smc:smc_cam_i2c_test_fpga_nexus_bin",
     ],
     var_name = "smc_bin",
+)
+
+matcha_dv_test(
+    name = "rstmgr_sw_rst_ctrl_test",
+    srcs = ["rstmgr_sw_rst_ctrl_test.c"],
+    deps = [
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/arch:device",
+        "//sw/device/lib/dif:rstmgr",
+        "//sw/device/lib/testing/test_framework:ottf_main",
+        "@lowrisc_opentitan//hw/ip/i2c/data:i2c_regs",
+        "@lowrisc_opentitan//hw/ip/spi_device/data:spi_device_regs",
+        "@lowrisc_opentitan//hw/ip/spi_host/data:spi_host_regs",
+        "@lowrisc_opentitan//hw/ip/usbdev/data:usbdev_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/dif:i2c",
+        "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
+        "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
+        "@lowrisc_opentitan//sw/device/lib/dif:usbdev",
+        "@lowrisc_opentitan//sw/device/lib/runtime:hart",
+        "@lowrisc_opentitan//sw/device/lib/runtime:log",
+    ],
 )
 
 # To test the following targets:

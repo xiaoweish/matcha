@@ -79,12 +79,17 @@ cc_library(
 
 cc_library(
     name = "ottf_main",
-    srcs = ["ottf_main.c"],
+    srcs = [
+        "ottf_main.c",
+        "test_hooks_default.c",
+    ],
     hdrs = ["@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_main.h"],
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
+        ":freertos_port",
         ":ottf_start",
-        "@lowrisc_opentitan//sw/device/lib/arch:device",
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/arch:device",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/dif:uart",
         "@lowrisc_opentitan//sw/device/lib/runtime:hart",
@@ -92,7 +97,6 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/runtime:print",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:coverage",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:freertos_port",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:status",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:test_framework_manifest_def",
