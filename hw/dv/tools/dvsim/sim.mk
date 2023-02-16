@@ -98,6 +98,10 @@ ifneq (${sw_images},)
 				bazel_opts+="${sw_build_opts} --distdir=$${BAZEL_DISTDIR} --repository_cache=$${BAZEL_CACHE}"; \
 				bazel_cmd="bazel"; \
 			fi; \
+			if [[ $${flags[@]} =~ "matcha" ]]; then \
+				cd ${proj_root}; \
+				bazel_cmd="bazel"; \
+			fi; \
 			$${bazel_cmd} build $${bazel_opts} $${bazel_label}; \
 			find -L $$($${bazel_cmd} info output_path)/ \
 				-type f -name "$$(basename $${image})*" | \
