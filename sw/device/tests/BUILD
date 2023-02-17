@@ -39,6 +39,24 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
+    name = "i2s_test",
+    srcs = [
+        "i2s_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/lib/dif:smc_ctrl",
+        "//sw/device/lib/dif:i2s",
+        ":test_lib",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+sec_flash_binary(
     name = "cam_ctrl_test",
     srcs = [
         "cam_ctrl_test.c",
@@ -391,6 +409,12 @@ matcha_verilator_test(
     smc_flash_binary = "//sw/device/tests/smc:smc_rv_timer_test",
 )
 
+matcha_verilator_test(
+    name = "verilator_i2s_test",
+    timeout = "eternal",
+    sec_flash_binary = ":i2s_test",
+)
+
 # All the verilator tests should be added to this test suite
 # TODO(ykwang): The tests run in sequential. It is more ideal to
 # run tests in parallel and log each test seperately.
@@ -404,6 +428,7 @@ test_suite(
         "verilator_cam_irq_test",
         "verilator_crt_test",
         "verilator_dma_main_test",
+        "verilator_i2s_test",
         "verilator_mem_test",
         "verilator_ml_dmem_test",
         "verilator_rv_timer_test",

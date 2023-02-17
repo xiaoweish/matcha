@@ -202,6 +202,9 @@ tl_device_t xbar_devices[$] = '{
     '{"rv_timer_smc2", '{
         '{32'h54011000, 32'h540111ff}
     }},
+    '{"i2s0", '{
+        '{32'h54100000, 32'h5410003f}
+    }},
     '{"rv_dm__regs", '{
         '{32'h00006000, 32'h00006003}
     }},
@@ -285,6 +288,7 @@ tl_host_t xbar_hosts[$] = '{
         "dma_smc",
         "spi_host2",
         "rv_timer_smc2",
+        "i2s0",
         "ram_smc",
         "rv_dm__regs",
         "rv_dm__mem",
@@ -308,6 +312,7 @@ tl_host_t xbar_hosts[$] = '{
         "rv_dm__regs",
         "rv_dm__mem",
         "rv_timer_smc2",
+        "i2s0",
         "ram_smc",
         "ml_top__dmem",
         "ram_smc",
@@ -380,6 +385,7 @@ tl_host_t xbar_hosts[$] = '{
         "dma_smc",
         "spi_host2",
         "rv_timer_smc2",
+        "i2s0",
         "ram_smc",
         "rv_dm__regs",
         "rv_dm__mem",
@@ -403,6 +409,7 @@ tl_host_t xbar_hosts[$] = '{
         "rv_dm__regs",
         "rv_dm__mem",
         "rv_timer_smc2",
+        "i2s0",
         "ram_smc",
         "ml_top__dmem",
         "ram_smc",
@@ -425,6 +432,7 @@ tl_host_t xbar_hosts[$] = '{
         "dma_smc",
         "spi_host2",
         "rv_timer_smc2",
+        "i2s0",
         "ram_smc",
         "rv_dm__regs",
         "rv_dm__mem",
@@ -448,6 +456,7 @@ tl_host_t xbar_hosts[$] = '{
         "rv_dm__regs",
         "rv_dm__mem",
         "rv_timer_smc2",
+        "i2s0",
         "ram_smc",
         "ml_top__dmem",
         "ram_smc",
@@ -469,6 +478,7 @@ tl_host_t xbar_hosts[$] = '{
         "dma_smc",
         "spi_host2",
         "rv_timer_smc2",
+        "i2s0",
         "ram_smc",
         "rv_dm__regs",
         "rv_dm__mem",
@@ -492,6 +502,7 @@ tl_host_t xbar_hosts[$] = '{
         "rv_dm__regs",
         "rv_dm__mem",
         "rv_timer_smc2",
+        "i2s0",
         "ram_smc",
         "ml_top__dmem",
         "ram_smc",

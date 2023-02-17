@@ -15,6 +15,7 @@ filegroup(
 filegroup(
     name = "all_hjson_files",
     srcs = glob(["**/data/**/*.hjson"]) + [
+        "//hw/top_matcha/ip/i2s/data:i2s.hjson",
         "//hw/top_matcha/ip/ast/data:ast.hjson",
         "//hw/top_matcha/ip/cam_ctrl/data:cam_ctrl.hjson",
         "//hw/top_matcha/ip/dma/data:dma.hjson",

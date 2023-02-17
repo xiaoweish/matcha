@@ -1196,6 +1196,24 @@ extern "C" {
 #define TOP_MATCHA_RV_TIMER_SMC2_SIZE_BYTES 0x200u
 
 /**
+ * Peripheral base address for i2s0 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_I2S0_BASE_ADDR 0x54100000u
+
+/**
+ * Peripheral size for i2s0 in top matcha.
+ *
+ * This is the size (in bytes) of the peripheral's reserved memory area. All
+ * memory-mapped registers associated with this peripheral should have an
+ * address between #TOP_MATCHA_I2S0_BASE_ADDR and
+ * `TOP_MATCHA_I2S0_BASE_ADDR + TOP_MATCHA_I2S0_SIZE_BYTES`.
+ */
+#define TOP_MATCHA_I2S0_SIZE_BYTES 0x40u
+
+/**
  * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
@@ -1330,7 +1348,8 @@ typedef enum top_matcha_plic_peripheral_smc {
   kTopMatchaPlicPeripheralMlTop = 8, /**< ml_top */
   kTopMatchaPlicPeripheralSpiHost2 = 9, /**< spi_host2 */
   kTopMatchaPlicPeripheralRvTimerSmc2 = 10, /**< rv_timer_smc2 */
-  kTopMatchaPlicPeripheralLastSmc = 10, /**< \internal Final PLIC peripheral */
+  kTopMatchaPlicPeripheralI2s0 = 11, /**< i2s0 */
+  kTopMatchaPlicPeripheralLastSmc = 11, /**< \internal Final PLIC peripheral */
 } top_matcha_plic_peripheral_smc_t;
 
 /**
@@ -1574,7 +1593,11 @@ typedef enum top_matcha_plic_irq_id_smc {
   kTopMatchaPlicIrqIdSpiHost2Error = 37, /**< spi_host2_error */
   kTopMatchaPlicIrqIdSpiHost2SpiEvent = 38, /**< spi_host2_spi_event */
   kTopMatchaPlicIrqIdRvTimerSmc2TimerExpiredHart0Timer0 = 39, /**< rv_timer_smc2_timer_expired_hart0_timer0 */
-  kTopMatchaPlicIrqIdLastSmc = 39, /**< \internal The Last Valid Interrupt ID. */
+  kTopMatchaPlicIrqIdI2s0TxWatermark = 40, /**< i2s0_tx_watermark */
+  kTopMatchaPlicIrqIdI2s0RxWatermark = 41, /**< i2s0_rx_watermark */
+  kTopMatchaPlicIrqIdI2s0TxEmpty = 42, /**< i2s0_tx_empty */
+  kTopMatchaPlicIrqIdI2s0RxOverflow = 43, /**< i2s0_rx_overflow */
+  kTopMatchaPlicIrqIdLastSmc = 43, /**< \internal The Last Valid Interrupt ID. */
 } top_matcha_plic_irq_id_smc_t;
 
 /**
@@ -1587,7 +1610,7 @@ extern const top_matcha_plic_peripheral_t
     top_matcha_plic_interrupt_for_peripheral[190];
 
 extern const top_matcha_plic_peripheral_smc_t
-    top_matcha_plic_interrupt_for_peripheral_smc[40];
+    top_matcha_plic_interrupt_for_peripheral_smc[44];
 
 /**
  * PLIC Interrupt Target.
@@ -1763,7 +1786,7 @@ extern const top_matcha_alert_peripheral_t
 // PERIPH_INSEL ranges from 0 to NUM_MIO_PADS + 2 -1}
 //  0 and 1 are tied to value 0 and 1
 #define NUM_MIO_PADS 47
-#define NUM_DIO_PADS 37
+#define NUM_DIO_PADS 43
 
 #define PINMUX_PERIPH_OUTSEL_IDX_OFFSET 3
 
@@ -2062,12 +2085,18 @@ typedef enum top_matcha_direct_pads {
   kTopMatchaDirectPadsIspWrapperSHsync = 29, /**<  */
   kTopMatchaDirectPadsIspWrapperSVsync = 30, /**<  */
   kTopMatchaDirectPadsCamCtrlCamInt = 31, /**<  */
-  kTopMatchaDirectPadsSpiHost0Sck = 32, /**<  */
-  kTopMatchaDirectPadsSpiHost0Csb = 33, /**<  */
-  kTopMatchaDirectPadsSpiHost2Sck = 34, /**<  */
-  kTopMatchaDirectPadsSpiHost2Csb = 35, /**<  */
-  kTopMatchaDirectPadsCamCtrlCamTrig = 36, /**<  */
-  kTopMatchaDirectPadsLast = 36, /**< \internal Last valid direct pad */
+  kTopMatchaDirectPadsI2s0RxSd = 32, /**<  */
+  kTopMatchaDirectPadsSpiHost0Sck = 33, /**<  */
+  kTopMatchaDirectPadsSpiHost0Csb = 34, /**<  */
+  kTopMatchaDirectPadsSpiHost2Sck = 35, /**<  */
+  kTopMatchaDirectPadsSpiHost2Csb = 36, /**<  */
+  kTopMatchaDirectPadsCamCtrlCamTrig = 37, /**<  */
+  kTopMatchaDirectPadsI2s0RxSclk = 38, /**<  */
+  kTopMatchaDirectPadsI2s0RxWs = 39, /**<  */
+  kTopMatchaDirectPadsI2s0TxSclk = 40, /**<  */
+  kTopMatchaDirectPadsI2s0TxWs = 41, /**<  */
+  kTopMatchaDirectPadsI2s0TxSd = 42, /**<  */
+  kTopMatchaDirectPadsLast = 42, /**< \internal Last valid direct pad */
 } top_matcha_direct_pads_t;
 
 /**

@@ -661,6 +661,16 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_RV_TIMER_SMC2_SIZE_BYTES = 32'h200;
 
   /**
+   * Peripheral base address for i2s0 in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_I2S0_BASE_ADDR = 32'h54100000;
+
+  /**
+   * Peripheral size in bytes for i2s0 in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_I2S0_SIZE_BYTES = 32'h40;
+
+  /**
    * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
    */
   parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_BASE_ADDR = 32'h54030000;
@@ -1049,12 +1059,18 @@ package top_matcha_pkg;
     DioIspWrapperSHsync = 29,
     DioIspWrapperSVsync = 30,
     DioCamCtrlCamInt = 31,
-    DioSpiHost0Sck = 32,
-    DioSpiHost0Csb = 33,
-    DioSpiHost2Sck = 34,
-    DioSpiHost2Csb = 35,
-    DioCamCtrlCamTrig = 36,
-    DioCount = 37
+    DioI2s0RxSd = 32,
+    DioSpiHost0Sck = 33,
+    DioSpiHost0Csb = 34,
+    DioSpiHost2Sck = 35,
+    DioSpiHost2Csb = 36,
+    DioCamCtrlCamTrig = 37,
+    DioI2s0RxSclk = 38,
+    DioI2s0RxWs = 39,
+    DioI2s0TxSclk = 40,
+    DioI2s0TxWs = 41,
+    DioI2s0TxSd = 42,
+    DioCount = 43
   } dio_e;
 
   // Enumeration for the types of pads.
@@ -1160,8 +1176,14 @@ package top_matcha_pkg;
     DioPadIspDvpVsync = 39,
     DioPadCamTrig = 40,
     DioPadCamInt = 41,
-    DioPadIor8 = 42,
-    DioPadIor9 = 43,
+    DioPadI2s0RxSclk = 42,
+    DioPadI2s0RxWs = 43,
+    DioPadI2s0RxSd = 44,
+    DioPadI2s0TxSclk = 45,
+    DioPadI2s0TxWs = 46,
+    DioPadI2s0TxSd = 47,
+    DioPadIor8 = 48,
+    DioPadIor9 = 49,
     DioPadCount
   } dio_pad_e;
 
@@ -1187,6 +1209,7 @@ package top_matcha_pkg;
     PeripheralI2c0,
     PeripheralI2c1,
     PeripheralI2c2,
+    PeripheralI2s0,
     PeripheralIspWrapper,
     PeripheralKeymgr,
     PeripheralKmac,

@@ -950,6 +950,15 @@
       base_addr: "0x54011000",
       intr_to: "smc",
     },
+    { name: "i2s0", //TODO Waiting on audio clock to be ready. USB clk used temporarily.
+      type: "i2s",
+      clock_srcs: {clk_i: "io_div4", clk_audio_i: "usb"},
+      clock_group: "peri",
+      reset_connections: {rst_ni: "sys_io_div4"},
+      base_addr: "0x54100000",
+      attr: "reggen_top",
+      intr_to: "smc",
+    },
     { name: "rv_core_ibex_smc",
       type: "rv_core_smc",
       param_decl: {PMPEnable: "0",
@@ -1471,6 +1480,12 @@
       { name: 'ISP_DVP_VSYNC'   , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR VSYNC'},
       { name: 'CAM_TRIG'        , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'CAM trigger'},
       { name: 'CAM_INT'         , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'CAM Interrupt'},
+			{ name: 'I2S0_RX_SCLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx host clock'},
+      { name: 'I2S0_RX_WS'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx host word select'},
+      { name: 'I2S0_RX_SD'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx serial data'},
+      { name: 'I2S0_TX_SCLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx host clock'},
+      { name: 'I2S0_TX_WS'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx host word select'},
+      { name: 'I2S0_TX_SD'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx serial data'},
 
       // IOA
       { name: 'IOA0'            , type: 'BidirStd', bank: 'VIOA', connection: 'muxed' , desc: 'Muxed IO pad'},
@@ -1608,6 +1623,13 @@
       // Camera I2C -- TO-DO(pbf):  May swithc to use MIO/Muxed late for cam_i2c as same as other i2c bus.
       // Currently use DIO/Manual for cam_i2c instead of MIO in order to shift the UART0 pin assignment from original opentitan.
       { instance: "cam_i2c",         port: '',               connection: 'manual' , pad: ''     ,        desc: ''},
+      // I2S Host1
+      { instance: 'i2s0',            port: 'rx_sclk',        connection: 'direct', pad: 'I2S0_RX_SCLK' , desc: ''},
+      { instance: 'i2s0',            port: 'rx_ws',          connection: 'direct', pad: 'I2S0_RX_WS'   , desc: ''},
+      { instance: 'i2s0',            port: 'rx_sd',          connection: 'direct', pad: 'I2S0_RX_SD'   , desc: ''},
+      { instance: 'i2s0',            port: 'tx_sclk',        connection: 'direct', pad: 'I2S0_TX_SCLK' , desc: ''},
+      { instance: 'i2s0',            port: 'tx_ws',          connection: 'direct', pad: 'I2S0_TX_WS'   , desc: ''},
+      { instance: 'i2s0',            port: 'tx_sd',          connection: 'direct', pad: 'I2S0_TX_SD'   , desc: ''},
 
       // MIOs
       { instance: "gpio",            port: '',               connection: 'muxed' , pad: ''             , desc: ''},

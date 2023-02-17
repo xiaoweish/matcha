@@ -60,6 +60,7 @@
       dma_smc
       spi_host2
       rv_timer_smc2
+      i2s0
     ]
     rv_core_ibex_smc.corei:
     [
@@ -83,6 +84,7 @@
       spi_host2
       dbg
       rv_timer_smc2
+      i2s0
     ]
     dma_smc.reader:
     [
@@ -448,6 +450,25 @@
         {
           base_addr: 0x54011000
           size_byte: 0x200
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+    {
+      name: i2s0
+      type: device
+      clock: clk_peri_i
+      reset: rst_peri_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: i2s
+      addr_range:
+      [
+        {
+          base_addr: 0x54100000
+          size_byte: 0x40
         }
       ]
       xbar: false

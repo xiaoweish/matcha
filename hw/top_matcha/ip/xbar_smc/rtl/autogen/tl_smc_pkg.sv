@@ -24,6 +24,7 @@ package tl_smc_pkg;
     32'h 00004000
   };
   localparam logic [31:0] ADDR_SPACE_RV_TIMER_SMC2         = 32'h 54011000;
+  localparam logic [31:0] ADDR_SPACE_I2S0                  = 32'h 54100000;
 
   localparam logic [31:0] ADDR_MASK_RV_PLIC_SMC           = 32'h 07ffffff;
   localparam logic [31:0] ADDR_MASK_RV_CORE_IBEX_SMC__CFG = 32'h 000000ff;
@@ -43,9 +44,10 @@ package tl_smc_pkg;
     32'h 00003fff
   };
   localparam logic [31:0] ADDR_MASK_RV_TIMER_SMC2         = 32'h 000001ff;
+  localparam logic [31:0] ADDR_MASK_I2S0                  = 32'h 0000003f;
 
   localparam int N_HOST   = 5;
-  localparam int N_DEVICE = 16;
+  localparam int N_DEVICE = 17;
 
   typedef enum int {
     TlRvPlicSmc = 0,
@@ -63,7 +65,8 @@ package tl_smc_pkg;
     TlDmaSmc = 12,
     TlSpiHost2 = 13,
     TlDbg = 14,
-    TlRvTimerSmc2 = 15
+    TlRvTimerSmc2 = 15,
+    TlI2S0 = 16
   } tl_device_e;
 
   typedef enum int {

@@ -48,7 +48,7 @@
     { name: "NLpg",
       desc: "Number of LPGs.",
       type: "int",
-      default: "29",
+      default: "30",
       local: "true"
     },
     { name: "NLpgWidth",

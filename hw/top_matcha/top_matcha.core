@@ -13,6 +13,7 @@ filesets:
       - google:ip:smc_ctrl
       - google:ip:cam_ctrl
       - google:ip:dma
+      - google:ip:i2s
       - lowrisc:ip:rv_core_ibex
       - google:ip:rv_core_smc
       - lowrisc:ip:rv_dm

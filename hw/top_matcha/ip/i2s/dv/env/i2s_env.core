@@ -1,0 +1,52 @@
+CAPI=2:
+# Copyright lowRISC contributors.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "lowrisc:dv:i2s_env:0.1"
+description: "I2S DV UVM environment"
+filesets:
+  files_dv:
+    depend:
+      - lowrisc:dv:ralgen
+      - lowrisc:dv:i2s_agent
+      - lowrisc:dv:cip_lib
+    files:
+      - i2s_env_pkg.sv
+      - i2s_env_cfg.sv: {is_include_file: true}
+      - i2s_env_cov.sv: {is_include_file: true}
+      - i2s_virtual_sequencer.sv: {is_include_file: true}
+      - i2s_scoreboard.sv: {is_include_file: true}
+      - i2s_env.sv: {is_include_file: true}
+      - seq_lib/i2s_vseq_list.sv: {is_include_file: true}
+      - seq_lib/i2s_base_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_smoke_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_common_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_tx_rx_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_fifo_full_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_fifo_overflow_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_fifo_reset_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_intr_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_loopback_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_noise_filter_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_perf_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_rx_oversample_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_rx_parity_err_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_rx_start_bit_filter_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_stress_all_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_tx_ovrd_vseq.sv: {is_include_file: true}
+      - seq_lib/i2s_long_xfer_wo_dly_vseq.sv: {is_include_file: true}
+    file_type: systemVerilogSource
+
+generate:
+  ral:
+    generator: ralgen
+    parameters:
+      name: i2s
+      ip_hjson: ../../data/i2s.hjson
+
+targets:
+  default:
+    filesets:
+      - files_dv
+    generate:
+      - ral

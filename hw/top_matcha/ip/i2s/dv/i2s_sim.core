@@ -1,0 +1,30 @@
+CAPI=2:
+# Copyright 2023 Google LLC
+# Copyright lowRISC contributors.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "lowrisc:dv:i2s_sim:0.1"
+description: "I2S DV sim target"
+filesets:
+  files_rtl:
+    depend:
+      - google:ip:i2s
+
+  files_dv:
+    depend:
+      - lowrisc:dv:i2s_test
+      - lowrisc:dv:i2s_sva
+    files:
+      - tb/tb.sv
+    file_type: systemVerilogSource
+
+targets:
+  sim: &sim_target
+    toplevel: tb
+    filesets:
+      - files_rtl
+      - files_dv
+    default_tool: vcs
+
+  lint:
+    <<: *sim_target

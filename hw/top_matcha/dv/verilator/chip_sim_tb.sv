@@ -68,7 +68,16 @@ module chip_sim_tb (
     .cio_usbdev_d_en_d2p_o(cio_usbdev_d_en_d2p),
     .cio_usbdev_se0_d2p_o(cio_usbdev_se0_d2p),
     .cio_usbdev_rx_enable_d2p_o(cio_usbdev_rx_enable_d2p),
-    .cio_usbdev_tx_use_d_se0_d2p_o(cio_usbdev_tx_use_d_se0_d2p)
+    .cio_usbdev_tx_use_d_se0_d2p_o(cio_usbdev_tx_use_d_se0_d2p),
+
+    //Communication with I2S
+    .cio_i2s_rx_sd_p2d_i(cio_i2s_rx_sd_p2d),
+
+    .cio_i2s_rx_sclk_d2p_o(cio_i2s_rx_sclk_d2p),
+    .cio_i2s_rx_ws_d2p_o(cio_i2s_rx_ws_d2p),
+    .cio_i2s_tx_ws_d2p_o(cio_i2s_tx_ws_d2p),
+    .cio_i2s_tx_sd_d2p_o(cio_i2s_tx_sd_d2p_o),
+    .cio_i2s_tx_sclk_d2p_o(cio_i2s_tx_sclk_d2p)
   );
 
   // GPIO DPI
@@ -106,6 +115,51 @@ module chip_sim_tb (
     .tx_o   (cio_smc_uart_rx_p2d),
     .rx_i   (cio_smc_uart_tx_d2p)
   );
+//////////////////////////////////
+/// I2S Temporary Test Pattern ///
+//////////////////////////////////
+  wire sd;
+  wire sclk_i;
+  reg [DATA_WIDTH-1:0]         data_tx; //Oversized 1x bit
+  integer indx_tx;
+
+  reg     ws_rx_lag, ws_rx_reg;
+  wire    ws_rx;
+  wire    data_incr;
+
+  //SCLK get from ip
+  assign sclk_i           = cio_i2s_rx_sclk_d2p;
+  assign ws_rx            = cio_i2s_rx_ws_d2p;
+  assign cio_i2s_rx_sd_p2d  = sd;
+  assign data_incr        = (ws_rx != ws_rx_reg) && rst_ni;
+  assign sd               = (indx_tx >= 0) ? data_tx[indx_tx]: 0;
+
+
+  parameter  int unsigned  DATA_WIDTH = 16;
+
+  //Transmit data buffer then switch to sending zeros. Real mic will be HI-Z after data.
+  always @(posedge sclk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      indx_tx       <= DATA_WIDTH-1;
+      ws_rx_reg     <= 0;
+    end else begin
+      indx_tx       <= (data_incr)   ? DATA_WIDTH-1 : indx_tx - 1;
+      ws_rx_reg     <= ws_rx;
+    end
+  end
+
+  always @(posedge sclk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      data_tx  <= 16'hff_ff;
+    end else begin
+      if (data_incr) begin
+        data_tx <= data_tx - 1;
+      end
+    end
+  end
+//////////////////////////////////////
+/// END I2S Temporary Test Pattern ///
+//////////////////////////////////////
 
 `ifdef DMIDirectTAP
   // OpenOCD direct DMI TAP

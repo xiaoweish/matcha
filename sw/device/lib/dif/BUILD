@@ -207,4 +207,24 @@ cc_library(
     ],
 )
 
+cc_library(
+    name = "i2s",
+    srcs = [
+        "autogen/dif_i2s_autogen.c",
+        "autogen/dif_i2s_autogen.h",
+#        "dif_i2s.c",
+    ],
+    hdrs = [
+        "dif_i2s.h",
+    ],
+    deps = [
+        "//hw/top_matcha/ip/i2s/data:i2s_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+    ],
+)
+
 #TODO(b/249392661): Add unit test for each dif component.

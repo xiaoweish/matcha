@@ -87,7 +87,7 @@
       1'b1
     ]
     n_classes: 4
-    n_lpg: 29
+    n_lpg: 30
     lpg_map:
     [
       5'd0

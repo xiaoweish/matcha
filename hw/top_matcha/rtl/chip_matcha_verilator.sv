@@ -45,7 +45,15 @@ module chip_matcha_verilator (
   output logic cio_usbdev_d_en_d2p_o,
   output logic cio_usbdev_se0_d2p_o,
   output logic cio_usbdev_rx_enable_d2p_o,
-  output logic cio_usbdev_tx_use_d_se0_d2p_o
+  output logic cio_usbdev_tx_use_d_se0_d2p_o,
+
+  // communications with I2S
+  input cio_i2s_rx_sd_p2d_i,
+  output logic cio_i2s_rx_sclk_d2p_o,
+  output logic cio_i2s_rx_ws_d2p_o,
+  output logic cio_i2s_tx_sclk_d2p_o,
+  output logic cio_i2s_tx_ws_d2p_o,
+  output logic cio_i2s_tx_sd_d2p_o
 );
 
   import top_matcha_pkg::*;
@@ -65,6 +73,8 @@ module chip_matcha_verilator (
     dio_in[DioSpiDeviceSd0] = cio_spi_device_sdi_p2d_i;
     dio_in[DioUsbdevUsbDp] = cio_usbdev_dp_p2d_i;
     dio_in[DioUsbdevUsbDn] = cio_usbdev_dn_p2d_i;
+
+    dio_in[DioI2s0RxSd]      = cio_i2s_rx_sd_p2d_i;
   end
 
   // USB
@@ -92,6 +102,12 @@ module chip_matcha_verilator (
 
   assign cio_spi_device_sdo_d2p_o = dio_out[DioSpiDeviceSd1];
   assign cio_spi_device_sdo_en_d2p_o = dio_oe[DioSpiDeviceSd1];
+
+  assign cio_i2s_rx_sclk_d2p_o  = dio_out[DioI2s0RxSclk];
+  assign cio_i2s_rx_ws_d2p_o    = dio_out[DioI2s0RxWs];
+  assign cio_i2s_tx_sclk_d2p_o  = dio_out[DioI2s0TxSclk];
+  assign cio_i2s_tx_sd_d2p_o    = dio_out[DioI2s0TxSd];
+  assign cio_i2s_tx_ws_d2p_o    = dio_out[DioI2s0TxWs];
 
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_in;
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_out;
@@ -497,6 +513,7 @@ module chip_matcha_verilator (
     // TODO: connect these once the verilator chip-level has been merged with the chiplevel.sv.tpl
     dio_pad_type: {pinmux_reg_pkg::NDioPads{prim_pad_wrapper_pkg::BidirStd}},
     mio_pad_type: {pinmux_reg_pkg::NMioPads{prim_pad_wrapper_pkg::BidirStd}}
+
   };
 
   prim_mubi_pkg::mubi4_t lc_clk_bypass;
