@@ -1133,12 +1133,18 @@ module top_matcha #(
   // trans_sys_0
   assign lpg_cg_en[21] = clkmgr_aon_cg_en.main_aes;
   assign lpg_rst_en[21] = rstmgr_aon_rst_en.sys[rstmgr_pkg::Domain0Sel];
-  // peri_sys_0
-  assign lpg_cg_en[22] = clkmgr_aon_cg_en.main_peri;
-  assign lpg_rst_en[22] = rstmgr_aon_rst_en.sys[rstmgr_pkg::Domain0Sel];
+  // peri_cam_i2c_0
+  assign lpg_cg_en[22] = clkmgr_aon_cg_en.io_div4_peri;
+  assign lpg_rst_en[22] = rstmgr_aon_rst_en.cam_i2c[rstmgr_pkg::Domain0Sel];
+  // peri_isp_0
+  assign lpg_cg_en[23] = clkmgr_aon_cg_en.main_peri;
+  assign lpg_rst_en[23] = rstmgr_aon_rst_en.isp[rstmgr_pkg::Domain0Sel];
+  // peri_ml_top_0
+  assign lpg_cg_en[24] = clkmgr_aon_cg_en.main_peri;
+  assign lpg_rst_en[24] = rstmgr_aon_rst_en.ml_top[rstmgr_pkg::Domain0Sel];
   // peri_spi_host2_0
-  assign lpg_cg_en[23] = clkmgr_aon_cg_en.io_peri;
-  assign lpg_rst_en[23] = rstmgr_aon_rst_en.spi_host2[rstmgr_pkg::Domain0Sel];
+  assign lpg_cg_en[25] = clkmgr_aon_cg_en.io_peri;
+  assign lpg_rst_en[25] = rstmgr_aon_rst_en.spi_host2[rstmgr_pkg::Domain0Sel];
 
 // tie-off unused connections
     prim_mubi_pkg::mubi4_t unused_cg_en_0;
@@ -1252,21 +1258,15 @@ module top_matcha #(
     prim_mubi_pkg::mubi4_t unused_rst_en_38;
     assign unused_rst_en_38 = rstmgr_aon_rst_en.i2c2[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_39;
-    assign unused_rst_en_39 = rstmgr_aon_rst_en.smc_core[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_39 = rstmgr_aon_rst_en.ml_top[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_40;
-    assign unused_rst_en_40 = rstmgr_aon_rst_en.smc_core[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_40 = rstmgr_aon_rst_en.cam_i2c[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_41;
-    assign unused_rst_en_41 = rstmgr_aon_rst_en.ml_top[rstmgr_pkg::DomainAonSel];
+    assign unused_rst_en_41 = rstmgr_aon_rst_en.isp[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_42;
-    assign unused_rst_en_42 = rstmgr_aon_rst_en.ml_top[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_42 = rstmgr_aon_rst_en.zsp[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_43;
-    assign unused_rst_en_43 = rstmgr_aon_rst_en.smc_fetch_en[rstmgr_pkg::DomainAonSel];
-    prim_mubi_pkg::mubi4_t unused_rst_en_44;
-    assign unused_rst_en_44 = rstmgr_aon_rst_en.smc_fetch_en[rstmgr_pkg::Domain0Sel];
-    prim_mubi_pkg::mubi4_t unused_rst_en_45;
-    assign unused_rst_en_45 = rstmgr_aon_rst_en.vp_fetch_en[rstmgr_pkg::DomainAonSel];
-    prim_mubi_pkg::mubi4_t unused_rst_en_46;
-    assign unused_rst_en_46 = rstmgr_aon_rst_en.vp_fetch_en[rstmgr_pkg::Domain0Sel];
+    assign unused_rst_en_43 = rstmgr_aon_rst_en.zsp[rstmgr_pkg::Domain0Sel];
 
   // Peripheral Instantiation
 
@@ -2980,7 +2980,7 @@ module top_matcha #(
 
       // Clock and reset connections
       .clk_i (clkmgr_aon_clocks.clk_io_div4_peri),
-      .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
+      .rst_ni (rstmgr_aon_resets.rst_cam_i2c_n[rstmgr_pkg::Domain0Sel])
   );
   cam_ctrl u_cam_ctrl (
 
@@ -3051,7 +3051,7 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_main_peri),
       .clk_core_i (clkmgr_aon_clocks.clk_main_peri),
       .clk_axi_i (clkmgr_aon_clocks.clk_main_peri),
-      .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
+      .rst_ni (rstmgr_aon_resets.rst_isp_n[rstmgr_pkg::Domain0Sel])
   );
   dma u_dma_smc (
 
@@ -3139,7 +3139,7 @@ module top_matcha #(
 
       // Clock and reset connections
       .clk_i (clkmgr_aon_clocks.clk_main_peri),
-      .rst_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel])
+      .rst_ni (rstmgr_aon_resets.rst_ml_top_n[rstmgr_pkg::Domain0Sel])
   );
   spi_host #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[65:65])

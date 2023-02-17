@@ -2030,10 +2030,10 @@ typedef enum top_matcha_reset_manager_sw_resets {
   kTopMatchaResetManagerSwResetsI2c0 = 6, /**<  */
   kTopMatchaResetManagerSwResetsI2c1 = 7, /**<  */
   kTopMatchaResetManagerSwResetsI2c2 = 8, /**<  */
-  kTopMatchaResetManagerSwResetsSmcCore = 9, /**<  */
-  kTopMatchaResetManagerSwResetsMlTop = 10, /**<  */
-  kTopMatchaResetManagerSwResetsSmcFetchEn = 11, /**<  */
-  kTopMatchaResetManagerSwResetsVpFetchEn = 12, /**<  */
+  kTopMatchaResetManagerSwResetsMlTop = 9, /**<  */
+  kTopMatchaResetManagerSwResetsCamI2c = 10, /**<  */
+  kTopMatchaResetManagerSwResetsIsp = 11, /**<  */
+  kTopMatchaResetManagerSwResetsZsp = 12, /**<  */
   kTopMatchaResetManagerSwResetsLast = 12, /**< \internal Last valid rstmgr software reset request */
 } top_matcha_reset_manager_sw_resets_t;
 
