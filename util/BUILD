@@ -53,6 +53,8 @@ py_binary(
     ],
 )
 
+#TODO(ykwang): Add the target to run hps demo.
+
 filegroup(
     name = "topgen_tpl_files",
     srcs = glob(["topgen/**/*.tpl"]) + [
