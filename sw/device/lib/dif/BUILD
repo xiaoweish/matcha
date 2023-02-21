@@ -148,6 +148,27 @@ cc_library(
 )
 
 cc_library(
+    name = "pinmux",
+    srcs = [
+        "dif_pinmux.c",
+        "@lowrisc_opentitan//sw/device/lib/dif:autogen/dif_pinmux_autogen.c",
+        "@lowrisc_opentitan//sw/device/lib/dif:autogen/dif_pinmux_autogen.h",
+    ],
+    hdrs = [
+        "@lowrisc_opentitan//sw/device/lib/dif:dif_pinmux.h",
+    ],
+    deps = [
+        "//hw/top_matcha/ip/pinmux/data/autogen:pinmux_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:bitfield",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+    ],
+)
+
+cc_library(
     name = "rstmgr",
     srcs = [
         "@lowrisc_opentitan//sw/device/lib/dif:autogen/dif_rstmgr_autogen.c",
