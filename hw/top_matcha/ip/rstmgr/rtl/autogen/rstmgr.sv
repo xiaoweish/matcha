@@ -1200,59 +1200,119 @@ module rstmgr
   assign shadow_cnsty_chk_errs[23] = '0;
   assign shadow_fsm_errs[23] = '0;
 
-  // Generating resets for smc_core
-  // Power Domains: []
+  // Generating resets for ml_top
+  // Power Domains: ['0']
   // Shadowed: False
-  assign resets_o.rst_smc_core_n[DomainAonSel] = '0;
+  assign resets_o.rst_ml_top_n[DomainAonSel] = '0;
   assign cnsty_chk_errs[24][DomainAonSel] = '0;
   assign fsm_errs[24][DomainAonSel] = '0;
-  assign rst_en_o.smc_core[DomainAonSel] = MuBi4True;
-  assign resets_o.rst_smc_core_n[Domain0Sel] = '0;
-  assign cnsty_chk_errs[24][Domain0Sel] = '0;
-  assign fsm_errs[24][Domain0Sel] = '0;
-  assign rst_en_o.smc_core[Domain0Sel] = MuBi4True;
+  assign rst_en_o.ml_top[DomainAonSel] = MuBi4True;
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b1)
+  ) u_d0_ml_top (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_main_i),
+    .parent_rst_ni(rst_sys_src_n[Domain0Sel]),
+    .sw_rst_req_ni(reg2hw.sw_rst_ctrl_n[ML_TOP].q),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.ml_top[Domain0Sel]),
+    .leaf_rst_o(resets_o.rst_ml_top_n[Domain0Sel]),
+    .err_o(cnsty_chk_errs[24][Domain0Sel]),
+    .fsm_err_o(fsm_errs[24][Domain0Sel])
+  );
+
+  if (SecCheck) begin : gen_d0_ml_top_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    D0MlTopFsmCheck_A,
+    u_d0_ml_top.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
   assign shadow_cnsty_chk_errs[24] = '0;
   assign shadow_fsm_errs[24] = '0;
 
-  // Generating resets for ml_top
-  // Power Domains: []
+  // Generating resets for cam_i2c
+  // Power Domains: ['0']
   // Shadowed: False
-  assign resets_o.rst_ml_top_n[DomainAonSel] = '0;
+  assign resets_o.rst_cam_i2c_n[DomainAonSel] = '0;
   assign cnsty_chk_errs[25][DomainAonSel] = '0;
   assign fsm_errs[25][DomainAonSel] = '0;
-  assign rst_en_o.ml_top[DomainAonSel] = MuBi4True;
-  assign resets_o.rst_ml_top_n[Domain0Sel] = '0;
-  assign cnsty_chk_errs[25][Domain0Sel] = '0;
-  assign fsm_errs[25][Domain0Sel] = '0;
-  assign rst_en_o.ml_top[Domain0Sel] = MuBi4True;
+  assign rst_en_o.cam_i2c[DomainAonSel] = MuBi4True;
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b1)
+  ) u_d0_cam_i2c (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_io_div4_i),
+    .parent_rst_ni(rst_sys_src_n[Domain0Sel]),
+    .sw_rst_req_ni(reg2hw.sw_rst_ctrl_n[CAM_I2C].q),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.cam_i2c[Domain0Sel]),
+    .leaf_rst_o(resets_o.rst_cam_i2c_n[Domain0Sel]),
+    .err_o(cnsty_chk_errs[25][Domain0Sel]),
+    .fsm_err_o(fsm_errs[25][Domain0Sel])
+  );
+
+  if (SecCheck) begin : gen_d0_cam_i2c_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    D0CamI2cFsmCheck_A,
+    u_d0_cam_i2c.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
   assign shadow_cnsty_chk_errs[25] = '0;
   assign shadow_fsm_errs[25] = '0;
 
-  // Generating resets for smc_fetch_en
-  // Power Domains: []
+  // Generating resets for isp
+  // Power Domains: ['0']
   // Shadowed: False
-  assign resets_o.rst_smc_fetch_en_n[DomainAonSel] = '0;
+  assign resets_o.rst_isp_n[DomainAonSel] = '0;
   assign cnsty_chk_errs[26][DomainAonSel] = '0;
   assign fsm_errs[26][DomainAonSel] = '0;
-  assign rst_en_o.smc_fetch_en[DomainAonSel] = MuBi4True;
-  assign resets_o.rst_smc_fetch_en_n[Domain0Sel] = '0;
-  assign cnsty_chk_errs[26][Domain0Sel] = '0;
-  assign fsm_errs[26][Domain0Sel] = '0;
-  assign rst_en_o.smc_fetch_en[Domain0Sel] = MuBi4True;
+  assign rst_en_o.isp[DomainAonSel] = MuBi4True;
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b1)
+  ) u_d0_isp (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_main_i),
+    .parent_rst_ni(rst_sys_src_n[Domain0Sel]),
+    .sw_rst_req_ni(reg2hw.sw_rst_ctrl_n[ISP].q),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.isp[Domain0Sel]),
+    .leaf_rst_o(resets_o.rst_isp_n[Domain0Sel]),
+    .err_o(cnsty_chk_errs[26][Domain0Sel]),
+    .fsm_err_o(fsm_errs[26][Domain0Sel])
+  );
+
+  if (SecCheck) begin : gen_d0_isp_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    D0IspFsmCheck_A,
+    u_d0_isp.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
   assign shadow_cnsty_chk_errs[26] = '0;
   assign shadow_fsm_errs[26] = '0;
 
-  // Generating resets for vp_fetch_en
+  // Generating resets for zsp
   // Power Domains: []
   // Shadowed: False
-  assign resets_o.rst_vp_fetch_en_n[DomainAonSel] = '0;
+  assign resets_o.rst_zsp_n[DomainAonSel] = '0;
   assign cnsty_chk_errs[27][DomainAonSel] = '0;
   assign fsm_errs[27][DomainAonSel] = '0;
-  assign rst_en_o.vp_fetch_en[DomainAonSel] = MuBi4True;
-  assign resets_o.rst_vp_fetch_en_n[Domain0Sel] = '0;
+  assign rst_en_o.zsp[DomainAonSel] = MuBi4True;
+  assign resets_o.rst_zsp_n[Domain0Sel] = '0;
   assign cnsty_chk_errs[27][Domain0Sel] = '0;
   assign fsm_errs[27][Domain0Sel] = '0;
-  assign rst_en_o.vp_fetch_en[Domain0Sel] = MuBi4True;
+  assign rst_en_o.zsp[Domain0Sel] = MuBi4True;
   assign shadow_cnsty_chk_errs[27] = '0;
   assign shadow_fsm_errs[27] = '0;
 

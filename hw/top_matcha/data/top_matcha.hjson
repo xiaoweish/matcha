@@ -165,10 +165,12 @@
       { name: "i2c0",           gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
       { name: "i2c1",           gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
       { name: "i2c2",           gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
-      { name: "smc_core",       gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
       { name: "ml_top",         gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
-      { name: "smc_fetch_en",   gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
-      { name: "vp_fetch_en",    gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
+      { name: "cam_i2c",        gen: true,  type: "top", parent: "sys_src", clk: "io_div4", sw: true },
+      { name: "isp",            gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
+      { name: "zsp",            gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
+      // TODO(pbf): uncomment following line when encoder module is added.
+      //{ name: "encoder",        gen: true,  type: "top", parent: "sys_src", clk: "main",    sw: true },
     ]
   }
 
@@ -800,7 +802,7 @@
       type: "i2c",
       clock_srcs: {clk_i: "io_div4"},
       clock_group: "peri",
-      reset_connections: {rst_ni: "sys_io_div4"},
+      reset_connections: {rst_ni: "cam_i2c"},
       base_addr: "0x54040000",
       intr_to: "smc",
     },
@@ -813,13 +815,11 @@
       attr: "reggen_top",
       intr_to: "smc",
     },
-    //add isp
     { name: "isp_wrapper",
       type: "isp_wrapper",
-      // TODO(pbf): connect like this at first, to be confirmed later
       clock_srcs: {clk_i: "main", clk_core_i: "main", clk_axi_i: "main"},
       clock_group: "peri",
-      reset_connections: {rst_ni: "sys"},
+      reset_connections: {rst_ni: "isp"}, // SW controlled reset
       base_addr: "0x54060000",
       attr: "reggen_top",
       intr_to: "smc",
@@ -870,7 +870,7 @@
       type: "ml_top",
       clock_srcs: {clk_i: "main"}, //To-do, use a different clock late.
       clock_group: "peri",
-      reset_connections: {rst_ni: "sys"},
+      reset_connections: {rst_ni: "ml_top"}, // SW controlled reset for whole ml_top.
       base_addrs: {
                    dmem: "0x5A000000",
                    core: "0x5C000000",

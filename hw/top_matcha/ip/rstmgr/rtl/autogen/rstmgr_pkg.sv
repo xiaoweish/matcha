@@ -29,10 +29,10 @@ package rstmgr_pkg;
   parameter int I2C0 = 6;
   parameter int I2C1 = 7;
   parameter int I2C2 = 8;
-  parameter int SMC_CORE = 9;
-  parameter int ML_TOP = 10;
-  parameter int SMC_FETCH_EN = 11;
-  parameter int VP_FETCH_EN = 12;
+  parameter int ML_TOP = 9;
+  parameter int CAM_I2C = 10;
+  parameter int ISP = 11;
+  parameter int ZSP = 12;
 
   // resets generated and broadcast
   // SEC_CM: LEAF.RST.SHADOW
@@ -64,10 +64,10 @@ package rstmgr_pkg;
     logic [PowerDomains-1:0] rst_i2c0_n;
     logic [PowerDomains-1:0] rst_i2c1_n;
     logic [PowerDomains-1:0] rst_i2c2_n;
-    logic [PowerDomains-1:0] rst_smc_core_n;
     logic [PowerDomains-1:0] rst_ml_top_n;
-    logic [PowerDomains-1:0] rst_smc_fetch_en_n;
-    logic [PowerDomains-1:0] rst_vp_fetch_en_n;
+    logic [PowerDomains-1:0] rst_cam_i2c_n;
+    logic [PowerDomains-1:0] rst_isp_n;
+    logic [PowerDomains-1:0] rst_zsp_n;
   } rstmgr_out_t;
 
   // reset indication for alert handler
@@ -99,10 +99,10 @@ package rstmgr_pkg;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] i2c0;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] i2c1;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] i2c2;
-    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] smc_core;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] ml_top;
-    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] smc_fetch_en;
-    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] vp_fetch_en;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] cam_i2c;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] isp;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] zsp;
   } rstmgr_rst_en_t;
 
   parameter int NumOutputRst = 31 * PowerDomains;
