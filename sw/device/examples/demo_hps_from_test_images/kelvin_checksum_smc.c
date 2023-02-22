@@ -41,9 +41,9 @@ void _ottf_main(void) {
                                                    hps_2_len, hps_3_len,
                                                    hps_4_len, hps_5_len,
                                                    hps_6_len};
-  const uint32_t golden_checksum[] = {0xda2ed66c, 0x78a41f94, 0x1049bc62,
-                                      0x0d9f79ab, 0x89960023, 0xbde58678,
-                                      0x40ec663a};
+  const uint32_t golden_checksum[] = {0x0d42e16c, 0x687bc994, 0x7d6ff262,
+                                      0xd852fbab, 0x1b119323, 0xc911c378,
+                                      0x7725c13a};
 
   const int num_of_frames = 7;
 

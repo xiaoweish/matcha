@@ -29,7 +29,6 @@ genrule(
         "hps_images.h",
     ],
     cmd = """$(location //util:image_to_c) \
-                --signed \
                 --input_shape 320 240 \
                 --input_mode L \
                 --input=$(location :hps_0.jpg) \
