@@ -286,12 +286,12 @@ module top_${top["name"]} #(
   assign rsts_ast_o = ${top['resets'].hier_paths['top'][:-1]};
 
   // ibex specific assignments
-  // TODO: This should be further automated in the future.
+  // TODO(b/271173103).
   assign rv_core_ibex_sec_irq_timer = intr_rv_timer_timer_expired_hart0_timer0;
-  assign rv_core_ibex_sec_hart_id = '0;
+  assign rv_core_ibex_sec_hart_id = 0;
 
   assign rv_core_ibex_smc_irq_timer = intr_rv_timer_smc_timer_expired_hart0_timer0;
-  assign rv_core_ibex_smc_hart_id = '1;
+  assign rv_core_ibex_smc_hart_id = 1;
 
   ## Not all top levels have a rom controller.
   ## For those that do not, reference the ROM directly.

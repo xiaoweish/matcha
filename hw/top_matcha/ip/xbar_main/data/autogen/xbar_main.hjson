@@ -45,18 +45,6 @@
     // device
     { struct: "tl"
       type:   "req_rsp"
-      name:   "tl_rv_dm__regs"
-      act:    "req"
-      package: "tlul_pkg"
-    }
-    { struct: "tl"
-      type:   "req_rsp"
-      name:   "tl_rv_dm__rom"
-      act:    "req"
-      package: "tlul_pkg"
-    }
-    { struct: "tl"
-      type:   "req_rsp"
       name:   "tl_dma0"
       act:    "req"
       package: "tlul_pkg"
@@ -202,6 +190,12 @@
     { struct: "tl"
       type:   "req_rsp"
       name:   "tl_smc"
+      act:    "req"
+      package: "tlul_pkg"
+    }
+    { struct: "tl"
+      type:   "req_rsp"
+      name:   "tl_dbg"
       act:    "req"
       package: "tlul_pkg"
     }

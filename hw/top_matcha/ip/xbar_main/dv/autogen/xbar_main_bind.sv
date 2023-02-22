@@ -38,18 +38,6 @@ module xbar_main_bind;
   );
 
   // Device interfaces
-  bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_rv_dm__regs (
-    .clk_i  (clk_main_i),
-    .rst_ni (rst_main_ni),
-    .h2d    (tl_rv_dm__regs_o),
-    .d2h    (tl_rv_dm__regs_i)
-  );
-  bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_rv_dm__rom (
-    .clk_i  (clk_main_i),
-    .rst_ni (rst_main_ni),
-    .h2d    (tl_rv_dm__rom_o),
-    .d2h    (tl_rv_dm__rom_i)
-  );
   bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_dma0 (
     .clk_i  (clk_main_i),
     .rst_ni (rst_main_ni),
@@ -199,6 +187,12 @@ module xbar_main_bind;
     .rst_ni (rst_main_ni),
     .h2d    (tl_smc_o),
     .d2h    (tl_smc_i)
+  );
+  bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_dbg (
+    .clk_i  (clk_main_i),
+    .rst_ni (rst_main_ni),
+    .h2d    (tl_dbg_o),
+    .d2h    (tl_dbg_i)
   );
 
 endmodule

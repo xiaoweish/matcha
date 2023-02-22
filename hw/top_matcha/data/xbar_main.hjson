@@ -57,20 +57,6 @@
       reset: "rst_main_ni",
       pipeline: false
     },
-    { name:      "rv_dm.regs",
-      type:      "device",
-      clock:     "clk_main_i",
-      reset:     "rst_main_ni",
-      req_fifo_pass: false,
-      rsp_fifo_pass: false,
-    },
-    { name:      "rv_dm.rom",
-      type:      "device",
-      clock:     "clk_main_i",
-      reset:     "rst_main_ni",
-      req_fifo_pass: false,
-      rsp_fifo_pass: false,
-    },
     { name:      "dma0",
       type:      "device",
       clock:     "clk_main_i",
@@ -245,11 +231,18 @@
       pipeline_byp: false,
       xbar:         "true"
     },
+    { name:         "dbg",
+      type:         "device",
+      clock:        "clk_main_i",
+      reset:        "rst_main_ni",
+      pipeline_byp: false,
+      xbar:         "true"
+    },
   ],
   connections: {
-    rv_core_ibex_sec.corei:  ["rom_ctrl.rom", "rv_dm.rom", "sram_ctrl_main.ram", "flash_ctrl.mem"],
+    rv_core_ibex_sec.corei:  ["rom_ctrl.rom", "dbg", "sram_ctrl_main.ram", "flash_ctrl.mem"],
     rv_core_ibex_sec.cored:  [
-      "rom_ctrl.rom", "rom_ctrl.regs", "rv_dm.rom", "rv_dm.regs",
+      "rom_ctrl.rom", "rom_ctrl.regs", "dbg",
       "sram_ctrl_main.ram", "peri", "spi_host0", "spi_host1", "usbdev",
       "flash_ctrl.core", "flash_ctrl.prim", "flash_ctrl.mem",
       "aes", "entropy_src", "csrng", "edn0", "edn1", "hmac",
@@ -257,12 +250,12 @@
       "rv_core_ibex_sec.cfg", "smc", "tlul_mailbox_sec", dma0
     ],
     rv_dm.sba: [
-      "rv_dm.regs", "rom_ctrl.rom", "rom_ctrl.regs", "peri", "spi_host0", "spi_host1", "usbdev",
+      "dbg", "rom_ctrl.rom", "rom_ctrl.regs", "peri", "spi_host0", "spi_host1", "usbdev",
       "flash_ctrl.core", "flash_ctrl.prim", "flash_ctrl.mem", "hmac", "kmac",
       "aes", "entropy_src", "csrng", "edn0", "edn1", "rv_plic", "otbn",
       "keymgr", "rv_core_ibex_sec.cfg", "sram_ctrl_main.regs", "sram_ctrl_main.ram", "smc", "tlul_mailbox_sec"
     ],
-    dma0.reader:  ["rom_ctrl.rom", "rv_dm.rom", "sram_ctrl_main.ram", "flash_ctrl.mem", "smc"],
-    dma0.writer:  ["rom_ctrl.rom", "rv_dm.rom", "sram_ctrl_main.ram", "flash_ctrl.mem", "smc"],
+    dma0.reader:  ["rom_ctrl.rom", "sram_ctrl_main.ram", "flash_ctrl.mem", "smc"],
+    dma0.writer:  ["rom_ctrl.rom", "sram_ctrl_main.ram", "flash_ctrl.mem", "smc"],
   },
 }

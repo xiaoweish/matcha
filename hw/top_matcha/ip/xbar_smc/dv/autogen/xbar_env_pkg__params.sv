@@ -48,6 +48,9 @@ tl_device_t xbar_devices[$] = '{
     }},
     '{"spi_host2", '{
         '{32'h54090000, 32'h54090fff}
+    }},
+    '{"dbg", '{
+        '{32'h00002000, 32'h00003fff}
 }}};
 
   // List of Xbar hosts
@@ -66,6 +69,8 @@ tl_host_t xbar_hosts[$] = '{
         "spi_host2"}}
     ,
     '{"rv_core_ibex_smc__corei", 1, '{
+        "ram_smc",
+        "dbg"}}
     ,
     '{"rv_core_ibex_smc__cored", 2, '{
         "ram_smc",
@@ -80,7 +85,8 @@ tl_host_t xbar_hosts[$] = '{
         "ml_top__core",
         "isp_wrapper",
         "dma_smc",
-        "spi_host2"}}
+        "spi_host2",
+        "dbg"}}
     ,
     '{"dma_smc__reader", 3, '{
         "ram_smc",

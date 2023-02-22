@@ -104,9 +104,9 @@ module top_matcha #(
   parameter int RvCoreIbexSecDbgHwBreakNum = 4,
   parameter bit RvCoreIbexSecSecureIbex = 1,
   parameter int unsigned RvCoreIbexSecDmHaltAddr =
-      tl_main_pkg::ADDR_SPACE_RV_DM__ROM + dm::HaltAddress[31:0],
+      tl_main_pkg::ADDR_SPACE_DBG + dm::HaltAddress[31:0],
   parameter int unsigned RvCoreIbexSecDmExceptionAddr =
-      tl_main_pkg::ADDR_SPACE_RV_DM__ROM + dm::ExceptionAddress[31:0],
+      tl_main_pkg::ADDR_SPACE_DBG + dm::ExceptionAddress[31:0],
   parameter bit RvCoreIbexSecPipeLine = 0,
   // parameters for dma0
   // parameters for smc_uart
@@ -147,9 +147,9 @@ module top_matcha #(
   parameter int RvCoreIbexSmcDbgHwBreakNum = 1,
   parameter bit RvCoreIbexSmcSecureIbex = 0,
   parameter int unsigned RvCoreIbexSmcDmHaltAddr =
-      tl_main_pkg::ADDR_SPACE_RV_DM__ROM + dm::HaltAddress[31:0],
+      tl_main_pkg::ADDR_SPACE_DBG + dm::HaltAddress[31:0],
   parameter int unsigned RvCoreIbexSmcDmExceptionAddr =
-      tl_main_pkg::ADDR_SPACE_RV_DM__ROM + dm::ExceptionAddress[31:0],
+      tl_main_pkg::ADDR_SPACE_DBG + dm::ExceptionAddress[31:0],
   parameter bit RvCoreIbexSmcPipeLine = 0,
   parameter int RvCoreIbexSmcITLBEntries = 4,
   parameter int RvCoreIbexSmcDTLBEntries = 4,
@@ -746,7 +746,7 @@ module top_matcha #(
   logic [1:0] rv_plic_irq;
   logic       rv_plic_smc_msip;
   logic       rv_plic_smc_irq;
-  logic       rv_dm_debug_req;
+  logic [1:0] rv_dm_debug_req;
   rv_core_ibex_pkg::cpu_crash_dump_t       rv_core_ibex_sec_crash_dump;
   pwrmgr_pkg::pwr_cpu_t       rv_core_ibex_sec_pwrmgr;
   lc_ctrl_pkg::lc_tx_t       rv_core_ibex_smc_pwrmgr_cpu_en;
@@ -766,10 +766,6 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       main_tl_dma0__reader_rsp;
   tlul_pkg::tl_h2d_t       main_tl_dma0__writer_req;
   tlul_pkg::tl_d2h_t       main_tl_dma0__writer_rsp;
-  tlul_pkg::tl_h2d_t       rv_dm_regs_tl_d_req;
-  tlul_pkg::tl_d2h_t       rv_dm_regs_tl_d_rsp;
-  tlul_pkg::tl_h2d_t       rv_dm_rom_tl_d_req;
-  tlul_pkg::tl_d2h_t       rv_dm_rom_tl_d_rsp;
   tlul_pkg::tl_h2d_t       dma0_tl_d_req;
   tlul_pkg::tl_d2h_t       dma0_tl_d_rsp;
   tlul_pkg::tl_h2d_t       rom_ctrl_rom_tl_req;
@@ -820,6 +816,8 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       tlul_mailbox_sec_tl_rsp;
   tlul_pkg::tl_h2d_t       main_tl_smc_req;
   tlul_pkg::tl_d2h_t       main_tl_smc_rsp;
+  tlul_pkg::tl_h2d_t       main_tl_dbg_req;
+  tlul_pkg::tl_d2h_t       main_tl_dbg_rsp;
   tlul_pkg::tl_h2d_t       uart0_tl_req;
   tlul_pkg::tl_d2h_t       uart0_tl_rsp;
   tlul_pkg::tl_h2d_t       uart1_tl_req;
@@ -908,6 +906,12 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       dma_smc_tl_d_rsp;
   tlul_pkg::tl_h2d_t       spi_host2_tl_req;
   tlul_pkg::tl_d2h_t       spi_host2_tl_rsp;
+  tlul_pkg::tl_h2d_t       smc_tl_dbg_req;
+  tlul_pkg::tl_d2h_t       smc_tl_dbg_rsp;
+  tlul_pkg::tl_h2d_t       rv_dm_regs_tl_d_req;
+  tlul_pkg::tl_d2h_t       rv_dm_regs_tl_d_rsp;
+  tlul_pkg::tl_h2d_t       rv_dm_rom_tl_d_req;
+  tlul_pkg::tl_d2h_t       rv_dm_rom_tl_d_rsp;
   clkmgr_pkg::clkmgr_out_t       clkmgr_aon_clocks;
   clkmgr_pkg::clkmgr_cg_en_t       clkmgr_aon_cg_en;
   rstmgr_pkg::rstmgr_out_t       rstmgr_aon_resets;
@@ -989,12 +993,12 @@ module top_matcha #(
   assign rsts_ast_o = rstmgr_aon_resets;
 
   // ibex specific assignments
-  // TODO: This should be further automated in the future.
+  // TODO(b/271173103).
   assign rv_core_ibex_sec_irq_timer = intr_rv_timer_timer_expired_hart0_timer0;
-  assign rv_core_ibex_sec_hart_id = '0;
+  assign rv_core_ibex_sec_hart_id = 0;
 
   assign rv_core_ibex_smc_irq_timer = intr_rv_timer_smc_timer_expired_hart0_timer0;
-  assign rv_core_ibex_smc_hart_id = '1;
+  assign rv_core_ibex_smc_hart_id = 1;
 
   assign rv_core_ibex_sec_boot_addr = ADDR_SPACE_ROM_CTRL__ROM;
   assign rv_core_ibex_smc_boot_addr = ADDR_SPACE_RAM_SMC;
@@ -2828,7 +2832,7 @@ module top_matcha #(
       .irq_external_i(rv_plic_irq[0]),
       .esc_tx_i(alert_handler_esc_tx[0]),
       .esc_rx_o(alert_handler_esc_rx[0]),
-      .debug_req_i(rv_dm_debug_req),
+      .debug_req_i(rv_dm_debug_req[0]),
       .crash_dump_o(rv_core_ibex_sec_crash_dump),
       .lc_cpu_en_i(lc_ctrl_lc_cpu_en),
       .pwrmgr_cpu_en_i(pwrmgr_aon_fetch_en),
@@ -3222,7 +3226,7 @@ module top_matcha #(
       .irq_external_i(rv_plic_smc_irq),
       .esc_tx_i(prim_esc_pkg::ESC_TX_DEFAULT),
       .esc_rx_o(),
-      .debug_req_i(rv_dm_debug_req),
+      .debug_req_i(rv_dm_debug_req[1]),
       .crash_dump_o(),
       .lc_cpu_en_i(lc_ctrl_lc_cpu_en),
       .pwrmgr_cpu_en_i(rv_core_ibex_smc_pwrmgr_cpu_en),
@@ -3493,14 +3497,6 @@ module top_matcha #(
     .tl_dma0__writer_i(main_tl_dma0__writer_req),
     .tl_dma0__writer_o(main_tl_dma0__writer_rsp),
 
-    // port: tl_rv_dm__regs
-    .tl_rv_dm__regs_o(rv_dm_regs_tl_d_req),
-    .tl_rv_dm__regs_i(rv_dm_regs_tl_d_rsp),
-
-    // port: tl_rv_dm__rom
-    .tl_rv_dm__rom_o(rv_dm_rom_tl_d_req),
-    .tl_rv_dm__rom_i(rv_dm_rom_tl_d_rsp),
-
     // port: tl_dma0
     .tl_dma0_o(dma0_tl_d_req),
     .tl_dma0_i(dma0_tl_d_rsp),
@@ -3600,6 +3596,10 @@ module top_matcha #(
     // port: tl_smc
     .tl_smc_o(main_tl_smc_req),
     .tl_smc_i(main_tl_smc_rsp),
+
+    // port: tl_dbg
+    .tl_dbg_o(main_tl_dbg_req),
+    .tl_dbg_i(main_tl_dbg_rsp),
 
 
     .scanmode_i
@@ -3806,6 +3806,33 @@ module top_matcha #(
     // port: tl_spi_host2
     .tl_spi_host2_o(spi_host2_tl_req),
     .tl_spi_host2_i(spi_host2_tl_rsp),
+
+    // port: tl_dbg
+    .tl_dbg_o(smc_tl_dbg_req),
+    .tl_dbg_i(smc_tl_dbg_rsp),
+
+
+    .scanmode_i
+  );
+  xbar_dbg u_xbar_dbg (
+    .clk_main_i (clkmgr_aon_clocks.clk_main_infra),
+    .rst_main_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
+
+    // port: tl_main
+    .tl_main_i(main_tl_dbg_req),
+    .tl_main_o(main_tl_dbg_rsp),
+
+    // port: tl_smc
+    .tl_smc_i(smc_tl_dbg_req),
+    .tl_smc_o(smc_tl_dbg_rsp),
+
+    // port: tl_rv_dm__regs
+    .tl_rv_dm__regs_o(rv_dm_regs_tl_d_req),
+    .tl_rv_dm__regs_i(rv_dm_regs_tl_d_rsp),
+
+    // port: tl_rv_dm__rom
+    .tl_rv_dm__rom_o(rv_dm_rom_tl_d_req),
+    .tl_rv_dm__rom_i(rv_dm_rom_tl_d_rsp),
 
 
     .scanmode_i

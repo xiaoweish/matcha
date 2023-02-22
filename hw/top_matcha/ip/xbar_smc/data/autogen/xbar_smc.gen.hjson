@@ -63,6 +63,7 @@
     rv_core_ibex_smc.corei:
     [
       ram_smc
+      dbg
     ]
     rv_core_ibex_smc.cored:
     [
@@ -79,6 +80,7 @@
       isp_wrapper
       dma_smc
       spi_host2
+      dbg
     ]
     dma_smc.reader:
     [
@@ -413,6 +415,23 @@
       xbar: false
       stub: false
       pipeline: true
+    }
+    {
+      name: dbg
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      xbar: true
+      pipeline: "false"
+      stub: false
+      req_fifo_pass: true
+      addr_range:
+      [
+        {
+          base_addr: 0x2000
+          size_byte: 0x2000
+        }
+      ]
     }
   ]
   clock: clk_smc_i

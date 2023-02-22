@@ -127,5 +127,11 @@
       act:    "req"
       package: "tlul_pkg"
     }
+    { struct: "tl"
+      type:   "req_rsp"
+      name:   "tl_dbg"
+      act:    "req"
+      package: "tlul_pkg"
+    }
   ]
 }

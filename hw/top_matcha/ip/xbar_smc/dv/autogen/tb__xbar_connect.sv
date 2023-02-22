@@ -41,3 +41,4 @@ initial force dut.rst_spi_host2_ni = rst_n;
 `CONNECT_TL_DEVICE_IF(isp_wrapper, dut, clk_smc_i, rst_n)
 `CONNECT_TL_DEVICE_IF(dma_smc, dut, clk_smc_i, rst_n)
 `CONNECT_TL_DEVICE_IF(spi_host2, dut, clk_spi_host2_i, rst_n)
+`CONNECT_TL_DEVICE_IF(dbg, dut, clk_smc_i, rst_n)

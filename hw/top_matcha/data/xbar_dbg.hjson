@@ -1,0 +1,49 @@
+// Copyright 2023 Google LLC.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+
+{ name: "dbg",
+  type: "xbar",
+  clock_primary: "clk_main_i", // Main clock, used in sockets
+  reset_primary: "rst_main_ni", // Main reset, used in sockets
+  nodes: [
+    { name:  "main",
+      type:  "host",
+      clock: "clk_main_i",
+      reset: "rst_main_ni",
+      xbar:  "true",
+      pipeline: false
+
+    },
+    { name:  "smc",
+      type:  "host",
+      clock: "clk_main_i",
+      reset: "rst_main_ni",
+      xbar:  "true",
+      pipeline: false
+
+    },
+    { name:      "rv_dm.regs",
+      type:      "device",
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
+      req_fifo_pass: false,
+      rsp_fifo_pass: false,
+    },
+    { name:      "rv_dm.rom",
+      type:      "device",
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
+      req_fifo_pass: false,
+      rsp_fifo_pass: false,
+    },
+  ],
+  connections: {
+    main:  [
+      "rv_dm.regs", "rv_dm.rom"
+    ],
+    smc:  [
+      "rv_dm.regs", "rv_dm.rom"
+    ],
+  },
+}

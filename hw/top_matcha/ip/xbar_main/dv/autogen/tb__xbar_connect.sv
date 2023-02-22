@@ -33,8 +33,6 @@ initial force dut.rst_spi_host1_ni = rst_n;
 `CONNECT_TL_HOST_IF(dma0__writer, dut, clk_main_i, rst_n)
 
 // Device TileLink interface connections
-`CONNECT_TL_DEVICE_IF(rv_dm__regs, dut, clk_main_i, rst_n)
-`CONNECT_TL_DEVICE_IF(rv_dm__rom, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(dma0, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(rom_ctrl__rom, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(rom_ctrl__regs, dut, clk_main_i, rst_n)
@@ -60,3 +58,4 @@ initial force dut.rst_spi_host1_ni = rst_n;
 `CONNECT_TL_DEVICE_IF(sram_ctrl_main__ram, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(tlul_mailbox_sec, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(smc, dut, clk_main_i, rst_n)
+`CONNECT_TL_DEVICE_IF(dbg, dut, clk_main_i, rst_n)

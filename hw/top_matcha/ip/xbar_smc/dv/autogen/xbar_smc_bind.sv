@@ -122,5 +122,11 @@ module xbar_smc_bind;
     .h2d    (tl_spi_host2_o),
     .d2h    (tl_spi_host2_i)
   );
+  bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_dbg (
+    .clk_i  (clk_smc_i),
+    .rst_ni (rst_smc_ni),
+    .h2d    (tl_dbg_o),
+    .d2h    (tl_dbg_i)
+  );
 
 endmodule

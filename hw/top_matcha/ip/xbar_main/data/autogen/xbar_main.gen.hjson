@@ -63,7 +63,7 @@
     rv_core_ibex_sec.corei:
     [
       rom_ctrl.rom
-      rv_dm.rom
+      dbg
       sram_ctrl_main.ram
       flash_ctrl.mem
     ]
@@ -71,8 +71,7 @@
     [
       rom_ctrl.rom
       rom_ctrl.regs
-      rv_dm.rom
-      rv_dm.regs
+      dbg
       sram_ctrl_main.ram
       peri
       spi_host0
@@ -99,7 +98,7 @@
     ]
     rv_dm.sba:
     [
-      rv_dm.regs
+      dbg
       rom_ctrl.rom
       rom_ctrl.regs
       peri
@@ -128,7 +127,6 @@
     dma0.reader:
     [
       rom_ctrl.rom
-      rv_dm.rom
       sram_ctrl_main.ram
       flash_ctrl.mem
       smc
@@ -136,7 +134,6 @@
     dma0.writer:
     [
       rom_ctrl.rom
-      rv_dm.rom
       sram_ctrl_main.ram
       flash_ctrl.mem
       smc
@@ -203,44 +200,6 @@
       inst_type: ""
       req_fifo_pass: true
       rsp_fifo_pass: true
-    }
-    {
-      name: rv_dm.regs
-      type: device
-      clock: clk_main_i
-      reset: rst_main_ni
-      req_fifo_pass: false
-      rsp_fifo_pass: false
-      inst_type: rv_dm
-      addr_range:
-      [
-        {
-          base_addr: 0x41200000
-          size_byte: 0x1000
-        }
-      ]
-      xbar: false
-      stub: false
-      pipeline: true
-    }
-    {
-      name: rv_dm.rom
-      type: device
-      clock: clk_main_i
-      reset: rst_main_ni
-      req_fifo_pass: false
-      rsp_fifo_pass: false
-      inst_type: rv_dm
-      addr_range:
-      [
-        {
-          base_addr: 0x10000
-          size_byte: 0x1000
-        }
-      ]
-      xbar: false
-      stub: false
-      pipeline: true
     }
     {
       name: dma0
@@ -715,6 +674,24 @@
         {
           base_addr: 0x50000000
           size_byte: 0x10000000
+        }
+      ]
+    }
+    {
+      name: dbg
+      type: device
+      clock: clk_main_i
+      reset: rst_main_ni
+      pipeline_byp: false
+      xbar: true
+      stub: false
+      pipeline: true
+      req_fifo_pass: true
+      addr_range:
+      [
+        {
+          base_addr: 0x2000
+          size_byte: 0x2000
         }
       ]
     }

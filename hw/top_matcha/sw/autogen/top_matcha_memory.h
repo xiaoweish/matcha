@@ -650,7 +650,7 @@
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_RV_DM_REGS_BASE_ADDR 0x41200000
+#define TOP_MATCHA_RV_DM_REGS_BASE_ADDR 0x3000
 
 /**
  * Peripheral size for regs device on rv_dm in top matcha.
@@ -667,7 +667,7 @@
  * This should be used with #mmio_region_from_addr to access the memory-mapped
  * registers associated with the peripheral (usually via a DIF).
  */
-#define TOP_MATCHA_RV_DM_ROM_BASE_ADDR 0x10000
+#define TOP_MATCHA_RV_DM_ROM_BASE_ADDR 0x2000
 
 /**
  * Peripheral size for rom device on rv_dm in top matcha.

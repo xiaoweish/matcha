@@ -343,7 +343,7 @@ package top_matcha_pkg;
   /**
    * Peripheral base address for regs device on rv_dm in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_DM_REGS_BASE_ADDR = 32'h41200000;
+  parameter int unsigned TOP_MATCHA_RV_DM_REGS_BASE_ADDR = 32'h3000;
 
   /**
    * Peripheral size in bytes for regs device on rv_dm in top matcha.
@@ -353,7 +353,7 @@ package top_matcha_pkg;
   /**
    * Peripheral base address for rom device on rv_dm in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_DM_ROM_BASE_ADDR = 32'h10000;
+  parameter int unsigned TOP_MATCHA_RV_DM_ROM_BASE_ADDR = 32'h2000;
 
   /**
    * Peripheral size in bytes for rom device on rv_dm in top matcha.
