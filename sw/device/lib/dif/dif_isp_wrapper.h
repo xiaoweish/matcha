@@ -24,6 +24,13 @@ dif_result_t dif_isp_wrapper_set_tpg_64_64_en(
     const dif_isp_wrapper_t *isp_wrapper);
 dif_result_t dif_isp_wrapper_set_raw_320x240_byp_320x240_en(
     const dif_isp_wrapper_t *isp_wrapper);
+dif_result_t dif_isp_wrapper_set_ml_mem_byp_320x240_en(
+    const dif_isp_wrapper_t *isp_wrapper);
+dif_result_t _dif_isp_wrapper_set_raw_320x240_byp_320x240_en(
+    const dif_isp_wrapper_t *isp_wrapper, const uint32_t y_base_ad_init_addr,
+    const uint32_t cb_base_ad_init_addr, const uint32_t cr_base_ad_init_addr,
+    const uint32_t y_base_ad_init2_addr, const uint32_t cb_base_ad_init2_addr,
+    const uint32_t cr_base_ad_init2_addr);
 dif_result_t dif_isp_wrapper_set_raw_324x324_byp_324x324_en(
     const dif_isp_wrapper_t *isp_wrapper);
 

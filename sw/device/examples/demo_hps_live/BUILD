@@ -1,0 +1,73 @@
+# Copyright Google LLC 2023
+# Copyright lowRISC contributors.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+load(
+    "//rules:matcha.bzl",
+    "NEXUS_CORE_TARGETS",
+    "bin_to_c_file",
+    "sec_flash_binary",
+    "smc_flash_binary",
+)
+
+# At the moment, this is only set up to run on the fpga_nexus target.
+sec_flash_binary(
+    name = "hps_demo",
+    srcs = [
+        "hps_demo_sc.c",
+        "hps_demo_smc_bin.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
+    },
+    deps = [
+        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/dif:smc_ctrl",
+        "//sw/device/lib/testing/test_framework:ottf_start",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+smc_flash_binary(
+    name = "hps_demo_smc",
+    srcs = [
+        "hps_demo_smc.c",
+        "//sw/device/examples/testdata:kelvin_model_ml_bin.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("smc")],
+    },
+    deps = [
+        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib:camera_hm01b0",
+        "//sw/device/lib/dif:cam_ctrl",
+        "//sw/device/lib/dif:isp_wrapper",
+        "//sw/device/lib/dif:ml_top",
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/lib:irq",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+bin_to_c_file(
+    name = "hps_demo_smc_bin",
+    srcs = [
+        ":hps_demo_smc_fpga_nexus_bin",
+    ],
+    var_name = "smc_bin",
+)

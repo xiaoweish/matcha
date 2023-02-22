@@ -373,6 +373,30 @@ dif_result_t dif_isp_wrapper_set_tpg_64_64_en(const dif_isp_wrapper_t *isp_wrapp
 // raw:320x240, byp:320x240
 dif_result_t dif_isp_wrapper_set_raw_320x240_byp_320x240_en(
     const dif_isp_wrapper_t *isp_wrapper) {
+  return _dif_isp_wrapper_set_raw_320x240_byp_320x240_en(
+      isp_wrapper, 0x0, 0x0001a000, 0x0001a000, 0x00020000, 0x0003a000,
+      0x0003a000);
+}
+
+// ISP configuration:
+// raw:320x240, byp:320x240, hps image address: 0x00300000
+dif_result_t dif_isp_wrapper_set_ml_mem_byp_320x240_en(
+    const dif_isp_wrapper_t *isp_wrapper) {
+  return _dif_isp_wrapper_set_raw_320x240_byp_320x240_en(
+      isp_wrapper, 0x00300000, 0x00320000, 0x00320000, 0x00340000, 0x00360000,
+      0x00360000);
+}
+
+// TODO(ykwang): Remove the code duplication in this library. Use a config
+// variable to describe which field to set and implement an initialization
+// to setup ISP with the config. Unify all *_en functions in this library.
+dif_result_t _dif_isp_wrapper_set_raw_320x240_byp_320x240_en(
+    const dif_isp_wrapper_t *isp_wrapper,
+    // TODO(ykwang): put these variables into a config variable.
+    const uint32_t y_base_ad_init_addr, const uint32_t cb_base_ad_init_addr,
+    const uint32_t cr_base_ad_init_addr, const uint32_t y_base_ad_init2_addr,
+    const uint32_t cb_base_ad_init2_addr,
+    const uint32_t cr_base_ad_init2_addr) {
   if (isp_wrapper == NULL) {
     return kDifBadArg;
   }
@@ -494,23 +518,29 @@ dif_result_t dif_isp_wrapper_set_raw_320x240_byp_320x240_en(
   mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_PHASE_VY_ADDR, 0x00000000);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_PHASE_VC_ADDR, 0x00000000);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MRSZ_FORMAT_CONV_CTRL_ADDR, 0x000000fa);
-  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_BASE_AD_INIT_ADDR, 0x00000000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_BASE_AD_INIT_ADDR,
+                      y_base_ad_init_addr);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_SIZE_INIT_ADDR, 0x00096000);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_OFFS_CNT_INIT_ADDR, 0x00000000);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_IRQ_OFFS_INIT_ADDR, 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CB_BASE_AD_INIT_ADDR, 0x0001a000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CB_BASE_AD_INIT_ADDR,
+                      cb_base_ad_init_addr);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CB_SIZE_INIT_ADDR, 0x00000000);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CB_OFFS_CNT_INIT_ADDR, 0x00000000);
-  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CR_BASE_AD_INIT_ADDR, 0x0001a000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CR_BASE_AD_INIT_ADDR,
+                      cr_base_ad_init_addr);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CR_SIZE_INIT_ADDR, 0x00000000);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CR_OFFS_CNT_INIT_ADDR, 0x00000000);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_IMSC_ADDR, 0x00000000);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_ICR_ADDR, 0x00000000);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_ISR_ADDR, 0x00000000);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_STATUS_CLR_ADDR, 0x00000003);
-  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_BASE_AD_INIT2_ADDR, 0x00034000);
-  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CB_BASE_AD_INIT2_ADDR, 0x0004e000);
-  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CR_BASE_AD_INIT2_ADDR, 0x0004e000);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_BASE_AD_INIT2_ADDR,
+                      y_base_ad_init2_addr);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CB_BASE_AD_INIT2_ADDR,
+                      cb_base_ad_init2_addr);
+  mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_CR_BASE_AD_INIT2_ADDR,
+                      cr_base_ad_init2_addr);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_Y_LLENGTH_ADDR, 0x00000144);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_OUTPUT_ALIGN_FORMAT, 0x00000001);
   mmio_region_write32(isp_wrapper->base_addr, ISP_MI_MP_OUTPUT_FIFO_SIZE, 0x00000000);
