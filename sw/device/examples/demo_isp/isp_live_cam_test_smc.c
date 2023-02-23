@@ -51,6 +51,7 @@ static void handle_isp_wrapper_isp_irq() {
     frame_written_addr += bytes_written;
   }
   base_printf("End of a frame\r\n");
+  LOG_INFO("[SMC] Score 0: %d, Score 1: %d.", 0, 0);
 }
 
 static void handle_isp_wrapper_isrs(const dif_rv_plic_irq_id_t interrupt_id) {

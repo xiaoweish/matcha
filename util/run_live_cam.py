@@ -19,6 +19,7 @@ Run a live camera stream from Nexus board
 import argparse
 from datetime import datetime
 from functools import reduce
+import re
 import serial
 from PIL import Image, ImageDraw, ImageFont
 
@@ -65,6 +66,7 @@ def main():
         except:
             continue
         current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        print("Start loading the frame")
         # Load the frame from uart
         byte_str = ser.read_until(expected="End of a frame",
                                   size=reduce(lambda x, y: x * y,
@@ -76,21 +78,36 @@ def main():
         im_width = args.input_shape[0]
         im_height = args.input_shape[1]
 
+        # Fetch the scores
+        while (line := ser.readline()) and ("Score" not in line.decode()):
+            continue
+        scores = re.search(r"\[SMC\] Score 0: (-?\d+), Score 1: (-?\d+)\.",
+                           line.decode())
+        if scores:
+            score_0 = scores.group(1)
+            score_1 = scores.group(2)
+        else:
+            score_0 = "Err"
+            score_1 = "Err"
+
+        # Draw the image
         draw = ImageDraw.Draw(im_obj)
-        # Put dummy scores.
-        text = f"Score 0: {0:4}, Score 1: {0:4}"
+        text = f"Score 0: {score_0:4}, Score 1: {score_1:4}"
         font = ImageFont.load_default()
         draw.text((im_width * 0.95 - font.getlength(text), im_height * 0.90),
                   text=text,
                   fill=255)
         # Add timestamp
+        current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         draw.text(
             (im_width * 0.95 - font.getlength(current_time), im_height * 0.05),
             text=current_time,
             fill=255)
 
         im_obj.save('/tmp/HPS_DEMO.png')
-        print("Finish the frame at ", current_time)
+        print("Finish the frame at", current_time)
+        print(text)
+        print('-' * 40)
 
 
 if __name__ == "__main__":
