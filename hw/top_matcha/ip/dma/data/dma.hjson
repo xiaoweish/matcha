@@ -74,6 +74,8 @@
             '''
           },
         ],
+        tags: [// This register will self clear when set
+               "excl:CsrNonInitTests:CsrExclWrite"],
       },
 
       { name: "STATUS",
@@ -93,7 +95,9 @@
               Reads as 1 when write frontend is busy transferring data
             '''
           },
-        ]
+        ],
+        tags: [
+        "excl:CsrAllTests:CsrExclWrite"],
       },
 
       // "INTR_ENABLE" is used here instead of IP name of "INTR_MASK" to match the
@@ -137,7 +141,9 @@
               Reads as 1 if reader interrupt has occured, write 1 to clear that interrupt.
             '''
           },
-        ]
+        ],
+        tags: [// This register will self clear when set
+        "excl:CsrNonInitTests:CsrExclWrite"],
       },
 
       { name: "RDR_START_ADDR",
@@ -236,7 +242,9 @@
         fields: [
           { bits: "31:0",
           },
-        ]
+        ],
+        tags: [
+        "excl:CsrAllTests:CsrExclWrite"],
       },
 
       { name: "CONFIG_INFO",
@@ -247,6 +255,8 @@
           { bits: "31:0",
           },
         ]
-      },
+         tags: [
+        "excl:CsrAllTests:CsrExclWrite"],
+     },
   ],
 }

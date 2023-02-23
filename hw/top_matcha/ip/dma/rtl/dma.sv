@@ -40,6 +40,23 @@ module dma
   import top_pkg::*;
   import tlul_pkg::*;
 
+  logic [2:0]       dma_control_d_opcode;
+  logic [2:0]       dma_read_a_opcode;
+  logic [2:0]       dma_write_a_opcode;
+
+  logic             a_ack;
+  logic             wr_req;
+  logic             addr_align_err;
+  logic             meta_data_err;
+  logic             tl_err;
+  logic             error, error_int;
+
+  assign a_ack  = tl_d_i.a_valid & tl_d_o.a_ready;
+  assign wr_req = a_ack & ((tl_d_i.a_opcode == PutFullData) | (tl_d_i.a_opcode == PutPartialData));
+
+  assign reader_tl_h_o_pre.a_opcode = tlul_pkg::tl_a_op_e'(dma_read_a_opcode);
+  assign writer_tl_h_o_pre.a_opcode = tlul_pkg::tl_a_op_e'(dma_write_a_opcode);
+
   // Controller integrity checks
   logic ctl_intg_err;
   tlul_cmd_intg_chk ctl_chk(
@@ -47,7 +64,20 @@ module dma
     .err_o(ctl_intg_err)
   );
 
+  assign error_int = ctl_intg_err || addr_align_err || meta_data_err || tl_err;
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      error <= 1'b0;
+    end else if (a_ack) begin
+      error <= error_int;
+    end
+  end
+
   tlul_pkg::tl_d2h_t tl_d_o_pre;
+  assign tl_d_o_pre.d_opcode = tlul_pkg::tl_d_op_e'(dma_control_d_opcode);
+  assign tl_d_o_pre.d_user = '{default: '0};
+  assign tl_d_o_pre.d_error = error;
+
   tlul_rsp_intg_gen #(
   ) u_ctl_rsp_intg_gen (
     .tl_i(tl_d_o_pre),
@@ -57,7 +87,7 @@ module dma
 
   // Reader integrity checks
   logic reader_intg_err;
-  tlul_cmd_intg_chk reader_chk(
+  tlul_rsp_intg_chk reader_chk(
     .tl_i(reader_tl_h_i),
     .err_o(reader_intg_err)
   );
@@ -72,7 +102,7 @@ module dma
 
   // Writer integrity checks
   logic writer_intg_err;
-  tlul_cmd_intg_chk writer_chk(
+  tlul_rsp_intg_chk writer_chk(
     .tl_i(writer_tl_h_i),
     .err_o(writer_intg_err)
   );
@@ -85,25 +115,19 @@ module dma
   );
 
 
-  // OpenTitan-specific secure memory check
+  // Reader will never write any data
   assign reader_tl_h_o_pre.a_user = '{
     default: '0,
     instr_type: prim_mubi_pkg::MuBi4False,
-    data_intg: '0  // no memory ecc
+    data_intg: prim_secded_pkg::prim_secded_inv_39_32_enc('0)
   };
 
   assign writer_tl_h_o_pre.a_user = '{
     default: '0,
     instr_type: prim_mubi_pkg::MuBi4False,
-    data_intg: '0  // no memory ecc
+    data_intg: '0
   };
 
-  logic [2:0] dma_control_d_opcode;
-  assign tl_d_o_pre.d_opcode = tlul_pkg::tl_d_op_e'(dma_control_d_opcode);
-  logic [2:0] dma_read_a_opcode;
-  assign reader_tl_h_o_pre.a_opcode = tlul_pkg::tl_a_op_e'(dma_read_a_opcode);
-  logic [2:0] dma_write_a_opcode;
-  assign writer_tl_h_o_pre.a_opcode = tlul_pkg::tl_a_op_e'(dma_write_a_opcode);
 
   DMATopTL_TL_TL u_fastvdma (
 
@@ -198,6 +222,25 @@ module dma
     .io_sync_writerSync    (                               )
   );
 
+  // Explicitly throw controller error for comportability spec
+  // if writes aren't addr aligned. The DMA IP truncates the
+  // bottom two bits regardless.
+  always_comb begin
+    if (wr_req) begin
+      addr_align_err = |tl_d_i.a_address[1:0];
+    end else begin
+      addr_align_err = 1'b0;
+    end
+  end
+
+  assign meta_data_err = tl_a_user_chk(tl_d_i.a_user);
+
+  tlul_err u_ctrl_err (
+    .clk_i,
+    .rst_ni,
+    .tl_i (tl_d_i),
+    .err_o (tl_err)
+  );
 
   // TODO(hoangm): Determine if we need add additional
   // synchronization to prevent metastability.
