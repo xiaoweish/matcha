@@ -16,6 +16,8 @@
 #include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/irq.h"
+#include "sw/device/lib/spi_display/LCD_Driver.h"
+#include "sw/device/lib/spi_display/spi_display.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
@@ -33,8 +35,16 @@ static dif_isp_wrapper_t isp_wrapper;
 static dif_ml_top_t ml_top;
 static dif_rv_plic_t plic_smc;
 static dif_uart_t smc_uart;
+static dif_spi_host_t spi_host2;
+static spi_display_t spi_display;
+static dif_tlul_mailbox_t tlul_mailbox;
 
+static uint16_t rgb565_buffer[LCD_WIDTH * LCD_HEIGHT];
+static PAINT paint_ctx;
+static char paint_str[128];
 const uint32_t delay_time_micros = 10;
+
+static volatile bool isp_frame_done = false;
 
 static void handle_isp_wrapper_isp_irq() {
   // Start up Kelvin core running the model
@@ -76,6 +86,31 @@ static void handle_isp_wrapper_isp_irq() {
   const int8_t model_out_val0 = mmio_region_read8(ml_model_out_base, 0);
   const int8_t model_out_val1 = mmio_region_read8(ml_model_out_base, 1);
   LOG_INFO("[SMC] Score 0: %d, Score 1: %d.", model_out_val0, model_out_val1);
+
+  // TODO(atv): Potential performance improvement by moving the display
+  // output in place of the current UART output -- we can do a lot of the drawing
+  // while waiting for Kelvin.
+  uint8_t* image_addr = (uint8_t*)
+      (TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR + TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR);
+  memset(paint_ctx.Image, 0xF0, sizeof(paint_ctx.Image));
+  memset(paint_str, 0, sizeof(paint_str));
+  base_snprintf(paint_str, sizeof(paint_str),
+    "Score 0: %d, Score 1: %d",
+    model_out_val0,
+    model_out_val1
+  );
+  Paint_DrawString_EN(&paint_ctx, 0, 0, paint_str, &Font16, BLACK, WHITE);
+  for (int i = 0; i < LCD_WIDTH * LCD_HEIGHT; ++i) {
+    if (paint_ctx.Image[i] == 0xF0F0) {
+      uint8_t y = *(image_addr + i);
+      uint16_t rgb565 =
+          ((y >> 3) & 0x1F) << 11 | ((y >> 2) & 0x3F) << 5 | ((y >> 3) & 0x1F);
+      rgb565_buffer[i] = __builtin_bswap16(rgb565);
+    } else {
+      rgb565_buffer[i] = __builtin_bswap16(paint_ctx.Image[i]);
+    }
+  }
+  LCD_ClearToBuffer(&spi_display, rgb565_buffer);
 }
 
 static void handle_isp_wrapper_isrs(const dif_rv_plic_irq_id_t interrupt_id) {
@@ -83,7 +118,7 @@ static void handle_isp_wrapper_isrs(const dif_rv_plic_irq_id_t interrupt_id) {
   // is effectively noreturn, but the compiler is unable to prove this.
   switch (interrupt_id) {
     case kTopMatchaPlicIrqIdIspWrapperIsp:
-      handle_isp_wrapper_isp_irq();
+      isp_frame_done = true;
       CHECK_DIF_OK(dif_isp_wrapper_isp_irq_done(&isp_wrapper));
       break;
     case kTopMatchaPlicIrqIdIspWrapperMi:
@@ -105,8 +140,10 @@ void ottf_external_isr(void) {
   top_matcha_plic_peripheral_smc_t peripheral_id =
       top_matcha_plic_interrupt_for_peripheral_smc[interrupt_id];
   CHECK(peripheral_id == kTopMatchaPlicPeripheralIspWrapper ||
-            peripheral_id == kTopMatchaPlicPeripheralCamI2c,
-        "ISR interrupted peripheral is ISP_WRAPPER!");
+            peripheral_id == kTopMatchaPlicPeripheralCamI2c ||
+            peripheral_id == kTopMatchaPlicPeripheralSpiHost2 ||
+            peripheral_id == kTopMatchaPlicPeripheralTlulMailboxSmc,
+        "Unexpected peripheral in ISR: %d", peripheral_id);
   switch (peripheral_id) {
     case kTopMatchaPlicPeripheralCamI2c: {
       CHECK_DIF_OK(camera_hm01b0_irq_handler(interrupt_id));
@@ -115,6 +152,14 @@ void ottf_external_isr(void) {
     case kTopMatchaPlicPeripheralIspWrapper:
       handle_isp_wrapper_isrs(interrupt_id);
       break;
+    case kTopMatchaPlicPeripheralTlulMailboxSmc: {
+      CHECK_DIF_OK(spi_display_smc_mailbox_irq_handler(&spi_display));
+      break;
+    }
+    case kTopMatchaPlicPeripheralSpiHost2: {
+      CHECK_DIF_OK(spi_display_spi_irq_handler(&spi_display));
+      break;
+    }
     default:
       LOG_FATAL("Peripheral is not implemented!");
   }
@@ -147,6 +192,12 @@ static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       plic, kTopMatchaPlicIrqIdIspWrapperMi, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
+
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
+      &plic_smc, kTopMatchaPlicIrqIdTlulMailboxSmcRtirq,
+      kTopMatchaPlicTargetIbex0Smc, kDifToggleEnabled));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
+      &plic_smc, kTopMatchaPlicIrqIdTlulMailboxSmcRtirq, 1));
 }
 
 void _ottf_main(void) {
@@ -170,6 +221,17 @@ void _ottf_main(void) {
                                     }));
   base_uart_stdout(&smc_uart);
   LOG_INFO("[SMC] ISP_WRAPPER test start.");
+
+  // Configure Mailbox.
+  CHECK_DIF_OK(dif_tlul_mailbox_init(
+      mmio_region_from_addr(TOP_MATCHA_TLUL_MAILBOX_SMC_BASE_ADDR),
+      &tlul_mailbox));
+  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(
+      &tlul_mailbox, kDifTlulMailboxIrqRtirq, kDifToggleEnabled));
+  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(
+      &tlul_mailbox, kDifTlulMailboxIrqWtirq, kDifToggleEnabled));
+  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(
+      &tlul_mailbox, kDifTlulMailboxIrqEirq, kDifToggleEnabled));
 
   // Init ML_TOP
   CHECK_DIF_OK(dif_ml_top_init(
@@ -197,6 +259,19 @@ void _ottf_main(void) {
   plic_smc_configure_irqs(&plic_smc);
   irq_global_ctrl(true);
   irq_external_ctrl(true);
+  // Initialize the SPI host and display.
+  CHECK_DIF_OK(dif_spi_host_init(
+      mmio_region_from_addr(TOP_MATCHA_SPI_HOST2_BASE_ADDR), &spi_host2));
+  dif_spi_host_config_t config = {
+      .spi_clock = 1000000,
+      .peripheral_clock_freq_hz = kClockFreqPeripheralHz,
+  };
+  CHECK_DIF_OK(dif_spi_host_configure(&spi_host2, config));
+  CHECK_DIF_OK(dif_spi_host_output_set_enabled(&spi_host2, /*enabled=*/true));
+  CHECK_DIF_OK(spi_display_init(&spi_display, &spi_host2, &tlul_mailbox));
+  CHECK_DIF_OK(spi_display_irq_init(&spi_display, &plic_smc,
+                                    kTopMatchaPlicIrqIdSpiHost2SpiEvent,
+                                    kTopMatchaPlicTargetIbex0Smc));
   LOG_INFO("ISP interrupt finshed setup!");
 
   // Initialize camera
@@ -214,7 +289,15 @@ void _ottf_main(void) {
 
   LOG_INFO("ISP finshed setup Cam Ctrl!");
 
+  Paint_NewImage(&paint_ctx, LCD_WIDTH, LCD_HEIGHT, ROTATE_0, MIRROR_NONE);
+
   while (true) {
+    if (isp_frame_done) {
+      isp_frame_done = false;
+      CHECK_DIF_OK(dif_cam_ctrl_clear_en(&cam_ctrl));
+      handle_isp_wrapper_isp_irq();
+      CHECK_DIF_OK(dif_cam_ctrl_set_en(&cam_ctrl));
+    }
     asm volatile("wfi");
   }
 }
