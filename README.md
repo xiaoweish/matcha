@@ -150,8 +150,9 @@ bazel build -s //hw/bitstream/vivado:fpga_v6
 Enable tracing on a single test
 
 ```bazel
-bazel test --test_output=streamed --test_arg=--trace //sw/device/tests:verilator_mailbox_test
+bazel test --test_output=streamed  --test_timeout=1000000 --test_arg=--trace //sw/device/tests:verilator_cam_ctrl_test
 ```
+*Note: `--test_timeout=1000000` sets timeout in seconds. This helps prevent timeout issues then using trace.*
 
 Waveform dump and peripheral logs for a test located in:
 
