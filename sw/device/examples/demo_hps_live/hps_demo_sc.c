@@ -5,9 +5,11 @@
 #include "sw/device/lib/dif/dif_pinmux.h"
 #include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/dif/dif_smc_ctrl.h"
+#include "sw/device/lib/dif/dif_spi_device.h"
 #include "sw/device/lib/dif/dif_tlul_mailbox.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/irq.h"
+#include "sw/device/lib/spi_to_host/spi_to_host.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
@@ -28,6 +30,10 @@ static dif_rv_plic_t plic_sec;
 static dif_gpio_t gpio;
 static dif_tlul_mailbox_t tlul_mailbox;
 static dif_pinmux_t pinmux;
+static dif_spi_device_handle_t spi_device;
+static spi_to_host_t spi_to_host;
+
+#define kSwStrap0Pin (22)
 
 void ottf_external_isr(void) {
   uint32_t rx;
@@ -47,6 +53,10 @@ void ottf_external_isr(void) {
       uint32_t value = rx & 0xFFFF;
       CHECK_DIF_OK(dif_gpio_write(&gpio, pin, value));
       CHECK_DIF_OK(dif_tlul_mailbox_send_message(&tlul_mailbox, &rx));
+      break;
+    }
+    case kTopMatchaPlicPeripheralSpiDevice: {
+      CHECK_DIF_OK(spi_to_host_irq_handler(&spi_to_host, plic_irq_id));
       break;
     }
     default:
@@ -79,11 +89,21 @@ void _ottf_main(void) {
                                         kTopMatchaPinmuxOutselGpioGpio16));
   CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIob8,
                                         kTopMatchaPinmuxOutselGpioGpio17));
+  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIoc0,
+                                        kTopMatchaPinmuxOutselGpioGpio22));
+  CHECK_DIF_OK(dif_pinmux_input_select(&pinmux,
+                                       kTopMatchaPinmuxPeripheralInGpioGpio22,
+                                       kTopMatchaPinmuxInselConstantZero));
 
   CHECK_DIF_OK(
       dif_gpio_init(mmio_region_from_addr(TOP_MATCHA_GPIO_BASE_ADDR), &gpio));
   CHECK_DIF_OK(dif_gpio_output_set_enabled(&gpio, 16, kDifToggleEnabled));
   CHECK_DIF_OK(dif_gpio_output_set_enabled(&gpio, 17, kDifToggleEnabled));
+
+  CHECK_DIF_OK(dif_spi_device_init_handle(
+      mmio_region_from_addr(TOP_MATCHA_SPI_DEVICE_BASE_ADDR), &spi_device));
+  CHECK_DIF_OK(
+      spi_to_host_init(&spi_to_host, &spi_device, &gpio, kSwStrap0Pin));
 
   CHECK_DIF_OK(dif_tlul_mailbox_init(
       mmio_region_from_addr(TOP_MATCHA_TLUL_MAILBOX_SEC_BASE_ADDR),
@@ -97,6 +117,8 @@ void _ottf_main(void) {
 
   CHECK_DIF_OK(dif_rv_plic_init(
       mmio_region_from_addr(TOP_MATCHA_RV_PLIC_BASE_ADDR), &plic_sec));
+  CHECK_DIF_OK(
+      spi_to_host_irq_init(&spi_to_host, &plic_sec, kTopMatchaPlicTargetIbex0));
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       &plic_sec, kTopMatchaPlicIrqIdTlulMailboxSecRtirq,
       kTopMatchaPlicTargetIbex0, kDifToggleEnabled));
@@ -115,5 +137,7 @@ void _ottf_main(void) {
 
   LOG_INFO("[SC] Finished executing.");
   LOG_INFO("[SC] Check SMC messages!");
-  asm volatile("wfi");
+  while (true) {
+    asm volatile("wfi");
+  }
 }

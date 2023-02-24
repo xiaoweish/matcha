@@ -16,6 +16,7 @@
 #include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/irq.h"
+#include "sw/device/lib/util.h"
 #include "sw/device/lib/spi_display/LCD_Driver.h"
 #include "sw/device/lib/spi_display/spi_display.h"
 #include "sw/device/lib/runtime/log.h"
