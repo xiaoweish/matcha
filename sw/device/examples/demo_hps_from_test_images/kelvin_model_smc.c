@@ -11,6 +11,7 @@
 
 #define TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR 0x00300000
 #define TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR 0x00380000
+#define TOP_MATCHA_RAM_ML_DMEM_CMD_OFFSET_ADDR 0x003FF000
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -61,6 +62,12 @@ void _ottf_main(void) {
     mmio_region_write32(ml_dmem, i * sizeof(uint32_t), kelvin_bin_uint32[i]);
   }
   LOG_INFO("[SMC] Finished loading Kelvin binary");
+  mmio_region_write32(ml_dmem, TOP_MATCHA_RAM_ML_DMEM_CMD_OFFSET_ADDR,
+                      TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR);
+  mmio_region_write32(ml_dmem,
+                      TOP_MATCHA_RAM_ML_DMEM_CMD_OFFSET_ADDR + sizeof(uint32_t),
+                      TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR);
+  LOG_INFO("[SMC] Finished setting Kelvin input/output addresses");
 
   mmio_region_t ml_hps_base =
       mmio_region_from_addr(TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR +
