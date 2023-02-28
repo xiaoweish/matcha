@@ -25,7 +25,8 @@
 #include "sw/device/lib/testing/test_framework/status.h"
 #include "sw/device/lib/util.h"
 
-#define TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR 0x00300000
+#define TOP_MATCHA_RAM_ML_DMEM_IMG0_OFFSET_ADDR 0x00300000
+#define TOP_MATCHA_RAM_ML_DMEM_IMG1_OFFSET_ADDR 0x00340000
 #define TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR 0x00380000
 #define TOP_MATCHA_RAM_ML_DMEM_CMD_OFFSET_ADDR 0x003FF000
 #define IMAGE_FRAME_SIZE 320 * 240
@@ -47,9 +48,15 @@ static char paint_str[128];
 const uint32_t delay_time_micros = 10;
 
 static volatile bool isp_frame_done = false;
+static uint32_t img_offset = TOP_MATCHA_RAM_ML_DMEM_IMG0_OFFSET_ADDR;
 
 static void handle_isp_wrapper_isp_irq() {
   sFONT *font = &Font16;
+  // Set address of image buffer.
+  mmio_region_t ml_dmem =
+      mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
+  mmio_region_write32(ml_dmem, TOP_MATCHA_RAM_ML_DMEM_CMD_OFFSET_ADDR,
+                      img_offset);
   // Start up Kelvin core running the model
   mmio_region_t ml_core =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR);
@@ -57,13 +64,13 @@ static void handle_isp_wrapper_isp_irq() {
   LOG_INFO("[SMC] Kelvin starts running model.");
 
   // Inform the host that a new frame is available.
-  LOG_INFO("[SMC] Start of a frame.");
+  uint8_t *image_addr = (uint8_t *)(TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR +
+                                    img_offset);
+  LOG_INFO("[SMC] Start of a frame, address %u.", image_addr);
 
   // Generate an RGB565 frame, and write it to the display.
   // We start drawing at an offset based on the height of our font,
   // so that scores can be displayed.
-  uint8_t *image_addr = (uint8_t *)(TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR +
-                                    TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR);
   for (int i = 0; i < LCD_WIDTH * LCD_HEIGHT; ++i) {
     uint8_t y = *(image_addr + i);
     uint16_t rgb565 =
@@ -102,6 +109,12 @@ static void handle_isp_wrapper_isp_irq() {
   Paint_DrawString_EN(&paint_ctx, 0, 0, paint_str, font, BLACK, WHITE);
   LCD_ClearToBufferWindow(&spi_display, paint_ctx.Image, 0, 0, LCD_WIDTH,
                           font->Height);
+
+  if (img_offset == TOP_MATCHA_RAM_ML_DMEM_IMG0_OFFSET_ADDR) {
+    img_offset = TOP_MATCHA_RAM_ML_DMEM_IMG1_OFFSET_ADDR;
+  } else {
+    img_offset = TOP_MATCHA_RAM_ML_DMEM_IMG0_OFFSET_ADDR;
+  }
 }
 
 static void handle_isp_wrapper_isrs(const dif_rv_plic_irq_id_t interrupt_id) {
@@ -245,7 +258,7 @@ void _ottf_main(void) {
   }
   LOG_INFO("[SMC] Finished loading Kelvin binary");
   mmio_region_write32(ml_dmem, TOP_MATCHA_RAM_ML_DMEM_CMD_OFFSET_ADDR,
-                      TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR);
+                      TOP_MATCHA_RAM_ML_DMEM_IMG0_OFFSET_ADDR);
   mmio_region_write32(ml_dmem,
                       TOP_MATCHA_RAM_ML_DMEM_CMD_OFFSET_ADDR + sizeof(uint32_t),
                       TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR);
@@ -273,7 +286,10 @@ void _ottf_main(void) {
   CHECK_DIF_OK(camera_hm01b0_init());
   // Initialize the written address of the frame
   memset((void *)TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR +
-             TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR,
+             TOP_MATCHA_RAM_ML_DMEM_IMG0_OFFSET_ADDR,
+         0, IMAGE_FRAME_SIZE);
+  memset((void *)TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR +
+             TOP_MATCHA_RAM_ML_DMEM_IMG1_OFFSET_ADDR,
          0, IMAGE_FRAME_SIZE);
   CHECK_DIF_OK(camera_hm01b0_set_default_registers(
       kCameraHm01b0Resolution320x240, kCameraHm01b0FrameRate60Fps));

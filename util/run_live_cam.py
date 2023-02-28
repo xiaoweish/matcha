@@ -63,11 +63,17 @@ def main():
     while True:
         line = ser.readline()
         try:
-            if "Start of a frame." not in line.decode():
+            if "Start of a frame" not in line.decode():
                 # Drop the current frame and process the next available frame.
                 continue
         except:
             continue
+        address = re.search(r"\[SMC\] Start of a frame, address (\d+)\.",
+                           line.decode())
+        if address:
+          address = address.groups(1)[0]
+        else:
+          continue
         current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         print("Start loading the frame")
         # Load the frame from uart
@@ -75,7 +81,7 @@ def main():
         byte_str = subprocess.check_output([
             args.opentitantool_bin, '--conf', args.opentitantool_conf,
             '--interface', 'nexus', 'spi', 'read-memory', '--length',
-            byte_size, '--start', '1513095168'
+            byte_size, '--start', address
         ])
 
         im_obj = Image.frombytes(mode=args.input_mode,
