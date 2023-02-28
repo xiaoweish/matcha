@@ -51,6 +51,7 @@ void LCD_Init(void* ctx);
 void LCD_Clear(void* ctx, UWORD Color);
 void LCD_ClearToBuffer(void* ctx, uint16_t* buffer);
 void LCD_ClearWindow(void* ctx, UWORD Xstart, UWORD Ystart, UWORD Xend, UWORD Yend,UWORD color);
+void LCD_ClearToBufferWindow(void* ctx, uint16_t* buffer, UWORD Xstart, UWORD Ystart, UWORD Xend, UWORD Yend);
 
 typedef struct {
 	UWORD Image[320 * 240];

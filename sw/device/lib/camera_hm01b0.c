@@ -115,7 +115,8 @@ dif_result_t camera_hm01b0_init(void) {
 }
 
 dif_result_t camera_hm01b0_set_default_registers(
-    camera_hm01b0_resolution_t resolution) {
+    camera_hm01b0_resolution_t resolution,
+    camera_hm01b0_frame_rate_t frame_rate) {
   // These settings are derived from
   // Himax's HM01B0_RAW8_QVGA_8bits_lsb_1fps.txt.
   // Any registers without a name are labeled as RESERVED in the
@@ -128,6 +129,24 @@ dif_result_t camera_hm01b0_set_default_registers(
     qvga_win_en = 1;
   } else {
     return kDifBadArg;
+  }
+
+  uint8_t intg_h, intg_l, frame_length_h, frame_length_l;
+  switch (frame_rate) {
+    case kCameraHm01b0FrameRate1Fps:
+      intg_h = 0x3E;
+      intg_l = 0x58;
+      frame_length_h = 0x3E;
+      frame_length_l = 0x5A;
+      break;
+    case kCameraHm01b0FrameRate60Fps:
+      intg_h = 0x01;
+      intg_l = 0x0A;
+      frame_length_h = 0x01;
+      frame_length_l = 0x0C;
+      break;
+    default:
+      return kDifBadArg;
   }
 
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_SW_RESET, 0x00));
@@ -177,8 +196,8 @@ dif_result_t camera_hm01b0_set_default_registers(
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_MD_LROI_X_END_L, 0x9B));
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_AE_CTRL, 0x01));
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_CONVERGE_OUT_TH, 0x07));
-  CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_MAX_INTG_H, 0x3E));
-  CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_MAX_INTG_L, 0x58));
+  CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_MAX_INTG_H, intg_h));
+  CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_MAX_INTG_L, intg_l));
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_MAX_AGAIN_FULL, 0x03));
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_MAX_AGAIN_BIN2, 0x03));
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_MAX_DGAIN, 0x80));
@@ -187,8 +206,10 @@ dif_result_t camera_hm01b0_set_default_registers(
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_FS_50HZ_H, 0x00));
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_FS_50HZ_L, 0xA0));
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_MD_CTRL, 0x03));
-  CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_FRAME_LENGTH_LINES_H, 0x3E));
-  CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_FRAME_LENGTH_LINES_L, 0x5A));
+  CHECK_DIF_OK(
+      camera_hm01b0_write_reg(HM01B0_FRAME_LENGTH_LINES_H, frame_length_h));
+  CHECK_DIF_OK(
+      camera_hm01b0_write_reg(HM01B0_FRAME_LENGTH_LINES_L, frame_length_l));
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_LINE_LENGTH_PCK_H, 0x01));
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_LINE_LENGTH_PCK_L, 0x78));
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_QVGA_WIN_EN, qvga_win_en));
@@ -217,6 +238,18 @@ dif_result_t camera_hm01b0_set_test_pattern(
   } else {
     return kDifBadArg;
   }
+  return kDifOk;
+}
+
+dif_result_t camera_hm01b0_set_streaming_mode(
+    camera_hm01b0_streaming_mode_t mode) {
+  CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_MODE_SELECT, mode));
+  return kDifOk;
+}
+
+dif_result_t camera_hm01b0_set_frame_count(uint16_t count) {
+  CHECK_DIF_OK(
+      camera_hm01b0_write_reg(HM01B0_PMU_PROGRAMMABLE_FRAMECNT, count));
   return kDifOk;
 }
 

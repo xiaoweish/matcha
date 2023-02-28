@@ -10,20 +10,20 @@
 #include "sw/device/examples/testdata/kelvin_model_ml_bin.h"  // Generated.
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/camera_hm01b0.h"
-#include "sw/device/lib/dif/dif_cam_ctrl.h"
 #include "sw/device/lib/dif/dif_isp_wrapper.h"
 #include "sw/device/lib/dif/dif_ml_top.h"
 #include "sw/device/lib/dif/dif_rv_plic.h"
+#include "sw/device/lib/dif/dif_rv_timer.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/irq.h"
-#include "sw/device/lib/util.h"
-#include "sw/device/lib/spi_display/LCD_Driver.h"
-#include "sw/device/lib/spi_display/spi_display.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/runtime/print.h"
+#include "sw/device/lib/spi_display/LCD_Driver.h"
+#include "sw/device/lib/spi_display/spi_display.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
+#include "sw/device/lib/util.h"
 
 #define TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR 0x00300000
 #define TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR 0x00380000
@@ -32,7 +32,6 @@
 
 OTTF_DEFINE_TEST_CONFIG();
 
-static dif_cam_ctrl_t cam_ctrl;
 static dif_isp_wrapper_t isp_wrapper;
 static dif_ml_top_t ml_top;
 static dif_rv_plic_t plic_smc;
@@ -40,6 +39,7 @@ static dif_uart_t smc_uart;
 static dif_spi_host_t spi_host2;
 static spi_display_t spi_display;
 static dif_tlul_mailbox_t tlul_mailbox;
+static dif_rv_timer_t rv_timer;
 
 static uint16_t rgb565_buffer[LCD_WIDTH * LCD_HEIGHT];
 static PAINT paint_ctx;
@@ -49,26 +49,30 @@ const uint32_t delay_time_micros = 10;
 static volatile bool isp_frame_done = false;
 
 static void handle_isp_wrapper_isp_irq() {
+  sFONT *font = &Font16;
   // Start up Kelvin core running the model
   mmio_region_t ml_core =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR);
   mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET, 0x0);
   LOG_INFO("[SMC] Kelvin starts running model.");
 
-  // Send the frame to host by uart
+  // Inform the host that a new frame is available.
   LOG_INFO("[SMC] Start of a frame.");
-  // Print the frame to uart.
-  size_t bytes_remaining = IMAGE_FRAME_SIZE;
-  size_t bytes_written = 0;
-  uint32_t frame_written_addr =
-      TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR + TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR;
-  while (bytes_remaining) {
-    CHECK_DIF_OK(dif_uart_bytes_send(&smc_uart, (void *)frame_written_addr,
-                                     bytes_remaining, &bytes_written));
-    bytes_remaining -= bytes_written;
-    frame_written_addr += bytes_written;
+
+  // Generate an RGB565 frame, and write it to the display.
+  // We start drawing at an offset based on the height of our font,
+  // so that scores can be displayed.
+  uint8_t *image_addr = (uint8_t *)(TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR +
+                                    TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR);
+  for (int i = 0; i < LCD_WIDTH * LCD_HEIGHT; ++i) {
+    uint8_t y = *(image_addr + i);
+    uint16_t rgb565 =
+        ((y >> 3) & 0x1F) << 11 | ((y >> 2) & 0x3F) << 5 | ((y >> 3) & 0x1F);
+    rgb565_buffer[i] = __builtin_bswap16(rgb565);
   }
-  base_printf("End of a frame\r\n");
+  LCD_ClearToBufferWindow(&spi_display,
+                          rgb565_buffer + (LCD_WIDTH * font->Height), 0,
+                          font->Height, LCD_WIDTH, LCD_HEIGHT);
 
   // Wait until Kelvin finishes. Reset Kelvin core.
   uint32_t intr_state =
@@ -89,30 +93,15 @@ static void handle_isp_wrapper_isp_irq() {
   const int8_t model_out_val1 = mmio_region_read8(ml_model_out_base, 1);
   LOG_INFO("[SMC] Score 0: %d, Score 1: %d.", model_out_val0, model_out_val1);
 
-  // TODO(atv): Potential performance improvement by moving the display
-  // output in place of the current UART output -- we can do a lot of the drawing
-  // while waiting for Kelvin.
-  uint8_t* image_addr = (uint8_t*)
-      (TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR + TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR);
-  memset(paint_ctx.Image, 0xF0, sizeof(paint_ctx.Image));
+  // Render an RGB565 buffer with the score text.
+  memset(paint_ctx.Image, 0, LCD_WIDTH * font->Height * sizeof(uint16_t));
   memset(paint_str, 0, sizeof(paint_str));
-  base_snprintf(paint_str, sizeof(paint_str),
-    "Score 0: %d, Score 1: %d",
-    model_out_val0,
-    model_out_val1
-  );
-  Paint_DrawString_EN(&paint_ctx, 0, 0, paint_str, &Font16, BLACK, WHITE);
-  for (int i = 0; i < LCD_WIDTH * LCD_HEIGHT; ++i) {
-    if (paint_ctx.Image[i] == 0xF0F0) {
-      uint8_t y = *(image_addr + i);
-      uint16_t rgb565 =
-          ((y >> 3) & 0x1F) << 11 | ((y >> 2) & 0x3F) << 5 | ((y >> 3) & 0x1F);
-      rgb565_buffer[i] = __builtin_bswap16(rgb565);
-    } else {
-      rgb565_buffer[i] = __builtin_bswap16(paint_ctx.Image[i]);
-    }
-  }
-  LCD_ClearToBuffer(&spi_display, rgb565_buffer);
+  size_t len =
+      base_snprintf(paint_str, sizeof(paint_str), "Score 0: %d, Score 1: %d",
+                    model_out_val0, model_out_val1);
+  Paint_DrawString_EN(&paint_ctx, 0, 0, paint_str, font, BLACK, WHITE);
+  LCD_ClearToBufferWindow(&spi_display, paint_ctx.Image, 0, 0, LCD_WIDTH,
+                          font->Height);
 }
 
 static void handle_isp_wrapper_isrs(const dif_rv_plic_irq_id_t interrupt_id) {
@@ -205,8 +194,6 @@ static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
 void _ottf_main(void) {
   test_status_set(kTestStatusInTest);
 
-  CHECK_DIF_OK(dif_cam_ctrl_init(
-      mmio_region_from_addr(TOP_MATCHA_CAM_CTRL_BASE_ADDR), &cam_ctrl));
   CHECK_DIF_OK(dif_isp_wrapper_init(
       mmio_region_from_addr(TOP_MATCHA_ISP_WRAPPER_BASE_ADDR), &isp_wrapper));
   CHECK_DIF_OK(dif_rv_plic_init(
@@ -271,7 +258,7 @@ void _ottf_main(void) {
   CHECK_DIF_OK(dif_spi_host_init(
       mmio_region_from_addr(TOP_MATCHA_SPI_HOST2_BASE_ADDR), &spi_host2));
   dif_spi_host_config_t config = {
-      .spi_clock = 1000000,
+      .spi_clock = kClockFreqPeripheralHz,
       .peripheral_clock_freq_hz = kClockFreqPeripheralHz,
   };
   CHECK_DIF_OK(dif_spi_host_configure(&spi_host2, config));
@@ -288,24 +275,37 @@ void _ottf_main(void) {
   memset((void *)TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR +
              TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR,
          0, IMAGE_FRAME_SIZE);
-  CHECK_DIF_OK(
-      camera_hm01b0_set_default_registers(kCameraHm01b0Resolution320x240));
+  CHECK_DIF_OK(camera_hm01b0_set_default_registers(
+      kCameraHm01b0Resolution320x240, kCameraHm01b0FrameRate60Fps));
   CHECK_DIF_OK(camera_hm01b0_set_test_pattern(kCameraHm01b0TestPatternNone));
   // Set ISP into 320x320 mode and start camera
   CHECK_DIF_OK(dif_isp_wrapper_set_ml_mem_byp_320x240_en(&isp_wrapper));
-  CHECK_DIF_OK(dif_cam_ctrl_set_en(&cam_ctrl));
 
   LOG_INFO("ISP finshed setup Cam Ctrl!");
 
   Paint_NewImage(&paint_ctx, LCD_WIDTH, LCD_HEIGHT, ROTATE_0, MIRROR_NONE);
 
+  dif_rv_timer_tick_params_t tick_params;
+  CHECK_DIF_OK(dif_rv_timer_init(
+      mmio_region_from_addr(TOP_MATCHA_RV_TIMER_SMC_BASE_ADDR), &rv_timer));
+  CHECK_DIF_OK(dif_rv_timer_approximate_tick_params(kClockFreqPeripheralHz,
+                                                    1000, &tick_params));
+  CHECK_DIF_OK(dif_rv_timer_set_tick_params(&rv_timer, 0, tick_params));
+  CHECK_DIF_OK(
+      dif_rv_timer_counter_set_enabled(&rv_timer, 0, kDifToggleEnabled));
   while (true) {
-    if (isp_frame_done) {
-      isp_frame_done = false;
-      CHECK_DIF_OK(dif_cam_ctrl_clear_en(&cam_ctrl));
-      handle_isp_wrapper_isp_irq();
-      CHECK_DIF_OK(dif_cam_ctrl_set_en(&cam_ctrl));
+    uint64_t counter_start, counter_end;
+    CHECK_DIF_OK(dif_rv_timer_counter_read(&rv_timer, 0, &counter_start));
+    CHECK_DIF_OK(camera_hm01b0_set_frame_count(1));
+    CHECK_DIF_OK(
+        camera_hm01b0_set_streaming_mode(kCameraHm01b0StreamingModeCounter));
+    while (!isp_frame_done) {
+      asm volatile("wfi");
     }
-    asm volatile("wfi");
+    isp_frame_done = false;
+    handle_isp_wrapper_isp_irq();
+    CHECK_DIF_OK(dif_rv_timer_counter_read(&rv_timer, 0, &counter_end));
+    LOG_INFO("Capture + eval + render took %d ms",
+             (uint32_t)(counter_end - counter_start));
   }
 }

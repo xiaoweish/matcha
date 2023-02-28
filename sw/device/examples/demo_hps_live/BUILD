@@ -60,7 +60,6 @@ smc_flash_binary(
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib:camera_hm01b0",
-        "//sw/device/lib/dif:cam_ctrl",
         "//sw/device/lib/dif:isp_wrapper",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/spi_display",
@@ -68,6 +67,7 @@ smc_flash_binary(
         "@lowrisc_opentitan//sw/device/lib:irq",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )

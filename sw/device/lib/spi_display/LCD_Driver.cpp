@@ -238,10 +238,15 @@ void LCD_Clear(void* ctx, UWORD Color)
 
 void LCD_ClearToBuffer(void* ctx, uint16_t* buffer)
 {
-	unsigned int i,j;  	
 	LCD_SetWindow(ctx, 0, 0, LCD_WIDTH, LCD_HEIGHT);
 	DEV_Digital_Write(ctx, DEV_DC_PIN, 1);
 	DEV_SPI_BLOCK_WRITE(ctx, (const uint8_t*)buffer, LCD_WIDTH * LCD_HEIGHT * sizeof(uint16_t));
+}
+
+void LCD_ClearToBufferWindow(void* ctx, uint16_t* buffer, UWORD Xstart, UWORD Ystart, UWORD Xend, UWORD Yend) {
+	LCD_SetWindow(ctx, Xstart, Ystart, Xend, Yend);
+	DEV_Digital_Write(ctx, DEV_DC_PIN, 1);
+	DEV_SPI_BLOCK_WRITE(ctx, (const uint8_t*)buffer, (Xend - Xstart) * (Yend - Ystart) * sizeof(uint16_t));
 }
 
 /******************************************************************************
