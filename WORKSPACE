@@ -52,6 +52,15 @@ load("@lowrisc_opentitan//third_party/python:pip.bzl", "pip_deps")
 
 pip_deps()
 
+# Rust Toolchain + crates.io Dependencies
+load("@lowrisc_opentitan//third_party/rust:repos.bzl", "rust_repos")
+
+rust_repos()
+
+load("@lowrisc_opentitan//third_party/rust:deps.bzl", "rust_deps")
+
+rust_deps()
+
 # The nonhermetic_repo imports environment variables needed to run vivado.
 load("@lowrisc_opentitan//rules:nonhermetic.bzl", "nonhermetic_repo")
 
@@ -63,13 +72,16 @@ load("@lowrisc_opentitan//third_party/freertos:repos.bzl", "freertos_repos")
 freertos_repos()
 
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
 http_archive(
     name = "rules_pkg",
+    sha256 = "eea0f59c28a9241156a47d7a8e32db9122f3d50b505fae0f33de6ce4d9b61834",
     urls = [
         "https://mirror.bazel.build/github.com/bazelbuild/rules_pkg/releases/download/0.8.0/rules_pkg-0.8.0.tar.gz",
         "https://github.com/bazelbuild/rules_pkg/releases/download/0.8.0/rules_pkg-0.8.0.tar.gz",
     ],
-    sha256 = "eea0f59c28a9241156a47d7a8e32db9122f3d50b505fae0f33de6ce4d9b61834",
 )
+
 load("@rules_pkg//:deps.bzl", "rules_pkg_dependencies")
+
 rules_pkg_dependencies()

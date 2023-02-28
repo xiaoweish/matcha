@@ -53,7 +53,24 @@ py_binary(
     ],
 )
 
-#TODO(ykwang): Add the target to run hps demo.
+py_binary(
+    name = "run_live_cam",
+    srcs = [
+        "run_live_cam.py",
+    ],
+    args = [
+        "--opentitantool_bin=$(location @lowrisc_opentitan//sw/host/opentitantool)",
+        "--opentitantool_conf=$(location @lowrisc_opentitan//sw/host/opentitantool/config:nexus.json)",
+    ],
+    data = [
+        "@lowrisc_opentitan//sw/host/opentitantool",
+        "@lowrisc_opentitan//sw/host/opentitantool/config:nexus.json",
+    ],
+    deps = [
+        requirement("Pillow"),
+        requirement("pyserial"),
+    ],
+)
 
 filegroup(
     name = "topgen_tpl_files",

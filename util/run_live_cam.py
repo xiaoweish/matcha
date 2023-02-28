@@ -21,6 +21,7 @@ from datetime import datetime
 from functools import reduce
 import re
 import serial
+import subprocess
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -53,6 +54,8 @@ def main():
                         "-m",
                         default="L",
                         help='Input image mode (example: "RGB")')
+    parser.add_argument("--opentitantool_bin", type=str, required=True)
+    parser.add_argument("--opentitantool_conf", type=str, required=True)
     args = parser.parse_args()
 
     ser = serial.Serial(port=args.port, baudrate=args.baudrate)
@@ -68,9 +71,12 @@ def main():
         current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         print("Start loading the frame")
         # Load the frame from uart
-        byte_str = ser.read_until(expected="End of a frame",
-                                  size=reduce(lambda x, y: x * y,
-                                              args.input_shape))
+        byte_size = str(reduce(lambda x, y: x * y, args.input_shape))
+        byte_str = subprocess.check_output([
+            args.opentitantool_bin, '--conf', args.opentitantool_conf,
+            '--interface', 'nexus', 'spi', 'read-memory', '--length',
+            byte_size, '--start', '1513095168'
+        ])
 
         im_obj = Image.frombytes(mode=args.input_mode,
                                  size=tuple(args.input_shape),
