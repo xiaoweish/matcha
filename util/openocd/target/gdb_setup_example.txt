@@ -1,0 +1,6 @@
+target extended-remote :3333
+add-symbol-file bazel-out/k8-fastbuild-ST-97f470ee3b14/bin/sw/device/examples/hello_world_multicore/hello_world_multicore_sc_embedded_fpga_nexus.elf
+thread 2
+add-symbol-file bazel-out/k8-fastbuild-ST-97f470ee3b14/bin/sw/device/examples/hello_world_multicore/hello_world_multicore_smc_fpga_nexus.elf
+thread 1
+info threads
