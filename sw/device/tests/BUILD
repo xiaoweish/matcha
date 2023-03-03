@@ -207,6 +207,8 @@ matcha_dv_test(
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/arch:device",
+	"//sw/device/lib/dif:isp_wrapper",
+        "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rstmgr",
         "//sw/device/lib/testing/test_framework:ottf_main",
         "@lowrisc_opentitan//hw/ip/i2c/data:i2c_regs",

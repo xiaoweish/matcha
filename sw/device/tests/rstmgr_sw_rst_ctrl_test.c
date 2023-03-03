@@ -11,6 +11,8 @@
 #include "sw/device/lib/dif/dif_spi_device.h"
 #include "sw/device/lib/dif/dif_spi_host.h"
 #include "sw/device/lib/dif/dif_usbdev.h"
+#include "sw/device/lib/dif/dif_ml_top.h"
+#include "sw/device/lib/dif/dif_isp_wrapper.h"
 #include "sw/device/lib/runtime/hart.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/testing/test_framework/check.h"
@@ -21,6 +23,7 @@
 #include "spi_device_regs.h"
 #include "spi_host_regs.h"
 #include "usbdev_regs.h"
+#include "ml_top_regs.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -36,10 +39,16 @@ OTTF_DEFINE_TEST_CONFIG();
  * // 0     | SPI_DEVICE |  CFG           |  0x7f00      |  0x3f0c
  * // 1     | SPI_HOST0  |  CONFIGOPTS    |  0x0         |  0x3210000
  * // 2     | SPI_HOST1  |  CONFIGOPTS    |  0x0         |  0x6540000
- * // 3     | USB        |  EP_OUT_ENABLE |  0x0         |  0xc3
- * // 4     | I2C0       |  TIMING0       |  0x0         |  0x8b00cfe
- * // 5     | I2C1       |  TIMING1       |  0x0         |  0x114010d8
- * // 6     | I2C2       |  TIMING2       |  0x0         |  0x19ec1595
+ * // 3     | SPI_HOST2  |  CONFIGOPTS    |  0x0         |  0x4320000
+ * // 4     | USB        |  EP_OUT_ENABLE |  0x0         |  0xc3
+ * // 5     | USBAON     |  Not used
+ * // 6     | I2C0       |  TIMING0       |  0x0         |  0x8b00cfe
+ * // 7     | I2C1       |  TIMING1       |  0x0         |  0x114010d8
+ * // 8     | I2C2       |  TIMING2       |  0x0         |  0x19ec1595
+ * // 9     | ML_TOP     |  INIT_START    |  0x0         |  0x1c1595
+ * // 10    | CAM_I2C    |  TIMING3       |  0x0         |  0x12345678
+ * // 11    | ISP        |  VI_CCL        |  0x0         |  0x2
+ * // 12    | ZSP        |  Not used
  *
  * 'test register' is a rw type register under each peripheral device.
  * During the test, these registers are programmed with arbitrary values. ('prgm
@@ -57,6 +66,8 @@ MAKE_INIT_FUNC(spi_device);
 MAKE_INIT_FUNC(spi_host);
 MAKE_INIT_FUNC(usbdev);
 MAKE_INIT_FUNC(i2c);
+MAKE_INIT_FUNC(ml_top);
+MAKE_INIT_FUNC(isp_wrapper);
 
 static void spi_device_config(void *dif) {
   uintptr_t handle_address =
@@ -84,7 +95,7 @@ static void spi_device_config(void *dif) {
 static void spi_host0_config(void *dif) {
   dif_spi_host_config_t cfg = {
       .spi_clock = 1000000,
-      .peripheral_clock_freq_hz = 1000000,
+      .peripheral_clock_freq_hz = 10000000,
       .chip_select =
           {
               .idle = 1,
@@ -100,13 +111,30 @@ static void spi_host0_config(void *dif) {
 
 static void spi_host1_config(void *dif) {
   dif_spi_host_config_t cfg = {
-      .spi_clock = 5000000,
-      .peripheral_clock_freq_hz = 5000000,
+      .spi_clock = 1000000,
+      .peripheral_clock_freq_hz = 10000000,
       .chip_select =
           {
               .idle = 4,
               .trail = 5,
               .lead = 6,
+          },
+      .full_cycle = false,
+      .cpha = false,
+      .cpol = false,
+  };
+  CHECK_DIF_OK(dif_spi_host_configure(dif, cfg));
+}
+
+static void spi_host2_config(void *dif) {
+  dif_spi_host_config_t cfg = {
+      .spi_clock = 1000000,
+      .peripheral_clock_freq_hz = 10000000,
+      .chip_select =
+          {
+              .idle = 7,
+              .trail = 8,
+              .lead = 9,
           },
       .full_cycle = false,
       .cpha = false,
@@ -139,13 +167,31 @@ static void i2c2_config(void *dif) {
   CHECK_DIF_OK(dif_i2c_configure(dif, cfg));
 }
 
+static void ml_top_config(void *dif) {
+}
+
+static void cam_i2c_config(void *dif) {
+  dif_i2c_config_t cfg = {
+      .start_signal_setup_cycles = 5525,
+      .start_signal_hold_cycles = 6636,
+  };
+  CHECK_DIF_OK(dif_i2c_configure(dif, cfg));
+}
+
+static void isp_config(void *dif) {
+}
+
 static dif_spi_device_handle_t spi_dev;
 static dif_spi_host_t spi_host0;
 static dif_spi_host_t spi_host1;
+static dif_spi_host_t spi_host2;
 static dif_usbdev_t usbdev;
 static dif_i2c_t i2c0;
 static dif_i2c_t i2c1;
 static dif_i2c_t i2c2;
+static dif_ml_top_t ml_top;
+static dif_i2c_t cam_i2c;
+static dif_isp_wrapper_t isp;
 
 typedef struct test {
   /**
@@ -219,6 +265,16 @@ static const test_t kPeripherals[] = {
         .reset_index = kTopMatchaResetManagerSwResetsSpiHost1,
     },
     {
+        .name = "SPI_HOST2",
+        .base = TOP_MATCHA_SPI_HOST2_BASE_ADDR,
+        .offset = SPI_HOST_CONFIGOPTS_REG_OFFSET,
+        .dif = &spi_host2,
+        .init = spi_host_init,
+        .config = spi_host2_config,
+        .program_val = 0x4320000,
+        .reset_index = kTopMatchaResetManagerSwResetsSpiHost2,
+    },
+    {
         .name = "USB",
         .base = TOP_MATCHA_USBDEV_BASE_ADDR,
         .offset = USBDEV_EP_OUT_ENABLE_REG_OFFSET,
@@ -257,6 +313,36 @@ static const test_t kPeripherals[] = {
         .program_val = 0x19ec1595,
         .reset_index = kTopMatchaResetManagerSwResetsI2c2,
     },
+    {
+        .name = "ML_TOP",
+        .base = TOP_MATCHA_ML_TOP_CORE_BASE_ADDR,
+        .offset = ML_TOP_INIT_START_REG_OFFSET,
+        .dif = &ml_top,
+        .init = ml_top_init,
+        .config = ml_top_config,
+        .program_val = 0x1c1595,
+        .reset_index = kTopMatchaResetManagerSwResetsMlTop,
+    },
+    {
+        .name = "CAM_I2C",
+        .base = TOP_MATCHA_CAM_I2C_BASE_ADDR,
+        .offset = I2C_TIMING3_REG_OFFSET,
+        .dif = &cam_i2c,
+        .init = i2c_init,
+        .config = cam_i2c_config,
+        .program_val = 0x12345678,
+        .reset_index = kTopMatchaResetManagerSwResetsCamI2c,
+    },
+    // {
+    //     .name = "ISP",
+    //     .base = TOP_MATCHA_ISP_WRAPPER_BASE_ADDR,
+    //     .offset = 0x0,
+    //     .dif = &isp,
+    //     .init = isp_wrapper_init,
+    //     .config = isp_config,
+    //     .program_val = 0x2,
+    //     .reset_index = kTopMatchaResetManagerSwResetsIsp,
+    // },
 };
 
 /**

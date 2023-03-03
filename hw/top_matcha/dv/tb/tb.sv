@@ -44,6 +44,7 @@ module tb;
   wire uart_rx[NUM_UARTS], uart_tx[NUM_UARTS];
 
   bit stub_cpu;
+  bit stub_smc_core;
   bit en_sim_sram = 1'b1;
 
   // internal clocks and resets
@@ -571,6 +572,16 @@ module tb;
       // sim_sram. `CPU_HIER.tl_d_* is the right place to avoid seeing sim_sram accesses
       force cpu_d_tl_if.h2d = `CPU_HIER.cored_tl_h_o;
       force cpu_d_tl_if.d2h = `CPU_HIER.cored_tl_h_i;
+    end
+  end
+
+  initial begin
+    void'($value$plusargs("stub_smc_core=%0b", stub_smc_core));
+    if (stub_smc_core) begin
+      // SMC core
+      force `SMC_CPU_CORE_HIER.clk_i = 1'b0;
+      force `SMC_CPU_HIER.u_ibus_trans.rst_ni = 1'b0;
+      force `SMC_CPU_HIER.u_dbus_trans.rst_ni = 1'b0;
     end
   end
 
