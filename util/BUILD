@@ -9,6 +9,13 @@ package(default_visibility = ["//visibility:public"])
 
 exports_files(glob(["**"]))
 
+genrule(
+    name = "matcha_version_file",
+    outs = ["matcha_version.txt"],
+    cmd = """awk '/MATCHA_BUILD_GIT_VERSION/ { print $$2 }' bazel-out/volatile-status.txt > $@""",
+    stamp = 1,  # this provides volatile-status.txt
+)
+
 # To execute this binary:
 # bazel run //util:topgen_matcha -- -t <top hjson> [-r] -o <output dir> [other flags]
 py_binary(

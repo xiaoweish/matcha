@@ -9,9 +9,9 @@ load("@lowrisc_opentitan//rules:linker.bzl", "ld_library")
 
 package(default_visibility = ["//visibility:public"])
 
-# TODO(b/256921703): Use our own git version file.
 autogen_chip_info(
     name = "chip_info",
+    version = "//util:matcha_version_file",
 )
 
 ld_library(
