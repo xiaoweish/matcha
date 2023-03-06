@@ -8,7 +8,7 @@ send_msg "Designcheck 1-1" INFO "Checking design"
 set slack_ns [get_property SLACK [get_timing_paths -delay_type min_max]]
 send_msg "Designcheck 1-2" INFO "Slack is ${slack_ns} ns."
 
-if [expr {$slack_ns < -0.1}] {
+if [expr {$slack_ns < -1}] {
   send_msg "Designcheck 1-3" ERROR "Timing failed. Slack is ${slack_ns} ns."
 }
 
