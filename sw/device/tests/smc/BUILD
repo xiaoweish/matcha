@@ -131,6 +131,21 @@ smc_flash_binary(
 )
 
 smc_flash_binary(
+    name = "smc_rv_timer_test",
+    srcs = [
+        "smc_rv_timer_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
+    ],
+)
+
+smc_flash_binary(
     name = "smc_env_test",
     srcs = [
         "smc_env_test.c",

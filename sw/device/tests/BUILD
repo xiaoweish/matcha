@@ -166,6 +166,25 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
+    name = "rv_timer_test",
+    srcs = [
+        "rv_timer_test.c",
+        "smc_rv_timer_test_bin.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:smc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+sec_flash_binary(
     name = "cam_i2c_test",
     srcs = [
         "cam_i2c_test.c",
@@ -270,6 +289,14 @@ bin_to_c_file(
     var_name = "smc_bin",
 )
 
+bin_to_c_file(
+    name = "smc_rv_timer_test_bin",
+    srcs = [
+        "//sw/device/tests/smc:smc_rv_timer_test_fpga_nexus_bin",
+    ],
+    var_name = "smc_bin",
+)
+
 matcha_dv_test(
     name = "rstmgr_sw_rst_ctrl_test",
     srcs = ["rstmgr_sw_rst_ctrl_test.c"],
@@ -362,6 +389,13 @@ matcha_verilator_test(
     smc_flash_binary = "//sw/device/tests/smc:smc_ml_dmem_test",
 )
 
+matcha_verilator_test(
+    name = "verilator_rv_timer_test",
+    timeout = "eternal",
+    sec_flash_binary = ":rv_timer_test",
+    smc_flash_binary = "//sw/device/tests/smc:smc_rv_timer_test",
+)
+
 # All the verilator tests should be added to this test suite
 # TODO(ykwang): The tests run in sequential. It is more ideal to
 # run tests in parallel and log each test seperately.
@@ -376,6 +410,7 @@ test_suite(
         "verilator_dma_main_test",
         "verilator_mem_test",
         "verilator_ml_dmem_test",
+        "verilator_rv_timer_test",
         "verilator_smc_ctrl_test",
         "verilator_smc_env_test",
         "verilator_supervisor_mode_test",
