@@ -27,6 +27,10 @@
       type:      "device",
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
+      addr_range: [{
+        base_addr: "0x3000",
+        size_bytes: "0x1000",
+      }]
       req_fifo_pass: false,
       rsp_fifo_pass: false,
     },
@@ -34,6 +38,10 @@
       type:      "device",
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
+      addr_range: [{
+        base_addr: "0x2000",
+        size_bytes: "0x1000",
+      }]
       req_fifo_pass: false,
       rsp_fifo_pass: false,
     },

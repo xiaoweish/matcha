@@ -74,9 +74,6 @@
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      req_fifo_pass: false
-      rsp_fifo_pass: false
-      inst_type: rv_dm
       addr_range:
       [
         {
@@ -84,6 +81,9 @@
           size_byte: 0x1000
         }
       ]
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: rv_dm
       xbar: false
       stub: false
       pipeline: true
@@ -93,9 +93,6 @@
       type: device
       clock: clk_main_i
       reset: rst_main_ni
-      req_fifo_pass: false
-      rsp_fifo_pass: false
-      inst_type: rv_dm
       addr_range:
       [
         {
@@ -103,6 +100,9 @@
           size_byte: 0x1000
         }
       ]
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: rv_dm
       xbar: false
       stub: false
       pipeline: true
