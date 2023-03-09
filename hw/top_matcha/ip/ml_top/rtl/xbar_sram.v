@@ -10,6 +10,8 @@
 //   --ID Width      = 8
 //   --Maintain selection if no activitiy
 
+`define STOP_COND 0
+`define PRINTF_COND 0
 
 module xbar_sram(
   input          clock,
