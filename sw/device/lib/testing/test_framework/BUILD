@@ -58,11 +58,11 @@ cc_library(
     name = "ottf_start_smc",
     srcs = [
         "//sw/device/lib/testing/test_framework:ottf_start_smc.S",
+        "//sw/device/lib/testing/test_framework:ottf_isrs_smc.c",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_isrs.S",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_isrs.c",
     ],
     hdrs = [
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_isrs.h",
+        "//sw/device/lib/testing/test_framework:ottf_isrs_smc.h",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_macros.h",
     ],
     target_compatible_with = [OPENTITAN_CPU],

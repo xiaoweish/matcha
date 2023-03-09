@@ -103,6 +103,20 @@ smc_flash_binary(
 )
 
 smc_flash_binary(
+    name = "smc_supervisor_mode_test",
+    srcs = [
+        "smc_supervisor_mode_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/tests:test_lib_smc",
+    ],
+)
+
+smc_flash_binary(
     name = "smc_env_test",
     srcs = [
         "smc_env_test.c",
