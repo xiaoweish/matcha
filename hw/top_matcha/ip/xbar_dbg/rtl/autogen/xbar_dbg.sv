@@ -135,8 +135,6 @@ end
 
   // Instantiation phase
   tlul_socket_1n #(
-    .HReqDepth (4'h0),
-    .HRspDepth (4'h0),
     .DReqDepth (8'h0),
     .DRspDepth (8'h0),
     .N         (2)
@@ -178,8 +176,6 @@ end
     .tl_d_i       (tl_sm1_6_ds_d2h)
   );
   tlul_socket_1n #(
-    .HReqDepth (4'h0),
-    .HRspDepth (4'h0),
     .DReqDepth (8'h0),
     .DRspDepth (8'h0),
     .N         (2)
