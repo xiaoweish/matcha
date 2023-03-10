@@ -148,6 +148,24 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
+    name = "virtual_memory_test",
+    srcs = [
+        "smc_virtual_memory_test_bin.h",
+        "virtual_memory_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:smc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+sec_flash_binary(
     name = "cam_i2c_test",
     srcs = [
         "cam_i2c_test.c",
@@ -244,6 +262,14 @@ bin_to_c_file(
     var_name = "smc_bin",
 )
 
+bin_to_c_file(
+    name = "smc_virtual_memory_test_bin",
+    srcs = [
+        "//sw/device/tests/smc:smc_virtual_memory_test_fpga_nexus_bin",
+    ],
+    var_name = "smc_bin",
+)
+
 matcha_dv_test(
     name = "rstmgr_sw_rst_ctrl_test",
     srcs = ["rstmgr_sw_rst_ctrl_test.c"],
@@ -319,6 +345,13 @@ matcha_verilator_test(
 )
 
 matcha_verilator_test(
+    name = "verilator_virtual_memory_test",
+    timeout = "eternal",
+    sec_flash_binary = ":simple_sec",
+    smc_flash_binary = "//sw/device/tests/smc:smc_virtual_memory_test",
+)
+
+matcha_verilator_test(
     name = "verilator_dma_main_test",
     sec_flash_binary = ":dma_main_test",
 )
@@ -347,6 +380,7 @@ test_suite(
         "verilator_smc_env_test",
         "verilator_supervisor_mode_test",
         "verilator_tlul_mailbox_test",
+        "verilator_virtual_memory_test",
         "//sw/device/tests/smc:verilator_kelvin_hello_test",
         "//sw/device/tests/smc:verilator_ml_top_irq_test",
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_irq_test",

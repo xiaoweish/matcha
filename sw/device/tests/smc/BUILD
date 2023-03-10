@@ -117,6 +117,20 @@ smc_flash_binary(
 )
 
 smc_flash_binary(
+    name = "smc_virtual_memory_test",
+    srcs = [
+        "smc_virtual_memory_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/tests:test_lib_smc",
+    ],
+)
+
+smc_flash_binary(
     name = "smc_env_test",
     srcs = [
         "smc_env_test.c",
