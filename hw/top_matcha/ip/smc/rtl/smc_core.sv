@@ -1126,6 +1126,7 @@ module smc_core import smc_pkg::*; #(
     .PMPEnable        (PMPEnable),
     .PMPGranularity   (PMPGranularity),
     .PMPNumRegions    (PMPNumRegions),
+    .RV32A            (RV32A),
     .RV32E            (RV32E),
     .RV32M            (RV32M),
     .RV32B            (RV32B),

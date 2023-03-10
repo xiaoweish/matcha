@@ -286,8 +286,8 @@ module smc_mmu #(
 
     // ITLB hit
     if (paging_en && itlb_hit) begin
-      instr_addr_o        = itlb_superpage ? {itlb_pte_content.ppn[21:12], mmu_instr_addr_i[21:0]} :
-                                             {itlb_pte_content.ppn[21:2],  mmu_instr_addr_i[11:0]};
+      instr_addr_o        = itlb_superpage ? {itlb_pte_content.ppn[19:10], mmu_instr_addr_i[21:0]} :
+                                             {itlb_pte_content.ppn[19:0],  mmu_instr_addr_i[11:0]};
       instr_req_o         = mmu_instr_req_i;
 
       mmu_instr_rvalid_o  = instr_rvalid_i;
@@ -311,7 +311,7 @@ module smc_mmu #(
     // Paging disabled
     end else begin
       instr_addr_o        = mmu_instr_addr_i;
-      instr_req_o         = mmu_instr_req_i;
+      instr_req_o         = mmu_instr_req_i && !ptw_spec_walk_o;
 
       mmu_instr_rvalid_o  = instr_rvalid_i;
       mmu_instr_rdata_o   = instr_rdata_i;
@@ -341,8 +341,8 @@ module smc_mmu #(
       end
 
       // Construct outputs
-      data_addr_o        = dtlb_superpage ? {dtlb_pte_content.ppn[21:12], mmu_data_addr_i[21:0]} :
-                                            {dtlb_pte_content.ppn[21:2],  mmu_data_addr_i[11:0]};
+      data_addr_o        = dtlb_superpage ? {dtlb_pte_content.ppn[19:10], mmu_data_addr_i[21:0]} :
+                                            {dtlb_pte_content.ppn[19:0],  mmu_data_addr_i[11:0]};
       data_req_o         = ptw_finish_delay || mmu_data_req_i;
       data_we            = is_write & (ptw_finish_delay | lsu_req_done_i);
       data_be_o          = mmu_data_be_i;
@@ -377,7 +377,7 @@ module smc_mmu #(
     // Paging disabled
     end else begin
       data_addr_o        = mmu_data_addr_i;
-      data_req_o         = mmu_data_req_i;
+      data_req_o         = mmu_data_req_i && !ptw_spec_walk_o;
       data_we            = is_write;
       data_be_o          = mmu_data_be_i;
       data_wdata_o       = mmu_data_wdata_i;

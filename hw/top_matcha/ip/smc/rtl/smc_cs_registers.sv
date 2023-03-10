@@ -24,9 +24,10 @@ module smc_cs_registers #(
   parameter bit               PMPEnable         = 0,
   parameter int unsigned      PMPGranularity    = 0,
   parameter int unsigned      PMPNumRegions     = 4,
+  parameter bit               RV32A             = 0,
   parameter bit               RV32E             = 0,
-  parameter smc_pkg::rv32m_e RV32M             = smc_pkg::RV32MFast,
-  parameter smc_pkg::rv32b_e RV32B             = smc_pkg::RV32BNone,
+  parameter smc_pkg::rv32m_e  RV32M             = smc_pkg::RV32MFast,
+  parameter smc_pkg::rv32b_e  RV32B             = smc_pkg::RV32BNone,
   parameter int unsigned      ASIDWidth         = 1
 ) (
   // Clock and Reset
@@ -150,7 +151,7 @@ module smc_cs_registers #(
   // misa
   // TODO(hoangm): Enable supervisor mode here after full implemention
   localparam logic [31:0] MISA_VALUE =
-      (0                 <<  0)  // A - Atomic Instructions extension
+      (32'(RV32A)        <<  0)  // A - Atomic Instructions extension
     | (RV32BEnabled      <<  1)  // B - Bit-Manipulation extension
     | (1                 <<  2)  // C - Compressed extension
     | (0                 <<  3)  // D - Double precision floating-point extension
