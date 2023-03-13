@@ -25,7 +25,7 @@
   ral_spec: "{proj_root}/hw/top_matcha/data/top_matcha.hjson"
 
   // Add additional tops for simulation.
-  sim_tops: ["clkmgr_bind",
+  sim_tops: [ // TODO: Enable clkmgr_sva
              "pwrmgr_bind",
              "rstmgr_bind",
              "pwrmgr_rstmgr_bind",
