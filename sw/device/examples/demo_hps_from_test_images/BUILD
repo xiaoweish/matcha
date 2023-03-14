@@ -3,7 +3,13 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//rules:matcha.bzl", "bin_to_c_file", "sec_flash_binary", "smc_flash_binary")
+load(
+    "//rules:matcha.bzl",
+    "NEXUS_CORE_TARGETS",
+    "bin_to_c_file",
+    "sec_flash_binary",
+    "smc_flash_binary",
+)
 
 # At the moment, this is only set up to run on the fpga_nexus target.
 sec_flash_binary(
@@ -16,6 +22,9 @@ sec_flash_binary(
         "-nostdlib",
         "-ffreestanding",
     ],
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
+    },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",
@@ -37,6 +46,9 @@ sec_flash_binary(
         "-nostdlib",
         "-ffreestanding",
     ],
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
+    },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",
@@ -58,6 +70,9 @@ sec_flash_binary(
         "-nostdlib",
         "-ffreestanding",
     ],
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
+    },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",
@@ -79,6 +94,9 @@ smc_flash_binary(
         "-nostdlib",
         "-ffreestanding",
     ],
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("smc")],
+    },
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/tests:test_lib_smc",
@@ -97,6 +115,9 @@ smc_flash_binary(
         "-nostdlib",
         "-ffreestanding",
     ],
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("smc")],
+    },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",
@@ -116,6 +137,9 @@ smc_flash_binary(
         "-nostdlib",
         "-ffreestanding",
     ],
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("smc")],
+    },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",

@@ -144,8 +144,8 @@ void _ottf_main(void) {
 
   // Configure and enable camera.
   CHECK_DIF_OK(camera_hm01b0_init());
-  CHECK_DIF_OK(
-      camera_hm01b0_set_default_registers(kCameraHm01b0Resolution320x240));
+  CHECK_DIF_OK(camera_hm01b0_set_default_registers(
+      kCameraHm01b0Resolution320x240, kCameraHm01b0FrameRate1Fps));
   CHECK_DIF_OK(dif_isp_wrapper_set_raw_320x240_byp_320x240_en(&isp_wrapper));
   CHECK_DIF_OK(dif_cam_ctrl_set_en(&cam_ctrl));
 
