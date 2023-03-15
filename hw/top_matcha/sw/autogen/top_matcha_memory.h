@@ -1172,6 +1172,23 @@
  */
 #define TOP_MATCHA_SPI_HOST2_SIZE_BYTES 0x1000
 /**
+ * Peripheral base address for rv_timer_smc2 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RV_TIMER_SMC2_BASE_ADDR 0x54011000
+
+/**
+ * Peripheral size for rv_timer_smc2 in top matcha.
+ *
+ * This is the size (in bytes) of the peripheral's reserved memory area. All
+ * memory-mapped registers associated with this peripheral should have an
+ * address between #TOP_MATCHA_RV_TIMER_SMC2_BASE_ADDR and
+ * `TOP_MATCHA_RV_TIMER_SMC2_BASE_ADDR + TOP_MATCHA_RV_TIMER_SMC2_SIZE_BYTES`.
+ */
+#define TOP_MATCHA_RV_TIMER_SMC2_SIZE_BYTES 0x1000
+/**
  * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped

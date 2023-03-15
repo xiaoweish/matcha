@@ -128,5 +128,11 @@ module xbar_smc_bind;
     .h2d    (tl_dbg_o),
     .d2h    (tl_dbg_i)
   );
+  bind xbar_smc tlul_assert #(.EndpointType("Host")) tlul_assert_device_rv_timer_smc2 (
+    .clk_i  (clk_peri_i),
+    .rst_ni (rst_peri_ni),
+    .h2d    (tl_rv_timer_smc2_o),
+    .d2h    (tl_rv_timer_smc2_i)
+  );
 
 endmodule

@@ -651,6 +651,16 @@ package top_matcha_pkg;
   parameter int unsigned TOP_MATCHA_SPI_HOST2_SIZE_BYTES = 32'h1000;
 
   /**
+   * Peripheral base address for rv_timer_smc2 in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_RV_TIMER_SMC2_BASE_ADDR = 32'h54011000;
+
+  /**
+   * Peripheral size in bytes for rv_timer_smc2 in top matcha.
+   */
+  parameter int unsigned TOP_MATCHA_RV_TIMER_SMC2_SIZE_BYTES = 32'h1000;
+
+  /**
    * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
    */
   parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_BASE_ADDR = 32'h54030000;

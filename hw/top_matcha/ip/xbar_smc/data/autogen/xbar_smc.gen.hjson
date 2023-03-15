@@ -59,6 +59,7 @@
       isp_wrapper
       dma_smc
       spi_host2
+      rv_timer_smc2
     ]
     rv_core_ibex_smc.corei:
     [
@@ -81,6 +82,7 @@
       dma_smc
       spi_host2
       dbg
+      rv_timer_smc2
     ]
     dma_smc.reader:
     [
@@ -432,6 +434,25 @@
           size_byte: 0x2000
         }
       ]
+    }
+    {
+      name: rv_timer_smc2
+      type: device
+      clock: clk_peri_i
+      reset: rst_peri_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: rv_timer
+      addr_range:
+      [
+        {
+          base_addr: 0x54011000
+          size_byte: 0x1000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
     }
   ]
   clock: clk_smc_i

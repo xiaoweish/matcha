@@ -126,6 +126,7 @@ module top_matcha #(
   // parameters for ml_top
   parameter bit MlTopml_test_param = 0,
   // parameters for spi_host2
+  // parameters for rv_timer_smc2
   // parameters for rv_core_ibex_smc
   parameter bit RvCoreIbexSmcPMPEnable = 0,
   parameter int unsigned RvCoreIbexSmcPMPGranularity = 0,
@@ -438,6 +439,7 @@ module top_matcha #(
   logic        cio_spi_host2_csb_en_d2p;
   logic [3:0]  cio_spi_host2_sd_d2p;
   logic [3:0]  cio_spi_host2_sd_en_d2p;
+  // rv_timer_smc2
   // rv_core_ibex_smc
 
 
@@ -606,7 +608,7 @@ module top_matcha #(
   logic intr_tlul_mailbox_sec_eirq;
 
   // smc_intr_vector for SMC core
-   logic [39:0]  smc_intr_vector;
+   logic [40:0]  smc_intr_vector;
   // Interrupt source list for SMC core
   logic intr_smc_uart_tx_watermark;
   logic intr_smc_uart_rx_watermark;
@@ -647,6 +649,7 @@ module top_matcha #(
   logic intr_ml_top_data_fault;
   logic intr_spi_host2_error;
   logic intr_spi_host2_spi_event;
+  logic intr_rv_timer_smc2_timer_expired_hart0_timer0;
 
 
   // Alert list
@@ -908,6 +911,8 @@ module top_matcha #(
   tlul_pkg::tl_d2h_t       spi_host2_tl_rsp;
   tlul_pkg::tl_h2d_t       smc_tl_dbg_req;
   tlul_pkg::tl_d2h_t       smc_tl_dbg_rsp;
+  tlul_pkg::tl_h2d_t       rv_timer_smc2_tl_req;
+  tlul_pkg::tl_d2h_t       rv_timer_smc2_tl_rsp;
   tlul_pkg::tl_h2d_t       rv_dm_regs_tl_d_req;
   tlul_pkg::tl_d2h_t       rv_dm_regs_tl_d_rsp;
   tlul_pkg::tl_h2d_t       rv_dm_rom_tl_d_req;
@@ -3177,8 +3182,26 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_io_peri),
       .rst_ni (rstmgr_aon_resets.rst_spi_host2_n[rstmgr_pkg::Domain0Sel])
   );
+  rv_timer #(
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[66:66])
+  ) u_rv_timer_smc2 (
+
+      // Interrupt
+      .intr_timer_expired_hart0_timer0_o (intr_rv_timer_smc2_timer_expired_hart0_timer0),
+      // [66]: fatal_fault
+      .alert_tx_o  ( alert_tx[66:66] ),
+      .alert_rx_i  ( alert_rx[66:66] ),
+
+      // Inter-module signals
+      .tl_i(rv_timer_smc2_tl_req),
+      .tl_o(rv_timer_smc2_tl_rsp),
+
+      // Clock and reset connections
+      .clk_i (clkmgr_aon_clocks.clk_io_div4_timers),
+      .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
+  );
   rv_core_smc #(
-    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[69:66]),
+    .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[70:67]),
     .RndCnstLfsrSeed(RndCnstRvCoreIbexSmcLfsrSeed),
     .RndCnstLfsrPerm(RndCnstRvCoreIbexSmcLfsrPerm),
     .RndCnstIbexKeyDefault(RndCnstRvCoreIbexSmcIbexKeyDefault),
@@ -3209,12 +3232,12 @@ module top_matcha #(
     .DTLBEntries(RvCoreIbexSmcDTLBEntries),
     .ASIDWidth(RvCoreIbexSmcASIDWidth)
   ) u_rv_core_ibex_smc (
-      // [66]: fatal_sw_err
-      // [67]: recov_sw_err
-      // [68]: fatal_hw_err
-      // [69]: recov_hw_err
-      .alert_tx_o  ( alert_tx[69:66] ),
-      .alert_rx_i  ( alert_rx[69:66] ),
+      // [67]: fatal_sw_err
+      // [68]: recov_sw_err
+      // [69]: fatal_hw_err
+      // [70]: recov_hw_err
+      .alert_tx_o  ( alert_tx[70:67] ),
+      .alert_rx_i  ( alert_rx[70:67] ),
 
       // Inter-module signals
       .rst_cpu_n_o(),
@@ -3421,6 +3444,7 @@ module top_matcha #(
 
   // smc core interrupt assignments
   assign smc_intr_vector = {
+      intr_rv_timer_smc2_timer_expired_hart0_timer0, // IDs [40 +: 1]
       intr_spi_host2_spi_event, // IDs [39 +: 1]
       intr_spi_host2_error, // IDs [38 +: 1]
       intr_ml_top_data_fault, // IDs [37 +: 1]
@@ -3810,6 +3834,10 @@ module top_matcha #(
     // port: tl_dbg
     .tl_dbg_o(smc_tl_dbg_req),
     .tl_dbg_i(smc_tl_dbg_rsp),
+
+    // port: tl_rv_timer_smc2
+    .tl_rv_timer_smc2_o(rv_timer_smc2_tl_req),
+    .tl_rv_timer_smc2_i(rv_timer_smc2_tl_rsp),
 
 
     .scanmode_i

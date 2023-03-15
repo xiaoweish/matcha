@@ -70,10 +70,11 @@ parameter string LIST_OF_ALERTS[] = {
   "smc_uart_fatal_fault",
   "cam_i2c_fatal_fault",
   "spi_host2_fatal_fault",
+  "rv_timer_smc2_fatal_fault",
   "rv_core_ibex_smc_fatal_sw_err",
   "rv_core_ibex_smc_recov_sw_err",
   "rv_core_ibex_smc_fatal_hw_err",
   "rv_core_ibex_smc_recov_hw_err"
 };
 
-parameter uint NUM_ALERTS = 70;
+parameter uint NUM_ALERTS = 71;

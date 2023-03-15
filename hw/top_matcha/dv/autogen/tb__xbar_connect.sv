@@ -108,6 +108,7 @@ tl_if ml_top__core_tl_if(clk_main, rst_n);
 tl_if isp_wrapper_tl_if(clk_main, rst_n);
 tl_if dma_smc_tl_if(clk_main, rst_n);
 tl_if spi_host2_tl_if(clk_io, rst_n);
+tl_if rv_timer_smc2_tl_if(clk_io_div4, rst_n);
 tl_if rv_dm__regs_tl_if(clk_main, rst_n);
 tl_if rv_dm__rom_tl_if(clk_main, rst_n);
 
@@ -228,6 +229,7 @@ initial begin
     `DRIVE_CHIP_TL_DEVICE_IF(isp_wrapper, isp_wrapper, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(dma_smc, dma_smc, reader_tl_h)
     `DRIVE_CHIP_TL_DEVICE_IF(spi_host2, spi_host2, tl)
+    `DRIVE_CHIP_TL_DEVICE_IF(rv_timer_smc2, rv_timer_smc2, tl)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_dm__regs, rv_dm, regs_tl_d)
     `DRIVE_CHIP_TL_DEVICE_IF(rv_dm__rom, rv_dm, rom_tl_d)
   end

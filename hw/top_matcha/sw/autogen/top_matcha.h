@@ -1178,6 +1178,24 @@ extern "C" {
 #define TOP_MATCHA_SPI_HOST2_SIZE_BYTES 0x1000u
 
 /**
+ * Peripheral base address for rv_timer_smc2 in top matcha.
+ *
+ * This should be used with #mmio_region_from_addr to access the memory-mapped
+ * registers associated with the peripheral (usually via a DIF).
+ */
+#define TOP_MATCHA_RV_TIMER_SMC2_BASE_ADDR 0x54011000u
+
+/**
+ * Peripheral size for rv_timer_smc2 in top matcha.
+ *
+ * This is the size (in bytes) of the peripheral's reserved memory area. All
+ * memory-mapped registers associated with this peripheral should have an
+ * address between #TOP_MATCHA_RV_TIMER_SMC2_BASE_ADDR and
+ * `TOP_MATCHA_RV_TIMER_SMC2_BASE_ADDR + TOP_MATCHA_RV_TIMER_SMC2_SIZE_BYTES`.
+ */
+#define TOP_MATCHA_RV_TIMER_SMC2_SIZE_BYTES 0x1000u
+
+/**
  * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
  *
  * This should be used with #mmio_region_from_addr to access the memory-mapped
@@ -1311,7 +1329,8 @@ typedef enum top_matcha_plic_peripheral_smc {
   kTopMatchaPlicPeripheralTlulMailboxSmc = 7, /**< tlul_mailbox_smc */
   kTopMatchaPlicPeripheralMlTop = 8, /**< ml_top */
   kTopMatchaPlicPeripheralSpiHost2 = 9, /**< spi_host2 */
-  kTopMatchaPlicPeripheralLastSmc = 9, /**< \internal Final PLIC peripheral */
+  kTopMatchaPlicPeripheralRvTimerSmc2 = 10, /**< rv_timer_smc2 */
+  kTopMatchaPlicPeripheralLastSmc = 10, /**< \internal Final PLIC peripheral */
 } top_matcha_plic_peripheral_smc_t;
 
 /**
@@ -1558,7 +1577,8 @@ typedef enum top_matcha_plic_irq_id_smc {
   kTopMatchaPlicIrqIdMlTopDataFault = 37, /**< ml_top_data_fault */
   kTopMatchaPlicIrqIdSpiHost2Error = 38, /**< spi_host2_error */
   kTopMatchaPlicIrqIdSpiHost2SpiEvent = 39, /**< spi_host2_spi_event */
-  kTopMatchaPlicIrqIdLastSmc = 39, /**< \internal The Last Valid Interrupt ID. */
+  kTopMatchaPlicIrqIdRvTimerSmc2TimerExpiredHart0Timer0 = 40, /**< rv_timer_smc2_timer_expired_hart0_timer0 */
+  kTopMatchaPlicIrqIdLastSmc = 40, /**< \internal The Last Valid Interrupt ID. */
 } top_matcha_plic_irq_id_smc_t;
 
 /**
@@ -1571,7 +1591,7 @@ extern const top_matcha_plic_peripheral_t
     top_matcha_plic_interrupt_for_peripheral[193];
 
 extern const top_matcha_plic_peripheral_smc_t
-    top_matcha_plic_interrupt_for_peripheral_smc[40];
+    top_matcha_plic_interrupt_for_peripheral_smc[41];
 
 /**
  * PLIC Interrupt Target.
@@ -1643,8 +1663,9 @@ typedef enum top_matcha_alert_peripheral {
   kTopMatchaAlertPeripheralCamI2c = 43, /**< cam_i2c */
   kTopMatchaAlertPeripheralRvPlicSmc = 44, /**< rv_plic_smc */
   kTopMatchaAlertPeripheralSpiHost2 = 45, /**< spi_host2 */
-  kTopMatchaAlertPeripheralRvCoreIbexSmc = 46, /**< rv_core_ibex_smc */
-  kTopMatchaAlertPeripheralLast = 46, /**< \internal Final Alert peripheral */
+  kTopMatchaAlertPeripheralRvTimerSmc2 = 46, /**< rv_timer_smc2 */
+  kTopMatchaAlertPeripheralRvCoreIbexSmc = 47, /**< rv_core_ibex_smc */
+  kTopMatchaAlertPeripheralLast = 47, /**< \internal Final Alert peripheral */
 } top_matcha_alert_peripheral_t;
 
 /**
@@ -1720,11 +1741,12 @@ typedef enum top_matcha_alert_id {
   kTopMatchaAlertIdCamI2cFatalFault = 63, /**< cam_i2c_fatal_fault */
   kTopMatchaAlertIdRvPlicSmcFatalFault = 64, /**< rv_plic_smc_fatal_fault */
   kTopMatchaAlertIdSpiHost2FatalFault = 65, /**< spi_host2_fatal_fault */
-  kTopMatchaAlertIdRvCoreIbexSmcFatalSwErr = 66, /**< rv_core_ibex_smc_fatal_sw_err */
-  kTopMatchaAlertIdRvCoreIbexSmcRecovSwErr = 67, /**< rv_core_ibex_smc_recov_sw_err */
-  kTopMatchaAlertIdRvCoreIbexSmcFatalHwErr = 68, /**< rv_core_ibex_smc_fatal_hw_err */
-  kTopMatchaAlertIdRvCoreIbexSmcRecovHwErr = 69, /**< rv_core_ibex_smc_recov_hw_err */
-  kTopMatchaAlertIdLast = 69, /**< \internal The Last Valid Alert ID. */
+  kTopMatchaAlertIdRvTimerSmc2FatalFault = 66, /**< rv_timer_smc2_fatal_fault */
+  kTopMatchaAlertIdRvCoreIbexSmcFatalSwErr = 67, /**< rv_core_ibex_smc_fatal_sw_err */
+  kTopMatchaAlertIdRvCoreIbexSmcRecovSwErr = 68, /**< rv_core_ibex_smc_recov_sw_err */
+  kTopMatchaAlertIdRvCoreIbexSmcFatalHwErr = 69, /**< rv_core_ibex_smc_fatal_hw_err */
+  kTopMatchaAlertIdRvCoreIbexSmcRecovHwErr = 70, /**< rv_core_ibex_smc_recov_hw_err */
+  kTopMatchaAlertIdLast = 70, /**< \internal The Last Valid Alert ID. */
 } top_matcha_alert_id_t;
 
 /**
@@ -1734,7 +1756,7 @@ typedef enum top_matcha_alert_id {
  * `top_matcha_alert_peripheral_t`.
  */
 extern const top_matcha_alert_peripheral_t
-    top_matcha_alert_for_peripheral[70];
+    top_matcha_alert_for_peripheral[71];
 
 #define PINMUX_MIO_PERIPH_INSEL_IDX_OFFSET 2
 

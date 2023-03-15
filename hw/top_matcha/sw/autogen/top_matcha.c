@@ -208,7 +208,7 @@ const top_matcha_plic_peripheral_t
 };
 
 const top_matcha_plic_peripheral_smc_t
-    top_matcha_plic_interrupt_for_peripheral_smc[40] = {
+    top_matcha_plic_interrupt_for_peripheral_smc[41] = {
   [kTopMatchaPlicIrqIdNoneSmc] = kTopMatchaPlicPeripheralUnknownSmc,
   [kTopMatchaPlicIrqIdSmcUartTxWatermark] = kTopMatchaPlicPeripheralSmcUart,
   [kTopMatchaPlicIrqIdSmcUartRxWatermark] = kTopMatchaPlicPeripheralSmcUart,
@@ -249,6 +249,7 @@ const top_matcha_plic_peripheral_smc_t
   [kTopMatchaPlicIrqIdMlTopDataFault] = kTopMatchaPlicPeripheralMlTop,
   [kTopMatchaPlicIrqIdSpiHost2Error] = kTopMatchaPlicPeripheralSpiHost2,
   [kTopMatchaPlicIrqIdSpiHost2SpiEvent] = kTopMatchaPlicPeripheralSpiHost2,
+  [kTopMatchaPlicIrqIdRvTimerSmc2TimerExpiredHart0Timer0] = kTopMatchaPlicPeripheralRvTimerSmc2,
 };
 
 
@@ -259,7 +260,7 @@ const top_matcha_plic_peripheral_smc_t
  * `top_matcha_alert_peripheral_t`.
  */
 const top_matcha_alert_peripheral_t
-    top_matcha_alert_for_peripheral[70] = {
+    top_matcha_alert_for_peripheral[71] = {
   [kTopMatchaAlertIdUart0FatalFault] = kTopMatchaAlertPeripheralUart0,
   [kTopMatchaAlertIdUart1FatalFault] = kTopMatchaAlertPeripheralUart1,
   [kTopMatchaAlertIdUart2FatalFault] = kTopMatchaAlertPeripheralUart2,
@@ -326,6 +327,7 @@ const top_matcha_alert_peripheral_t
   [kTopMatchaAlertIdCamI2cFatalFault] = kTopMatchaAlertPeripheralCamI2c,
   [kTopMatchaAlertIdRvPlicSmcFatalFault] = kTopMatchaAlertPeripheralRvPlicSmc,
   [kTopMatchaAlertIdSpiHost2FatalFault] = kTopMatchaAlertPeripheralSpiHost2,
+  [kTopMatchaAlertIdRvTimerSmc2FatalFault] = kTopMatchaAlertPeripheralRvTimerSmc2,
   [kTopMatchaAlertIdRvCoreIbexSmcFatalSwErr] = kTopMatchaAlertPeripheralRvCoreIbexSmc,
   [kTopMatchaAlertIdRvCoreIbexSmcRecovSwErr] = kTopMatchaAlertPeripheralRvCoreIbexSmc,
   [kTopMatchaAlertIdRvCoreIbexSmcFatalHwErr] = kTopMatchaAlertPeripheralRvCoreIbexSmc,
