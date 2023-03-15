@@ -8,9 +8,10 @@
 export proj_root=$ROOTDIR/hw/matcha
 export titan_root=$ROOTDIR/hw/opentitan-upstream
 fusesoc --cores-root ${titan_root}/hw/ip \
+        --cores-root ${titan_root}/hw/dv \
         --cores-root ${titan_root}/hw/vendor \
         --cores-root ${proj_root}/../ip/isp \
-        --cores-root ${proj_root} \
+        --cores-root ${proj_root}/hw \
         run \
         --flag=fileset_top \
         --target=syn \
