@@ -843,7 +843,7 @@ module smc_cs_registers #(
                  (1 << ExcCauseInstrPageFault) |
                  (1 << ExcCauseLoadPageFault) |
                  (1 << ExcCauseStorePageFault);
-          medeleg_d = (mideleg_q & ~mask) | (csr_wdata_int & mask);
+          medeleg_d = (medeleg_q & ~mask) | (csr_wdata_int & mask);
          end
 
         // mideleg: interrupt delegation
