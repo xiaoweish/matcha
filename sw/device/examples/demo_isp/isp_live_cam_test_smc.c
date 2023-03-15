@@ -166,8 +166,8 @@ void _ottf_main(void) {
   CHECK_DIF_OK(camera_hm01b0_init());
   // Initialize the written address of the frame
   memset((void *)TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR, 0, 320 * 240);
-  CHECK_DIF_OK(
-      camera_hm01b0_set_default_registers(kCameraHm01b0Resolution320x240));
+  CHECK_DIF_OK(camera_hm01b0_set_default_registers(
+      kCameraHm01b0Resolution320x240, kCameraHm01b0FrameRate1Fps));
   CHECK_DIF_OK(camera_hm01b0_set_test_pattern(kCameraHm01b0TestPatternNone));
   // Set ISP into 320x320 mode and start camera
   CHECK_DIF_OK(dif_isp_wrapper_set_raw_320x240_byp_320x240_en(&isp_wrapper));
