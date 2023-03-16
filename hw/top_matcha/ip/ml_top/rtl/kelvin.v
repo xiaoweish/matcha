@@ -1,4 +1,8 @@
 // SHA: ece84caab4f8467d3848016caf78fedceaa7bcf1
+
+`define STOP_COND 0
+`define PRINTF_COND 0
+
 module Regfile(
   input         clock,
   input         reset,
