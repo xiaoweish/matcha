@@ -5,9 +5,10 @@
 // ------------------- W A R N I N G: A U T O - G E N E R A T E D   C O D E !! -------------------//
 // PLEASE DO NOT HAND-EDIT THIS FILE. IT HAS BEEN AUTO-GENERATED WITH THE FOLLOWING COMMAND:
 //
-// util/topgen.py -t hw/top_matcha/data/top_matcha.hjson \
+// util/topgen_matcha.py -t hw/top_matcha/data/top_matcha.hjson \
 //                -o hw/top_matcha/ \
 //                --rnd_cnst_seed 4881560218908238235
+
 
 module chip_matcha_nexus #(
   // Path to a VMEM file containing the contents of the boot ROM, which will be
@@ -37,6 +38,8 @@ module chip_matcha_nexus #(
   inout SPI_HOST2_CS_L, // Dedicated Pad for spi_host2_csb
   inout SPI_DEV_D0, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_D1, // Dedicated Pad for spi_device_sd
+  inout SPI_DEV_D2, // Dedicated Pad for spi_device_sd
+  inout SPI_DEV_D3, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_CLK, // Dedicated Pad for spi_device_sck
   inout SPI_DEV_CS_L, // Dedicated Pad for spi_device_csb
   inout ISP_DVP_PCLK, // Dedicated Pad for isp_wrapper_s_pclk
@@ -52,17 +55,20 @@ module chip_matcha_nexus #(
   inout ISP_DVP_VSYNC, // Dedicated Pad for isp_wrapper_s_vsync
   inout CAM_TRIG, // Dedicated Pad for cam_ctrl_cam_trig
   inout CAM_INT, // Dedicated Pad for cam_ctrl_cam_int
+  inout IOR8, // Dedicated Pad for sysrst_ctrl_aon_ec_rst_l
+  inout IOR9, // Dedicated Pad for sysrst_ctrl_aon_flash_wp_l
   inout IO_CLK, // Manual Pad
   inout IO_CLK_N, // Manual Pad
-  inout IO_JSRST_N, // Manual Pad
+  inout POR_BUTTON_N, // Manual Pad
+  inout JTAG_SRST_N, // Manual Pad
   inout IO_CLKOUT, // Manual Pad
   inout IO_TRIGGER, // Manual Pad
 
   // Muxed Pads
   inout IOA0, // MIO Pad 0
   inout IOA1, // MIO Pad 1
-  inout IOA2, // MIO Pad 2
-  inout IOA3, // MIO Pad 3
+  `INOUT_AO IOA2, // MIO Pad 2
+  `INOUT_AO IOA3, // MIO Pad 3
   inout IOA4, // MIO Pad 4
   inout IOA5, // MIO Pad 5
   inout IOA6, // MIO Pad 6
@@ -78,6 +84,9 @@ module chip_matcha_nexus #(
   inout IOB7, // MIO Pad 16
   inout IOB8, // MIO Pad 17
   inout IOB9, // MIO Pad 18
+  inout IOB10, // MIO Pad 19
+  inout IOB11, // MIO Pad 20
+  inout IOB12, // MIO Pad 21
   inout IOC0, // MIO Pad 22
   inout IOC1, // MIO Pad 23
   inout IOC2, // MIO Pad 24
@@ -95,7 +104,14 @@ module chip_matcha_nexus #(
   inout IOR1, // MIO Pad 36
   inout IOR2, // MIO Pad 37
   inout IOR3, // MIO Pad 38
-  inout IOR4  // MIO Pad 39
+  inout IOR4, // MIO Pad 39
+  inout IOR5, // MIO Pad 40
+  inout IOR6, // MIO Pad 41
+  inout IOR7, // MIO Pad 42
+  inout IOR10, // MIO Pad 43
+  inout IOR11, // MIO Pad 44
+  inout IOR12, // MIO Pad 45
+  inout IOR13  // MIO Pad 46
 );
 
   import top_matcha_pkg::*;
@@ -247,7 +263,8 @@ module chip_matcha_nexus #(
   logic manual_in_cam_sda, manual_out_cam_sda, manual_oe_cam_sda;
   logic manual_in_io_clk, manual_out_io_clk, manual_oe_io_clk;
   logic manual_in_io_clk_n, manual_out_io_clk_n, manual_oe_io_clk_n;
-  logic manual_in_io_jsrst_n, manual_out_io_jsrst_n, manual_oe_io_jsrst_n;
+  logic manual_in_por_button_n, manual_out_por_button_n, manual_oe_por_button_n;
+  logic manual_in_jtag_srst_n, manual_out_jtag_srst_n, manual_oe_jtag_srst_n;
   logic manual_in_io_clkout, manual_out_io_clkout, manual_oe_io_clkout;
   logic manual_in_io_trigger, manual_out_io_trigger, manual_oe_io_trigger;
 
@@ -258,7 +275,8 @@ module chip_matcha_nexus #(
   pad_attr_t manual_attr_cam_sda;
   pad_attr_t manual_attr_io_clk;
   pad_attr_t manual_attr_io_clk_n;
-  pad_attr_t manual_attr_io_jsrst_n;
+  pad_attr_t manual_attr_por_button_n;
+  pad_attr_t manual_attr_jtag_srst_n;
   pad_attr_t manual_attr_io_clkout;
   pad_attr_t manual_attr_io_trigger;
 
@@ -268,44 +286,6 @@ module chip_matcha_nexus #(
 
   // Only signals going to non-custom pads need to be tied off.
   logic [90:0] unused_sig;
-  assign dio_in[DioSpiDeviceSd2] = 1'b0;
-  assign unused_sig[25] = dio_out[DioSpiDeviceSd2] ^ dio_oe[DioSpiDeviceSd2];
-  assign dio_in[DioSpiDeviceSd3] = 1'b0;
-  assign unused_sig[26] = dio_out[DioSpiDeviceSd3] ^ dio_oe[DioSpiDeviceSd3];
-  assign mio_in[19] = 1'b0;
-  assign mio_in_raw[19] = 1'b0;
-  assign unused_sig[61] = mio_out[19] ^ mio_oe[19];
-  assign mio_in[20] = 1'b0;
-  assign mio_in_raw[20] = 1'b0;
-  assign unused_sig[62] = mio_out[20] ^ mio_oe[20];
-  assign mio_in[21] = 1'b0;
-  assign mio_in_raw[21] = 1'b0;
-  assign unused_sig[63] = mio_out[21] ^ mio_oe[21];
-  assign mio_in[40] = 1'b0;
-  assign mio_in_raw[40] = 1'b0;
-  assign unused_sig[82] = mio_out[40] ^ mio_oe[40];
-  assign mio_in[41] = 1'b0;
-  assign mio_in_raw[41] = 1'b0;
-  assign unused_sig[83] = mio_out[41] ^ mio_oe[41];
-  assign mio_in[42] = 1'b0;
-  assign mio_in_raw[42] = 1'b0;
-  assign unused_sig[84] = mio_out[42] ^ mio_oe[42];
-  assign dio_in[DioSysrstCtrlAonEcRstL] = 1'b0;
-  assign unused_sig[85] = dio_out[DioSysrstCtrlAonEcRstL] ^ dio_oe[DioSysrstCtrlAonEcRstL];
-  assign dio_in[DioSysrstCtrlAonFlashWpL] = 1'b0;
-  assign unused_sig[86] = dio_out[DioSysrstCtrlAonFlashWpL] ^ dio_oe[DioSysrstCtrlAonFlashWpL];
-  assign mio_in[43] = 1'b0;
-  assign mio_in_raw[43] = 1'b0;
-  assign unused_sig[87] = mio_out[43] ^ mio_oe[43];
-  assign mio_in[44] = 1'b0;
-  assign mio_in_raw[44] = 1'b0;
-  assign unused_sig[88] = mio_out[44] ^ mio_oe[44];
-  assign mio_in[45] = 1'b0;
-  assign mio_in_raw[45] = 1'b0;
-  assign unused_sig[89] = mio_out[45] ^ mio_oe[45];
-  assign mio_in[46] = 1'b0;
-  assign mio_in_raw[46] = 1'b0;
-  assign unused_sig[90] = mio_out[46] ^ mio_oe[46];
 
   //////////////////////
   // Padring Instance //
@@ -317,14 +297,17 @@ module chip_matcha_nexus #(
   padring #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
-    .NDioPads(39),
-    .NMioPads(37),
+    .NDioPads(44),
+    .NMioPads(47),
     .DioPadType ({
       BidirStd, // IO_TRIGGER
       BidirStd, // IO_CLKOUT
-      InputStd, // IO_JSRST_N
+      InputStd, // JTAG_SRST_N
+      InputStd, // POR_BUTTON_N
       AnalogIn0, // IO_CLK_N
       AnalogIn0, // IO_CLK
+      BidirOd, // IOR9
+      BidirOd, // IOR8
       InputStd, // CAM_INT
       BidirStd, // CAM_TRIG
       InputStd, // ISP_DVP_VSYNC
@@ -340,6 +323,8 @@ module chip_matcha_nexus #(
       InputStd, // ISP_DVP_PCLK
       InputStd, // SPI_DEV_CS_L
       InputStd, // SPI_DEV_CLK
+      BidirStd, // SPI_DEV_D3
+      BidirStd, // SPI_DEV_D2
       BidirStd, // SPI_DEV_D1
       BidirStd, // SPI_DEV_D0
       BidirStd, // SPI_HOST2_CS_L
@@ -361,6 +346,13 @@ module chip_matcha_nexus #(
       InputStd  // POR_N
     }),
     .MioPadType ({
+      BidirOd, // IOR13
+      BidirOd, // IOR12
+      BidirOd, // IOR11
+      BidirOd, // IOR10
+      BidirStd, // IOR7
+      BidirStd, // IOR6
+      BidirStd, // IOR5
       BidirStd, // IOR4
       BidirStd, // IOR3
       BidirStd, // IOR2
@@ -379,6 +371,9 @@ module chip_matcha_nexus #(
       BidirStd, // IOC2
       BidirStd, // IOC1
       BidirStd, // IOC0
+      BidirOd, // IOB12
+      BidirOd, // IOB11
+      BidirOd, // IOB10
       BidirOd, // IOB9
       BidirStd, // IOB8
       BidirStd, // IOB7
@@ -408,9 +403,12 @@ module chip_matcha_nexus #(
     .dio_pad_io ({
       IO_TRIGGER,
       IO_CLKOUT,
-      IO_JSRST_N,
+      JTAG_SRST_N,
+      POR_BUTTON_N,
       IO_CLK_N,
       IO_CLK,
+      IOR9,
+      IOR8,
       CAM_INT,
       CAM_TRIG,
       ISP_DVP_VSYNC,
@@ -426,6 +424,8 @@ module chip_matcha_nexus #(
       ISP_DVP_PCLK,
       SPI_DEV_CS_L,
       SPI_DEV_CLK,
+      SPI_DEV_D3,
+      SPI_DEV_D2,
       SPI_DEV_D1,
       SPI_DEV_D0,
       SPI_HOST2_CS_L,
@@ -448,6 +448,13 @@ module chip_matcha_nexus #(
     }),
 
     .mio_pad_io ({
+      IOR13,
+      IOR12,
+      IOR11,
+      IOR10,
+      IOR7,
+      IOR6,
+      IOR5,
       IOR4,
       IOR3,
       IOR2,
@@ -466,6 +473,9 @@ module chip_matcha_nexus #(
       IOC2,
       IOC1,
       IOC0,
+      IOB12,
+      IOB11,
+      IOB10,
       IOB9,
       IOB8,
       IOB7,
@@ -481,8 +491,16 @@ module chip_matcha_nexus #(
       IOA6,
       IOA5,
       IOA4,
+`ifdef ANALOGSIM
+      '0,
+`else
       IOA3,
+`endif
+`ifdef ANALOGSIM
+      '0,
+`else
       IOA2,
+`endif
       IOA1,
       IOA0
     }),
@@ -491,9 +509,12 @@ module chip_matcha_nexus #(
     .dio_in_o ({
         manual_in_io_trigger,
         manual_in_io_clkout,
-        manual_in_io_jsrst_n,
+        manual_in_jtag_srst_n,
+        manual_in_por_button_n,
         manual_in_io_clk_n,
         manual_in_io_clk,
+        dio_in[DioSysrstCtrlAonFlashWpL],
+        dio_in[DioSysrstCtrlAonEcRstL],
         dio_in[DioCamCtrlCamInt],
         dio_in[DioCamCtrlCamTrig],
         dio_in[DioIspWrapperSVsync],
@@ -509,6 +530,8 @@ module chip_matcha_nexus #(
         dio_in[DioIspWrapperSPclk],
         dio_in[DioSpiDeviceCsb],
         dio_in[DioSpiDeviceSck],
+        dio_in[DioSpiDeviceSd3],
+        dio_in[DioSpiDeviceSd2],
         dio_in[DioSpiDeviceSd1],
         dio_in[DioSpiDeviceSd0],
         dio_in[DioSpiHost2Csb],
@@ -532,9 +555,12 @@ module chip_matcha_nexus #(
     .dio_out_i ({
         manual_out_io_trigger,
         manual_out_io_clkout,
-        manual_out_io_jsrst_n,
+        manual_out_jtag_srst_n,
+        manual_out_por_button_n,
         manual_out_io_clk_n,
         manual_out_io_clk,
+        dio_out[DioSysrstCtrlAonFlashWpL],
+        dio_out[DioSysrstCtrlAonEcRstL],
         dio_out[DioCamCtrlCamInt],
         dio_out[DioCamCtrlCamTrig],
         dio_out[DioIspWrapperSVsync],
@@ -550,6 +576,8 @@ module chip_matcha_nexus #(
         dio_out[DioIspWrapperSPclk],
         dio_out[DioSpiDeviceCsb],
         dio_out[DioSpiDeviceSck],
+        dio_out[DioSpiDeviceSd3],
+        dio_out[DioSpiDeviceSd2],
         dio_out[DioSpiDeviceSd1],
         dio_out[DioSpiDeviceSd0],
         dio_out[DioSpiHost2Csb],
@@ -573,9 +601,12 @@ module chip_matcha_nexus #(
     .dio_oe_i ({
         manual_oe_io_trigger,
         manual_oe_io_clkout,
-        manual_oe_io_jsrst_n,
+        manual_oe_jtag_srst_n,
+        manual_oe_por_button_n,
         manual_oe_io_clk_n,
         manual_oe_io_clk,
+        dio_oe[DioSysrstCtrlAonFlashWpL],
+        dio_oe[DioSysrstCtrlAonEcRstL],
         dio_oe[DioCamCtrlCamInt],
         dio_oe[DioCamCtrlCamTrig],
         dio_oe[DioIspWrapperSVsync],
@@ -591,6 +622,8 @@ module chip_matcha_nexus #(
         dio_oe[DioIspWrapperSPclk],
         dio_oe[DioSpiDeviceCsb],
         dio_oe[DioSpiDeviceSck],
+        dio_oe[DioSpiDeviceSd3],
+        dio_oe[DioSpiDeviceSd2],
         dio_oe[DioSpiDeviceSd1],
         dio_oe[DioSpiDeviceSd0],
         dio_oe[DioSpiHost2Csb],
@@ -614,9 +647,12 @@ module chip_matcha_nexus #(
     .dio_attr_i ({
         manual_attr_io_trigger,
         manual_attr_io_clkout,
-        manual_attr_io_jsrst_n,
+        manual_attr_jtag_srst_n,
+        manual_attr_por_button_n,
         manual_attr_io_clk_n,
         manual_attr_io_clk,
+        dio_attr[DioSysrstCtrlAonFlashWpL],
+        dio_attr[DioSysrstCtrlAonEcRstL],
         dio_attr[DioCamCtrlCamInt],
         dio_attr[DioCamCtrlCamTrig],
         dio_attr[DioIspWrapperSVsync],
@@ -632,6 +668,8 @@ module chip_matcha_nexus #(
         dio_attr[DioIspWrapperSPclk],
         dio_attr[DioSpiDeviceCsb],
         dio_attr[DioSpiDeviceSck],
+        dio_attr[DioSpiDeviceSd3],
+        dio_attr[DioSpiDeviceSd2],
         dio_attr[DioSpiDeviceSd1],
         dio_attr[DioSpiDeviceSd0],
         dio_attr[DioSpiHost2Csb],
@@ -653,26 +691,11 @@ module chip_matcha_nexus #(
         manual_attr_por_n
       }),
 
-    .mio_in_o ({
-        mio_in[39:22],
-        mio_in[18:0]
-      }),
-    .mio_out_i ({
-        mio_out[39:22],
-        mio_out[18:0]
-      }),
-    .mio_oe_i ({
-        mio_oe[39:22],
-        mio_oe[18:0]
-      }),
-    .mio_attr_i ({
-        mio_attr[39:22],
-        mio_attr[18:0]
-      }),
-    .mio_in_raw_o ({
-        mio_in_raw[39:22],
-        mio_in_raw[18:0]
-      })
+    .mio_in_o (mio_in[46:0]),
+    .mio_out_i (mio_out[46:0]),
+    .mio_oe_i (mio_oe[46:0]),
+    .mio_attr_i (mio_attr[46:0]),
+    .mio_in_raw_o (mio_in_raw[46:0])
   );
 
 
@@ -715,9 +738,6 @@ module chip_matcha_nexus #(
   otp_ctrl_pkg::otp_ast_req_t otp_ctrl_otp_ast_pwr_seq;
   otp_ctrl_pkg::otp_ast_rsp_t otp_ctrl_otp_ast_pwr_seq_h;
 
-  // otp alert
-  ast_pkg::ast_dif_t otp_alert;
-
   logic usb_ref_pulse;
   logic usb_ref_val;
 
@@ -743,7 +763,6 @@ module chip_matcha_nexus #(
   prim_mubi_pkg::mubi4_t flash_bist_enable;
   logic flash_power_down_h;
   logic flash_power_ready_h;
-  ast_pkg::ast_dif_t flash_alert;
 
   // clock bypass req/ack
   prim_mubi_pkg::mubi4_t io_clk_byp_req;
@@ -823,20 +842,23 @@ module chip_matcha_nexus #(
   //////////////////////////////////
 
 
+  assign ast_base_pwr.main_pok = ast_pwst.main_pok;
+
+  logic [rstmgr_pkg::PowerDomains-1:0] por_n;
+  assign por_n = {ast_pwst.main_pok, ast_pwst.aon_pok};
+
   // TODO: Hook this up when FPGA pads are updated
   assign ext_clk = '0;
   assign pad2ast = '0;
 
-  assign ast_base_pwr.main_pok = base_ast_pwr.main_pd_n;
-
-  logic clk_main, clk_usb_48mhz, clk_aon, rst_n;
+  logic clk_main, clk_usb_48mhz, clk_aon, rst_n, srst_n;
   clkgen_xilultrascaleplus # (
     .AddClkBuf(0)
   ) clkgen (
     .clk_i(manual_in_io_clk),
     .clk_n_i(manual_in_io_clk_n),
     .rst_ni(manual_in_por_n),
-    .jtag_srst_ni(manual_in_io_jsrst_n),
+    .srst_ni(srst_n),
     .clk_main_o(clk_main),
     .clk_48MHz_o(clk_usb_48mhz),
     .clk_aon_o(clk_aon),
@@ -857,6 +879,8 @@ module chip_matcha_nexus #(
     aon: clk_aon
   };
 
+
+  prim_mubi_pkg::mubi4_t ast_init_done;
 
   ast #(
     .EntropyStreams(ast_pkg::EntropyStreams),
@@ -893,17 +917,17 @@ module chip_matcha_nexus #(
     // init done indication
     .ast_init_done_o       ( ast_init_done ),
     // buffered clocks & resets
-    .clk_ast_tlul_i (clkmgr_aon_clocks.clk_io_div4_secure),
-    .clk_ast_adc_i (clkmgr_aon_clocks.clk_aon_secure),
+    .clk_ast_tlul_i (clkmgr_aon_clocks.clk_io_div4_infra),
+    .clk_ast_adc_i (clkmgr_aon_clocks.clk_aon_peri),
     .clk_ast_alert_i (clkmgr_aon_clocks.clk_io_div4_secure),
     .clk_ast_es_i (clkmgr_aon_clocks.clk_main_secure),
     .clk_ast_rng_i (clkmgr_aon_clocks.clk_main_secure),
-    .clk_ast_usb_i (clkmgr_aon_clocks.clk_usb_secure),
-    .rst_ast_tlul_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel]),
-    .rst_ast_adc_ni (rstmgr_aon_resets.rst_sys_aon_n[rstmgr_pkg::DomainAonSel]),
+    .clk_ast_usb_i (clkmgr_aon_clocks.clk_usb_peri),
+    .rst_ast_tlul_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel]),
+    .rst_ast_adc_ni (rstmgr_aon_resets.rst_lc_aon_n[rstmgr_pkg::DomainAonSel]),
     .rst_ast_alert_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel]),
-    .rst_ast_es_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
-    .rst_ast_rng_ni (rstmgr_aon_resets.rst_sys_n[rstmgr_pkg::Domain0Sel]),
+    .rst_ast_es_ni (rstmgr_aon_resets.rst_lc_n[rstmgr_pkg::Domain0Sel]),
+    .rst_ast_rng_ni (rstmgr_aon_resets.rst_lc_n[rstmgr_pkg::Domain0Sel]),
     .rst_ast_usb_ni (rstmgr_aon_resets.rst_usb_n[rstmgr_pkg::Domain0Sel]),
     .clk_ast_ext_i         ( ext_clk ),
 
@@ -958,8 +982,6 @@ module chip_matcha_nexus #(
     .entropy_rsp_i         ( ast_edn_edn_rsp ),
     .entropy_req_o         ( ast_edn_edn_req ),
     // alerts
-    .fla_alert_src_i       ( flash_alert    ),
-    .otp_alert_src_i       ( otp_alert      ),
     .alert_rsp_i           ( ast_alert_rsp  ),
     .alert_req_o           ( ast_alert_req  ),
     // dft
@@ -1013,13 +1035,21 @@ module chip_matcha_nexus #(
   // PLL for FPGA //
   //////////////////
 
+  assign manual_attr_io_clk = '0;
   assign manual_out_io_clk = 1'b0;
   assign manual_oe_io_clk = 1'b0;
+  assign manual_attr_por_n = '0;
   assign manual_out_por_n = 1'b0;
   assign manual_oe_por_n = 1'b0;
-  assign manual_out_io_jsrst_n = 1'b0;
-  assign manual_oe_io_jsrst_n = 1'b0;
 
+  assign manual_attr_por_button_n = '0;
+  assign manual_out_por_button_n = 1'b0;
+  assign manual_oe_por_button_n = 1'b0;
+
+  assign srst_n = manual_in_por_button_n & manual_in_jtag_srst_n;
+  assign manual_attr_jtag_srst_n = '0;
+  assign manual_out_jtag_srst_n = 1'b0;
+  assign manual_oe_jtag_srst_n = 1'b0;
 
   //////////////////////
   // Top-level design //
@@ -1059,7 +1089,7 @@ module chip_matcha_nexus #(
     .SramCtrlMainInstrExec(1),
     .PinmuxAonTargetCfg(PinmuxTargetCfg)
   ) top_matcha (
-    .por_n_i                      ( {rst_n, rst_n}        ),
+    .por_n_i                      ( por_n                 ),
     .clk_main_i                   ( ast_base_clks.clk_sys ),
     .clk_io_i                     ( ast_base_clks.clk_io  ),
     .clk_usb_i                    ( ast_base_clks.clk_usb ),
@@ -1086,7 +1116,6 @@ module chip_matcha_nexus #(
     .flash_power_down_h_i         ( 1'b0                  ),
     .flash_power_ready_h_i        ( 1'b1                  ),
     .flash_obs_o                  ( flash_obs             ),
-    .flash_alert_o                ( flash_alert           ),
     .io_clk_byp_req_o             ( io_clk_byp_req        ),
     .io_clk_byp_ack_i             ( io_clk_byp_ack        ),
     .all_clk_byp_req_o            ( all_clk_byp_req       ),
@@ -1100,7 +1129,6 @@ module chip_matcha_nexus #(
     .adc_rsp_i                    ( adc_rsp                    ),
     .otp_ctrl_otp_ast_pwr_seq_o   ( otp_ctrl_otp_ast_pwr_seq   ),
     .otp_ctrl_otp_ast_pwr_seq_h_i ( otp_ctrl_otp_ast_pwr_seq_h ),
-    .otp_alert_o                  ( otp_alert                  ),
     .otp_obs_o                    ( otp_obs                    ),
     .sensor_ctrl_ast_alert_req_i  ( ast_alert_req              ),
     .sensor_ctrl_ast_alert_rsp_o  ( ast_alert_rsp              ),

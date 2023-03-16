@@ -42,12 +42,70 @@ create_clock -add -name rv_jtag_tck -period 200.00 -waveform {0 5} [get_pin top_
 create_clock -add -name clk_spi  -period 100.00 -waveform {0 50} [get_ports SPI_DEV_CLK]
 set_input_delay -clock clk_spi 5 [get_ports SPI_DEV_D0]
 set_input_delay -clock clk_spi 5 [get_ports SPI_DEV_D1]
+set_input_delay -clock clk_spi 5 [get_ports SPI_DEV_D2]
+set_input_delay -clock clk_spi 5 [get_ports SPI_DEV_D3]
+set_input_delay -clock clk_spi 5 [get_ports SPI_DEV_CS_L]
 set_output_delay -clock clk_spi 5 [get_ports SPI_DEV_D0] -add_delay
 set_output_delay -clock clk_spi 5 [get_ports SPI_DEV_D1] -add_delay
+set_output_delay -clock clk_spi 5 [get_ports SPI_DEV_D2] -add_delay
+set_output_delay -clock clk_spi 5 [get_ports SPI_DEV_D3] -add_delay
 
 ## Camera Clock
 #8-bit, QVGA 60FPS @ 6MHz > setting to 10M to keep numbers round
 create_clock -add -name clk_cam_pclk  -period 100.00 -waveform {0 50} [get_ports ISP_DVP_PCLK]
+set_input_delay -clock clk_cam_pclk 5 [get_ports ISP_DVP_D0]
+set_input_delay -clock clk_cam_pclk 5 [get_ports ISP_DVP_D1]
+set_input_delay -clock clk_cam_pclk 5 [get_ports ISP_DVP_D2]
+set_input_delay -clock clk_cam_pclk 5 [get_ports ISP_DVP_D3]
+set_input_delay -clock clk_cam_pclk 5 [get_ports ISP_DVP_D4]
+set_input_delay -clock clk_cam_pclk 5 [get_ports ISP_DVP_D5]
+set_input_delay -clock clk_cam_pclk 5 [get_ports ISP_DVP_D6]
+set_input_delay -clock clk_cam_pclk 5 [get_ports ISP_DVP_D7]
+set_input_delay -clock clk_cam_pclk 5 [get_ports ISP_DVP_HSYNC]
+set_input_delay -clock clk_cam_pclk 5 [get_ports ISP_DVP_VSYNC]
+
+##SPI Host IO Delay
+set_input_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST_D0]
+set_input_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST_D1]
+set_input_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST_D2]
+set_input_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST_D3]
+set_input_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST_CLK]
+set_input_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST_CS_L]
+set_input_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST2_D0]
+set_input_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST2_D1]
+set_input_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST2_D2]
+set_input_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST2_D3]
+set_input_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST2_CLK]
+set_input_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST2_CS_L]
+set_output_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST_D0]
+set_output_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST_D1]
+set_output_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST_D2]
+set_output_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST_D3]
+set_output_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST_CS_L]
+set_output_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST2_D0]
+set_output_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST2_D1]
+set_output_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST2_D2]
+set_output_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST2_D3]
+set_output_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST2_CS_L]
+set_output_delay -clock [get_clocks -of_objects [get_pin clkgen/pll/CLKOUT0]] 5 [get_ports SPI_HOST2_CLK]
+
+## CAM IO Delay
+set_input_delay -clock clkDiv4 5 [get_ports CAM_INT]
+set_input_delay -clock clkDiv4 5 [get_ports CAM_SCL]
+set_input_delay -clock clkDiv4 5 [get_ports CAM_SDA]
+set_input_delay -clock clkDiv4 5 [get_ports CAM_TRIG]
+set_output_delay -clock clkDiv4 5 [get_ports CAM_SCL]
+set_output_delay -clock clkDiv4 5 [get_ports CAM_SDA]
+set_output_delay -clock clkDiv4 5 [get_ports CAM_TRIG]
+
+
+## GPIO IO Delay
+set_input_delay -clock clkDiv4 5 [get_ports IOA*]
+set_input_delay -clock clkDiv4 5 [get_ports IOB*]
+set_input_delay -clock clkDiv4 5 [get_ports IOC*]
+set_input_delay -clock clkDiv4 5 [get_ports IOR*]
+
+
 
 # set clock sense on the input to spi buffers to help the tool understand the clocks are shifted versions of each other
 # This can also be accomplished through create_genearted_clocks.
@@ -73,5 +131,6 @@ create_clock -add -name clk_cam_pclk  -period 100.00 -waveform {0 50} [get_ports
 ## create_generated_clock is preferred since the buffer cell used here is hand-instantiated, while the set_clock_sense point is simply a LUT
 create_generated_clock -name clk_spi_in  -divide_by 1 -source [get_ports SPI_DEV_CLK] [get_pins top_*/u_spi_device/u_clk_spi_in_buf/gen_xilinx.u_impl_xilinx/gen_fpga_buf.gen_bufr.bufr_i/O]
 create_generated_clock -name clk_spi_out -divide_by 1 -source [get_ports SPI_DEV_CLK] [get_pins top_*/u_spi_device/u_clk_spi_out_buf/gen_xilinx.u_impl_xilinx/gen_fpga_buf.gen_bufr.bufr_i/O] -invert
+
 
 set_clock_groups -group ${clks_10_unbuf} -group ${clks_48_unbuf} -group ${clks_aon_unbuf} -group clk_io_div2 -group clkDiv4 -group lc_jtag_tck -group rv_jtag_tck -group {clk_spi clk_spi_in clk_spi_out} -group sys_clk_pin -group clk_cam_pclk -asynchronous

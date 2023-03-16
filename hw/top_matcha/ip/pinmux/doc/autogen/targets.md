@@ -8,6 +8,4 @@ util/topgen.py -t hw/top_matcha/data/top_matcha.hjson -o hw/top_matcha/
 |  Target Name  |  #IO Banks  |  #Muxed Pads  |  #Direct Pads  |  #Manual Pads  |  #Total Pads  |                              Pinout / Pinmux Tables                               |
 |:-------------:|:-----------:|:-------------:|:--------------:|:--------------:|:-------------:|:---------------------------------------------------------------------------------:|
 |     ASIC      |      4      |      47       |       33       |       12       |      92       | [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_asic/index.html)  |
-|     CW310     |      4      |      28       |       29       |       16       |      73       | [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_cw310/index.html) |
-|     NEXUS     |      4      |      37       |       29       |       10       |      76       | [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_nexus/index.html) |
-|      V6       |      4      |      34       |       29       |       9        |      72       |  [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_v6/index.html)   |
+|     NEXUS     |      4      |      47       |       33       |       11       |      91       | [Pinout Table](../../../top_matcha/ip/pinmux/doc/autogen/pinout_nexus/index.html) |

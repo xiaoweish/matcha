@@ -67,6 +67,7 @@ cpu_clk = top['clocks'].hier_paths['top'] + "clk_proc_main"
 unused_im_defs, undriven_im_defs = lib.get_dangling_im_def(top["inter_signal"]["definitions"])
 
 %>\
+
 % if target["name"] != "asic":
 module chip_${top["name"]}_${target["name"]} #(
   // Path to a VMEM file containing the contents of the boot ROM, which will be
@@ -77,7 +78,9 @@ module chip_${top["name"]}_${target["name"]} #(
   parameter OtpCtrlMemInitFile = "otp_img_fpga_${target["name"]}.vmem"
 ) (
 % else:
-module chip_${top["name"]}_${target["name"]} (
+module chip_${top["name"]}_${target["name"]} #(
+  parameter bit SecRomCtrlDisableScrambling = 1'b0
+) (
 % endif
 <%
   removed_port_names = []
@@ -96,7 +99,7 @@ module chip_${top["name"]}_${target["name"]} (
   else:
     comment = "// Manual Pad"
 %>\
-  ${port_comment}inout ${pad["name"]}, ${comment}
+  ${port_comment}${pad["port_type"]} ${pad["name"]}, ${comment}
 % endfor
 
   // Muxed Pads
@@ -108,7 +111,7 @@ module chip_${top["name"]}_${target["name"]} (
   else:
     port_comment = ""
 %>\
-  ${port_comment}inout ${pad["name"]}${" " if loop.last else ","} // MIO Pad ${pad["idx"]}
+  ${port_comment}${pad["port_type"]} ${pad["name"]}${" " if loop.last else ","} // MIO Pad ${pad["idx"]}
 % endfor
 );
 
@@ -308,13 +311,29 @@ module chip_${top["name"]}_${target["name"]} (
     // Chip IOs
     .dio_pad_io ({
 % for pad in list(reversed(dedicated_pads)):
+  % if re.match(r"`INOUT_A?", pad["port_type"]):
+`ifdef ANALOGSIM
+      '0,
+`else
       ${pad["name"]}${"" if loop.last else ","}
+`endif
+  % else:
+      ${pad["name"]}${"" if loop.last else ","}
+  % endif
 % endfor
     }),
 
     .mio_pad_io ({
 % for pad in list(reversed(muxed_pads)):
+  % if re.match(r"`INOUT_A?", pad["port_type"]):
+`ifdef ANALOGSIM
+      '0,
+`else
       ${pad["name"]}${"" if loop.last else ","}
+`endif
+  % else:
+      ${pad["name"]}${"" if loop.last else ","}
+  % endif
 % endfor
     }),
 
@@ -348,8 +367,7 @@ module chip_${top["name"]}_${target["name"]} (
 ###################################################################
 ## USB for CW310                                                 ##
 ###################################################################
-% if target["name"] in ["cw310"]:
-
+% if target["name"] == "cw310":
   // TODO: generalize this USB mux code and align with other tops.
 
   // Only use the UPHY on CW310, which does not support pin flipping.
@@ -385,10 +403,12 @@ module chip_${top["name"]}_${target["name"]} (
   assign manual_oe_io_usb_connect = 1'b1;
 
   // Set SPD to full-speed
+  assign manual_attr_io_usb_speed = '0;
   assign manual_out_io_usb_speed = 1'b1;
   assign manual_oe_io_usb_speed = 1'b1;
 
   // TUSB1106 low-power mode
+  assign manual_attr_io_usb_suspend = '0;
   assign manual_out_io_usb_suspend = !usb_rx_enable;
   assign manual_oe_io_usb_suspend = 1'b1;
 
@@ -450,9 +470,6 @@ module chip_${top["name"]}_${target["name"]} (
   otp_ctrl_pkg::otp_ast_req_t otp_ctrl_otp_ast_pwr_seq;
   otp_ctrl_pkg::otp_ast_rsp_t otp_ctrl_otp_ast_pwr_seq_h;
 
-  // otp alert
-  ast_pkg::ast_dif_t otp_alert;
-
   logic usb_ref_pulse;
   logic usb_ref_val;
 
@@ -478,7 +495,6 @@ module chip_${top["name"]}_${target["name"]} (
   prim_mubi_pkg::mubi4_t flash_bist_enable;
   logic flash_power_down_h;
   logic flash_power_ready_h;
-  ast_pkg::ast_dif_t flash_alert;
 
   // clock bypass req/ack
   prim_mubi_pkg::mubi4_t io_clk_byp_req;
@@ -563,9 +579,12 @@ module chip_${top["name"]}_${target["name"]} (
   ast = ast[0]
 %>\
 
-% if target["name"] == "asic":
-
   assign ast_base_pwr.main_pok = ast_pwst.main_pok;
+
+  logic [rstmgr_pkg::PowerDomains-1:0] por_n;
+  assign por_n = {ast_pwst.main_pok, ast_pwst.aon_pok};
+
+% if target["name"] == "asic":
 
   logic [ast_pkg::UsbCalibWidth-1:0] usb_io_pu_cal;
 
@@ -589,7 +608,7 @@ module chip_${top["name"]}_${target["name"]} (
 
   logic unused_pwr_clamp;
   assign unused_pwr_clamp = base_ast_pwr.pwr_clamp;
-  logic ast_init_done;
+
   logic usb_diff_rx_obs;
 
 % else:
@@ -597,9 +616,7 @@ module chip_${top["name"]}_${target["name"]} (
   assign ext_clk = '0;
   assign pad2ast = '0;
 
-  assign ast_base_pwr.main_pok = base_ast_pwr.main_pd_n;
-
-  logic clk_main, clk_usb_48mhz, clk_aon, rst_n;
+  logic clk_main, clk_usb_48mhz, clk_aon, rst_n, srst_n;
 % if target["name"] == "nexus":
   clkgen_xilultrascaleplus # (
     .AddClkBuf(0)
@@ -607,7 +624,7 @@ module chip_${top["name"]}_${target["name"]} (
     .clk_i(manual_in_io_clk),
     .clk_n_i(manual_in_io_clk_n),
     .rst_ni(manual_in_por_n),
-    .jtag_srst_ni(manual_in_io_jsrst_n),
+    .srst_ni(srst_n),
     .clk_main_o(clk_main),
     .clk_48MHz_o(clk_usb_48mhz),
     .clk_aon_o(clk_aon),
@@ -619,7 +636,7 @@ module chip_${top["name"]}_${target["name"]} (
   ) clkgen (
     .clk_i(manual_in_io_clk),
     .rst_ni(manual_in_por_n),
-    .jtag_srst_ni(manual_in_io_jsrst_n),
+    .srst_ni(jsrst_n),
     .clk_main_o(clk_main),
     .clk_48MHz_o(clk_usb_48mhz),
     .clk_aon_o(clk_aon),
@@ -642,6 +659,8 @@ module chip_${top["name"]}_${target["name"]} (
   };
 
 % endif
+
+  prim_mubi_pkg::mubi4_t ast_init_done;
 
   ast #(
     .EntropyStreams(ast_pkg::EntropyStreams),
@@ -753,8 +772,6 @@ module chip_${top["name"]}_${target["name"]} (
     .entropy_rsp_i         ( ast_edn_edn_rsp ),
     .entropy_req_o         ( ast_edn_edn_req ),
     // alerts
-    .fla_alert_src_i       ( flash_alert    ),
-    .otp_alert_src_i       ( otp_alert      ),
     .alert_rsp_i           ( ast_alert_rsp  ),
     .alert_req_o           ( ast_alert_req  ),
     // dft
@@ -899,11 +916,14 @@ module chip_${top["name"]}_${target["name"]} (
   //////////////////////
   // Top-level design //
   //////////////////////
-
-  logic [rstmgr_pkg::PowerDomains-1:0] por_n;
-  assign por_n = {ast_pwst.main_pok, ast_pwst.aon_pok};
   top_${top["name"]} #(
+% if target["name"] != "asic":
     .PinmuxAonTargetCfg(PinmuxTargetCfg)
+% else:
+    .PinmuxAonTargetCfg(PinmuxTargetCfg),
+    .SecAesAllowForcingMasks(1'b1),
+    .SecRomCtrlDisableScrambling(SecRomCtrlDisableScrambling)
+% endif
   ) top_${top["name"]} (
     // ast connections
     .por_n_i                      ( por_n                      ),
@@ -938,12 +958,10 @@ module chip_${top["name"]}_${target["name"]} (
     .obs_ctrl_i                   ( obs_ctrl                   ),
     .otp_ctrl_otp_ast_pwr_seq_o   ( otp_ctrl_otp_ast_pwr_seq   ),
     .otp_ctrl_otp_ast_pwr_seq_h_i ( otp_ctrl_otp_ast_pwr_seq_h ),
-    .otp_alert_o                  ( otp_alert                  ),
     .otp_obs_o                    ( otp_obs                    ),
     .flash_bist_enable_i          ( flash_bist_enable          ),
     .flash_power_down_h_i         ( flash_power_down_h         ),
     .flash_power_ready_h_i        ( flash_power_ready_h        ),
-    .flash_alert_o                ( flash_alert                ),
     .flash_obs_o                  ( fla_obs                    ),
     .es_rng_req_o                 ( es_rng_req                 ),
     .es_rng_rsp_i                 ( es_rng_rsp                 ),
@@ -1006,13 +1024,21 @@ module chip_${top["name"]}_${target["name"]} (
   // PLL for FPGA //
   //////////////////
 
+  assign manual_attr_io_clk = '0;
   assign manual_out_io_clk = 1'b0;
   assign manual_oe_io_clk = 1'b0;
+  assign manual_attr_por_n = '0;
   assign manual_out_por_n = 1'b0;
   assign manual_oe_por_n = 1'b0;
-  assign manual_out_io_jsrst_n = 1'b0;
-  assign manual_oe_io_jsrst_n = 1'b0;
 
+  assign manual_attr_por_button_n = '0;
+  assign manual_out_por_button_n = 1'b0;
+  assign manual_oe_por_button_n = 1'b0;
+
+  assign srst_n = manual_in_por_button_n & manual_in_jtag_srst_n;
+  assign manual_attr_jtag_srst_n = '0;
+  assign manual_out_jtag_srst_n = 1'b0;
+  assign manual_oe_jtag_srst_n = 1'b0;
 
   //////////////////////
   // Top-level design //
@@ -1095,7 +1121,7 @@ module chip_${top["name"]}_${target["name"]} (
     .SramCtrlMainInstrExec(1),
     .PinmuxAonTargetCfg(PinmuxTargetCfg)
   ) top_${top["name"]} (
-    .por_n_i                      ( {rst_n, rst_n}        ),
+    .por_n_i                      ( por_n                 ),
     .clk_main_i                   ( ast_base_clks.clk_sys ),
     .clk_io_i                     ( ast_base_clks.clk_io  ),
     .clk_usb_i                    ( ast_base_clks.clk_usb ),
@@ -1122,7 +1148,6 @@ module chip_${top["name"]}_${target["name"]} (
     .flash_power_down_h_i         ( 1'b0                  ),
     .flash_power_ready_h_i        ( 1'b1                  ),
     .flash_obs_o                  ( flash_obs             ),
-    .flash_alert_o                ( flash_alert           ),
     .io_clk_byp_req_o             ( io_clk_byp_req        ),
     .io_clk_byp_ack_i             ( io_clk_byp_ack        ),
     .all_clk_byp_req_o            ( all_clk_byp_req       ),
@@ -1136,7 +1161,6 @@ module chip_${top["name"]}_${target["name"]} (
     .adc_rsp_i                    ( adc_rsp                    ),
     .otp_ctrl_otp_ast_pwr_seq_o   ( otp_ctrl_otp_ast_pwr_seq   ),
     .otp_ctrl_otp_ast_pwr_seq_h_i ( otp_ctrl_otp_ast_pwr_seq_h ),
-    .otp_alert_o                  ( otp_alert                  ),
     .otp_obs_o                    ( otp_obs                    ),
     .sensor_ctrl_ast_alert_req_i  ( ast_alert_req              ),
     .sensor_ctrl_ast_alert_rsp_o  ( ast_alert_rsp              ),
@@ -1240,6 +1264,7 @@ module chip_${top["name"]}_${target["name"]} (
   );
 
   // Generate the actual trigger signal.
+  assign manual_attr_io_trigger = '0;
   assign manual_oe_io_trigger  = manual_in_io_clk_trigger_oe;
   assign manual_out_io_trigger = manual_in_io_clk_trigger_en &
       prim_mubi_pkg::mubi4_test_false_strict(manual_in_io_clk_idle);

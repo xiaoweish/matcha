@@ -652,8 +652,8 @@ end
   tlul_socket_1n #(
     .DReqPass  (12'hffd),
     .DRspPass  (12'hffd),
-    .DReqDepth (48'h20),
-    .DRspDepth (48'h20),
+    .DReqDepth (48'h10),
+    .DRspDepth (48'h10),
     .N         (12)
   ) u_s1n_21 (
     .clk_i        (clk_smc_i),
@@ -678,8 +678,8 @@ end
     .tl_d_i       (tl_sm1_22_ds_d2h)
   );
   tlul_fifo_async #(
-    .ReqDepth        (4),// At least 4 to make async work
-    .RspDepth        (4) // At least 4 to make async work
+    .ReqDepth        (1),
+    .RspDepth        (1)
   ) u_asf_23 (
     .clk_h_i      (clk_smc_i),
     .rst_h_ni     (rst_smc_ni),
@@ -705,8 +705,8 @@ end
     .tl_d_i       (tl_sm1_24_ds_d2h)
   );
   tlul_fifo_async #(
-    .ReqDepth        (4),// At least 4 to make async work
-    .RspDepth        (4) // At least 4 to make async work
+    .ReqDepth        (1),
+    .RspDepth        (1)
   ) u_asf_25 (
     .clk_h_i      (clk_smc_i),
     .rst_h_ni     (rst_smc_ni),
@@ -732,8 +732,8 @@ end
     .tl_d_i       (tl_sm1_26_ds_d2h)
   );
   tlul_fifo_async #(
-    .ReqDepth        (4),// At least 4 to make async work
-    .RspDepth        (4) // At least 4 to make async work
+    .ReqDepth        (1),
+    .RspDepth        (1)
   ) u_asf_27 (
     .clk_h_i      (clk_smc_i),
     .rst_h_ni     (rst_smc_ni),
@@ -759,8 +759,8 @@ end
     .tl_d_i       (tl_sm1_28_ds_d2h)
   );
   tlul_fifo_async #(
-    .ReqDepth        (4),// At least 4 to make async work
-    .RspDepth        (4) // At least 4 to make async work
+    .ReqDepth        (1),
+    .RspDepth        (1)
   ) u_asf_29 (
     .clk_h_i      (clk_smc_i),
     .rst_h_ni     (rst_smc_ni),
@@ -838,8 +838,8 @@ end
     .tl_d_i       (tl_sm1_34_ds_d2h)
   );
   tlul_fifo_async #(
-    .ReqDepth        (4),// At least 4 to make async work
-    .RspDepth        (4) // At least 4 to make async work
+    .ReqDepth        (1),
+    .RspDepth        (1)
   ) u_asf_35 (
     .clk_h_i      (clk_smc_i),
     .rst_h_ni     (rst_smc_ni),
@@ -865,8 +865,8 @@ end
     .tl_d_i       (tl_sm1_36_ds_d2h)
   );
   tlul_fifo_async #(
-    .ReqDepth        (4),// At least 4 to make async work
-    .RspDepth        (4) // At least 4 to make async work
+    .ReqDepth        (1),
+    .RspDepth        (1)
   ) u_asf_37 (
     .clk_h_i      (clk_smc_i),
     .rst_h_ni     (rst_smc_ni),
@@ -920,8 +920,8 @@ end
   tlul_socket_1n #(
     .DReqPass  (15'h7fdf),
     .DRspPass  (15'h7fcd),
-    .DReqDepth (60'h220020),
-    .DRspDepth (60'h220020),
+    .DReqDepth (60'h110010),
+    .DRspDepth (60'h110010),
     .N         (15)
   ) u_s1n_41 (
     .clk_i        (clk_smc_i),

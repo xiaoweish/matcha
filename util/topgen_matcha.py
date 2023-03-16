@@ -30,11 +30,14 @@ from reggen.inter_signal import InterSignal
 from reggen.ip_block import IpBlock
 from reggen.countermeasure import CounterMeasure
 from reggen.lib import check_list
+from topgen import entropy_buffer_generator as ebg
 from topgen import get_hjsonobj_xbars
 from topgen import intermodule as im
 from topgen import lib as lib
-from topgen import merge_top, search_ips, validate_top
+from topgen import merge_top, search_ips, strong_random, validate_top
 from topgen.c_test import TopGenCTest
+# TODO(hcindyl): Use Rust gen tool after Rust code is ready
+# from topgen.rust import TopGenRust
 from topgen.clocks import Clocks
 from topgen_matcha.gen_dv import gen_dv
 from topgen.gen_top_docs import gen_top_docs
@@ -69,6 +72,16 @@ else:
 TOPGEN_TEMPLATE_PATH = OPENTITAN_TOP / "util/topgen/templates"
 
 TOPGEN_TEMPLATE_MATCHA_PATH = Path(__file__).parent / "topgen_matcha/templates"
+
+# Size and path to the entropy buffer.
+# This buffer is generated using Mersenne Twister PRNG seeded with rnd_cnst_seed
+# and deleted in the end."
+# This buffer will not be created If a different one is provided by args.entropy_buffer.
+# Module strong_random fetches entropy from the buffer to generate random bit-vectors
+# and permutations.
+BUFFER_SIZE = 20000
+
+PATH_TO_BUFFER = "entropy_buffer.txt"
 
 
 def is_intr_to_smc(module):
@@ -282,7 +295,8 @@ def generate_regfile_from_path(hjson_path: Path,
     rtl_names = CounterMeasure.search_rtl_files(sv_files)
     obj.check_cm_annotations(rtl_names, str(hjson_path))
     gen_rtl.gen_rtl(obj, str(generated_rtl_path))
-    gen_sec_cm_testplan.gen_sec_cm_testplan(obj, hjson_path.parent)
+    if gen_sec_cm_testplan.gen_sec_cm_testplan(obj, hjson_path.parent):
+        sys.exit(1)
 
 
 def generate_pinmux(top, out_path):
@@ -460,7 +474,7 @@ def generate_pwrmgr(top, out_path):
     log.info("Found {} wakeup signals".format(n_wkups))
 
     # Count number of reset requests
-    n_rstreqs = len(top["reset_requests"])
+    n_rstreqs = len(top["reset_requests"]["peripheral"])
     log.info("Found {} reset request signals".format(n_rstreqs))
 
     if n_wkups < 1:
@@ -491,6 +505,7 @@ def generate_pwrmgr(top, out_path):
         try:
             out = hjson_tpl.render(NumWkups=n_wkups,
                                    Wkups=top["wakeups"],
+                                   rst_reqs=top["reset_requests"],
                                    NumRstReqs=n_rstreqs)
 
         except:  # noqa: E722
@@ -560,7 +575,7 @@ def generate_rstmgr(topcfg, out_path):
     leaf_rsts = reset_obj.get_generated_resets()
 
     # Number of reset requests
-    n_rstreqs = len(topcfg["reset_requests"])
+    n_rstreqs = len(topcfg["reset_requests"]["peripheral"])
 
     # Generate templated files
     for idx, t in enumerate(tpls):
@@ -569,6 +584,7 @@ def generate_rstmgr(topcfg, out_path):
             tpl = Template(fin.read())
             try:
                 out = tpl.render(clks=clks,
+                                 reqs=topcfg["reset_requests"],
                                  power_domains=topcfg["power"]["domains"],
                                  num_rstreqs=n_rstreqs,
                                  sw_rsts=sw_rsts,
@@ -941,20 +957,6 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
     log.info("Detected crossbars: %s" %
              (", ".join([x["name"] for x in xbar_objs])))
 
-    # If specified, override the seed for random netlist constant computation.
-    if args.rnd_cnst_seed:
-        log.warning("Commandline override of rnd_cnst_seed with {}.".format(
-            args.rnd_cnst_seed))
-        topcfg["rnd_cnst_seed"] = args.rnd_cnst_seed
-    # Otherwise, we either take it from the top_{topname}.hjson if present, or
-    # randomly generate a new seed if not.
-    else:
-        random.seed()
-        new_seed = random.getrandbits(64)
-        if topcfg.setdefault("rnd_cnst_seed", new_seed) == new_seed:
-            log.warning(
-                "No rnd_cnst_seed specified, setting to {}.".format(new_seed))
-
     topcfg, error = validate_top(topcfg, ip_objs, xbar_objs)
     if error != 0:
         raise SystemExit("Error occured while validating top.hjson")
@@ -1094,6 +1096,9 @@ def main():
         type=int,
         metavar="<seed>",
         help="Custom seed for RNG to compute netlist constants.")
+    parser.add_argument(
+        "--entropy_buffer",
+        help="A file with entropy.")
     # Miscellaneous: only return the list of blocks and exit.
     parser.add_argument("--get_blocks",
                         default=False,
@@ -1143,6 +1148,32 @@ def main():
     except ValueError:
         raise SystemExit(sys.exc_info()[1])
 
+    # Initialize RNG for compile-time netlist constants.
+    if args.entropy_buffer:
+        if args.rnd_cnst_seed:
+            log.error("'entropy_buffer' option cannot be used with 'rnd_cnst_seed option'")
+            # error out
+            raise SystemExit(sys.exc_info()[1])
+        else:
+            # generate entropy from a buffer
+            strong_random.load(SRCTREE_TOP / args.entropy_buffer)
+    else:
+        # If specified, override the seed for random netlist constant computation.
+        if args.rnd_cnst_seed:
+            log.warning("Commandline override of rnd_cnst_seed with {}.".format(
+                args.rnd_cnst_seed))
+            topcfg["rnd_cnst_seed"] = args.rnd_cnst_seed
+        # Otherwise, we either take it from the top_{topname}.hjson if present, or
+        # randomly generate a new seed if not.
+        else:
+            random.seed()
+            new_seed = random.getrandbits(64)
+            if topcfg.setdefault("rnd_cnst_seed", new_seed) == new_seed:
+                log.warning(
+                    "No rnd_cnst_seed specified, setting to {}.".format(new_seed))
+        ebg.gen_buffer(BUFFER_SIZE, out_path / PATH_TO_BUFFER, False, topcfg["rnd_cnst_seed"])
+        strong_random.load(out_path / PATH_TO_BUFFER)
+
     # TODO, long term, the levels of dependency should be automatically determined instead
     # of hardcoded.  The following are a few examples:
     # Example 1: pinmux depends on amending all modules before calculating the correct number of
@@ -1191,6 +1222,11 @@ def main():
 
     topname = topcfg["name"]
 
+    if not args.entropy_buffer:
+        # Delete entropy buffer since it is no longer needed.
+        # This buffer can always be re-generated from the seed using entropy_buffer_generator
+        os.remove(out_path / PATH_TO_BUFFER)
+
     # Create the chip-level RAL only
     if args.top_ral:
         # See above: we only need `completeconfig` and `name_to_block`, not all
@@ -1231,9 +1267,18 @@ def main():
             if module["name"] == "rom_ctrl"
         ]
         # Header for HJSON
-        gencmd = f"""//
+        if args.entropy_buffer:
+            gencmd = f"""//
 // util/topgen_matcha.py -t hw/top_{topname}/data/top_{topname}.hjson \\
 //                -o {os.path.relpath(out_path, SRCTREE_TOP)}/ \\
+//                --hjson-only \\
+//                --entropy-buffer {args.entropy_buffer}
+"""
+        else:
+            gencmd = f"""//
+// util/topgen_matcha.py -t hw/top_{topname}/data/top_{topname}.hjson \\
+//                -o {os.path.relpath(out_path, SRCTREE_TOP)}/ \\
+//                --hjson-only \\
 //                --rnd_cnst_seed {completecfg["rnd_cnst_seed"]}
 """
         genhjson_path.write_text(genhdr + gencmd +
@@ -1242,20 +1287,11 @@ def main():
         # Generate top.gen.hjson right before rendering
         genhjson_path = genhjson_dir / ("top_%s.gen.hjson" %
                                         completecfg["name"])
-
-        # Header for HJSON
-        gencmd = """//
-// util/topgen_matcha.py -t hw/top_{topname}/data/top_{topname}.hjson \\
-//                -o {out_path}/ \\
-//                --hjson-only \\
-//                --rnd_cnst_seed {seed}
-""".format(topname=topname, seed=completecfg["rnd_cnst_seed"],
-           out_path=os.path.relpath(out_path, SRCTREE_TOP))
-
         genhjson_path.write_text(genhdr + gencmd +
                                  hjson.dumps(completecfg, for_json=True) + '\n')
 
     if not args.no_top or args.top_only:
+
         def render_template(template_path: str, rendered_path: Path,
                             **other_info):
             template_contents = generate_top(completecfg, name_to_block,
@@ -1266,11 +1302,20 @@ def main():
                 fout.write(template_contents)
 
         # Header for SV files
-        gencmd = warnhdr + """//
-// util/topgen.py -t hw/top_{topname}/data/top_{topname}.hjson \\
+        if args.entropy_buffer:
+            gencmd = warnhdr + """//
+// util/topgen_matcha.py -t hw/top_{topname}/data/top_{topname}.hjson \\
+//                -o {out_path}/ \\
+//                --entropy-buffer {path}
+""".format(topname=topname,
+           path = args.entropy_buffer,
+           out_path=os.path.relpath(out_path, SRCTREE_TOP))
+        else:
+            gencmd = warnhdr + """//
+// util/topgen_matcha.py -t hw/top_{topname}/data/top_{topname}.hjson \\
 //                -o {out_path}/ \\
 //                --rnd_cnst_seed {seed}
-""".format(topname=topname, seed=topcfg["rnd_cnst_seed"],
+""".format(topname=topname, seed=completecfg["rnd_cnst_seed"],
            out_path=os.path.relpath(out_path, SRCTREE_TOP))
 
         # SystemVerilog Top:
@@ -1295,7 +1340,13 @@ def main():
         sec_topcfg, smc_topcfg = create_separate_interrupt_topcfg(
             completecfg)
         c_helper = TopGenCTest(sec_topcfg, name_to_block)
-        c_helper = create_smc_c_helper(c_helper,smc_topcfg, name_to_block)
+        c_helper = create_smc_c_helper(c_helper, smc_topcfg, name_to_block)
+
+        # The Rust file needs some complex information, so we initialize this
+        # object to store it.
+        # TODO(hcindyl): Enable rust helper with the Rust code is ready.
+        # Need to amend the rs_helper with smc plics.
+        # rs_helper = TopGenRust(sec_topcfg, name_to_block)
 
         # "toplevel_pkg.sv.tpl" -> "rtl/autogen/top_{topname}_pkg.sv"
         render_template(TOPGEN_TEMPLATE_PATH / "toplevel_pkg.sv.tpl",
@@ -1362,7 +1413,8 @@ def main():
         # generate chip level xbar and alert_handler TB
         tb_files = [
             "xbar_env_pkg__params.sv", "tb__xbar_connect.sv",
-            "tb__alert_handler_connect.sv", "xbar_tgl_excl.cfg"
+            "tb__alert_handler_connect.sv", "xbar_tgl_excl.cfg",
+            "rstmgr_tgl_excl.cfg"
         ]
         for fname in tb_files:
             tpl_fname = "%s.tpl" % (fname)
@@ -1370,7 +1422,7 @@ def main():
             if fname == "tb__xbar_connect.sv":
                 xbar_chip_data_path = TOPGEN_TEMPLATE_MATCHA_PATH / tpl_fname
             template_contents = generate_top(completecfg, name_to_block,
-                                             str(xbar_chip_data_path))
+                                             str(xbar_chip_data_path), gencmd=gencmd)
 
             rendered_dir = out_path / "dv/autogen"
             rendered_dir.mkdir(parents=True, exist_ok=True)

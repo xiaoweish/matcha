@@ -211,16 +211,16 @@
         desc:    "Width of ahb data",
         type:    "int",
         default: "32",
-        local:   "false", 
+        local:   "false",
         expose:  "true",
       },
-      { name:    "TimeoutLimit",  
+      { name:    "TimeoutLimit",
         desc:    "Width of id",
-        type:    "int",      
-        default: "65535",       
-        local:   "false",    
-        expose:  "true",     
-      },   
+        type:    "int",
+        default: "65535",
+        local:   "false",
+        expose:  "true",
+      },
     ]
 
     interrupt_list: [
@@ -231,9 +231,17 @@
         desc: "Memory Interface interrupt"
       },
     ]
-      
+
     regwidth: "32", // standard register width
     registers: [
-      // Register information...
-    ],  
+      { window: {
+        name: "reg_window",
+        items: "512",
+        swaccess: "rw",
+        desc: '''
+            Exposed register window.
+        '''
+        },
+      },
+    ],
 }

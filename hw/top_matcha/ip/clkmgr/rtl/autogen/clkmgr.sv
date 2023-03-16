@@ -43,11 +43,13 @@
   input rst_io_div2_ni,
   input rst_io_div4_ni,
 
-  // Sources for derived clocks need both a functional reset (above) and a
-  // por reset. The por reset allows the block to begin
-  // generating the derived clocks immediately, even if other
-  // downstream resets are not yet released
-  input rst_por_io_ni,
+  // Resets for derived clock generation, root clock gating and related status
+  input rst_root_ni,
+  input rst_root_main_ni,
+  input rst_root_io_ni,
+  input rst_root_io_div2_ni,
+  input rst_root_io_div4_ni,
+  input rst_root_usb_ni,
 
   // Bus Interface
   input tlul_pkg::tl_h2d_t tl_i,
@@ -88,7 +90,7 @@
   // clock calibration has been done.
   // If this is signal is 0, assume clock frequencies to be
   // uncalibrated.
-  input calib_rdy_i,
+  input prim_mubi_pkg::mubi4_t calib_rdy_i,
 
   // jittery enable to ast
   output mubi4_t jitter_en_o,
@@ -109,6 +111,7 @@
   import prim_mubi_pkg::MuBi4True;
   import prim_mubi_pkg::mubi4_test_true_strict;
   import prim_mubi_pkg::mubi4_test_true_loose;
+  import prim_mubi_pkg::mubi4_test_false_strict;
 
   ////////////////////////////////////////////////////
   // External step down request
@@ -156,7 +159,7 @@
     .Divisor(2)
   ) u_no_scan_io_div2_div (
     .clk_i(clk_io_i),
-    .rst_ni(rst_por_io_ni),
+    .rst_ni(rst_root_io_ni),
     .step_down_req_i(mubi4_test_true_strict(io_step_down_req)),
     .step_down_ack_o(step_down_acks[0]),
     .test_en_i(mubi4_test_true_strict(io_div2_div_scanmode[0])),
@@ -179,7 +182,7 @@
     .Divisor(4)
   ) u_no_scan_io_div4_div (
     .clk_i(clk_io_i),
-    .rst_ni(rst_por_io_ni),
+    .rst_ni(rst_root_io_ni),
     .step_down_req_i(mubi4_test_true_strict(io_step_down_req)),
     .step_down_ack_o(step_down_acks[1]),
     .test_en_i(mubi4_test_true_strict(io_div4_div_scanmode[0])),
@@ -350,13 +353,6 @@
 
   // clock gated indication for alert handler: these clocks are never gated.
   assign cg_en_o.io_div2_powerup = MuBi4False;
-  prim_clock_buf u_clk_aon_infra_buf (
-    .clk_i(clk_aon_i),
-    .clk_o(clocks_o.clk_aon_infra)
-  );
-
-  // clock gated indication for alert handler: these clocks are never gated.
-  assign cg_en_o.aon_infra = MuBi4False;
   prim_clock_buf u_clk_aon_secure_buf (
     .clk_i(clk_aon_i),
     .clk_o(clocks_o.clk_aon_secure)
@@ -385,7 +381,6 @@
   // clk_main family
   logic pwrmgr_main_en;
   assign pwrmgr_main_en = pwr_i.main_ip_clk_en;
-
   // clk_io family
   logic pwrmgr_io_en;
   logic pwrmgr_io_div2_en;
@@ -393,11 +388,9 @@
   assign pwrmgr_io_en = pwr_i.io_ip_clk_en;
   assign pwrmgr_io_div2_en = pwr_i.io_ip_clk_en;
   assign pwrmgr_io_div4_en = pwr_i.io_ip_clk_en;
-
   // clk_usb family
   logic pwrmgr_usb_en;
   assign pwrmgr_usb_en = pwr_i.usb_ip_clk_en;
-
 
   ////////////////////////////////////////////////////
   // Root gating
@@ -410,7 +403,7 @@
   logic clk_main_root;
   clkmgr_root_ctrl u_main_root_ctrl (
     .clk_i(clk_main_i),
-    .rst_ni(rst_main_ni),
+    .rst_ni(rst_root_main_ni),
     .scanmode_i,
     .async_en_i(pwrmgr_main_en),
     .en_o(clk_main_en),
@@ -423,7 +416,7 @@
     .NumClocks(1)
   ) u_main_status (
     .clk_i,
-    .rst_ni,
+    .rst_ni(rst_root_ni),
     .ens_i(main_ens),
     .status_o(pwr_o.main_status)
   );
@@ -435,7 +428,7 @@
   logic clk_io_root;
   clkmgr_root_ctrl u_io_root_ctrl (
     .clk_i(clk_io_i),
-    .rst_ni(rst_io_ni),
+    .rst_ni(rst_root_io_ni),
     .scanmode_i,
     .async_en_i(pwrmgr_io_en),
     .en_o(clk_io_en),
@@ -447,7 +440,7 @@
   logic clk_io_div2_root;
   clkmgr_root_ctrl u_io_div2_root_ctrl (
     .clk_i(clk_io_div2_i),
-    .rst_ni(rst_io_div2_ni),
+    .rst_ni(rst_root_io_div2_ni),
     .scanmode_i,
     .async_en_i(pwrmgr_io_div2_en),
     .en_o(clk_io_div2_en),
@@ -459,7 +452,7 @@
   logic clk_io_div4_root;
   clkmgr_root_ctrl u_io_div4_root_ctrl (
     .clk_i(clk_io_div4_i),
-    .rst_ni(rst_io_div4_ni),
+    .rst_ni(rst_root_io_div4_ni),
     .scanmode_i,
     .async_en_i(pwrmgr_io_div4_en),
     .en_o(clk_io_div4_en),
@@ -472,7 +465,7 @@
     .NumClocks(3)
   ) u_io_status (
     .clk_i,
-    .rst_ni,
+    .rst_ni(rst_root_ni),
     .ens_i(io_ens),
     .status_o(pwr_o.io_status)
   );
@@ -484,7 +477,7 @@
   logic clk_usb_root;
   clkmgr_root_ctrl u_usb_root_ctrl (
     .clk_i(clk_usb_i),
-    .rst_ni(rst_usb_ni),
+    .rst_ni(rst_root_usb_ni),
     .scanmode_i,
     .async_en_i(pwrmgr_usb_en),
     .en_o(clk_usb_en),
@@ -497,7 +490,7 @@
     .NumClocks(1)
   ) u_usb_status (
     .clk_i,
-    .rst_ni,
+    .rst_ni(rst_root_ni),
     .ens_i(usb_ens),
     .status_o(pwr_o.usb_status)
   );
@@ -507,23 +500,34 @@
   // SEC_CM: TIMEOUT.CLK.BKGN_CHK, MEAS.CLK.BKGN_CHK
   ////////////////////////////////////////////////////
 
+  typedef enum logic [2:0] {
+    BaseIdx,
+    ClkIoIdx,
+    ClkIoDiv2Idx,
+    ClkIoDiv4Idx,
+    ClkMainIdx,
+    ClkUsbIdx,
+    CalibRdyLastIdx
+  } clkmgr_calib_idx_e;
+
   // if clocks become uncalibrated, allow the measurement control configurations to change
-  logic calib_rdy;
-  prim_flop_2sync #(
-    .Width(1),
-    .ResetValue(0)
+  mubi4_t [CalibRdyLastIdx-1:0] calib_rdy;
+  prim_mubi4_sync #(
+    .AsyncOn(1),
+    .NumCopies(int'(CalibRdyLastIdx)),
+    .ResetValue(MuBi4False)
   ) u_calib_rdy_sync (
     .clk_i,
     .rst_ni,
-    .d_i(calib_rdy_i),
-    .q_o(calib_rdy)
+    .mubi_i(calib_rdy_i),
+    .mubi_o({calib_rdy})
   );
 
   always_comb begin
     hw2reg.measure_ctrl_regwen.de = '0;
     hw2reg.measure_ctrl_regwen.d = reg2hw.measure_ctrl_regwen;
 
-    if (!calib_rdy) begin
+    if (mubi4_test_false_strict(calib_rdy[BaseIdx])) begin
       hw2reg.measure_ctrl_regwen.de = 1'b1;
       hw2reg.measure_ctrl_regwen.d = 1'b1;
     end
@@ -547,7 +551,7 @@
     .src_cfg_meas_en_valid_o(hw2reg.io_meas_ctrl_en.de),
     .src_cfg_meas_en_o(hw2reg.io_meas_ctrl_en.d),
     // signals on local clock domain
-    .calib_rdy_i(calib_rdy),
+    .calib_rdy_i(calib_rdy[ClkIoIdx]),
     .meas_err_o(hw2reg.recov_err_code.io_measure_err.de),
     .timeout_err_o(hw2reg.recov_err_code.io_timeout_err.de)
   );
@@ -574,7 +578,7 @@
     .src_cfg_meas_en_valid_o(hw2reg.io_div2_meas_ctrl_en.de),
     .src_cfg_meas_en_o(hw2reg.io_div2_meas_ctrl_en.d),
     // signals on local clock domain
-    .calib_rdy_i(calib_rdy),
+    .calib_rdy_i(calib_rdy[ClkIoDiv2Idx]),
     .meas_err_o(hw2reg.recov_err_code.io_div2_measure_err.de),
     .timeout_err_o(hw2reg.recov_err_code.io_div2_timeout_err.de)
   );
@@ -601,7 +605,7 @@
     .src_cfg_meas_en_valid_o(hw2reg.io_div4_meas_ctrl_en.de),
     .src_cfg_meas_en_o(hw2reg.io_div4_meas_ctrl_en.d),
     // signals on local clock domain
-    .calib_rdy_i(calib_rdy),
+    .calib_rdy_i(calib_rdy[ClkIoDiv4Idx]),
     .meas_err_o(hw2reg.recov_err_code.io_div4_measure_err.de),
     .timeout_err_o(hw2reg.recov_err_code.io_div4_timeout_err.de)
   );
@@ -628,7 +632,7 @@
     .src_cfg_meas_en_valid_o(hw2reg.main_meas_ctrl_en.de),
     .src_cfg_meas_en_o(hw2reg.main_meas_ctrl_en.d),
     // signals on local clock domain
-    .calib_rdy_i(calib_rdy),
+    .calib_rdy_i(calib_rdy[ClkMainIdx]),
     .meas_err_o(hw2reg.recov_err_code.main_measure_err.de),
     .timeout_err_o(hw2reg.recov_err_code.main_timeout_err.de)
   );
@@ -655,7 +659,7 @@
     .src_cfg_meas_en_valid_o(hw2reg.usb_meas_ctrl_en.de),
     .src_cfg_meas_en_o(hw2reg.usb_meas_ctrl_en.d),
     // signals on local clock domain
-    .calib_rdy_i(calib_rdy),
+    .calib_rdy_i(calib_rdy[ClkUsbIdx]),
     .meas_err_o(hw2reg.recov_err_code.usb_measure_err.de),
     .timeout_err_o(hw2reg.recov_err_code.usb_timeout_err.de)
   );
@@ -732,17 +736,6 @@
     .rst_ni(rst_main_ni),
     .mubi_i(((clk_main_en) ? MuBi4False : MuBi4True)),
     .mubi_o(cg_en_o.main_secure)
-  );
-  assign clocks_o.clk_usb_secure = clk_usb_root;
-
-  // clock gated indication for alert handler
-  prim_mubi4_sender #(
-    .ResetValue(MuBi4True)
-  ) u_prim_mubi4_sender_clk_usb_secure (
-    .clk_i(clk_usb_i),
-    .rst_ni(rst_usb_ni),
-    .mubi_i(((clk_usb_en) ? MuBi4False : MuBi4True)),
-    .mubi_o(cg_en_o.usb_secure)
   );
   assign clocks_o.clk_io_div4_timers = clk_io_div4_root;
 

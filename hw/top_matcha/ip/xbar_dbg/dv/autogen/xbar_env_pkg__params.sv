@@ -8,19 +8,19 @@
 // List of Xbar device memory map
 tl_device_t xbar_devices[$] = '{
     '{"rv_dm__regs", '{
-        '{32'h00003000, 32'h00003fff}
+        '{32'h00006000, 32'h00006003}
     }},
-    '{"rv_dm__rom", '{
-        '{32'h00002000, 32'h00002fff}
+    '{"rv_dm__mem", '{
+        '{32'h00004000, 32'h00004fff}
 }}};
 
   // List of Xbar hosts
 tl_host_t xbar_hosts[$] = '{
     '{"main", 0, '{
         "rv_dm__regs",
-        "rv_dm__rom"}}
+        "rv_dm__mem"}}
     ,
     '{"smc", 1, '{
         "rv_dm__regs",
-        "rv_dm__rom"}}
+        "rv_dm__mem"}}
 };

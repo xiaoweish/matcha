@@ -28,18 +28,18 @@
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
       addr_range: [{
-        base_addr: "0x3000",
+        base_addr: "0x6000",
         size_bytes: "0x1000",
       }]
       req_fifo_pass: false,
       rsp_fifo_pass: false,
     },
-    { name:      "rv_dm.rom",
+    { name:      "rv_dm.mem",
       type:      "device",
       clock:     "clk_main_i",
       reset:     "rst_main_ni",
       addr_range: [{
-        base_addr: "0x2000",
+        base_addr: "0x4000",
         size_bytes: "0x1000",
       }]
       req_fifo_pass: false,
@@ -48,10 +48,10 @@
   ],
   connections: {
     main:  [
-      "rv_dm.regs", "rv_dm.rom"
+      "rv_dm.regs", "rv_dm.mem"
     ],
     smc:  [
-      "rv_dm.regs", "rv_dm.rom"
+      "rv_dm.regs", "rv_dm.mem"
     ],
   },
 }

@@ -281,7 +281,7 @@ module top_${top["name"]} #(
 
   // See #7978 This below is a hack.
   // This is because ast is a comportable-like module that sits outside
-  // of top_matcha's boundary.
+  // of top_${top["name"]}'s boundary.
   assign clks_ast_o = ${top['clocks'].hier_paths['top'][:-1]};
   assign rsts_ast_o = ${top['resets'].hier_paths['top'][:-1]};
 
@@ -443,6 +443,8 @@ for rst in output_rsts:
 % endfor
 
 // tie-off unused connections
+//VCS coverage off
+// pragma coverage off
 <% k = 0 %>\
 % for clk, unused in known_clocks.items():
   % if unused:
@@ -457,6 +459,8 @@ for rst in output_rsts:
     assign unused_rst_en_${k} = ${rst};<% k += 1 %>
   % endif
 % endfor
+//VCS coverage on
+// pragma coverage on
 
   // Peripheral Instantiation
 <% alert_idx = 0 %>

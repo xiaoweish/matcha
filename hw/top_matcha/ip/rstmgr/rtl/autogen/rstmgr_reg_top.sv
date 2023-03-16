@@ -9,6 +9,8 @@
 module rstmgr_reg_top (
   input clk_i,
   input rst_ni,
+  input clk_por_i,
+  input rst_por_ni,
   input  tlul_pkg::tl_h2d_t tl_i,
   output tlul_pkg::tl_d2h_t tl_o,
   // To HW
@@ -103,6 +105,9 @@ module rstmgr_reg_top (
     .tl_i (tl_reg_h2d),
     .tl_o (tl_reg_d2h),
 
+    .en_ifetch_i(prim_mubi_pkg::MuBi4False),
+    .intg_error_o(),
+
     .we_o    (reg_we),
     .re_o    (reg_re),
     .addr_o  (reg_addr),
@@ -132,12 +137,10 @@ module rstmgr_reg_top (
   logic reset_info_por_wd;
   logic reset_info_low_power_exit_qs;
   logic reset_info_low_power_exit_wd;
-  logic reset_info_ndm_reset_qs;
-  logic reset_info_ndm_reset_wd;
   logic reset_info_sw_reset_qs;
   logic reset_info_sw_reset_wd;
-  logic [3:0] reset_info_hw_req_qs;
-  logic [3:0] reset_info_hw_req_wd;
+  logic [4:0] reset_info_hw_req_qs;
+  logic [4:0] reset_info_hw_req_wd;
   logic alert_regwen_we;
   logic alert_regwen_qs;
   logic alert_regwen_wd;
@@ -240,11 +243,11 @@ module rstmgr_reg_top (
   logic sw_rst_ctrl_n_12_we;
   logic sw_rst_ctrl_n_12_qs;
   logic sw_rst_ctrl_n_12_wd;
-  logic err_code_we;
   logic err_code_reg_intg_err_qs;
-  logic err_code_reg_intg_err_wd;
   logic err_code_reset_consistency_err_qs;
-  logic err_code_reset_consistency_err_wd;
+  logic err_code_fsm_err_qs;
+  // Define register CDC handling.
+  // CDC handling is done on a per-reg instead of per-field boundary.
 
   // Register instances
   // R[alert_test]: V(True)
@@ -318,8 +321,9 @@ module rstmgr_reg_top (
     .SwAccess(prim_subreg_pkg::SwAccessW1C),
     .RESVAL  (1'h1)
   ) u_reset_info_por (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
+    // sync clock and reset required for this register
+    .clk_i   (clk_por_i),
+    .rst_ni  (rst_por_ni),
 
     // from register interface
     .we     (reset_info_we),
@@ -344,8 +348,9 @@ module rstmgr_reg_top (
     .SwAccess(prim_subreg_pkg::SwAccessW1C),
     .RESVAL  (1'h0)
   ) u_reset_info_low_power_exit (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
+    // sync clock and reset required for this register
+    .clk_i   (clk_por_i),
+    .rst_ni  (rst_por_ni),
 
     // from register interface
     .we     (reset_info_we),
@@ -364,40 +369,15 @@ module rstmgr_reg_top (
     .qs     (reset_info_low_power_exit_qs)
   );
 
-  //   F[ndm_reset]: 2:2
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessW1C),
-    .RESVAL  (1'h0)
-  ) u_reset_info_ndm_reset (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (reset_info_we),
-    .wd     (reset_info_ndm_reset_wd),
-
-    // from internal hardware
-    .de     (hw2reg.reset_info.ndm_reset.de),
-    .d      (hw2reg.reset_info.ndm_reset.d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (reset_info_ndm_reset_qs)
-  );
-
-  //   F[sw_reset]: 3:3
+  //   F[sw_reset]: 2:2
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW1C),
     .RESVAL  (1'h0)
   ) u_reset_info_sw_reset (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
+    // sync clock and reset required for this register
+    .clk_i   (clk_por_i),
+    .rst_ni  (rst_por_ni),
 
     // from register interface
     .we     (reset_info_we),
@@ -416,14 +396,15 @@ module rstmgr_reg_top (
     .qs     (reset_info_sw_reset_qs)
   );
 
-  //   F[hw_req]: 7:4
+  //   F[hw_req]: 7:3
   prim_subreg #(
-    .DW      (4),
+    .DW      (5),
     .SwAccess(prim_subreg_pkg::SwAccessW1C),
-    .RESVAL  (4'h0)
+    .RESVAL  (5'h0)
   ) u_reset_info_hw_req (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
+    // sync clock and reset required for this register
+    .clk_i   (clk_por_i),
+    .rst_ni  (rst_por_ni),
 
     // from register interface
     .we     (reset_info_we),
@@ -480,8 +461,9 @@ module rstmgr_reg_top (
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
   ) u_alert_info_ctrl_en (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
+    // sync clock and reset required for this register
+    .clk_i   (clk_por_i),
+    .rst_ni  (rst_por_ni),
 
     // from register interface
     .we     (alert_info_ctrl_gated_we),
@@ -506,8 +488,9 @@ module rstmgr_reg_top (
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (4'h0)
   ) u_alert_info_ctrl_index (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
+    // sync clock and reset required for this register
+    .clk_i   (clk_por_i),
+    .rst_ni  (rst_por_ni),
 
     // from register interface
     .we     (alert_info_ctrl_gated_we),
@@ -596,8 +579,9 @@ module rstmgr_reg_top (
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h0)
   ) u_cpu_info_ctrl_en (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
+    // sync clock and reset required for this register
+    .clk_i   (clk_por_i),
+    .rst_ni  (rst_por_ni),
 
     // from register interface
     .we     (cpu_info_ctrl_gated_we),
@@ -622,8 +606,9 @@ module rstmgr_reg_top (
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (4'h0)
   ) u_cpu_info_ctrl_index (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
+    // sync clock and reset required for this register
+    .clk_i   (clk_por_i),
+    .rst_ni  (rst_por_ni),
 
     // from register interface
     .we     (cpu_info_ctrl_gated_we),
@@ -1446,15 +1431,15 @@ module rstmgr_reg_top (
   //   F[reg_intg_err]: 0:0
   prim_subreg #(
     .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessW1C),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
   ) u_err_code_reg_intg_err (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (err_code_we),
-    .wd     (err_code_reg_intg_err_wd),
+    .we     (1'b0),
+    .wd     ('0),
 
     // from internal hardware
     .de     (hw2reg.err_code.reg_intg_err.de),
@@ -1462,7 +1447,7 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (),
+    .q      (reg2hw.err_code.reg_intg_err.q),
     .ds     (),
 
     // to register interface (read)
@@ -1472,15 +1457,15 @@ module rstmgr_reg_top (
   //   F[reset_consistency_err]: 1:1
   prim_subreg #(
     .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessW1C),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
     .RESVAL  (1'h0)
   ) u_err_code_reset_consistency_err (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (err_code_we),
-    .wd     (err_code_reset_consistency_err_wd),
+    .we     (1'b0),
+    .wd     ('0),
 
     // from internal hardware
     .de     (hw2reg.err_code.reset_consistency_err.de),
@@ -1488,11 +1473,37 @@ module rstmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (),
+    .q      (reg2hw.err_code.reset_consistency_err.q),
     .ds     (),
 
     // to register interface (read)
     .qs     (err_code_reset_consistency_err_qs)
+  );
+
+  //   F[fsm_err]: 2:2
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_err_code_fsm_err (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.err_code.fsm_err.de),
+    .d      (hw2reg.err_code.fsm_err.d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.err_code.fsm_err.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (err_code_fsm_err_qs)
   );
 
 
@@ -1600,11 +1611,9 @@ module rstmgr_reg_top (
 
   assign reset_info_low_power_exit_wd = reg_wdata[1];
 
-  assign reset_info_ndm_reset_wd = reg_wdata[2];
+  assign reset_info_sw_reset_wd = reg_wdata[2];
 
-  assign reset_info_sw_reset_wd = reg_wdata[3];
-
-  assign reset_info_hw_req_wd = reg_wdata[7:4];
+  assign reset_info_hw_req_wd = reg_wdata[7:3];
   assign alert_regwen_we = addr_hit[3] & reg_we & !reg_error;
 
   assign alert_regwen_wd = reg_wdata[0];
@@ -1703,11 +1712,6 @@ module rstmgr_reg_top (
   assign sw_rst_ctrl_n_12_we = addr_hit[36] & reg_we & !reg_error;
 
   assign sw_rst_ctrl_n_12_wd = reg_wdata[0];
-  assign err_code_we = addr_hit[37] & reg_we & !reg_error;
-
-  assign err_code_reg_intg_err_wd = reg_wdata[0];
-
-  assign err_code_reset_consistency_err_wd = reg_wdata[1];
 
   // Assign write-enables to checker logic vector.
   always_comb begin
@@ -1749,7 +1753,7 @@ module rstmgr_reg_top (
     reg_we_check[34] = sw_rst_ctrl_n_10_gated_we;
     reg_we_check[35] = sw_rst_ctrl_n_11_gated_we;
     reg_we_check[36] = sw_rst_ctrl_n_12_gated_we;
-    reg_we_check[37] = err_code_we;
+    reg_we_check[37] = 1'b0;
   end
 
   // Read data return
@@ -1768,9 +1772,8 @@ module rstmgr_reg_top (
       addr_hit[2]: begin
         reg_rdata_next[0] = reset_info_por_qs;
         reg_rdata_next[1] = reset_info_low_power_exit_qs;
-        reg_rdata_next[2] = reset_info_ndm_reset_qs;
-        reg_rdata_next[3] = reset_info_sw_reset_qs;
-        reg_rdata_next[7:4] = reset_info_hw_req_qs;
+        reg_rdata_next[2] = reset_info_sw_reset_qs;
+        reg_rdata_next[7:3] = reset_info_hw_req_qs;
       end
 
       addr_hit[3]: begin
@@ -1914,6 +1917,7 @@ module rstmgr_reg_top (
       addr_hit[37]: begin
         reg_rdata_next[0] = err_code_reg_intg_err_qs;
         reg_rdata_next[1] = err_code_reset_consistency_err_qs;
+        reg_rdata_next[2] = err_code_fsm_err_qs;
       end
 
       default: begin

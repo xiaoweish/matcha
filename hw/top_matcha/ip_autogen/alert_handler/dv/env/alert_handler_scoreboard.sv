@@ -43,6 +43,8 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
 
   bit [NUM_ALERT_CLASSES-1:0] crashdump_triggered = 0;
 
+  bit ping_timer_en;
+
   // TLM agent fifos
   uvm_tlm_analysis_fifo #(alert_esc_seq_item) alert_fifo[NUM_ALERTS];
   uvm_tlm_analysis_fifo #(alert_esc_seq_item) esc_fifo[NUM_ESCS];
@@ -71,6 +73,7 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
       process_alert_fifo();
       process_esc_fifo();
       process_edn_fifos();
+      check_ping_timer();
       check_crashdump();
       check_intr_timeout_trigger_esc();
       esc_phase_signal_cnter();
@@ -93,9 +96,9 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
 
           // Check that ping mechanism will only ping alerts that have been enabled and locked.
           if (act_item.alert_esc_type == AlertEscPingTrans) begin
-            `DV_CHECK(alert_en, $sformatf("alert %0s triggered but not enabled", index))
+            `DV_CHECK(alert_en, $sformatf("alert %0s ping triggered but not enabled", index))
             `DV_CHECK((`gmv(ral.alert_regwen[index]) == 0),
-                      $sformatf("alert %0s triggered but not locked", index))
+                      $sformatf("alert %0s ping triggered but not locked", index))
           end
 
           if (alert_en) begin
@@ -139,12 +142,14 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
             bit loc_alert_en = ral.loc_alert_en_shadowed[LocalEscIntFail].get_mirrored_value();
             if (loc_alert_en) process_alert_sig(index, 1, LocalEscIntFail);
           // escalation ping timeout
-          end else if (act_item.alert_esc_type == AlertEscPingTrans && act_item.ping_timeout) begin
-            bit loc_alert_en = ral.loc_alert_en_shadowed[LocalEscPingFail].get_mirrored_value();
-            if (loc_alert_en) begin
-              process_alert_sig(index, 1, LocalEscPingFail);
-              `uvm_info(`gfn, $sformatf("esc %0d ping timeout, timeout_cyc reg is %0d",
-                        index, ral.ping_timeout_cyc_shadowed.get_mirrored_value()), UVM_LOW);
+          end else if (act_item.alert_esc_type == AlertEscPingTrans) begin
+            if (act_item.ping_timeout) begin
+              bit loc_alert_en = ral.loc_alert_en_shadowed[LocalEscPingFail].get_mirrored_value();
+              if (loc_alert_en) begin
+                process_alert_sig(index, 1, LocalEscPingFail);
+                `uvm_info(`gfn, $sformatf("esc %0d ping timeout, timeout_cyc reg is %0d",
+                          index, ral.ping_timeout_cyc_shadowed.get_mirrored_value()), UVM_LOW);
+              end
             end
           end
         end
@@ -395,16 +400,31 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
             end
           end
           "classa_clr_shadowed": begin
-            if (ral.classa_clr_regwen.get_mirrored_value()) clr_reset_esc_class(0);
+            if (!dv_base_csr.is_staged() && ral.classa_clr_regwen.get_mirrored_value()) begin
+              clr_reset_esc_class(0);
+            end
           end
           "classb_clr_shadowed": begin
-            if (ral.classb_clr_regwen.get_mirrored_value()) clr_reset_esc_class(1);
+            if (!dv_base_csr.is_staged() && ral.classb_clr_regwen.get_mirrored_value()) begin
+              clr_reset_esc_class(1);
+            end
           end
           "classc_clr_shadowed": begin
-            if (ral.classc_clr_regwen.get_mirrored_value()) clr_reset_esc_class(2);
+            if (!dv_base_csr.is_staged() && ral.classc_clr_regwen.get_mirrored_value()) begin
+              clr_reset_esc_class(2);
+            end
           end
           "classd_clr_shadowed": begin
-            if (ral.classd_clr_regwen.get_mirrored_value()) clr_reset_esc_class(3);
+            if (!dv_base_csr.is_staged() && ral.classd_clr_regwen.get_mirrored_value()) begin
+              clr_reset_esc_class(3);
+            end
+          end
+          "ping_timer_en_shadowed": begin
+            if (shadowed_reg_wr_completed(dv_base_csr) &&
+                item.a_data &&
+                `gmv(ral.ping_timer_regwen)) begin
+              ping_timer_en = 1;
+            end
           end
           default: begin
             // TODO: align all names with shadow post_fix and re-enable this check.
@@ -458,6 +478,62 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
         if (csr.get_name() == "intr_state") intr_state_val = csr.get_mirrored_value();
       end
     end
+  endtask
+
+  virtual task check_ping_timer();
+    int num_checked_pings;
+    fork begin : isolation_fork
+      forever begin
+        wait (ping_timer_en == 1);
+        fork
+          begin
+            wait (cfg.under_reset == 1);
+            ping_timer_en = 0;
+            num_checked_pings = 0;
+          end
+          begin
+            check_ping_triggered_cycles();
+            num_checked_pings++;
+            if (cfg.en_cov) cov.num_checked_pings_cg.sample(num_checked_pings);
+          end
+        join_any
+        disable fork;
+      end
+    end join
+  endtask
+
+  // This task checks if pings are triggered within the expected time.
+  //
+  // The ping timer is 16 bits so ideally we should see alert_ping -> esc_ping ->  alert_ping ...
+  // with the max length of 16'hFFFF clock cycle. However alert_ping is randomly selected so we
+  // can not guarantee the random alert index is valid (exists), enabld, and locked.
+  // However, esc ping timer should are always expected to trigger.
+  // So the max wait time is 'hFFFF*2.
+  // This task also used the probed design signal instead of detected ping requests from monitor.
+  // Because if esc ping request and real esc request come at the same time, design will ignore the
+  // ping requests. But the probed signal will still set to 1.
+  virtual task check_ping_triggered_cycles();
+    int ping_wait_cycs;
+    while (ping_wait_cycs <= MAX_PING_WAIT_CYCLES * 2) begin
+    if (cfg.alert_handler_vif.alert_ping_reqs > 0) begin
+      if (cfg.en_cov) begin
+        int alert_id = $clog2(cfg.alert_handler_vif.alert_ping_reqs);
+        cov.ping_with_lpg_cg_wrap[alert_id].alert_ping_with_lpg_cg.sample(
+            cfg.alert_host_cfg[alert_id].en_alert_lpg);
+      end
+      break;
+    end
+    if (cfg.alert_handler_vif.esc_ping_reqs > 0) break;
+      cfg.clk_rst_vif.wait_clks(1);
+      ping_wait_cycs++;
+    end
+    if (ping_wait_cycs > MAX_PING_WAIT_CYCLES * 2) begin
+      `uvm_error(`gfn, "Timeout occured waiting for a ping.");
+    end
+    if (cfg.en_cov) cov.cycles_between_pings_cg.sample(ping_wait_cycs);
+
+    // Wait for ping request to finish to avoid infinite loop.
+    wait (cfg.alert_handler_vif.alert_ping_reqs == 0 && cfg.alert_handler_vif.esc_ping_reqs == 0);
   endtask
 
   virtual task check_crashdump();
@@ -520,6 +596,7 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
                 if (class_ctrl[AlertClassCtrlEn] &&
                     class_ctrl[AlertClassCtrlEnE3:AlertClassCtrlEnE0] > 0) begin
                   intr_cnter_per_class[class_i] = 1;
+                  `uvm_info(`gfn, $sformatf("Class %0d start counter", class_i), UVM_HIGH)
                   timeout_cyc = get_class_timeout_cyc(class_i);
                   if (timeout_cyc > 0) begin
                     state_per_class[class_i] = EscStateTimeout;
@@ -530,6 +607,8 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
                         if (cfg.en_cov) cov.intr_timeout_cnt_cg.sample(class_i, timeout_cyc);
                       end
                       intr_cnter_per_class[class_i] += 1;
+                      `uvm_info(`gfn, $sformatf("counter_%0d value: %0d", class_i,
+                                intr_cnter_per_class[class_i]), UVM_HIGH)
                     end
                   end
                   intr_cnter_per_class[class_i] = 0;
@@ -624,6 +703,7 @@ class alert_handler_scoreboard extends cip_base_scoreboard #(
     state_per_class       = '{default:EscStateIdle};
     clr_esc_under_intr    = 0;
     crashdump_triggered   = 0;
+    ping_timer_en         = 0;
     last_triggered_alert_per_class = '{default:$realtime};
   endfunction
 

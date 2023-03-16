@@ -31,6 +31,7 @@ _FPGA_CW310_OTP_RMA_PATH = "{}/$(location {})".format(_PREFIX, _FPGA_CW310_OTP_R
 # a functest.
 fusesoc_build(
     name = "fpga_v6",
+    testonly = True,
     srcs = [
         "//hw:all_files",
         _FPGA_NEXUS_TESTROM,
@@ -53,6 +54,7 @@ fusesoc_build(
 
 fusesoc_build(
     name = "fpga_nexus",
+    testonly = True,
     srcs = [
         "//hw:all_files",
         _FPGA_NEXUS_TESTROM,
@@ -92,6 +94,7 @@ fusesoc_build(
 
 filegroup(
     name = "fpga_nexus_test_rom",
+    testonly = True,
     srcs = [":fpga_nexus"],
     output_group = "bitstream",
     tags = ["manual"],
@@ -99,6 +102,7 @@ filegroup(
 
 filegroup(
     name = "rom_mmi",
+    testonly = True,
     srcs = [":fpga_nexus"],
     output_group = "rom_mmi",
     tags = ["manual"],
@@ -106,6 +110,7 @@ filegroup(
 
 filegroup(
     name = "logs",
+    testonly = True,
     srcs = [":fpga_nexus"],
     output_group = "logs",
     tags = ["manual"],
@@ -113,6 +118,7 @@ filegroup(
 
 bitstream_splice(
     name = "fpga_nexus_mask_test_rom",
+    testonly = True,
     src = ":fpga_nexus_test_rom",
     data = "//sw/device/lib/testing/test_rom:test_rom_fpga_nexus_scr_vmem",
     meminfo = ":rom_mmi",
@@ -121,6 +127,7 @@ bitstream_splice(
 
 bitstream_splice(
     name = "fpga_nexus_mask_puppeteer_rom",
+    testonly = True,
     src = ":fpga_nexus_test_rom",
     data = "//sw/device/lib/testing/test_rom:puppeteer_rom_fpga_nexus_scr_vmem",
     meminfo = ":rom_mmi",
@@ -129,6 +136,7 @@ bitstream_splice(
 
 pkg_tar(
     name = "fpga_nexus_smoketest",
+    testonly = True,
     srcs = [
         ":fpga_nexus_mask_test_rom",
         ":logs",

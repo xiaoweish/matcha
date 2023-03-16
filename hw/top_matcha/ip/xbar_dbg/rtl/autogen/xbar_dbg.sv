@@ -11,13 +11,13 @@
 //     -> sm1_5
 //       -> rv_dm.regs
 //     -> sm1_6
-//       -> rv_dm.rom
+//       -> rv_dm.mem
 // smc
 //   -> s1n_7
 //     -> sm1_5
 //       -> rv_dm.regs
 //     -> sm1_6
-//       -> rv_dm.rom
+//       -> rv_dm.mem
 
 module xbar_dbg (
   input clk_main_i,
@@ -32,8 +32,8 @@ module xbar_dbg (
   // Device interfaces
   output tlul_pkg::tl_h2d_t tl_rv_dm__regs_o,
   input  tlul_pkg::tl_d2h_t tl_rv_dm__regs_i,
-  output tlul_pkg::tl_h2d_t tl_rv_dm__rom_o,
-  input  tlul_pkg::tl_d2h_t tl_rv_dm__rom_i,
+  output tlul_pkg::tl_h2d_t tl_rv_dm__mem_o,
+  input  tlul_pkg::tl_d2h_t tl_rv_dm__mem_i,
 
   input prim_mubi_pkg::mubi4_t scanmode_i
 );
@@ -100,8 +100,8 @@ module xbar_dbg (
   assign tl_rv_dm__regs_o = tl_sm1_5_ds_h2d;
   assign tl_sm1_5_ds_d2h = tl_rv_dm__regs_i;
 
-  assign tl_rv_dm__rom_o = tl_sm1_6_ds_h2d;
-  assign tl_sm1_6_ds_d2h = tl_rv_dm__rom_i;
+  assign tl_rv_dm__mem_o = tl_sm1_6_ds_h2d;
+  assign tl_sm1_6_ds_d2h = tl_rv_dm__mem_i;
 
   assign tl_s1n_7_us_h2d = tl_smc_i;
   assign tl_smc_o = tl_s1n_7_us_d2h;
@@ -114,7 +114,7 @@ module xbar_dbg (
       dev_sel_s1n_4 = 2'd0;
 
     end else if ((tl_s1n_4_us_h2d.a_address &
-                  ~(ADDR_MASK_RV_DM__ROM)) == ADDR_SPACE_RV_DM__ROM) begin
+                  ~(ADDR_MASK_RV_DM__MEM)) == ADDR_SPACE_RV_DM__MEM) begin
       dev_sel_s1n_4 = 2'd1;
 end
   end
@@ -127,7 +127,7 @@ end
       dev_sel_s1n_7 = 2'd0;
 
     end else if ((tl_s1n_7_us_h2d.a_address &
-                  ~(ADDR_MASK_RV_DM__ROM)) == ADDR_SPACE_RV_DM__ROM) begin
+                  ~(ADDR_MASK_RV_DM__MEM)) == ADDR_SPACE_RV_DM__MEM) begin
       dev_sel_s1n_7 = 2'd1;
 end
   end

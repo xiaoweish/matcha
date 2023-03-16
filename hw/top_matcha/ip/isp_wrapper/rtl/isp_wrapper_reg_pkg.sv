@@ -7,7 +7,7 @@
 package isp_wrapper_reg_pkg;
 
   // Address widths within the block
-  parameter int BlockAw = 4;
+  parameter int BlockAw = 12;
 
   ////////////////////////////
   // Typedefs for registers //
@@ -66,14 +66,18 @@ package isp_wrapper_reg_pkg;
   } isp_wrapper_hw2reg_t;
 
   // Register offsets
-  parameter logic [BlockAw-1:0] ISP_WRAPPER_INTR_STATE_OFFSET = 4'h 0;
-  parameter logic [BlockAw-1:0] ISP_WRAPPER_INTR_ENABLE_OFFSET = 4'h 4;
-  parameter logic [BlockAw-1:0] ISP_WRAPPER_INTR_TEST_OFFSET = 4'h 8;
+  parameter logic [BlockAw-1:0] ISP_WRAPPER_INTR_STATE_OFFSET = 12'h 0;
+  parameter logic [BlockAw-1:0] ISP_WRAPPER_INTR_ENABLE_OFFSET = 12'h 4;
+  parameter logic [BlockAw-1:0] ISP_WRAPPER_INTR_TEST_OFFSET = 12'h 8;
 
   // Reset values for hwext registers and their fields
   parameter logic [1:0] ISP_WRAPPER_INTR_TEST_RESVAL = 2'h 0;
   parameter logic [0:0] ISP_WRAPPER_INTR_TEST_ISP_RESVAL = 1'h 0;
   parameter logic [0:0] ISP_WRAPPER_INTR_TEST_MI_RESVAL = 1'h 0;
+
+  // Window parameters
+  parameter logic [BlockAw-1:0] ISP_WRAPPER_REG_WINDOW_OFFSET = 12'h 800;
+  parameter int unsigned        ISP_WRAPPER_REG_WINDOW_SIZE   = 'h 800;
 
   // Register index
   typedef enum int {

@@ -122,8 +122,27 @@ module alert_handler_ping_timer import alert_pkg::*; #(
     .err_o      ( lfsr_err             )
   );
 
-  logic [IdDw-1:0] id_to_ping;
-  assign id_to_ping = lfsr_state[PING_CNT_DW +: IdDw];
+  logic [IdDw-1:0] id_to_ping_d, id_to_ping_q;
+  // The subtraction below ensures that the alert ID is always in range. If
+  // all alerts are enabled, an alert ID drawn in this way will always be
+  // valid. This comes at the cost of a bias towards certain alert IDs that
+  // will be pinged twice as often on average - but it ensures that we have
+  // less alert IDs that need to be skipped since they are invalid.
+  assign id_to_ping_d = (lfsr_state[PING_CNT_DW +: IdDw] >= NAlerts) ?
+                        lfsr_state[PING_CNT_DW +: IdDw] - NAlerts    :
+                        lfsr_state[PING_CNT_DW +: IdDw];
+
+  // we need to hold the ID stable while the ping is ongoing since this will result in
+  // spurious ping responses otherwise.
+  always_ff @(posedge clk_i or negedge rst_ni) begin : p_id_reg
+    if (!rst_ni) begin
+      id_to_ping_q <= '0;
+    end else begin
+      if (cnt_set) begin
+        id_to_ping_q <= id_to_ping_d;
+      end
+    end
+  end
 
   // align the enable mask with powers of two for the indexing operation below.
   logic [2**IdDw-1:0] enable_mask;
@@ -131,7 +150,7 @@ module alert_handler_ping_timer import alert_pkg::*; #(
 
   // check if the randomly drawn alert ID is actually valid and the alert is enabled
   logic id_vld;
-  assign id_vld = enable_mask[id_to_ping];
+  assign id_vld = enable_mask[id_to_ping_q];
 
   //////////////////////////////////
   // Escalation Counter Instances //
@@ -176,8 +195,6 @@ module alert_handler_ping_timer import alert_pkg::*; #(
   // SEC_CM: PING_TIMER.CTR.REDUN
   prim_count #(
     .Width(PING_CNT_DW),
-    .OutSelDnCnt(0), // count up
-    .CntStyle(prim_count_pkg::CrossCnt),
     // The alert handler behaves differently than other comportable IP. I.e., instead of sending out
     // an alert signal, this condition is handled internally in the alert handler.
     .EnableAlertTriggerSVA(0)
@@ -187,9 +204,11 @@ module alert_handler_ping_timer import alert_pkg::*; #(
     .clr_i(esc_cnt_clr),
     .set_i(1'b0),
     .set_cnt_i('0),
-    .en_i(esc_cnt_en),
+    .incr_en_i(esc_cnt_en),
+    .decr_en_i(1'b0),
     .step_i(PING_CNT_DW'(1)),
     .cnt_o(esc_cnt),
+    .cnt_next_o(),
     .err_o(esc_cnt_error)
   );
 
@@ -209,8 +228,6 @@ module alert_handler_ping_timer import alert_pkg::*; #(
   // SEC_CM: PING_TIMER.CTR.REDUN
   prim_count #(
     .Width(PING_CNT_DW),
-    .OutSelDnCnt(0),
-    .CntStyle(prim_count_pkg::DupCnt),
     // The alert handler behaves differently than other comportable IP. I.e., instead of sending out
     // an alert signal, this condition is handled internally in the alert handler.
     .EnableAlertTriggerSVA(0)
@@ -220,9 +237,11 @@ module alert_handler_ping_timer import alert_pkg::*; #(
     .clr_i(1'b0),
     .set_i(cnt_set),
     .set_cnt_i(cnt_setval),
-    .en_i(!timer_expired),
-    .step_i({PING_CNT_DW{1'b1}}), // 2's complement for -1, since we count down
+    .incr_en_i(1'b0),
+    .decr_en_i(!timer_expired), // we are counting down here.
+    .step_i(PING_CNT_DW'(1'b1)),
     .cnt_o(cnt),
+    .cnt_next_o(),
     .err_o(cnt_error)
   );
 
@@ -243,7 +262,7 @@ module alert_handler_ping_timer import alert_pkg::*; #(
   logic spurious_alert_ping, spurious_esc_ping;
 
   // generate ping enable vector
-  assign alert_ping_req_o = NAlerts'(alert_ping_en) << id_to_ping;
+  assign alert_ping_req_o = NAlerts'(alert_ping_en) << id_to_ping_q;
   assign esc_ping_req_o   = N_ESC_SEV'(esc_ping_en) << esc_cnt;
 
   // under normal operation, these signals should never be asserted.

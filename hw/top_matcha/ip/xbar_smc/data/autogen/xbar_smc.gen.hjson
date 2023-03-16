@@ -20,17 +20,17 @@
   {
     rst_smc_ni:
     {
-      name: sys
+      name: lc
       domain: "0"
     }
     rst_peri_ni:
     {
-      name: sys_io_div4
+      name: lc_io_div4
       domain: "0"
     }
     rst_spi_host2_ni:
     {
-      name: sys_io
+      name: lc_io
       domain: "0"
     }
   }
@@ -187,7 +187,7 @@
       [
         {
           base_addr: 0x54030000
-          size_byte: 0x1000
+          size_byte: 0x100
         }
       ]
       xbar: false
@@ -225,7 +225,7 @@
       [
         {
           base_addr: 0x54000000
-          size_byte: 0x1000
+          size_byte: 0x40
         }
       ]
       xbar: false
@@ -244,7 +244,7 @@
       [
         {
           base_addr: 0x54010000
-          size_byte: 0x1000
+          size_byte: 0x200
         }
       ]
       xbar: false
@@ -263,7 +263,7 @@
       [
         {
           base_addr: 0x540f1000
-          size_byte: 0x1000
+          size_byte: 0x40
         }
       ]
       xbar: false
@@ -282,7 +282,7 @@
       [
         {
           base_addr: 0x54020000
-          size_byte: 0x1000
+          size_byte: 0x8
         }
       ]
       xbar: false
@@ -301,7 +301,7 @@
       [
         {
           base_addr: 0x54040000
-          size_byte: 0x1000
+          size_byte: 0x80
         }
       ]
       xbar: false
@@ -320,7 +320,7 @@
       [
         {
           base_addr: 0x54050000
-          size_byte: 0x1000
+          size_byte: 0x10
         }
       ]
       xbar: false
@@ -356,7 +356,7 @@
       [
         {
           base_addr: 0x5c000000
-          size_byte: 0x1000
+          size_byte: 0x40
         }
       ]
       xbar: false
@@ -392,7 +392,7 @@
       [
         {
           base_addr: 0x54070000
-          size_byte: 0x1000
+          size_byte: 0x40
         }
       ]
       xbar: false
@@ -411,7 +411,7 @@
       [
         {
           base_addr: 0x54090000
-          size_byte: 0x1000
+          size_byte: 0x40
         }
       ]
       xbar: false
@@ -430,8 +430,8 @@
       addr_range:
       [
         {
-          base_addr: 0x2000
-          size_byte: 0x2000
+          base_addr: 0x4000
+          size_byte: 0x4000
         }
       ]
     }
@@ -447,7 +447,7 @@
       [
         {
           base_addr: 0x54011000
-          size_byte: 0x1000
+          size_byte: 0x200
         }
       ]
       xbar: false

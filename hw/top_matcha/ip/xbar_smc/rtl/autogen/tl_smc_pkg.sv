@@ -21,28 +21,28 @@ package tl_smc_pkg;
   localparam logic [31:0] ADDR_SPACE_DMA_SMC               = 32'h 54070000;
   localparam logic [31:0] ADDR_SPACE_SPI_HOST2             = 32'h 54090000;
   localparam logic [0:0][31:0] ADDR_SPACE_DBG                   = {
-    32'h 00002000
+    32'h 00004000
   };
   localparam logic [31:0] ADDR_SPACE_RV_TIMER_SMC2         = 32'h 54011000;
 
   localparam logic [31:0] ADDR_MASK_RV_PLIC_SMC           = 32'h 07ffffff;
-  localparam logic [31:0] ADDR_MASK_RV_CORE_IBEX_SMC__CFG = 32'h 00000fff;
+  localparam logic [31:0] ADDR_MASK_RV_CORE_IBEX_SMC__CFG = 32'h 000000ff;
   localparam logic [31:0] ADDR_MASK_RAM_SMC               = 32'h 003fffff;
-  localparam logic [31:0] ADDR_MASK_SMC_UART              = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_RV_TIMER_SMC          = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_TLUL_MAILBOX_SMC      = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_SMC_CTRL              = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_CAM_I2C               = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_CAM_CTRL              = 32'h 00000fff;
+  localparam logic [31:0] ADDR_MASK_SMC_UART              = 32'h 0000003f;
+  localparam logic [31:0] ADDR_MASK_RV_TIMER_SMC          = 32'h 000001ff;
+  localparam logic [31:0] ADDR_MASK_TLUL_MAILBOX_SMC      = 32'h 0000003f;
+  localparam logic [31:0] ADDR_MASK_SMC_CTRL              = 32'h 00000007;
+  localparam logic [31:0] ADDR_MASK_CAM_I2C               = 32'h 0000007f;
+  localparam logic [31:0] ADDR_MASK_CAM_CTRL              = 32'h 0000000f;
   localparam logic [31:0] ADDR_MASK_ML_TOP__DMEM          = 32'h 003fffff;
-  localparam logic [31:0] ADDR_MASK_ML_TOP__CORE          = 32'h 00000fff;
+  localparam logic [31:0] ADDR_MASK_ML_TOP__CORE          = 32'h 0000003f;
   localparam logic [31:0] ADDR_MASK_ISP_WRAPPER           = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_DMA_SMC               = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_SPI_HOST2             = 32'h 00000fff;
+  localparam logic [31:0] ADDR_MASK_DMA_SMC               = 32'h 0000003f;
+  localparam logic [31:0] ADDR_MASK_SPI_HOST2             = 32'h 0000003f;
   localparam logic [0:0][31:0] ADDR_MASK_DBG                   = {
-    32'h 00001fff
+    32'h 00003fff
   };
-  localparam logic [31:0] ADDR_MASK_RV_TIMER_SMC2         = 32'h 00000fff;
+  localparam logic [31:0] ADDR_MASK_RV_TIMER_SMC2         = 32'h 000001ff;
 
   localparam int N_HOST   = 5;
   localparam int N_DEVICE = 16;

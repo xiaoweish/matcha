@@ -9,6 +9,7 @@ module chip_sim_tb (
 );
 
   logic [31:0]  cio_gpio_p2d, cio_gpio_d2p, cio_gpio_en_d2p;
+  logic [31:0]  cio_gpio_pull_en, cio_gpio_pull_select;
   logic cio_uart_rx_p2d, cio_uart_tx_d2p, cio_uart_tx_en_d2p;
   logic cio_smc_uart_rx_p2d, cio_smc_uart_tx_d2p;
 
@@ -34,6 +35,8 @@ module chip_sim_tb (
     .cio_gpio_p2d_i(cio_gpio_p2d),
     .cio_gpio_d2p_o(cio_gpio_d2p),
     .cio_gpio_en_d2p_o(cio_gpio_en_d2p),
+    .cio_gpio_pull_en_o(cio_gpio_pull_en),
+    .cio_gpio_pull_select_o(cio_gpio_pull_select),
 
     // communication with UART
     .cio_uart_rx_p2d_i(cio_uart_rx_p2d),
@@ -74,7 +77,9 @@ module chip_sim_tb (
     .rst_ni     (rst_ni),
     .gpio_p2d   (cio_gpio_p2d),
     .gpio_d2p   (cio_gpio_d2p),
-    .gpio_en_d2p(cio_gpio_en_d2p)
+    .gpio_en_d2p(cio_gpio_en_d2p),
+    .gpio_pull_en(cio_gpio_pull_en),
+    .gpio_pull_sel(cio_gpio_pull_select)
   );
 
   // UART DPI
@@ -194,6 +199,8 @@ module chip_sim_tb (
   // when trace is enabled (#3951).
   sw_test_status_if u_sw_test_status_if (
     .clk_i    (`SIM_SRAM_IF.clk_i),
+    .rst_ni   (`SIM_SRAM_IF.rst_ni),
+    .fetch_en (1'b0),
     .wr_valid (`SIM_SRAM_IF.wr_valid),
     .addr     (`SIM_SRAM_IF.tl_h2d.a_address),
     .data     (`SIM_SRAM_IF.tl_h2d.a_data[15:0])
@@ -216,6 +223,8 @@ module chip_sim_tb (
   // arbitration here.
   sw_test_status_if u_sw_test_status_smc_if (
     .clk_i    (u_sim_sram_smc_if.clk_i),
+    .rst_ni   (u_sim_sram_smc_if.rst_ni),
+    .fetch_en (1'b0),
     .wr_valid (u_sim_sram_smc_if.wr_valid),
     .addr     (u_sim_sram_smc_if.tl_h2d.a_address),
     .data     (u_sim_sram_smc_if.tl_h2d.a_data[15:0])

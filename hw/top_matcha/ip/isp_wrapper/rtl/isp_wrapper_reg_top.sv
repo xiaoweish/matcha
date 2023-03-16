@@ -11,6 +11,11 @@ module isp_wrapper_reg_top (
   input rst_ni,
   input  tlul_pkg::tl_h2d_t tl_i,
   output tlul_pkg::tl_d2h_t tl_o,
+
+  // Output port for window
+  output tlul_pkg::tl_h2d_t tl_win_o,
+  input  tlul_pkg::tl_d2h_t tl_win_i,
+
   // To HW
   output isp_wrapper_reg_pkg::isp_wrapper_reg2hw_t reg2hw, // Write
   input  isp_wrapper_reg_pkg::isp_wrapper_hw2reg_t hw2reg, // Read
@@ -24,7 +29,7 @@ module isp_wrapper_reg_top (
 
   import isp_wrapper_reg_pkg::* ;
 
-  localparam int AW = 4;
+  localparam int AW = 12;
   localparam int DW = 32;
   localparam int DBW = DW/8;                    // Byte Width
 
@@ -89,8 +94,52 @@ module isp_wrapper_reg_top (
     .tl_o(tl_o)
   );
 
-  assign tl_reg_h2d = tl_i;
-  assign tl_o_pre   = tl_reg_d2h;
+  tlul_pkg::tl_h2d_t tl_socket_h2d [2];
+  tlul_pkg::tl_d2h_t tl_socket_d2h [2];
+
+  logic [0:0] reg_steer;
+
+  // socket_1n connection
+  assign tl_reg_h2d = tl_socket_h2d[1];
+  assign tl_socket_d2h[1] = tl_reg_d2h;
+
+  assign tl_win_o = tl_socket_h2d[0];
+  assign tl_socket_d2h[0] = tl_win_i;
+
+  // Create Socket_1n
+  tlul_socket_1n #(
+    .N            (2),
+    .HReqPass     (1'b1),
+    .HRspPass     (1'b1),
+    .DReqPass     ({2{1'b1}}),
+    .DRspPass     ({2{1'b1}}),
+    .HReqDepth    (4'h0),
+    .HRspDepth    (4'h0),
+    .DReqDepth    ({2{4'h0}}),
+    .DRspDepth    ({2{4'h0}}),
+    .ExplicitErrs (1'b0)
+  ) u_socket (
+    .clk_i  (clk_i),
+    .rst_ni (rst_ni),
+    .tl_h_i (tl_i),
+    .tl_h_o (tl_o_pre),
+    .tl_d_o (tl_socket_h2d),
+    .tl_d_i (tl_socket_d2h),
+    .dev_select_i (reg_steer)
+  );
+
+  // Create steering logic
+  always_comb begin
+    reg_steer =
+        tl_i.a_address[AW-1:0] inside {[2048:4095]} ? 1'd0 :
+        // Default set to register
+        1'd1;
+
+    // Override this in case of an integrity error
+    if (intg_err) begin
+      reg_steer = 1'd1;
+    end
+  end
 
   tlul_adapter_reg #(
     .RegAw(AW),
@@ -102,6 +151,9 @@ module isp_wrapper_reg_top (
 
     .tl_i (tl_reg_h2d),
     .tl_o (tl_reg_d2h),
+
+    .en_ifetch_i(prim_mubi_pkg::MuBi4False),
+    .intg_error_o(),
 
     .we_o    (reg_we),
     .re_o    (reg_re),

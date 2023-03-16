@@ -16,28 +16,28 @@ new_local_repository(
     path = "../../hw/ip/isp",
 )
 
-# Bazel Embedded; Bazel platform configuration for embedded environments.
-load("@lowrisc_opentitan//third_party/bazel_embedded:repos.bzl", "bazel_embedded_repos")
+# CRT is the Compiler Repository Toolkit.  It contains the configuration for
+# the windows compiler.
+load("@lowrisc_opentitan//third_party/crt:repos.bzl", "crt_repos")
 
-bazel_embedded_repos()
+crt_repos()
 
-load("@lowrisc_opentitan//third_party/bazel_embedded:deps.bzl", "bazel_embedded_deps")
+load("@crt//:repos.bzl", "crt_repos")
 
-bazel_embedded_deps()
+crt_repos()
 
-# The lowRISC LLVM Toolchain
-load("@lowrisc_opentitan//third_party/lowrisc_toolchain:repos.bzl", "lowrisc_toolchain_repos")
+load("@crt//:deps.bzl", "crt_deps")
 
-lowrisc_toolchain_repos()
+crt_deps()
 
-load("@lowrisc_opentitan//third_party/lowrisc_toolchain:deps.bzl", "lowrisc_toolchain_deps")
+load("@crt//config:registration.bzl", "crt_register_toolchains")
 
-lowrisc_toolchain_deps()
+crt_register_toolchains(riscv32 = True)
 
-# C/C++ Library Dependencies
-load("@lowrisc_opentitan//third_party/cc:repos.bzl", "cc_repos")
+# Tools for release automation
+load("@lowrisc_opentitan//third_party/github:repos.bzl", "github_tools_repos")
 
-cc_repos()
+github_tools_repos()
 
 # Python Toolchain + PIP Dependencies
 load("@lowrisc_opentitan//third_party/python:repos.bzl", "python_repos")
@@ -52,6 +52,16 @@ load("@lowrisc_opentitan//third_party/python:pip.bzl", "pip_deps")
 
 pip_deps()
 
+# Google/Bazel dependencies.  This needs to be after Python initialization
+# so that our preferred python configuration takes precedence.
+load("@lowrisc_opentitan//third_party/google:repos.bzl", "google_repos")
+
+google_repos()
+
+load("@lowrisc_opentitan//third_party/google:deps.bzl", "google_deps")
+
+google_deps()
+
 # Rust Toolchain + crates.io Dependencies
 load("@lowrisc_opentitan//third_party/rust:repos.bzl", "rust_repos")
 
@@ -60,6 +70,14 @@ rust_repos()
 load("@lowrisc_opentitan//third_party/rust:deps.bzl", "rust_deps")
 
 rust_deps()
+
+load("@rules_rust//crate_universe:repositories.bzl", "crate_universe_dependencies")
+
+crate_universe_dependencies(bootstrap = True)
+
+load("@lowrisc_opentitan//third_party/rust/crates:crates.bzl", "crate_repositories")
+
+crate_repositories()
 
 # The nonhermetic_repo imports environment variables needed to run vivado.
 load("@lowrisc_opentitan//rules:nonhermetic.bzl", "nonhermetic_repo")
@@ -73,15 +91,11 @@ freertos_repos()
 
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
-http_archive(
-    name = "rules_pkg",
-    sha256 = "eea0f59c28a9241156a47d7a8e32db9122f3d50b505fae0f33de6ce4d9b61834",
-    urls = [
-        "https://mirror.bazel.build/github.com/bazelbuild/rules_pkg/releases/download/0.8.0/rules_pkg-0.8.0.tar.gz",
-        "https://github.com/bazelbuild/rules_pkg/releases/download/0.8.0/rules_pkg-0.8.0.tar.gz",
-    ],
+# Binary firmware image for HyperDebug
+load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
+
+http_file(
+    name = "hyperdebug_firmware",
+    sha256 = "e9c93d2935b9b6a571b547f20fe6177c48a909535d87533b7a0c64fb049bd643",
+    urls = ["https://storage.googleapis.com/aoa-recovery-test-images/hyperdebug_v2.0.20491-956ccf530.bin"],
 )
-
-load("@rules_pkg//:deps.bzl", "rules_pkg_dependencies")
-
-rules_pkg_dependencies()

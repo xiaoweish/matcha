@@ -64,9 +64,9 @@ module flash_ctrl_core_reg_top (
 
   // also check for spurious write enables
   logic reg_we_err;
-  logic [106:0] reg_we_check;
+  logic [107:0] reg_we_check;
   prim_reg_we_check #(
-    .OneHotWidth(107)
+    .OneHotWidth(108)
   ) u_prim_reg_we_check (
     .clk_i(clk_i),
     .rst_ni(rst_ni),
@@ -92,7 +92,7 @@ module flash_ctrl_core_reg_top (
   tlul_pkg::tl_d2h_t tl_o_pre;
   tlul_rsp_intg_gen #(
     .EnableRspIntgGen(1),
-    .EnableDataIntgGen(1)
+    .EnableDataIntgGen(0)
   ) u_rsp_intg_gen (
     .tl_i(tl_o_pre),
     .tl_o(tl_o)
@@ -136,35 +136,31 @@ module flash_ctrl_core_reg_top (
 
   // Create steering logic
   always_comb begin
-    unique case (tl_i.a_address[AW-1:0]) inside
-      [428:431]: begin
-        reg_steer = 0;
-      end
-      [432:435]: begin
-        reg_steer = 1;
-      end
-      default: begin
+    reg_steer =
+        tl_i.a_address[AW-1:0] inside {[432:435]} ? 2'd0 :
+        tl_i.a_address[AW-1:0] inside {[436:439]} ? 2'd1 :
         // Default set to register
-        reg_steer = 2;
-      end
-    endcase
+        2'd2;
 
     // Override this in case of an integrity error
     if (intg_err) begin
-      reg_steer = 2;
+      reg_steer = 2'd2;
     end
   end
 
   tlul_adapter_reg #(
     .RegAw(AW),
     .RegDw(DW),
-    .EnableDataIntgGen(0)
+    .EnableDataIntgGen(1)
   ) u_reg_if (
     .clk_i  (clk_i),
     .rst_ni (rst_ni),
 
     .tl_i (tl_reg_h2d),
     .tl_o (tl_reg_d2h),
+
+    .en_ifetch_i(prim_mubi_pkg::MuBi4False),
+    .intg_error_o(),
 
     .we_o    (reg_we),
     .re_o    (reg_re),
@@ -221,6 +217,8 @@ module flash_ctrl_core_reg_top (
   logic alert_test_recov_err_wd;
   logic alert_test_fatal_std_err_wd;
   logic alert_test_fatal_err_wd;
+  logic alert_test_fatal_prim_flash_alert_wd;
+  logic alert_test_recov_prim_flash_alert_wd;
   logic dis_we;
   logic [3:0] dis_qs;
   logic [3:0] dis_wd;
@@ -923,6 +921,11 @@ module flash_ctrl_core_reg_top (
   logic [3:0] bank1_info2_page_cfg_1_ecc_en_1_wd;
   logic [3:0] bank1_info2_page_cfg_1_he_en_1_qs;
   logic [3:0] bank1_info2_page_cfg_1_he_en_1_wd;
+  logic hw_info_cfg_override_we;
+  logic [3:0] hw_info_cfg_override_scramble_dis_qs;
+  logic [3:0] hw_info_cfg_override_scramble_dis_wd;
+  logic [3:0] hw_info_cfg_override_ecc_dis_qs;
+  logic [3:0] hw_info_cfg_override_ecc_dis_wd;
   logic bank_cfg_regwen_we;
   logic bank_cfg_regwen_qs;
   logic bank_cfg_regwen_wd;
@@ -946,6 +949,7 @@ module flash_ctrl_core_reg_top (
   logic status_prog_full_qs;
   logic status_prog_empty_qs;
   logic status_init_wip_qs;
+  logic status_initialized_qs;
   logic debug_state_re;
   logic [10:0] debug_state_qs;
   logic err_code_we;
@@ -961,10 +965,10 @@ module flash_ctrl_core_reg_top (
   logic err_code_prog_win_err_wd;
   logic err_code_prog_type_err_qs;
   logic err_code_prog_type_err_wd;
-  logic err_code_flash_macro_err_qs;
-  logic err_code_flash_macro_err_wd;
   logic err_code_update_err_qs;
   logic err_code_update_err_wd;
+  logic err_code_macro_err_qs;
+  logic err_code_macro_err_wd;
   logic std_fault_status_reg_intg_err_qs;
   logic std_fault_status_prog_intg_err_qs;
   logic std_fault_status_lcmgr_err_qs;
@@ -980,7 +984,6 @@ module flash_ctrl_core_reg_top (
   logic fault_status_prog_err_qs;
   logic fault_status_prog_win_err_qs;
   logic fault_status_prog_type_err_qs;
-  logic fault_status_flash_macro_err_qs;
   logic fault_status_seed_err_qs;
   logic fault_status_phy_relbl_err_qs;
   logic fault_status_phy_storage_err_qs;
@@ -1438,7 +1441,7 @@ module flash_ctrl_core_reg_top (
 
   // R[alert_test]: V(True)
   logic alert_test_qe;
-  logic [2:0] alert_test_flds_we;
+  logic [4:0] alert_test_flds_we;
   assign alert_test_qe = &alert_test_flds_we;
   //   F[recov_err]: 0:0
   prim_subreg_ext #(
@@ -1487,6 +1490,38 @@ module flash_ctrl_core_reg_top (
     .qs     ()
   );
   assign reg2hw.alert_test.fatal_err.qe = alert_test_qe;
+
+  //   F[fatal_prim_flash_alert]: 3:3
+  prim_subreg_ext #(
+    .DW    (1)
+  ) u_alert_test_fatal_prim_flash_alert (
+    .re     (1'b0),
+    .we     (alert_test_we),
+    .wd     (alert_test_fatal_prim_flash_alert_wd),
+    .d      ('0),
+    .qre    (),
+    .qe     (alert_test_flds_we[3]),
+    .q      (reg2hw.alert_test.fatal_prim_flash_alert.q),
+    .ds     (),
+    .qs     ()
+  );
+  assign reg2hw.alert_test.fatal_prim_flash_alert.qe = alert_test_qe;
+
+  //   F[recov_prim_flash_alert]: 4:4
+  prim_subreg_ext #(
+    .DW    (1)
+  ) u_alert_test_recov_prim_flash_alert (
+    .re     (1'b0),
+    .we     (alert_test_we),
+    .wd     (alert_test_recov_prim_flash_alert_wd),
+    .d      ('0),
+    .qre    (),
+    .qe     (alert_test_flds_we[4]),
+    .q      (reg2hw.alert_test.recov_prim_flash_alert.q),
+    .ds     (),
+    .qs     ()
+  );
+  assign reg2hw.alert_test.recov_prim_flash_alert.qe = alert_test_qe;
 
 
   // R[dis]: V(False)
@@ -1774,6 +1809,9 @@ module flash_ctrl_core_reg_top (
 
 
   // R[addr]: V(False)
+  // Create REGWEN-gated WE signal
+  logic addr_gated_we;
+  assign addr_gated_we = addr_we & ctrl_regwen_qs;
   prim_subreg #(
     .DW      (20),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
@@ -1783,7 +1821,7 @@ module flash_ctrl_core_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (addr_we),
+    .we     (addr_gated_we),
     .wd     (addr_wd),
 
     // from internal hardware
@@ -1801,6 +1839,9 @@ module flash_ctrl_core_reg_top (
 
 
   // R[prog_type_en]: V(False)
+  // Create REGWEN-gated WE signal
+  logic prog_type_en_gated_we;
+  assign prog_type_en_gated_we = prog_type_en_we & ctrl_regwen_qs;
   //   F[normal]: 0:0
   prim_subreg #(
     .DW      (1),
@@ -1811,7 +1852,7 @@ module flash_ctrl_core_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (prog_type_en_we),
+    .we     (prog_type_en_gated_we),
     .wd     (prog_type_en_normal_wd),
 
     // from internal hardware
@@ -1837,7 +1878,7 @@ module flash_ctrl_core_reg_top (
     .rst_ni  (rst_ni),
 
     // from register interface
-    .we     (prog_type_en_we),
+    .we     (prog_type_en_gated_we),
     .wd     (prog_type_en_repair_wd),
 
     // from internal hardware
@@ -9847,6 +9888,60 @@ module flash_ctrl_core_reg_top (
   );
 
 
+  // R[hw_info_cfg_override]: V(False)
+  //   F[scramble_dis]: 3:0
+  prim_subreg #(
+    .DW      (4),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (4'h9)
+  ) u_hw_info_cfg_override_scramble_dis (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (hw_info_cfg_override_we),
+    .wd     (hw_info_cfg_override_scramble_dis_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.hw_info_cfg_override.scramble_dis.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (hw_info_cfg_override_scramble_dis_qs)
+  );
+
+  //   F[ecc_dis]: 7:4
+  prim_subreg #(
+    .DW      (4),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (4'h9)
+  ) u_hw_info_cfg_override_ecc_dis (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (hw_info_cfg_override_we),
+    .wd     (hw_info_cfg_override_ecc_dis_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.hw_info_cfg_override.ecc_dis.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (hw_info_cfg_override_ecc_dis_qs)
+  );
+
+
   // R[bank_cfg_regwen]: V(False)
   prim_subreg #(
     .DW      (1),
@@ -10135,6 +10230,32 @@ module flash_ctrl_core_reg_top (
     .qs     (status_init_wip_qs)
   );
 
+  //   F[initialized]: 5:5
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRO),
+    .RESVAL  (1'h0)
+  ) u_status_initialized (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (1'b0),
+    .wd     ('0),
+
+    // from internal hardware
+    .de     (hw2reg.status.initialized.de),
+    .d      (hw2reg.status.initialized.d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (status_initialized_qs)
+  );
+
 
   // R[debug_state]: V(True)
   prim_subreg_ext #(
@@ -10309,33 +10430,7 @@ module flash_ctrl_core_reg_top (
     .qs     (err_code_prog_type_err_qs)
   );
 
-  //   F[flash_macro_err]: 6:6
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessW1C),
-    .RESVAL  (1'h0)
-  ) u_err_code_flash_macro_err (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (err_code_we),
-    .wd     (err_code_flash_macro_err_wd),
-
-    // from internal hardware
-    .de     (hw2reg.err_code.flash_macro_err.de),
-    .d      (hw2reg.err_code.flash_macro_err.d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (err_code_flash_macro_err_qs)
-  );
-
-  //   F[update_err]: 7:7
+  //   F[update_err]: 6:6
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessW1C),
@@ -10359,6 +10454,32 @@ module flash_ctrl_core_reg_top (
 
     // to register interface (read)
     .qs     (err_code_update_err_qs)
+  );
+
+  //   F[macro_err]: 7:7
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessW1C),
+    .RESVAL  (1'h0)
+  ) u_err_code_macro_err (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (err_code_we),
+    .wd     (err_code_macro_err_wd),
+
+    // from internal hardware
+    .de     (hw2reg.err_code.macro_err.de),
+    .d      (hw2reg.err_code.macro_err.d),
+
+    // to internal hardware
+    .qe     (),
+    .q      (),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (err_code_macro_err_qs)
   );
 
 
@@ -10755,33 +10876,7 @@ module flash_ctrl_core_reg_top (
     .qs     (fault_status_prog_type_err_qs)
   );
 
-  //   F[flash_macro_err]: 6:6
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRO),
-    .RESVAL  (1'h0)
-  ) u_fault_status_flash_macro_err (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (1'b0),
-    .wd     ('0),
-
-    // from internal hardware
-    .de     (hw2reg.fault_status.flash_macro_err.de),
-    .d      (hw2reg.fault_status.flash_macro_err.d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.fault_status.flash_macro_err.q),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (fault_status_flash_macro_err_qs)
-  );
-
-  //   F[seed_err]: 7:7
+  //   F[seed_err]: 6:6
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
@@ -10807,7 +10902,7 @@ module flash_ctrl_core_reg_top (
     .qs     (fault_status_seed_err_qs)
   );
 
-  //   F[phy_relbl_err]: 8:8
+  //   F[phy_relbl_err]: 7:7
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
@@ -10833,7 +10928,7 @@ module flash_ctrl_core_reg_top (
     .qs     (fault_status_phy_relbl_err_qs)
   );
 
-  //   F[phy_storage_err]: 9:9
+  //   F[phy_storage_err]: 8:8
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
@@ -10859,7 +10954,7 @@ module flash_ctrl_core_reg_top (
     .qs     (fault_status_phy_storage_err_qs)
   );
 
-  //   F[spurious_ack]: 10:10
+  //   F[spurious_ack]: 9:9
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
@@ -10885,7 +10980,7 @@ module flash_ctrl_core_reg_top (
     .qs     (fault_status_spurious_ack_qs)
   );
 
-  //   F[arb_err]: 11:11
+  //   F[arb_err]: 10:10
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
@@ -10911,7 +11006,7 @@ module flash_ctrl_core_reg_top (
     .qs     (fault_status_arb_err_qs)
   );
 
-  //   F[host_gnt_err]: 12:12
+  //   F[host_gnt_err]: 11:11
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
@@ -11351,7 +11446,7 @@ module flash_ctrl_core_reg_top (
 
 
 
-  logic [106:0] addr_hit;
+  logic [107:0] addr_hit;
   always_comb begin
     addr_hit = '0;
     addr_hit[  0] = (reg_addr == FLASH_CTRL_INTR_STATE_OFFSET);
@@ -11443,24 +11538,25 @@ module flash_ctrl_core_reg_top (
     addr_hit[ 86] = (reg_addr == FLASH_CTRL_BANK1_INFO2_REGWEN_1_OFFSET);
     addr_hit[ 87] = (reg_addr == FLASH_CTRL_BANK1_INFO2_PAGE_CFG_0_OFFSET);
     addr_hit[ 88] = (reg_addr == FLASH_CTRL_BANK1_INFO2_PAGE_CFG_1_OFFSET);
-    addr_hit[ 89] = (reg_addr == FLASH_CTRL_BANK_CFG_REGWEN_OFFSET);
-    addr_hit[ 90] = (reg_addr == FLASH_CTRL_MP_BANK_CFG_SHADOWED_OFFSET);
-    addr_hit[ 91] = (reg_addr == FLASH_CTRL_OP_STATUS_OFFSET);
-    addr_hit[ 92] = (reg_addr == FLASH_CTRL_STATUS_OFFSET);
-    addr_hit[ 93] = (reg_addr == FLASH_CTRL_DEBUG_STATE_OFFSET);
-    addr_hit[ 94] = (reg_addr == FLASH_CTRL_ERR_CODE_OFFSET);
-    addr_hit[ 95] = (reg_addr == FLASH_CTRL_STD_FAULT_STATUS_OFFSET);
-    addr_hit[ 96] = (reg_addr == FLASH_CTRL_FAULT_STATUS_OFFSET);
-    addr_hit[ 97] = (reg_addr == FLASH_CTRL_ERR_ADDR_OFFSET);
-    addr_hit[ 98] = (reg_addr == FLASH_CTRL_ECC_SINGLE_ERR_CNT_OFFSET);
-    addr_hit[ 99] = (reg_addr == FLASH_CTRL_ECC_SINGLE_ERR_ADDR_0_OFFSET);
-    addr_hit[100] = (reg_addr == FLASH_CTRL_ECC_SINGLE_ERR_ADDR_1_OFFSET);
-    addr_hit[101] = (reg_addr == FLASH_CTRL_PHY_ALERT_CFG_OFFSET);
-    addr_hit[102] = (reg_addr == FLASH_CTRL_PHY_STATUS_OFFSET);
-    addr_hit[103] = (reg_addr == FLASH_CTRL_SCRATCH_OFFSET);
-    addr_hit[104] = (reg_addr == FLASH_CTRL_FIFO_LVL_OFFSET);
-    addr_hit[105] = (reg_addr == FLASH_CTRL_FIFO_RST_OFFSET);
-    addr_hit[106] = (reg_addr == FLASH_CTRL_CURR_FIFO_LVL_OFFSET);
+    addr_hit[ 89] = (reg_addr == FLASH_CTRL_HW_INFO_CFG_OVERRIDE_OFFSET);
+    addr_hit[ 90] = (reg_addr == FLASH_CTRL_BANK_CFG_REGWEN_OFFSET);
+    addr_hit[ 91] = (reg_addr == FLASH_CTRL_MP_BANK_CFG_SHADOWED_OFFSET);
+    addr_hit[ 92] = (reg_addr == FLASH_CTRL_OP_STATUS_OFFSET);
+    addr_hit[ 93] = (reg_addr == FLASH_CTRL_STATUS_OFFSET);
+    addr_hit[ 94] = (reg_addr == FLASH_CTRL_DEBUG_STATE_OFFSET);
+    addr_hit[ 95] = (reg_addr == FLASH_CTRL_ERR_CODE_OFFSET);
+    addr_hit[ 96] = (reg_addr == FLASH_CTRL_STD_FAULT_STATUS_OFFSET);
+    addr_hit[ 97] = (reg_addr == FLASH_CTRL_FAULT_STATUS_OFFSET);
+    addr_hit[ 98] = (reg_addr == FLASH_CTRL_ERR_ADDR_OFFSET);
+    addr_hit[ 99] = (reg_addr == FLASH_CTRL_ECC_SINGLE_ERR_CNT_OFFSET);
+    addr_hit[100] = (reg_addr == FLASH_CTRL_ECC_SINGLE_ERR_ADDR_0_OFFSET);
+    addr_hit[101] = (reg_addr == FLASH_CTRL_ECC_SINGLE_ERR_ADDR_1_OFFSET);
+    addr_hit[102] = (reg_addr == FLASH_CTRL_PHY_ALERT_CFG_OFFSET);
+    addr_hit[103] = (reg_addr == FLASH_CTRL_PHY_STATUS_OFFSET);
+    addr_hit[104] = (reg_addr == FLASH_CTRL_SCRATCH_OFFSET);
+    addr_hit[105] = (reg_addr == FLASH_CTRL_FIFO_LVL_OFFSET);
+    addr_hit[106] = (reg_addr == FLASH_CTRL_FIFO_RST_OFFSET);
+    addr_hit[107] = (reg_addr == FLASH_CTRL_CURR_FIFO_LVL_OFFSET);
   end
 
   assign addrmiss = (reg_re || reg_we) ? ~|addr_hit : 1'b0 ;
@@ -11574,7 +11670,8 @@ module flash_ctrl_core_reg_top (
                (addr_hit[103] & (|(FLASH_CTRL_CORE_PERMIT[103] & ~reg_be))) |
                (addr_hit[104] & (|(FLASH_CTRL_CORE_PERMIT[104] & ~reg_be))) |
                (addr_hit[105] & (|(FLASH_CTRL_CORE_PERMIT[105] & ~reg_be))) |
-               (addr_hit[106] & (|(FLASH_CTRL_CORE_PERMIT[106] & ~reg_be)))));
+               (addr_hit[106] & (|(FLASH_CTRL_CORE_PERMIT[106] & ~reg_be))) |
+               (addr_hit[107] & (|(FLASH_CTRL_CORE_PERMIT[107] & ~reg_be)))));
   end
 
   // Generate write-enables
@@ -11624,6 +11721,10 @@ module flash_ctrl_core_reg_top (
   assign alert_test_fatal_std_err_wd = reg_wdata[1];
 
   assign alert_test_fatal_err_wd = reg_wdata[2];
+
+  assign alert_test_fatal_prim_flash_alert_wd = reg_wdata[3];
+
+  assign alert_test_recov_prim_flash_alert_wd = reg_wdata[4];
   assign dis_we = addr_hit[4] & reg_we & !reg_error;
 
   assign dis_wd = reg_wdata[3:0];
@@ -12325,22 +12426,27 @@ module flash_ctrl_core_reg_top (
   assign bank1_info2_page_cfg_1_ecc_en_1_wd = reg_wdata[23:20];
 
   assign bank1_info2_page_cfg_1_he_en_1_wd = reg_wdata[27:24];
-  assign bank_cfg_regwen_we = addr_hit[89] & reg_we & !reg_error;
+  assign hw_info_cfg_override_we = addr_hit[89] & reg_we & !reg_error;
+
+  assign hw_info_cfg_override_scramble_dis_wd = reg_wdata[3:0];
+
+  assign hw_info_cfg_override_ecc_dis_wd = reg_wdata[7:4];
+  assign bank_cfg_regwen_we = addr_hit[90] & reg_we & !reg_error;
 
   assign bank_cfg_regwen_wd = reg_wdata[0];
-  assign mp_bank_cfg_shadowed_re = addr_hit[90] & reg_re & !reg_error;
-  assign mp_bank_cfg_shadowed_we = addr_hit[90] & reg_we & !reg_error;
+  assign mp_bank_cfg_shadowed_re = addr_hit[91] & reg_re & !reg_error;
+  assign mp_bank_cfg_shadowed_we = addr_hit[91] & reg_we & !reg_error;
 
   assign mp_bank_cfg_shadowed_erase_en_0_wd = reg_wdata[0];
 
   assign mp_bank_cfg_shadowed_erase_en_1_wd = reg_wdata[1];
-  assign op_status_we = addr_hit[91] & reg_we & !reg_error;
+  assign op_status_we = addr_hit[92] & reg_we & !reg_error;
 
   assign op_status_done_wd = reg_wdata[0];
 
   assign op_status_err_wd = reg_wdata[1];
-  assign debug_state_re = addr_hit[93] & reg_re & !reg_error;
-  assign err_code_we = addr_hit[94] & reg_we & !reg_error;
+  assign debug_state_re = addr_hit[94] & reg_re & !reg_error;
+  assign err_code_we = addr_hit[95] & reg_we & !reg_error;
 
   assign err_code_op_err_wd = reg_wdata[0];
 
@@ -12354,31 +12460,31 @@ module flash_ctrl_core_reg_top (
 
   assign err_code_prog_type_err_wd = reg_wdata[5];
 
-  assign err_code_flash_macro_err_wd = reg_wdata[6];
+  assign err_code_update_err_wd = reg_wdata[6];
 
-  assign err_code_update_err_wd = reg_wdata[7];
-  assign ecc_single_err_cnt_we = addr_hit[98] & reg_we & !reg_error;
+  assign err_code_macro_err_wd = reg_wdata[7];
+  assign ecc_single_err_cnt_we = addr_hit[99] & reg_we & !reg_error;
 
   assign ecc_single_err_cnt_ecc_single_err_cnt_0_wd = reg_wdata[7:0];
 
   assign ecc_single_err_cnt_ecc_single_err_cnt_1_wd = reg_wdata[15:8];
-  assign phy_alert_cfg_we = addr_hit[101] & reg_we & !reg_error;
+  assign phy_alert_cfg_we = addr_hit[102] & reg_we & !reg_error;
 
   assign phy_alert_cfg_alert_ack_wd = reg_wdata[0];
 
   assign phy_alert_cfg_alert_trig_wd = reg_wdata[1];
-  assign scratch_we = addr_hit[103] & reg_we & !reg_error;
+  assign scratch_we = addr_hit[104] & reg_we & !reg_error;
 
   assign scratch_wd = reg_wdata[31:0];
-  assign fifo_lvl_we = addr_hit[104] & reg_we & !reg_error;
+  assign fifo_lvl_we = addr_hit[105] & reg_we & !reg_error;
 
   assign fifo_lvl_prog_wd = reg_wdata[4:0];
 
   assign fifo_lvl_rd_wd = reg_wdata[12:8];
-  assign fifo_rst_we = addr_hit[105] & reg_we & !reg_error;
+  assign fifo_rst_we = addr_hit[106] & reg_we & !reg_error;
 
   assign fifo_rst_wd = reg_wdata[0];
-  assign curr_fifo_lvl_re = addr_hit[106] & reg_re & !reg_error;
+  assign curr_fifo_lvl_re = addr_hit[107] & reg_re & !reg_error;
 
   // Assign write-enables to checker logic vector.
   always_comb begin
@@ -12392,8 +12498,8 @@ module flash_ctrl_core_reg_top (
     reg_we_check[6] = init_we;
     reg_we_check[7] = 1'b0;
     reg_we_check[8] = control_gated_we;
-    reg_we_check[9] = addr_we;
-    reg_we_check[10] = prog_type_en_we;
+    reg_we_check[9] = addr_gated_we;
+    reg_we_check[10] = prog_type_en_gated_we;
     reg_we_check[11] = erase_suspend_we;
     reg_we_check[12] = region_cfg_regwen_0_we;
     reg_we_check[13] = region_cfg_regwen_1_we;
@@ -12472,24 +12578,25 @@ module flash_ctrl_core_reg_top (
     reg_we_check[86] = bank1_info2_regwen_1_we;
     reg_we_check[87] = bank1_info2_page_cfg_0_gated_we;
     reg_we_check[88] = bank1_info2_page_cfg_1_gated_we;
-    reg_we_check[89] = bank_cfg_regwen_we;
-    reg_we_check[90] = mp_bank_cfg_shadowed_gated_we;
-    reg_we_check[91] = op_status_we;
-    reg_we_check[92] = 1'b0;
+    reg_we_check[89] = hw_info_cfg_override_we;
+    reg_we_check[90] = bank_cfg_regwen_we;
+    reg_we_check[91] = mp_bank_cfg_shadowed_gated_we;
+    reg_we_check[92] = op_status_we;
     reg_we_check[93] = 1'b0;
-    reg_we_check[94] = err_code_we;
-    reg_we_check[95] = 1'b0;
+    reg_we_check[94] = 1'b0;
+    reg_we_check[95] = err_code_we;
     reg_we_check[96] = 1'b0;
     reg_we_check[97] = 1'b0;
-    reg_we_check[98] = ecc_single_err_cnt_we;
-    reg_we_check[99] = 1'b0;
+    reg_we_check[98] = 1'b0;
+    reg_we_check[99] = ecc_single_err_cnt_we;
     reg_we_check[100] = 1'b0;
-    reg_we_check[101] = phy_alert_cfg_we;
-    reg_we_check[102] = 1'b0;
-    reg_we_check[103] = scratch_we;
-    reg_we_check[104] = fifo_lvl_we;
-    reg_we_check[105] = fifo_rst_we;
-    reg_we_check[106] = 1'b0;
+    reg_we_check[101] = 1'b0;
+    reg_we_check[102] = phy_alert_cfg_we;
+    reg_we_check[103] = 1'b0;
+    reg_we_check[104] = scratch_we;
+    reg_we_check[105] = fifo_lvl_we;
+    reg_we_check[106] = fifo_rst_we;
+    reg_we_check[107] = 1'b0;
   end
 
   // Read data return
@@ -12527,6 +12634,8 @@ module flash_ctrl_core_reg_top (
         reg_rdata_next[0] = '0;
         reg_rdata_next[1] = '0;
         reg_rdata_next[2] = '0;
+        reg_rdata_next[3] = '0;
+        reg_rdata_next[4] = '0;
       end
 
       addr_hit[4]: begin
@@ -13094,43 +13203,49 @@ module flash_ctrl_core_reg_top (
       end
 
       addr_hit[89]: begin
-        reg_rdata_next[0] = bank_cfg_regwen_qs;
+        reg_rdata_next[3:0] = hw_info_cfg_override_scramble_dis_qs;
+        reg_rdata_next[7:4] = hw_info_cfg_override_ecc_dis_qs;
       end
 
       addr_hit[90]: begin
+        reg_rdata_next[0] = bank_cfg_regwen_qs;
+      end
+
+      addr_hit[91]: begin
         reg_rdata_next[0] = mp_bank_cfg_shadowed_erase_en_0_qs;
         reg_rdata_next[1] = mp_bank_cfg_shadowed_erase_en_1_qs;
       end
 
-      addr_hit[91]: begin
+      addr_hit[92]: begin
         reg_rdata_next[0] = op_status_done_qs;
         reg_rdata_next[1] = op_status_err_qs;
       end
 
-      addr_hit[92]: begin
+      addr_hit[93]: begin
         reg_rdata_next[0] = status_rd_full_qs;
         reg_rdata_next[1] = status_rd_empty_qs;
         reg_rdata_next[2] = status_prog_full_qs;
         reg_rdata_next[3] = status_prog_empty_qs;
         reg_rdata_next[4] = status_init_wip_qs;
-      end
-
-      addr_hit[93]: begin
-        reg_rdata_next[10:0] = debug_state_qs;
+        reg_rdata_next[5] = status_initialized_qs;
       end
 
       addr_hit[94]: begin
+        reg_rdata_next[10:0] = debug_state_qs;
+      end
+
+      addr_hit[95]: begin
         reg_rdata_next[0] = err_code_op_err_qs;
         reg_rdata_next[1] = err_code_mp_err_qs;
         reg_rdata_next[2] = err_code_rd_err_qs;
         reg_rdata_next[3] = err_code_prog_err_qs;
         reg_rdata_next[4] = err_code_prog_win_err_qs;
         reg_rdata_next[5] = err_code_prog_type_err_qs;
-        reg_rdata_next[6] = err_code_flash_macro_err_qs;
-        reg_rdata_next[7] = err_code_update_err_qs;
+        reg_rdata_next[6] = err_code_update_err_qs;
+        reg_rdata_next[7] = err_code_macro_err_qs;
       end
 
-      addr_hit[95]: begin
+      addr_hit[96]: begin
         reg_rdata_next[0] = std_fault_status_reg_intg_err_qs;
         reg_rdata_next[1] = std_fault_status_prog_intg_err_qs;
         reg_rdata_next[2] = std_fault_status_lcmgr_err_qs;
@@ -13142,64 +13257,63 @@ module flash_ctrl_core_reg_top (
         reg_rdata_next[8] = std_fault_status_fifo_err_qs;
       end
 
-      addr_hit[96]: begin
+      addr_hit[97]: begin
         reg_rdata_next[0] = fault_status_op_err_qs;
         reg_rdata_next[1] = fault_status_mp_err_qs;
         reg_rdata_next[2] = fault_status_rd_err_qs;
         reg_rdata_next[3] = fault_status_prog_err_qs;
         reg_rdata_next[4] = fault_status_prog_win_err_qs;
         reg_rdata_next[5] = fault_status_prog_type_err_qs;
-        reg_rdata_next[6] = fault_status_flash_macro_err_qs;
-        reg_rdata_next[7] = fault_status_seed_err_qs;
-        reg_rdata_next[8] = fault_status_phy_relbl_err_qs;
-        reg_rdata_next[9] = fault_status_phy_storage_err_qs;
-        reg_rdata_next[10] = fault_status_spurious_ack_qs;
-        reg_rdata_next[11] = fault_status_arb_err_qs;
-        reg_rdata_next[12] = fault_status_host_gnt_err_qs;
-      end
-
-      addr_hit[97]: begin
-        reg_rdata_next[19:0] = err_addr_qs;
+        reg_rdata_next[6] = fault_status_seed_err_qs;
+        reg_rdata_next[7] = fault_status_phy_relbl_err_qs;
+        reg_rdata_next[8] = fault_status_phy_storage_err_qs;
+        reg_rdata_next[9] = fault_status_spurious_ack_qs;
+        reg_rdata_next[10] = fault_status_arb_err_qs;
+        reg_rdata_next[11] = fault_status_host_gnt_err_qs;
       end
 
       addr_hit[98]: begin
+        reg_rdata_next[19:0] = err_addr_qs;
+      end
+
+      addr_hit[99]: begin
         reg_rdata_next[7:0] = ecc_single_err_cnt_ecc_single_err_cnt_0_qs;
         reg_rdata_next[15:8] = ecc_single_err_cnt_ecc_single_err_cnt_1_qs;
       end
 
-      addr_hit[99]: begin
+      addr_hit[100]: begin
         reg_rdata_next[19:0] = ecc_single_err_addr_0_qs;
       end
 
-      addr_hit[100]: begin
+      addr_hit[101]: begin
         reg_rdata_next[19:0] = ecc_single_err_addr_1_qs;
       end
 
-      addr_hit[101]: begin
+      addr_hit[102]: begin
         reg_rdata_next[0] = phy_alert_cfg_alert_ack_qs;
         reg_rdata_next[1] = phy_alert_cfg_alert_trig_qs;
       end
 
-      addr_hit[102]: begin
+      addr_hit[103]: begin
         reg_rdata_next[0] = phy_status_init_wip_qs;
         reg_rdata_next[1] = phy_status_prog_normal_avail_qs;
         reg_rdata_next[2] = phy_status_prog_repair_avail_qs;
       end
 
-      addr_hit[103]: begin
+      addr_hit[104]: begin
         reg_rdata_next[31:0] = scratch_qs;
       end
 
-      addr_hit[104]: begin
+      addr_hit[105]: begin
         reg_rdata_next[4:0] = fifo_lvl_prog_qs;
         reg_rdata_next[12:8] = fifo_lvl_rd_qs;
       end
 
-      addr_hit[105]: begin
+      addr_hit[106]: begin
         reg_rdata_next[0] = fifo_rst_qs;
       end
 
-      addr_hit[106]: begin
+      addr_hit[107]: begin
         reg_rdata_next[4:0] = curr_fifo_lvl_prog_qs;
         reg_rdata_next[12:8] = curr_fifo_lvl_rd_qs;
       end

@@ -15,7 +15,7 @@
                      "{proj_root}/hw/lint/tools/dvsim/{tool}.hjson"]
 
   // Different dashboard output path for each tool
-  rel_path: "hw/top_matcha/fpv/lint/{tool}"
+  rel_path: "hw/top_matcha/fpv/lint/{tool}/summary"
 
   use_cfgs: [{
               name: alert_handler_esc_timer_fpv

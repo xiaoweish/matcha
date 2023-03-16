@@ -5,7 +5,7 @@
 // ------------------- W A R N I N G: A U T O - G E N E R A T E D   C O D E !! -------------------//
 // PLEASE DO NOT HAND-EDIT THIS FILE. IT HAS BEEN AUTO-GENERATED WITH THE FOLLOWING COMMAND:
 //
-// util/topgen.py -t hw/top_matcha/data/top_matcha.hjson \
+// util/topgen_matcha.py -t hw/top_matcha/data/top_matcha.hjson \
 //                -o hw/top_matcha/ \
 //                --rnd_cnst_seed 4881560218908238235
 
@@ -18,7 +18,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for uart0 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_UART0_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_UART0_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for uart1 in top matcha.
@@ -28,7 +28,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for uart1 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_UART1_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_UART1_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for uart2 in top matcha.
@@ -38,7 +38,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for uart2 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_UART2_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_UART2_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for uart3 in top matcha.
@@ -48,7 +48,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for uart3 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_UART3_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_UART3_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for gpio in top matcha.
@@ -58,7 +58,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for gpio in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_GPIO_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_GPIO_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for spi_device in top matcha.
@@ -78,7 +78,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for i2c0 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_I2C0_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_I2C0_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for i2c1 in top matcha.
@@ -88,7 +88,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for i2c1 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_I2C1_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_I2C1_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for i2c2 in top matcha.
@@ -98,7 +98,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for i2c2 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_I2C2_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_I2C2_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for pattgen in top matcha.
@@ -108,7 +108,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for pattgen in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_PATTGEN_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_PATTGEN_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for rv_timer in top matcha.
@@ -118,7 +118,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for rv_timer in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_TIMER_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_RV_TIMER_SIZE_BYTES = 32'h200;
 
   /**
    * Peripheral base address for core device on otp_ctrl in top matcha.
@@ -138,7 +138,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for prim device on otp_ctrl in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_OTP_CTRL_PRIM_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_OTP_CTRL_PRIM_SIZE_BYTES = 32'h20;
 
   /**
    * Peripheral base address for lc_ctrl in top matcha.
@@ -148,7 +148,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for lc_ctrl in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_LC_CTRL_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_LC_CTRL_SIZE_BYTES = 32'h100;
 
   /**
    * Peripheral base address for alert_handler in top matcha.
@@ -158,7 +158,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for alert_handler in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_ALERT_HANDLER_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_ALERT_HANDLER_SIZE_BYTES = 32'h800;
 
   /**
    * Peripheral base address for spi_host0 in top matcha.
@@ -168,7 +168,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for spi_host0 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_SPI_HOST0_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_SPI_HOST0_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for spi_host1 in top matcha.
@@ -178,7 +178,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for spi_host1 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_SPI_HOST1_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_SPI_HOST1_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for usbdev in top matcha.
@@ -198,7 +198,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for pwrmgr_aon in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_PWRMGR_AON_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_PWRMGR_AON_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for rstmgr_aon in top matcha.
@@ -208,7 +208,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for rstmgr_aon in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RSTMGR_AON_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_RSTMGR_AON_SIZE_BYTES = 32'h100;
 
   /**
    * Peripheral base address for clkmgr_aon in top matcha.
@@ -218,7 +218,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for clkmgr_aon in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_CLKMGR_AON_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_CLKMGR_AON_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for sysrst_ctrl_aon in top matcha.
@@ -228,7 +228,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for sysrst_ctrl_aon in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_SYSRST_CTRL_AON_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_SYSRST_CTRL_AON_SIZE_BYTES = 32'h100;
 
   /**
    * Peripheral base address for adc_ctrl_aon in top matcha.
@@ -238,7 +238,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for adc_ctrl_aon in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_ADC_CTRL_AON_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_ADC_CTRL_AON_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for pwm_aon in top matcha.
@@ -248,7 +248,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for pwm_aon in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_PWM_AON_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_PWM_AON_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for pinmux_aon in top matcha.
@@ -268,7 +268,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for aon_timer_aon in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_AON_TIMER_AON_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_AON_TIMER_AON_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for ast in top matcha.
@@ -278,7 +278,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for ast in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_AST_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_AST_SIZE_BYTES = 32'h400;
 
   /**
    * Peripheral base address for sensor_ctrl in top matcha.
@@ -288,7 +288,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for sensor_ctrl in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_SENSOR_CTRL_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_SENSOR_CTRL_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for regs device on sram_ctrl_ret_aon in top matcha.
@@ -298,7 +298,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for regs device on sram_ctrl_ret_aon in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_SRAM_CTRL_RET_AON_REGS_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_SRAM_CTRL_RET_AON_REGS_SIZE_BYTES = 32'h20;
 
   /**
    * Peripheral base address for ram device on sram_ctrl_ret_aon in top matcha.
@@ -318,7 +318,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for core device on flash_ctrl in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_FLASH_CTRL_CORE_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_FLASH_CTRL_CORE_SIZE_BYTES = 32'h200;
 
   /**
    * Peripheral base address for prim device on flash_ctrl in top matcha.
@@ -328,7 +328,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for prim device on flash_ctrl in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_FLASH_CTRL_PRIM_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_FLASH_CTRL_PRIM_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for mem device on flash_ctrl in top matcha.
@@ -343,22 +343,22 @@ package top_matcha_pkg;
   /**
    * Peripheral base address for regs device on rv_dm in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_DM_REGS_BASE_ADDR = 32'h3000;
+  parameter int unsigned TOP_MATCHA_RV_DM_REGS_BASE_ADDR = 32'h6000;
 
   /**
    * Peripheral size in bytes for regs device on rv_dm in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_DM_REGS_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_RV_DM_REGS_SIZE_BYTES = 32'h4;
 
   /**
-   * Peripheral base address for rom device on rv_dm in top matcha.
+   * Peripheral base address for mem device on rv_dm in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_DM_ROM_BASE_ADDR = 32'h2000;
+  parameter int unsigned TOP_MATCHA_RV_DM_MEM_BASE_ADDR = 32'h4000;
 
   /**
-   * Peripheral size in bytes for rom device on rv_dm in top matcha.
+   * Peripheral size in bytes for mem device on rv_dm in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_DM_ROM_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_RV_DM_MEM_SIZE_BYTES = 32'h1000;
 
   /**
    * Peripheral base address for rv_plic in top matcha.
@@ -378,7 +378,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for aes in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_AES_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_AES_SIZE_BYTES = 32'h100;
 
   /**
    * Peripheral base address for hmac in top matcha.
@@ -418,7 +418,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for keymgr in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_KEYMGR_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_KEYMGR_SIZE_BYTES = 32'h100;
 
   /**
    * Peripheral base address for csrng in top matcha.
@@ -428,7 +428,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for csrng in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_CSRNG_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_CSRNG_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for entropy_src in top matcha.
@@ -438,7 +438,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for entropy_src in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_ENTROPY_SRC_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_ENTROPY_SRC_SIZE_BYTES = 32'h100;
 
   /**
    * Peripheral base address for edn0 in top matcha.
@@ -448,7 +448,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for edn0 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_EDN0_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_EDN0_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for edn1 in top matcha.
@@ -458,7 +458,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for edn1 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_EDN1_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_EDN1_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for regs device on sram_ctrl_main in top matcha.
@@ -468,7 +468,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for regs device on sram_ctrl_main in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_SRAM_CTRL_MAIN_REGS_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_SRAM_CTRL_MAIN_REGS_SIZE_BYTES = 32'h20;
 
   /**
    * Peripheral base address for ram device on sram_ctrl_main in top matcha.
@@ -488,7 +488,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for regs device on rom_ctrl in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_ROM_CTRL_REGS_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_ROM_CTRL_REGS_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for rom device on rom_ctrl in top matcha.
@@ -508,7 +508,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for cfg device on rv_core_ibex_sec in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SEC_CFG_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SEC_CFG_SIZE_BYTES = 32'h100;
 
   /**
    * Peripheral base address for dma0 in top matcha.
@@ -518,7 +518,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for dma0 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_DMA0_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_DMA0_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for smc_uart in top matcha.
@@ -528,7 +528,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for smc_uart in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_SMC_UART_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_SMC_UART_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for rv_timer_smc in top matcha.
@@ -538,7 +538,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for rv_timer_smc in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_TIMER_SMC_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_RV_TIMER_SMC_SIZE_BYTES = 32'h200;
 
   /**
    * Peripheral base address for smc_ctrl in top matcha.
@@ -548,7 +548,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for smc_ctrl in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_SMC_CTRL_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_SMC_CTRL_SIZE_BYTES = 32'h8;
 
   /**
    * Peripheral base address for cam_i2c in top matcha.
@@ -558,7 +558,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for cam_i2c in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_CAM_I2C_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_CAM_I2C_SIZE_BYTES = 32'h80;
 
   /**
    * Peripheral base address for cam_ctrl in top matcha.
@@ -568,7 +568,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for cam_ctrl in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_CAM_CTRL_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_CAM_CTRL_SIZE_BYTES = 32'h10;
 
   /**
    * Peripheral base address for isp_wrapper in top matcha.
@@ -588,7 +588,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for dma_smc in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_DMA_SMC_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_DMA_SMC_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for rv_plic_smc in top matcha.
@@ -608,7 +608,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for tlul_mailbox_sec in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_TLUL_MAILBOX_SEC_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_TLUL_MAILBOX_SEC_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for tlul_mailbox_smc in top matcha.
@@ -618,7 +618,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for tlul_mailbox_smc in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_TLUL_MAILBOX_SMC_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_TLUL_MAILBOX_SMC_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for core device on ml_top in top matcha.
@@ -628,7 +628,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for core device on ml_top in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_ML_TOP_CORE_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_ML_TOP_CORE_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for dmem device on ml_top in top matcha.
@@ -648,7 +648,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for spi_host2 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_SPI_HOST2_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_SPI_HOST2_SIZE_BYTES = 32'h40;
 
   /**
    * Peripheral base address for rv_timer_smc2 in top matcha.
@@ -658,7 +658,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for rv_timer_smc2 in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_TIMER_SMC2_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_RV_TIMER_SMC2_SIZE_BYTES = 32'h200;
 
   /**
    * Peripheral base address for cfg device on rv_core_ibex_smc in top matcha.
@@ -668,7 +668,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for cfg device on rv_core_ibex_smc in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_RV_CORE_IBEX_SMC_CFG_SIZE_BYTES = 32'h100;
 
   /**
    * Memory base address for ram_smc in top matcha.
@@ -730,6 +730,139 @@ package top_matcha_pkg;
    */
   parameter int unsigned TOP_MATCHA_RAM_ML_DMEM_SIZE_BYTES = 32'h400000;
 
+
+  // Enumeration of alert modules
+  typedef enum int unsigned {
+    TopMatchaAlertPeripheralUart0 = 0,
+    TopMatchaAlertPeripheralUart1 = 1,
+    TopMatchaAlertPeripheralUart2 = 2,
+    TopMatchaAlertPeripheralUart3 = 3,
+    TopMatchaAlertPeripheralGpio = 4,
+    TopMatchaAlertPeripheralSpiDevice = 5,
+    TopMatchaAlertPeripheralI2c0 = 6,
+    TopMatchaAlertPeripheralI2c1 = 7,
+    TopMatchaAlertPeripheralI2c2 = 8,
+    TopMatchaAlertPeripheralPattgen = 9,
+    TopMatchaAlertPeripheralRvTimer = 10,
+    TopMatchaAlertPeripheralOtpCtrl = 11,
+    TopMatchaAlertPeripheralLcCtrl = 12,
+    TopMatchaAlertPeripheralSpiHost0 = 13,
+    TopMatchaAlertPeripheralSpiHost1 = 14,
+    TopMatchaAlertPeripheralUsbdev = 15,
+    TopMatchaAlertPeripheralPwrmgrAon = 16,
+    TopMatchaAlertPeripheralRstmgrAon = 17,
+    TopMatchaAlertPeripheralClkmgrAon = 18,
+    TopMatchaAlertPeripheralSysrstCtrlAon = 19,
+    TopMatchaAlertPeripheralAdcCtrlAon = 20,
+    TopMatchaAlertPeripheralPwmAon = 21,
+    TopMatchaAlertPeripheralPinmuxAon = 22,
+    TopMatchaAlertPeripheralAonTimerAon = 23,
+    TopMatchaAlertPeripheralSensorCtrl = 24,
+    TopMatchaAlertPeripheralSramCtrlRetAon = 25,
+    TopMatchaAlertPeripheralFlashCtrl = 26,
+    TopMatchaAlertPeripheralRvDm = 27,
+    TopMatchaAlertPeripheralRvPlic = 28,
+    TopMatchaAlertPeripheralAes = 29,
+    TopMatchaAlertPeripheralHmac = 30,
+    TopMatchaAlertPeripheralKmac = 31,
+    TopMatchaAlertPeripheralOtbn = 32,
+    TopMatchaAlertPeripheralKeymgr = 33,
+    TopMatchaAlertPeripheralCsrng = 34,
+    TopMatchaAlertPeripheralEntropySrc = 35,
+    TopMatchaAlertPeripheralEdn0 = 36,
+    TopMatchaAlertPeripheralEdn1 = 37,
+    TopMatchaAlertPeripheralSramCtrlMain = 38,
+    TopMatchaAlertPeripheralRomCtrl = 39,
+    TopMatchaAlertPeripheralRvCoreIbexSec = 40,
+    TopMatchaAlertPeripheralSmcUart = 41,
+    TopMatchaAlertPeripheralRvTimerSmc = 42,
+    TopMatchaAlertPeripheralCamI2c = 43,
+    TopMatchaAlertPeripheralRvPlicSmc = 44,
+    TopMatchaAlertPeripheralSpiHost2 = 45,
+    TopMatchaAlertPeripheralRvTimerSmc2 = 46,
+    TopMatchaAlertPeripheralRvCoreIbexSmc = 47,
+    TopEarlgreyAlertPeripheralCount
+  } alert_peripheral_e;
+
+  // Enumeration of alerts
+  typedef enum int unsigned {
+    TopMatchaAlertIdUart0FatalFault = 0,
+    TopMatchaAlertIdUart1FatalFault = 1,
+    TopMatchaAlertIdUart2FatalFault = 2,
+    TopMatchaAlertIdUart3FatalFault = 3,
+    TopMatchaAlertIdGpioFatalFault = 4,
+    TopMatchaAlertIdSpiDeviceFatalFault = 5,
+    TopMatchaAlertIdI2c0FatalFault = 6,
+    TopMatchaAlertIdI2c1FatalFault = 7,
+    TopMatchaAlertIdI2c2FatalFault = 8,
+    TopMatchaAlertIdPattgenFatalFault = 9,
+    TopMatchaAlertIdRvTimerFatalFault = 10,
+    TopMatchaAlertIdOtpCtrlFatalMacroError = 11,
+    TopMatchaAlertIdOtpCtrlFatalCheckError = 12,
+    TopMatchaAlertIdOtpCtrlFatalBusIntegError = 13,
+    TopMatchaAlertIdOtpCtrlFatalPrimOtpAlert = 14,
+    TopMatchaAlertIdOtpCtrlRecovPrimOtpAlert = 15,
+    TopMatchaAlertIdLcCtrlFatalProgError = 16,
+    TopMatchaAlertIdLcCtrlFatalStateError = 17,
+    TopMatchaAlertIdLcCtrlFatalBusIntegError = 18,
+    TopMatchaAlertIdSpiHost0FatalFault = 19,
+    TopMatchaAlertIdSpiHost1FatalFault = 20,
+    TopMatchaAlertIdUsbdevFatalFault = 21,
+    TopMatchaAlertIdPwrmgrAonFatalFault = 22,
+    TopMatchaAlertIdRstmgrAonFatalFault = 23,
+    TopMatchaAlertIdRstmgrAonFatalCnstyFault = 24,
+    TopMatchaAlertIdClkmgrAonRecovFault = 25,
+    TopMatchaAlertIdClkmgrAonFatalFault = 26,
+    TopMatchaAlertIdSysrstCtrlAonFatalFault = 27,
+    TopMatchaAlertIdAdcCtrlAonFatalFault = 28,
+    TopMatchaAlertIdPwmAonFatalFault = 29,
+    TopMatchaAlertIdPinmuxAonFatalFault = 30,
+    TopMatchaAlertIdAonTimerAonFatalFault = 31,
+    TopMatchaAlertIdSensorCtrlRecovAlert = 32,
+    TopMatchaAlertIdSensorCtrlFatalAlert = 33,
+    TopMatchaAlertIdSramCtrlRetAonFatalError = 34,
+    TopMatchaAlertIdFlashCtrlRecovErr = 35,
+    TopMatchaAlertIdFlashCtrlFatalStdErr = 36,
+    TopMatchaAlertIdFlashCtrlFatalErr = 37,
+    TopMatchaAlertIdFlashCtrlFatalPrimFlashAlert = 38,
+    TopMatchaAlertIdFlashCtrlRecovPrimFlashAlert = 39,
+    TopMatchaAlertIdRvDmFatalFault = 40,
+    TopMatchaAlertIdRvPlicFatalFault = 41,
+    TopMatchaAlertIdAesRecovCtrlUpdateErr = 42,
+    TopMatchaAlertIdAesFatalFault = 43,
+    TopMatchaAlertIdHmacFatalFault = 44,
+    TopMatchaAlertIdKmacRecovOperationErr = 45,
+    TopMatchaAlertIdKmacFatalFaultErr = 46,
+    TopMatchaAlertIdOtbnFatal = 47,
+    TopMatchaAlertIdOtbnRecov = 48,
+    TopMatchaAlertIdKeymgrRecovOperationErr = 49,
+    TopMatchaAlertIdKeymgrFatalFaultErr = 50,
+    TopMatchaAlertIdCsrngRecovAlert = 51,
+    TopMatchaAlertIdCsrngFatalAlert = 52,
+    TopMatchaAlertIdEntropySrcRecovAlert = 53,
+    TopMatchaAlertIdEntropySrcFatalAlert = 54,
+    TopMatchaAlertIdEdn0RecovAlert = 55,
+    TopMatchaAlertIdEdn0FatalAlert = 56,
+    TopMatchaAlertIdEdn1RecovAlert = 57,
+    TopMatchaAlertIdEdn1FatalAlert = 58,
+    TopMatchaAlertIdSramCtrlMainFatalError = 59,
+    TopMatchaAlertIdRomCtrlFatal = 60,
+    TopMatchaAlertIdRvCoreIbexSecFatalSwErr = 61,
+    TopMatchaAlertIdRvCoreIbexSecRecovSwErr = 62,
+    TopMatchaAlertIdRvCoreIbexSecFatalHwErr = 63,
+    TopMatchaAlertIdRvCoreIbexSecRecovHwErr = 64,
+    TopMatchaAlertIdSmcUartFatalFault = 65,
+    TopMatchaAlertIdRvTimerSmcFatalFault = 66,
+    TopMatchaAlertIdCamI2cFatalFault = 67,
+    TopMatchaAlertIdRvPlicSmcFatalFault = 68,
+    TopMatchaAlertIdSpiHost2FatalFault = 69,
+    TopMatchaAlertIdRvTimerSmc2FatalFault = 70,
+    TopMatchaAlertIdRvCoreIbexSmcFatalSwErr = 71,
+    TopMatchaAlertIdRvCoreIbexSmcRecovSwErr = 72,
+    TopMatchaAlertIdRvCoreIbexSmcFatalHwErr = 73,
+    TopMatchaAlertIdRvCoreIbexSmcRecovHwErr = 74,
+    TopEarlgreyAlertIdCount
+  } alert_id_e;
 
   // Enumeration of IO power domains.
   // Only used in ASIC target.
@@ -924,6 +1057,12 @@ package top_matcha_pkg;
     DioCount = 37
   } dio_e;
 
+  // Enumeration for the types of pads.
+  typedef enum {
+    MioPad,
+    DioPad
+  } pad_type_e;
+
   // Raw MIO/DIO input array indices on chip-level.
   // TODO: Does not account for target specific stubbed/added pads.
   // Need to make a target-specific package for those.
@@ -1026,7 +1165,79 @@ package top_matcha_pkg;
     DioPadCount
   } dio_pad_e;
 
+  // List of peripheral instantiated in this chip.
+  typedef enum {
+    PeripheralAdcCtrlAon,
+    PeripheralAes,
+    PeripheralAlertHandler,
+    PeripheralAonTimerAon,
+    PeripheralAst,
+    PeripheralCamCtrl,
+    PeripheralCamI2c,
+    PeripheralClkmgrAon,
+    PeripheralCsrng,
+    PeripheralDma0,
+    PeripheralDmaSmc,
+    PeripheralEdn0,
+    PeripheralEdn1,
+    PeripheralEntropySrc,
+    PeripheralFlashCtrl,
+    PeripheralGpio,
+    PeripheralHmac,
+    PeripheralI2c0,
+    PeripheralI2c1,
+    PeripheralI2c2,
+    PeripheralIspWrapper,
+    PeripheralKeymgr,
+    PeripheralKmac,
+    PeripheralLcCtrl,
+    PeripheralMlTop,
+    PeripheralOtbn,
+    PeripheralOtpCtrl,
+    PeripheralPattgen,
+    PeripheralPinmuxAon,
+    PeripheralPwmAon,
+    PeripheralPwrmgrAon,
+    PeripheralRomCtrl,
+    PeripheralRstmgrAon,
+    PeripheralRvCoreIbexSec,
+    PeripheralRvCoreIbexSmc,
+    PeripheralRvDm,
+    PeripheralRvPlic,
+    PeripheralRvPlicSmc,
+    PeripheralRvTimer,
+    PeripheralRvTimerSmc,
+    PeripheralRvTimerSmc2,
+    PeripheralSensorCtrl,
+    PeripheralSmcCtrl,
+    PeripheralSmcUart,
+    PeripheralSpiDevice,
+    PeripheralSpiHost0,
+    PeripheralSpiHost1,
+    PeripheralSpiHost2,
+    PeripheralSramCtrlMain,
+    PeripheralSramCtrlRetAon,
+    PeripheralSysrstCtrlAon,
+    PeripheralTlulMailboxSec,
+    PeripheralTlulMailboxSmc,
+    PeripheralUart0,
+    PeripheralUart1,
+    PeripheralUart2,
+    PeripheralUart3,
+    PeripheralUsbdev,
+    PeripheralCount
+  } peripheral_e;
+
   // TODO: Enumeration for PLIC Interrupt source peripheral.
   // TODO: Enumeration for PLIC Interrupt Ids.
+
+// MACROs for AST analog simulation support
+`ifdef ANALOGSIM
+  `define INOUT_AI input ast_pkg::awire_t
+  `define INOUT_AO output ast_pkg::awire_t
+`else
+  `define INOUT_AI inout
+  `define INOUT_AO inout
+`endif
 
 endpackage

@@ -13,15 +13,38 @@
 # RSTMGR register template
 #
 {
-  name: "RSTMGR",
+  name:               "rstmgr",
+  human_name:         "Reset Manager",
+  one_line_desc:      "Controls the on-chip reset signals, records reset cause and CPU crash dump for software",
+  one_paragraph_desc: '''
+  Reset Manager controls the on-chip reset.
+  It receives one root power-on reset signal for each power domain from AST and feeds one reset signal for each on-chip reset domain to the OpenTitan hardware blocks.
+  Resets can be requested by Power Manager, which internally arbitrates peripheral resets, e.g., from AON Timer and Alert Handler, RISC-V Debug Module, and to a limited extent by software.
+  Through always-on registers, software can get information on the reset cause, as well as alert and CPU status prior to a triggered reset (crash dump).
+  To deter fault injection (FI) attacks, several countermeasures are implemented, including consistency checks of leaf resets and support for shadow resets.
+  '''
+  design_spec:        "../doc",
+  dv_doc:             "../doc/dv",
+  hw_checklist:       "../doc/checklist",
+  sw_checklist:       "/sw/device/lib/dif/dif_rstmgr",
+  revisions: [
+    {
+      version:            "1.0",
+      life_stage:         "L1",
+      design_stage:       "D2S",
+      verification_stage: "V2S",
+      dif_stage:          "S2",
+    }
+  ]
   clocking: [
     {clock: "clk_i", reset: "rst_ni", primary: true},
-    {clock: "clk_aon_i"}
-    {clock: "clk_io_div4_i"}
-    {clock: "clk_main_i"}
-    {clock: "clk_io_i"}
-    {clock: "clk_io_div2_i"}
-    {clock: "clk_usb_i"}
+    {clock: "clk_aon_i"},
+    {clock: "clk_io_div4_i"},
+    {clock: "clk_main_i"},
+    {clock: "clk_io_i"},
+    {clock: "clk_io_div2_i"},
+    {clock: "clk_usb_i"},
+    {clock: "clk_por_i", reset: "rst_por_ni"},
   ]
   bus_interfaces: [
     { protocol: "tlul", direction: "device" }
@@ -82,9 +105,9 @@
     },
 
     { name: "NumHwResets",
-      desc: "Number of hardware reset requests, inclusive of pwrmgr's 2 internal resets",
+      desc: "Number of hardware reset requests, inclusive of debug resets and pwrmgr's internal resets ",
       type: "int",
-      default: "4",
+      default: "5",
       local: "true"
     },
 
@@ -92,6 +115,13 @@
       desc: "Number of software resets",
       type: "int",
       default: "13",
+      local: "true"
+    },
+
+    { name: "NumTotalResets",
+      desc: "Number of total reset requests, inclusive of hw/sw, por and low power exit",
+      type: "int",
+      default: "8",
       local: "true"
     },
 
@@ -124,12 +154,20 @@
       name:    "por_n",
       act:     "rcv",
       width:   "2"
+      desc:    '''
+        Root power on reset signals from ast.
+        There is one root reset signal for each core power domain.
+      '''
     },
 
     { struct:  "pwr_rst",    // pwr_rst_req_t, pwr_rst_rsp_t
       type:    "req_rsp",
       name:    "pwr",        // resets_o (req), resets_i (rsp)
       act:     "rsp",
+      desc:    '''
+         Reset request signals from power manager.
+         Power manager can request for specific domains of the lc/sys reset tree to assert.
+      '''
     },
 
     { struct:  "rstmgr_out",
@@ -137,6 +175,9 @@
       name:    "resets",
       act:     "req",
       package: "rstmgr_pkg", // Origin package (only needs for the req)
+      desc:    '''
+        Leaf resets fed to the system.
+      '''
     },
 
     { struct:  "rstmgr_rst_en",
@@ -144,12 +185,9 @@
       name:    "rst_en",
       act:     "req",
       package: "rstmgr_pkg", // Origin package (only needs for the req)
-    },
-
-    { struct:  "logic",
-      type:    "uni",
-      name:    "ndmreset_req",
-      act:     "rcv",
+      desc:    '''
+        Low-power-group outputs used by alert handler.
+      '''
     },
 
     { struct:  "alert_crashdump",
@@ -157,6 +195,9 @@
       name:    "alert_dump",
       act:     "rcv",
       package: "alert_pkg",
+      desc:    '''
+        Alert handler crash dump information.
+      '''
     },
 
     { struct:  "cpu_crash_dump",
@@ -164,6 +205,9 @@
       name:    "cpu_dump",
       act:     "rcv",
       package: "rv_core_ibex_pkg",
+      desc:    '''
+        Main processing element crash dump information.
+      '''
     },
 
     { struct:  "mubi4",
@@ -171,6 +215,9 @@
       name:    "sw_rst_req",
       act:     "req",
       package: "prim_mubi_pkg",
+      desc:    '''
+        Software requested system reset to pwrmgr.
+      '''
     },
 
     // Exported resets
@@ -205,6 +252,7 @@
             ''',
       swaccess: "rw1c",
       hwaccess: "hwo",
+      sync: "clk_por_i",
       fields: [
         { bits: "0",
           hwaccess: "none",
@@ -224,14 +272,6 @@
         },
 
         { bits: "2",
-          name: "NDM_RESET",
-          desc: '''
-            Indicates when a device has reset due to non-debug-module request.
-            '''
-          resval: "0"
-        },
-
-        { bits: "3",
           hwaccess: "hrw",
           name: "SW_RESET",
           desc: '''
@@ -240,13 +280,19 @@
           resval: "0"
         },
 
-        // reset requests include escalation reset + peripheral requests
-        { bits: "7:4",
+        // reset requests include escalation reset, main power glitch,
+        // ndm reset request + other peripheral requests
+        { bits: "7:3",
           hwaccess: "hrw",
           name: "HW_REQ",
           desc: '''
-            Indicates when a device has reset due to a peripheral request.
-            This can be an alert escalation, watchdog or anything else.
+            Indicates when a device has reset due to a hardware requested reset.
+            The bit mapping is as follows:
+            b3: sysrst_ctrl_aon: OpenTitan reset request to `rstmgr` (running on AON clock).
+            b4: aon_timer_aon: watchdog reset requestt
+            b5: pwrmgr_aon: main power glitch reset request
+            b6: alert_handler: escalation reset request
+            b7: rv_dm: non-debug-module reset request
             '''
           resval: "0"
         },
@@ -274,6 +320,7 @@
             ''',
       swaccess: "rw",
       hwaccess: "hro",
+      sync: "clk_por_i",
       regwen: "ALERT_REGWEN",
       fields: [
         { bits: "0",
@@ -302,6 +349,7 @@
             ''',
       swaccess: "ro",
       hwaccess: "hwo",
+      sync: "clk_por_i",
       hwext: "true",
       fields: [
         { bits: "IdxWidth-1:0",
@@ -327,6 +375,7 @@
             ''',
       swaccess: "ro",
       hwaccess: "hwo",
+      sync: "clk_por_i",
       hwext: "true",
       fields: [
         { bits: "31:0",
@@ -359,6 +408,7 @@
             ''',
       swaccess: "rw",
       hwaccess: "hro",
+      sync: "clk_por_i",
       regwen: "CPU_REGWEN",
       fields: [
         { bits: "0",
@@ -387,6 +437,7 @@
             ''',
       swaccess: "ro",
       hwaccess: "hwo",
+      sync: "clk_por_i",
       hwext: "true",
       fields: [
         { bits: "IdxWidth-1:0",
@@ -412,6 +463,7 @@
             ''',
       swaccess: "ro",
       hwaccess: "hwo",
+      sync: "clk_por_i",
       hwext: "true",
       fields: [
         { bits: "31:0",
@@ -471,7 +523,9 @@
             resval: "1",
           },
         ],
-        tags: [// Don't reset other IPs as it will affect CSR access on these IPs
+        tags: [// Don't reset other IPs as it will affect CSR access on these IPs.
+               // In addition, rapid flips of these bits can occasionally cause the reset
+               // consistency checkers to trigger alerts, which also update err_code bits.
                "excl:CsrAllTests:CsrExclWrite"]
       }
     }
@@ -480,8 +534,8 @@
       desc: '''
         A bit vector of all the errors that have occurred in reset manager
       ''',
-      swaccess: "rw1c",
-      hwaccess: "hwo",
+      swaccess: "ro",
+      hwaccess: "hrw",
       fields: [
         { bits: "0",
           name: "REG_INTG_ERR",
@@ -495,6 +549,14 @@
           name: "RESET_CONSISTENCY_ERR",
           desc: '''
             A inconsistent parent / child reset was observed.
+          '''
+          resval: "0"
+        },
+
+        { bits: "2",
+          name: "FSM_ERR",
+          desc: '''
+            Sparsely encoded fsm error.
           '''
           resval: "0"
         },

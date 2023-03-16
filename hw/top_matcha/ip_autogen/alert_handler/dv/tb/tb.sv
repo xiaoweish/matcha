@@ -46,19 +46,21 @@ module tb;
     assign alert_host_if[k].alert_rx.ack_n  = alert_rx[k].ack_n;
     assign alert_host_if[k].alert_rx.ping_p = alert_rx[k].ping_p;
     assign alert_host_if[k].alert_rx.ping_n = alert_rx[k].ping_n;
+    assign alert_handler_if.alert_ping_reqs[k] = dut.gen_alerts[k].u_alert_receiver.ping_req_i;
     initial begin
       uvm_config_db#(virtual alert_esc_if)::set(null, $sformatf("*.env.alert_host_agent[%0d]", k),
                                                 "vif", alert_host_if[k]);
     end
   end
 
+
   for (genvar k = 0; k < NUM_ESCS; k++) begin : gen_esc_if
     assign esc_rx[k].resp_p = esc_device_if[k].esc_rx.resp_p;
     assign esc_rx[k].resp_n = esc_device_if[k].esc_rx.resp_n;
     assign esc_device_if[k].esc_tx.esc_p = esc_tx[k].esc_p;
     assign esc_device_if[k].esc_tx.esc_n = esc_tx[k].esc_n;
-    // TODO: add assertions to check the probed signal
     assign probe_if[k].esc_en = dut.esc_sig_req[k];
+    assign alert_handler_if.esc_ping_reqs[k] = dut.gen_esc_sev[k].u_esc_sender.ping_req_i;
     initial begin
       uvm_config_db#(virtual alert_esc_if)::set(null, $sformatf("*.env.esc_device_agent[%0d]", k),
                                                 "vif", esc_device_if[k]);
@@ -93,38 +95,6 @@ module tb;
     .esc_rx_i             ( esc_rx        ),
     .esc_tx_o             ( esc_tx        )
   );
-
-  `define LPG_MUBI_PATH tb.dut.u_alert_handler_lpg_ctrl
-  for (genvar k = 0; k < NLpg; k++) begin : gen_lpgs_asserts_disable
-    // These SVA checks the lpg inputs are either Off or On, we will use more than these 2 values.
-    // If it's not On, it should be Off.
-    initial begin
-      $assertoff(0,
-          `LPG_MUBI_PATH.gen_lpgs[k].u_prim_mubi4_sync_rst_en.PrimMubi4SyncCheckTransients_A);
-      $assertoff(0,
-          `LPG_MUBI_PATH.gen_lpgs[k].u_prim_mubi4_sync_rst_en.PrimMubi4SyncCheckTransients0_A);
-      $assertoff(0,
-          `LPG_MUBI_PATH.gen_lpgs[k].u_prim_mubi4_sync_rst_en.PrimMubi4SyncCheckTransients1_A);
-      $assertoff(0,
-          `LPG_MUBI_PATH.gen_lpgs[k].u_prim_mubi4_sync_cg_en.PrimMubi4SyncCheckTransients_A);
-      $assertoff(0,
-          `LPG_MUBI_PATH.gen_lpgs[k].u_prim_mubi4_sync_cg_en.PrimMubi4SyncCheckTransients0_A);
-      $assertoff(0,
-          `LPG_MUBI_PATH.gen_lpgs[k].u_prim_mubi4_sync_cg_en.PrimMubi4SyncCheckTransients1_A);
-    end
-  end
-
-  for (genvar k=0; k < NAlerts; k++) begin : gen_alert_map_asserts_disable
-    initial begin
-      $assertoff(0,
-          `LPG_MUBI_PATH.gen_alert_map[k].u_prim_mubi4_sync_lpg_en.PrimMubi4SyncCheckTransients_A);
-      $assertoff(0,
-          `LPG_MUBI_PATH.gen_alert_map[k].u_prim_mubi4_sync_lpg_en.PrimMubi4SyncCheckTransients0_A);
-      $assertoff(0,
-          `LPG_MUBI_PATH.gen_alert_map[k].u_prim_mubi4_sync_lpg_en.PrimMubi4SyncCheckTransients1_A);
-    end
-  end
-  `undef LPG_MUBI_HIER_PATH
 
   initial begin
     // drive clk and rst_n from clk_if

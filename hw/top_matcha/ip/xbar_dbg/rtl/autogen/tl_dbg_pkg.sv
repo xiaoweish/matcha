@@ -6,18 +6,18 @@
 
 package tl_dbg_pkg;
 
-  localparam logic [31:0] ADDR_SPACE_RV_DM__REGS = 32'h 00003000;
-  localparam logic [31:0] ADDR_SPACE_RV_DM__ROM  = 32'h 00002000;
+  localparam logic [31:0] ADDR_SPACE_RV_DM__REGS = 32'h 00006000;
+  localparam logic [31:0] ADDR_SPACE_RV_DM__MEM  = 32'h 00004000;
 
-  localparam logic [31:0] ADDR_MASK_RV_DM__REGS = 32'h 00000fff;
-  localparam logic [31:0] ADDR_MASK_RV_DM__ROM  = 32'h 00000fff;
+  localparam logic [31:0] ADDR_MASK_RV_DM__REGS = 32'h 00000003;
+  localparam logic [31:0] ADDR_MASK_RV_DM__MEM  = 32'h 00000fff;
 
   localparam int N_HOST   = 2;
   localparam int N_DEVICE = 2;
 
   typedef enum int {
     TlRvDmRegs = 0,
-    TlRvDmRom = 1
+    TlRvDmMem = 1
   } tl_device_e;
 
   typedef enum int {
