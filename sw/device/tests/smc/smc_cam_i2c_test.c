@@ -104,8 +104,8 @@ void _ottf_main(void) {
   // Configure for a full frame, and trigger the camera.
   // Check the test pattern after the frame is captured.
   memset((void*)TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR, 0, 324 * 324);
-  CHECK_DIF_OK(
-      camera_hm01b0_set_default_registers(kCameraHm01b0Resolution324x324));
+  CHECK_DIF_OK(camera_hm01b0_set_default_registers(
+      kCameraHm01b0Resolution324x324, kCameraHm01b0FrameRate1Fps));
   CHECK_DIF_OK(
       camera_hm01b0_set_test_pattern(kCameraHm01b0TestPatternWalkingOnes));
   CHECK_DIF_OK(dif_isp_wrapper_set_raw_324x324_byp_324x324_en(&isp_wrapper));
@@ -122,8 +122,8 @@ void _ottf_main(void) {
   // Configure for a 320x240 frame, and trigger the camera.
   // Check the test pattern after the frame is captured.
   memset((void*)TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR, 0, 320 * 240);
-  CHECK_DIF_OK(
-      camera_hm01b0_set_default_registers(kCameraHm01b0Resolution320x240));
+  CHECK_DIF_OK(camera_hm01b0_set_default_registers(
+      kCameraHm01b0Resolution320x240, kCameraHm01b0FrameRate1Fps));
   CHECK_DIF_OK(
       camera_hm01b0_set_test_pattern(kCameraHm01b0TestPatternWalkingOnes));
   CHECK_DIF_OK(dif_isp_wrapper_set_raw_320x240_byp_320x240_en(&isp_wrapper));
