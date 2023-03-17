@@ -48,11 +48,12 @@ void _ottf_main(void) {
   LOG_INFO("Hello from the SMC!");
 
   CHECK_DIF_OK(dif_isp_wrapper_init(
-      mmio_region_from_addr(TOP_MATCHA_ISP_WRAPPER_BASE_ADDR), &isp_wrapper));
-  LOG_INFO("isp_wrapper start.");
+                   mmio_region_from_addr(TOP_MATCHA_ISP_WRAPPER_BASE_ADDR),
+                   &isp_wrapper),
+               "isp_wrapper failed to start");
 
-  CHECK_DIF_OK(dif_isp_wrapper_set_tpg_64_64_en(&isp_wrapper));
-  LOG_INFO("Configure isp into 64*64 TPG mode.");
+  CHECK_DIF_OK(dif_isp_wrapper_set_tpg_64_64_en(&isp_wrapper),
+               "isp_wrapper failed to set to 64*64 TPG mode");
 
   while (en_result != 0x3D) {
     CHECK_DIF_OK(dif_isp_wrapper_read_en(&isp_wrapper, &en_result));
@@ -60,7 +61,6 @@ void _ottf_main(void) {
 
   mmio_region_t ml_dmem_base_addr =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
-  LOG_INFO("ML_DMEM_Base_address - readout: %x", ml_dmem_base_addr);
 
   uint32_t mem_val;
   uint32_t golden_val;

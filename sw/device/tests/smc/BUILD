@@ -199,7 +199,6 @@ smc_flash_binary(
 
 matcha_verilator_test(
     name = "verilator_kelvin_hello_test",
-    timeout = "long",
     #TODO(b/259327675): support building kelvin binaries in matcha repo
     ml_flash_binary = "//sw/device/tests/testdata:kelvin",
     sec_flash_binary = "//sw/device/tests:simple_sec",
@@ -208,7 +207,6 @@ matcha_verilator_test(
 
 matcha_verilator_test(
     name = "verilator_ml_top_irq_test",
-    timeout = "long",
     #TODO(b/259327675): support building kelvin binaries in matcha repo
     ml_flash_binary = "//sw/device/tests/testdata:kelvin",
     sec_flash_binary = "//sw/device/tests:simple_sec",
@@ -217,7 +215,6 @@ matcha_verilator_test(
 
 matcha_verilator_test(
     name = "verilator_smc_isp_wrapper_test",
-    timeout = "long",
     sec_flash_binary = "//sw/device/tests:simple_sec",
     smc_flash_binary = ":smc_isp_wrapper_test",
 )
@@ -231,7 +228,7 @@ matcha_verilator_test(
 
 matcha_verilator_test(
     name = "verilator_smc_isp_wrapper_tpg_64_64_test",
-    timeout = "eternal",
+    timeout = "long",
     sec_flash_binary = "//sw/device/tests:simple_sec",
     smc_flash_binary = ":smc_isp_wrapper_tpg_64_64_test",
 )

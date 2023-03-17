@@ -61,24 +61,18 @@ void _ottf_main(void) {
   for (uint32_t offset = 0; offset < golden_data_size; offset++) {
     mem_val = mmio_region_read8(base_addr, offset);
     golden_val = golden_data[offset];
-    LOG_INFO("Data at offset 0x%h - Expected: 0x%h | Actual: 0x%h", offset,
-             golden_val, mem_val);
-    if (mem_val != golden_val) {
-      LOG_INFO("Mismatch data at offset 0x%h - Expected: 0x%h | Actual: 0x%h",
-               offset, golden_val, mem_val);
-    }
+    CHECK(mem_val == golden_val,
+          "Mismatch data at offset 0x%h - Expected: 0x%h | Actual: 0x%h",
+          offset, golden_val, mem_val);
   }
 
   // Check ML DMEM byte access
   for (uint32_t offset = 0; offset < golden_data_size; offset++) {
     mem_val = mmio_region_read8(ml_dmem_base, offset);
     golden_val = golden_data[offset];
-    LOG_INFO("Data at offset 0x%h - Expected: 0x%h | Actual: 0x%h", offset,
-             golden_val, mem_val);
-    if (mem_val != golden_val) {
-      LOG_INFO("Mismatch data at offset 0x%h - Expected: 0x%h | Actual: 0x%h",
-               offset, golden_val, mem_val);
-    }
+    CHECK(mem_val == golden_val,
+          "Mismatch data at offset 0x%h - Expected: 0x%h | Actual: 0x%h",
+          offset, golden_val, mem_val);
   }
 
   // Note: the SMC must end the simulation through testing or otherwise, as the

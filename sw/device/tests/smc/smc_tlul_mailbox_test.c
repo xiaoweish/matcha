@@ -65,11 +65,10 @@ void _ottf_main(void) {
   base_uart_stdout(&smc_uart);
 
   LOG_INFO("Hello from the SMC!");
-  LOG_INFO("Enabling tlul_mailbox interrupts...");
-
   CHECK_DIF_OK(dif_tlul_mailbox_init(
-      mmio_region_from_addr(TOP_MATCHA_TLUL_MAILBOX_SMC_BASE_ADDR),
-      &tlul_mailbox));
+                   mmio_region_from_addr(TOP_MATCHA_TLUL_MAILBOX_SMC_BASE_ADDR),
+                   &tlul_mailbox),
+               "Enabling tlul_mailbox interrupts failed");
   CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(
       &tlul_mailbox, kDifTlulMailboxIrqRtirq, kDifToggleEnabled));
   CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(

@@ -247,7 +247,7 @@ matcha_dv_test(
 # bazel test --test_output=streamed --test_tag_filters=verilator,-broken //sw/device/tests/...
 matcha_verilator_test(
     name = "verilator_tlul_mailbox_test",
-    timeout = "eternal",
+    timeout = "long",
     sec_flash_binary = ":tlul_mailbox_test",
     smc_flash_binary = "//sw/device/tests/smc:smc_tlul_mailbox_test",
 )
@@ -266,19 +266,16 @@ matcha_verilator_test(
 
 matcha_verilator_test(
     name = "verilator_smc_ctrl_test",
-    timeout = "long",
     sec_flash_binary = ":smc_ctrl_test",
 )
 
 matcha_verilator_test(
     name = "verilator_cam_ctrl_test",
-    timeout = "long",
     sec_flash_binary = ":cam_ctrl_test",
 )
 
 matcha_verilator_test(
     name = "verilator_mem_test",
-    timeout = "eternal",
     sec_flash_binary = ":mem_test",
 )
 
@@ -295,7 +292,6 @@ matcha_verilator_test(
 
 matcha_verilator_test(
     name = "verilator_ml_dmem_test",
-    timeout = "eternal",
     sec_flash_binary = ":ml_dmem_sc_test",
     smc_flash_binary = "//sw/device/tests/smc:smc_ml_dmem_test",
 )
@@ -317,8 +313,7 @@ test_suite(
         "verilator_smc_ctrl_test",
         "verilator_smc_env_test",
         "verilator_tlul_mailbox_test",
-        # TODO(ykwang): will add it back later
-        #"//sw/device/tests/smc:verilator_kelvin_hello_test",
+        "//sw/device/tests/smc:verilator_kelvin_hello_test",
         "//sw/device/tests/smc:verilator_ml_top_irq_test",
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_irq_test",
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_test",
