@@ -37,54 +37,44 @@ void _ottf_main(void) {
   LOG_INFO("Hello from the SMC!");
 
   CHECK_DIF_OK(dif_isp_wrapper_init(
-      mmio_region_from_addr(TOP_MATCHA_ISP_WRAPPER_BASE_ADDR), &isp_wrapper));
-  LOG_INFO("isp_wrapper start");
+                   mmio_region_from_addr(TOP_MATCHA_ISP_WRAPPER_BASE_ADDR),
+                   &isp_wrapper),
+               "isp_wrapper_start failed");
 
-  CHECK_DIF_OK(dif_isp_wrapper_set_en(&isp_wrapper));
-  LOG_INFO("Configure isp into TPG mode.");
+  CHECK_DIF_OK(dif_isp_wrapper_set_en(&isp_wrapper), "isp_wrapper_en failed");
 
   while (en_result != 0x3D) {
     CHECK_DIF_OK(dif_isp_wrapper_read_en(&isp_wrapper, &en_result));
   }
 
-  LOG_INFO("Interrupt ready.");
   // Note: passing a test in the SMC ends the simulation, even if the secure
   // core is in the middle of a test.
   mmio_region_t ml_dmem_base_addr =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
-  LOG_INFO("ML_DMEM_Base_address - readout: %x", ml_dmem_base_addr);
 
   mem_val = mmio_region_read32(ml_dmem_base_addr, 0x2000);
   CHECK(mem_val == 0x80808080,
-        "ISP Write to ML_DMEM value offset 0x2000 - Expected: 0x80808080");
-  LOG_INFO(
-      "ISP Write to ML_DMEM value offset 0x2000 - Expected: 0x80808080 | "
-      "Actual: %x",
-      mem_val);
+        "ISP Write to ML_DMEM value offset 0x2000 - Expected: 0x80808080 | "
+        "Actual: %x",
+        mem_val);
 
   mem_val = mmio_region_read32(ml_dmem_base_addr, 0x203C);
   CHECK(mem_val == 0xEEC7C374,
-        "ISP Write to ML_DMEM value offset 0x203C - Expected: 0xEEC7C374");
-  LOG_INFO(
-      "ISP Write to ML_DMEM value offset 0x203C - Expected: 0xEEC7C374 | "
-      "Actual: %x",
-      mem_val);
+        "ISP Write to ML_DMEM value offset 0x203C - Expected: 0xEEC7C374 | "
+        "Actual: %x",
+        mem_val);
 
   mem_val = mmio_region_read32(ml_dmem_base_addr, 0x0000);
   CHECK(mem_val == 0xFFFFFFFF,
-        "ISP Write to ML_DMEM value offset 0x0000 - Expected: 0xFFFFFFFF");
-  LOG_INFO(
-      "ISP Write to ML_DMEM value offset 0x0000 - Expected: 0xFFFFFFFF | "
-      "Actual: %x",
-      mem_val);
+        "ISP Write to ML_DMEM value offset 0x0000 - Expected: 0xFFFFFFFF | "
+        "Actual: %x",
+        mem_val);
 
   mem_val = mmio_region_read32(ml_dmem_base_addr, 0x000C);
   CHECK(mem_val == 0xE1E9FDF8,
-        "ISP Write to ML_DMEM value offset 0x000C - Expected: 0xE1E9FDF8");
-  LOG_INFO(
-      "ISP Write to ML_DMEM value offset 0x000C - Expected: 0xE1E9FDF8 | "
-      "Actual: %x",
-      mem_val);
+        "ISP Write to ML_DMEM value offset 0x000C - Expected: 0xE1E9FDF8 | "
+        "Actual: %x",
+        mem_val);
 
   test_status_set(kTestStatusPassed);
 }

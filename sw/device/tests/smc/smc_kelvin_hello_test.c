@@ -3,8 +3,6 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-#include <unistd.h>
-
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_uart.h"
@@ -38,66 +36,57 @@ void _ottf_main(void) {
 
   // Start testing ML_TOP_Core
   test_status_set(kTestStatusInTest);
-
-  LOG_INFO("Test ML_TOP Control!");
   mmio_region_t base_addr =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR);
-  LOG_INFO("ML_TOP_Core_Baseaddress - readout: %x", base_addr);
 
   intr_state = mmio_region_read32(base_addr, 0x0);
-  LOG_INFO("ML_TOP_Core offset 0 INTR_STATE - Expected: 0 | Actual: %x",
-           intr_state);
-  LOG_INFO("Write 1 to clear INTR_STATE!");
+  CHECK(intr_state == 0,
+        "ML_TOP_Core offset 0 INTR_STATE - Expected: 0 | Actual: %x",
+        intr_state);
+  // Write 1 to clear INTR_STATE
   mmio_region_write32(base_addr, 0x0, 0x1);
   intr_state = mmio_region_read32(base_addr, 0x0);
-  LOG_INFO(
-      "ML_TOP_Core offset 0 INTR_STATE  read  again - Expected: 0 | Actual: "
-      "%x",
-      intr_state);
+  CHECK(intr_state == 0,
+        "ML_TOP_Core offset 0 INTR_STATE  read  again - Expected: 0 | Actual: "
+        "%x",
+        intr_state);
 
   mem_val = mmio_region_read32(base_addr, 0x4);
-  LOG_INFO("ML_TOP_TOP offset 4 INTR_ENABLE - Expected: 0 | Actual: %x",
-           mem_val);
+  CHECK(mem_val == 0,
+        "ML_TOP_TOP offset 4 INTR_ENABLE - Expected: 0 | Actual: %x", mem_val);
   mem_val = mmio_region_read32(base_addr, 0x8);
-  LOG_INFO("ML_TOP_TOP offset 8 INTR_TEST  - Expected: 0 | Actual: %x",
-           mem_val);
+  CHECK(mem_val == 0,
+        "ML_TOP_TOP offset 8 INTR_TEST  - Expected: 0 | Actual: %x", mem_val);
 
   mem_val = mmio_region_read32(base_addr, 0xc);
-  LOG_INFO("ML_TOP_TOP offset 0xc ML_CTRL  - Expected: 2 | Actual: %x",
-           mem_val);
+  CHECK(mem_val == 2,
+        "ML_TOP_TOP offset 0xc ML_CTRL  - Expected: 2 | Actual: %x", mem_val);
 
-  LOG_INFO("Un-freeze clock and Reset the ML_TOP !");
+  // Un-freeze clock and Reset of ML_TOP
   mmio_region_write32(base_addr, 0xc, 0x2);
   mem_val = mmio_region_read32(base_addr, 0xc);
-  LOG_INFO("ML_TOP_CTRL - Expected: 0x2 | Actual: %x", mem_val);
   CHECK(mem_val == 0x2, "ML_TOP_CTRL read out: expected : 0x2 | actual: %x",
         mem_val);
 
-  LOG_INFO("Release the Reset the ML_TOP !");
+  // Release the Reset of ML_TOP
   mmio_region_write32(base_addr, 0xc, 0x0);
   mem_val = mmio_region_read32(base_addr, 0xc);
-  LOG_INFO("ML_TOP_CTRL - Expected: 0x0 | Actual: %x", mem_val);
   CHECK(mem_val == 0x0, "ML_TOP_CTRL read out: expected : 0x0 | actual: %x",
         mem_val);
 
-  LOG_INFO("Wait for a interrupt");
+  // Wait for a interrupt
   intr_state = mmio_region_read32(base_addr, 0x0);
-  LOG_INFO("ML_TOP_Core offset 0 INTR_STATE - Expected: 00 | Actual: %x",
-           intr_state);
+  CHECK(intr_state == 0,
+        "ML_TOP_Core offset 0 INTR_STATE - Expected: 0x0 | Actual: %x",
+        intr_state);
 
   while (intr_state == 0x0) {
     intr_state = mmio_region_read32(base_addr, 0x0);
-    LOG_INFO("ML_TOP_Core offset 0 INTR_STATE - Received: %x", intr_state);
-
     busy_spin_micros(10 * 1000);
   }
 
-  LOG_INFO(
-      "Received interrupts from Kelvin core, check if only FINISH asserted.");
-  LOG_INFO("INTR_STATE read out: expected : 0x2  | Actual: %x", intr_state);
+  // Received interrupts from Kelvin core, check if only FINISH asserted
   CHECK(intr_state == 0x2, "INTR_STATE read out: expected : 0x2 | actual: %x",
         intr_state);
-
-  LOG_INFO("End of kelvin_hello_test.");
   test_status_set(kTestStatusPassed);
 }
