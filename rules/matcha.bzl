@@ -48,7 +48,6 @@ def device_deps(core):
     per_device_deps = {
         "sim_verilator": [VERILATOR_CORE_TARGETS.get(core)],
         "sim_dv": ["@lowrisc_opentitan//sw/device/lib/arch:sim_dv"],
-        "fpga_cw310": ["@lowrisc_opentitan//sw/device/lib/arch:fpga_cw310"],
         "fpga_nexus": [NEXUS_CORE_TARGETS.get(core)],
     }
     return per_device_deps
