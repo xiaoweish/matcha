@@ -43,6 +43,7 @@ dif_result_t spi_flash_init(void) {
   CHECK_DIF_OK(dif_spi_host_init(
       mmio_region_from_addr(TOP_MATCHA_SPI_HOST0_BASE_ADDR), &spi_host0));
   dif_spi_host_config_t config = {
+      // TODO(atv): Add spi clock into arch definition
       .spi_clock = 1000000,
       .peripheral_clock_freq_hz = 25 * 100 * 1000,
   };

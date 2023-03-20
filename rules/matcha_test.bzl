@@ -12,9 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-load("//rules:matcha.bzl", "flash_binary", "opentitan_rom_binary")
-
 """Rules to build matcha test targets"""
+
+load("//rules:matcha.bzl", "flash_binary", "opentitan_rom_binary")
 
 def matcha_verilator_test(
         name,
@@ -22,7 +22,7 @@ def matcha_verilator_test(
         smc_flash_binary = "@//sw/device/tests/smc:simple_smc",
         ml_flash_binary = None,
         rom_img = "@//sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem",
-        otp_img = "@lowrisc_opentitan//hw/ip/otp_ctrl/data:img_dev",
+        otp_img = "@//hw/top_matcha/data:otp_img_rma",
         verilator_testbench = "@//hw:verilator",
         timeout = "moderate",
         tags = [],
@@ -47,11 +47,13 @@ def matcha_verilator_test(
       sh_test                named: {name}
     """
 
-    verilator_suffix = "_sim_verilator_elf"
+    verilator_suffix = "_sim_verilator_vmem"
+
+    verilator_elf_suffix = "_sim_verilator.elf"
 
     sec_verilator_binary = sec_flash_binary + verilator_suffix
     smc_verilator_binary = smc_flash_binary + verilator_suffix
-    ml_verilator_binary = ml_flash_binary + verilator_suffix if ml_flash_binary else None
+    ml_verilator_binary = ml_flash_binary + verilator_elf_suffix if ml_flash_binary else None
 
     sh_test_tags = ["verilator"] + tags
     sh_test_runner = "@//util:run_chip_verilator_sim.sh"
@@ -214,7 +216,7 @@ def matcha_dv_test(
 
     target_params = {
         "sim_dv": dv_params() if not dv else dv,
-     }
+    }
 
     for target, params in target_params.items():
         if target.split("_")[-1] not in targets:
@@ -308,4 +310,3 @@ def matcha_dv_test(
             env = env,
             **params
         )
-

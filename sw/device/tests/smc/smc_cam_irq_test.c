@@ -3,18 +3,16 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
+#include "sw/device/lib/dif/dif_cam_ctrl.h"
+#include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/dif/dif_uart.h"
-#include "sw/device/lib/irq.h"
+#include "sw/device/lib/runtime/irq.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
-
-#include "sw/device/lib/dif/dif_cam_ctrl.h"
-#include "sw/device/lib/dif/dif_rv_plic.h"
-
-#include "hw/top_matcha/sw/autogen/top_matcha.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -92,6 +90,8 @@ static void uart_initialise(mmio_region_t base_addr, dif_uart_t *uart) {
                                    .clk_freq_hz = kClockFreqPeripheralHz,
                                    .parity_enable = kDifToggleDisabled,
                                    .parity = kDifUartParityEven,
+                                   .tx_enable = kDifToggleEnabled,
+                                   .rx_enable = kDifToggleDisabled,
                                }));
 }
 

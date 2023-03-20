@@ -1,4 +1,3 @@
-/* Copyright 2022 Google LLC. */
 /* Copyright lowRISC contributors. */
 /* Licensed under the Apache License, Version 2.0, see LICENSE for details. */
 /* SPDX-License-Identifier: Apache-2.0 */
@@ -7,6 +6,8 @@
  * Linker script for OpenTitan OTTF-launched test binaries.
  *
  * Portions of this file are Ibex-specific.
+ *
+ * This linker script generates a binary to run rom.
  */
 
 INCLUDE hw/top_matcha/sw/autogen/top_matcha_memory.ld
@@ -23,7 +24,6 @@ _stack_start = _stack_end - _stack_size;
  * TODO: this will need to be different depending on the boot stage the OTTF is
  * launched at. See lowrisc/opentitan:#10712.
  */
-
 _dv_log_offset = 0x10000;
 
 OUTPUT_ARCH(riscv)
@@ -36,7 +36,7 @@ __DYNAMIC = 0;
 /**
  * Marking the entry point correctly for the ELF file. The signer tool will
  * transfer this value to the `entry_point` field of the manifest, which will
- * then be used by `mask_rom_boot` or `rom_ext_boot` to handover execution to
+ * then be used by `rom_boot` or `rom_ext_boot` to handover execution to
  * the OTTF.
  */
 ENTRY(_ottf_start);
@@ -46,7 +46,12 @@ ENTRY(_ottf_start);
  * s19->slm conversion scripts are not able to handle non-word aligned sections.
  */
 SECTIONS {
-
+  /**
+   * Ibex interrupt vector. See 'ottf_start.S' for more information.
+   *
+   * This has to be set up at a 256-byte offset, so that we can use it with
+   * Ibex.
+   */
   .vectors : ALIGN (256){
     _text_start = .;
     *(.vectors)
@@ -67,8 +72,8 @@ SECTIONS {
    */
   .init_array : ALIGN(4) {
       _init_array_start = .;
-      *(.init_array)
-      *(.init_array.*)
+      KEEP(*(.init_array))
+      KEEP(*(.init_array.*))
       . = ALIGN(4);
       _init_array_end = .;
   } > ram_smc
@@ -80,9 +85,16 @@ SECTIONS {
     *(.text)
     *(.text.*)
 
-    /**
-     * Some tests place functions into the .shutdown section.
-     */
+    /* Ensure section end is word-aligned. */
+    . = ALIGN(4);
+  } > ram_smc
+
+  /**
+   * Shutdown text section, containing shutdown function(s).
+   *
+   * This must be the last executable section in the OTTF flash image.
+   */
+  .shutdown : ALIGN(4) {
     *(.shutdown)
     *(.shutdown.*)
 
@@ -96,8 +108,10 @@ SECTIONS {
    * strings.
    */
   .rodata : ALIGN(4) {
-    /* Small read-only data comes before regular read-only data for the same
-     * reasons as in the data section. */
+    /**
+     * Small read-only data comes before regular read-only data for the same
+     * reasons as in the data section.
+     */
     *(.srodata)
     *(.srodata.*)
     *(.rodata)
@@ -113,16 +127,32 @@ SECTIONS {
    * Standard mutable data section, at the bottom of RAM. This will be
    * initialized from the .idata section at runtime by the CRT.
    */
-  .idata : ALIGN(4) {
+  .data : ALIGN(4) {
+    _data_start = .;
+    _data_init_start = LOADADDR(.data);
+
+    /**
+     * This will get loaded into `gp`, and the linker will use that register for
+     * accessing data within [-2048,2047] of `__global_pointer$`.
+     *
+     * This is much cheaper (for small data) than materializing the
+     * address and loading from that (which will take one extra instruction).
+     */
     __global_pointer$ = . + 2048;
 
-    /* Small data should come before larger data. This helps to ensure small
+    /* SRAM programs embedded in functional tests must come first. */
+    *(.data.sram_program)
+
+    /**
+     * Small data should come before larger data. This helps to ensure small
      * globals are within 2048 bytes of the value of `gp`, making their accesses
-     * hopefully only take one instruction. */
+     * hopefully only take one instruction.
+     */
     *(.sdata)
     *(.sdata.*)
 
-    /* Other data will likely need multiple instructions to load, so we're less
+    /**
+     * Other data will likely need multiple instructions to load, so we're less
      * concerned about address materialisation taking more than one instruction.
      */
     *(.data)
@@ -134,6 +164,17 @@ SECTIONS {
 
     /* Ensure section end is word-aligned. */
     . = ALIGN(4);
+    _data_end = .;
+    _data_init_end = LOADADDR(.data) + SIZEOF(.data);
+
+    /**
+     * This puts it in ram_smc at runtime (for the VMA), but puts the section
+     * into flash for load time (for the LMA). This is why `_data_init_*` uses
+     * `LOADADDR`.
+     *
+     * Using `AT>` means we don't have to keep track of the next free part of
+     * flash, as we do in our other linker scripts.
+     */
   } > ram_smc
 
   /**
@@ -142,8 +183,10 @@ SECTIONS {
   .bss : ALIGN(4) {
     _bss_start = .;
 
-    /* Small BSS comes before regular BSS for the same reasons as in the data
-     * section. */
+    /**
+     * Small BSS comes before regular BSS for the same reasons as in the data
+     * section.
+     */
     *(.sbss)
     *(.sbss.*)
     *(.bss)

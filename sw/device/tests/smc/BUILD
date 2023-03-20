@@ -21,8 +21,6 @@ smc_flash_binary(
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/dif:tlul_mailbox",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
@@ -39,9 +37,6 @@ smc_flash_binary(
     deps = [
         "//sw/device/lib/dif:cam_ctrl",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/lib:irq",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
@@ -62,9 +57,7 @@ smc_flash_binary(
         "//sw/device/lib:camera_hm01b0",
         "//sw/device/lib/dif:cam_ctrl",
         "//sw/device/lib/dif:isp_wrapper",
-        "//sw/device/lib/dif:rv_plic_sec",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/lib:irq",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
@@ -81,9 +74,6 @@ smc_flash_binary(
     deps = [
         "//sw/device/lib/dif:ml_top",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/lib:irq",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
@@ -200,7 +190,6 @@ smc_flash_binary(
     ],
     deps = [
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
@@ -217,9 +206,6 @@ smc_flash_binary(
     deps = [
         "//sw/device/lib/dif:isp_wrapper",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/lib:irq",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )

@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 package(default_visibility = ["//visibility:public"])
+
 load("@lowrisc_opentitan//rules:opentitan.bzl", "OPENTITAN_CPU")
 
 cc_library(
@@ -22,6 +23,8 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
 )
 
+# TODO(atv): Merge SPI codes under @lowrisc_opentitan//sw/device/lib/testing:spi_device_testutils
+# and @lowrisc_opentitan//sw/device/lib/testing:spi_flash_testutils with the SPI codes in matcha.
 cc_library(
     name = "spi_flash",
     srcs = [

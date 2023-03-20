@@ -7,7 +7,7 @@
 #include "sw/device/lib/dif/dif_spi_host.h"
 #include "sw/device/lib/dif/dif_tlul_mailbox.h"
 #include "sw/device/lib/dif/dif_uart.h"
-#include "sw/device/lib/irq.h"
+#include "sw/device/lib/runtime/irq.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/spi_display/LCD_Driver.h"
 #include "sw/device/lib/spi_display/spi_display.h"
@@ -85,6 +85,8 @@ void _ottf_main(void) {
                                         .clk_freq_hz = kClockFreqPeripheralHz,
                                         .parity_enable = kDifToggleDisabled,
                                         .parity = kDifUartParityEven,
+                                        .tx_enable = kDifToggleEnabled,
+                                        .rx_enable = kDifToggleDisabled,
                                     }));
   base_uart_stdout(&smc_uart);
   LOG_INFO("spi_display_smc");

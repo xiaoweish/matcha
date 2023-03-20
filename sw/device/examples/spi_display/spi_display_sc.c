@@ -12,11 +12,11 @@
 #include "sw/device/lib/dif/dif_smc_ctrl.h"
 #include "sw/device/lib/dif/dif_tlul_mailbox.h"
 #include "sw/device/lib/dif/dif_uart.h"
-#include "sw/device/lib/irq.h"
-#include "sw/device/lib/util.h"
+#include "sw/device/lib/runtime/irq.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
+#include "sw/device/lib/util.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -65,6 +65,8 @@ void _ottf_main(void) {
                                     .clk_freq_hz = kClockFreqPeripheralHz,
                                     .parity_enable = kDifToggleDisabled,
                                     .parity = kDifUartParityEven,
+                                    .tx_enable = kDifToggleEnabled,
+                                    .rx_enable = kDifToggleDisabled,
                                 }));
   base_uart_stdout(&uart);
   LOG_INFO("Start spi_display");

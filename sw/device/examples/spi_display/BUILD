@@ -15,14 +15,9 @@ sec_flash_binary(
     },
     deps = [
         "//sw/device/lib:util",
-        "//sw/device/lib/dif:rv_plic_sec",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/dif:tlul_mailbox",
         "//sw/device/tests:test_lib",
-        "@lowrisc_opentitan//sw/device/lib:irq",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/lib/dif:pinmux",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -45,11 +40,7 @@ smc_flash_binary(
         "//sw/device/lib/dif:tlul_mailbox",
         "//sw/device/lib/spi_display",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/lib:irq",
-        "@lowrisc_opentitan//sw/device/lib/dif:gpio",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 

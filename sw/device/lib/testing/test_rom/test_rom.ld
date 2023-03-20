@@ -24,14 +24,8 @@ INCLUDE hw/top_matcha/sw/autogen/top_matcha_memory.ld
  */
 _boot_address = ORIGIN(rom);
 
-_heap_size = 0xe000;
-_stack_size = LENGTH(ram_main) - _heap_size;
-_stack_end = ORIGIN(ram_main) + LENGTH(ram_main);
-_stack_start = _stack_end - _stack_size;
-_flash_start = ORIGIN(eflash);
-
 /**
- * TODO(lowrisc/opentitan:#10712): setup Ibex address translation
+ * Symbols to be used in the setup of the address translation for ROM_EXT.
  */
 
 /**
@@ -41,10 +35,12 @@ _flash_start = ORIGIN(eflash);
  * See `sw/device/lib/testing/test_framework/ottf.ld`, under the
  * .manifest section, which populates it.
  */
-_manifest = _flash_start;
+_rom_ext_virtual_start_address = ORIGIN(rom_ext_virtual);
+_rom_ext_virtual_size = LENGTH(rom_ext_virtual);
+ASSERT((_rom_ext_virtual_size <= (LENGTH(eflash) / 2)),
+  "Error: rom ext flash is bigger than slot.");
 
 _rom_digest_size = 32;
-_chip_info_size = 128;
 _chip_info_start = ORIGIN(rom) + LENGTH(rom) - _rom_digest_size - _chip_info_size;
 
 /* DV Log offset (has to be different to other boot stages). */
@@ -101,19 +97,24 @@ SECTIONS {
   } > rom
 
   /**
-   * "Intitial data" section, the initial values of the mutable data section
-   * initialized at runtime.
+   * Critical static data that is accessible by both the ROM and the ROM
+   * extension.
    */
-  .idata : ALIGN(4) {
-    _data_init_start = .;
-  } > rom
+  INCLUDE external/lowrisc_opentitan/sw/device/silicon_creator/lib/base/static_critical.ld
 
   /**
    * Standard mutable data section, at the bottom of RAM. This will be
    * initialized from the .idata section at runtime by the CRT.
    */
-  .data ORIGIN(ram_main): AT(_data_init_start) ALIGN(4) {
+  .data : ALIGN(4) {
     _data_start = .;
+    _data_init_start = LOADADDR(.data);
+
+    /* This will get loaded into `gp`, and the linker will use that register for
+     * accessing data within [-2048,2047] of `__global_pointer$`.
+     *
+     * This is much cheaper (for small data) than materializing the
+     * address and loading from that (which will take one extra instruction). */
     __global_pointer$ = . + 2048;
 
     /* Small data should come before larger data. This helps to ensure small
@@ -127,15 +128,22 @@ SECTIONS {
      */
     *(.data)
     *(.data.*)
+
+    /* Ensure section end is word-aligned. */
     . = ALIGN(4);
     _data_end = .;
-  } > ram_main
+    _data_init_end = LOADADDR(.data) + SIZEOF(.data);
+
+    /* This puts it in ram_main at runtime (for the VMA), but puts the section
+     * into rom for load time (for the LMA). This is why `_data_init_*` uses
+     * `LOADADDR`. */
+  } > ram_main AT> rom
 
   /**
    * Immutable chip_info data, containing build-time-recorded information.
    */
   .chip_info _chip_info_start : ALIGN(4) {
-    *(.chip_info)
+    KEEP(*(.chip_info))
   } > rom
 
   /**

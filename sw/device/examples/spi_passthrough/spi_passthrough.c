@@ -8,19 +8,18 @@
 // Heavily based on sw/device/tests/sim_dv/spi_passthrough_test.c from OpenTitan
 // upstream.
 
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/dif/dif_spi_device.h"
 #include "sw/device/lib/dif/dif_spi_host.h"
 #include "sw/device/lib/dif/dif_uart.h"
-#include "sw/device/lib/irq.h"
 #include "sw/device/lib/runtime/hart.h"
+#include "sw/device/lib/runtime/irq.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
-
-#include "hw/top_matcha/sw/autogen/top_matcha.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -69,17 +68,6 @@ enum spi_device_command_slot {
   kSpiDeviceReadCommandSlotBase = 0,
   kSpiDeviceWriteCommandSlotBase = 11,
 };
-
-typedef enum dif_irq_type {
-  /**
-   * Event type interrupt.
-   */
-  kDifIrqTypeEvent = 0,
-  /**
-   * Status type interrupt.
-   */
-  kDifIrqTypeStatus = 1,
-} dif_irq_type_t;
 
 static dif_irq_type_t irq_types[] = {
     kDifIrqTypeEvent, kDifIrqTypeEvent, kDifIrqTypeEvent, kDifIrqTypeEvent,
@@ -179,20 +167,6 @@ void issue_write_enable(void) {
   };
   CHECK_DIF_OK(dif_spi_host_transaction(&spi_host0, /*csid=*/0, transaction,
                                         ARRAYSIZE(transaction)));
-}
-
-OT_WARN_UNUSED_RESULT
-dif_result_t dif_spi_device_irq_get_type(const dif_spi_device_t *spi_device,
-                                         dif_spi_device_irq_t irq,
-                                         dif_irq_type_t *type) {
-  if (spi_device == NULL || type == NULL ||
-      irq == kDifSpiDeviceIrqTpmHeaderNotEmpty + 1) {
-    return kDifBadArg;
-  }
-
-  *type = irq_types[irq];
-
-  return kDifOk;
 }
 
 /**
@@ -741,6 +715,8 @@ void _ottf_main(void) {
                                     .clk_freq_hz = kClockFreqPeripheralHz,
                                     .parity_enable = kDifToggleDisabled,
                                     .parity = kDifUartParityEven,
+                                    .tx_enable = kDifToggleEnabled,
+                                    .rx_enable = kDifToggleDisabled,
                                 }));
   base_uart_stdout(&uart);
   CHECK_DIF_OK(dif_rv_plic_init(

@@ -22,8 +22,8 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         "//sw/device/lib:util",
+        "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/lib/dif:tlul_mailbox",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
     ],

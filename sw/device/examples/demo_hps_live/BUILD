@@ -27,19 +27,11 @@ sec_flash_binary(
     },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/dif:rv_plic_sec",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/dif:tlul_mailbox",
         "//sw/device/lib/spi_to_host",
-        "//sw/device/lib/testing/test_framework:ottf_start",
-        "@lowrisc_opentitan//sw/device/lib:irq",
-        "@lowrisc_opentitan//sw/device/lib/dif:gpio",
-        "@lowrisc_opentitan//sw/device/lib/dif:pinmux",
-        "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+        "//sw/device/tests:test_lib",
     ],
 )
 
@@ -58,17 +50,13 @@ smc_flash_binary(
     },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib:camera_hm01b0",
         "//sw/device/lib/dif:isp_wrapper",
         "//sw/device/lib/dif:ml_top",
+        "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/lib/spi_display",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/lib:irq",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 

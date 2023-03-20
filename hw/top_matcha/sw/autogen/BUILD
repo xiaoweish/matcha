@@ -19,7 +19,7 @@ cc_library(
 
 ld_library(
     name = "top_matcha_memory",
-    fragments = ["top_matcha_memory.ld"],
+    includes = ["top_matcha_memory.ld"],
 )
 
 filegroup(

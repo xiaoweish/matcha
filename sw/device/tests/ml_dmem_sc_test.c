@@ -33,6 +33,8 @@ void _ottf_main(void) {
                                     .clk_freq_hz = kClockFreqPeripheralHz,
                                     .parity_enable = kDifToggleDisabled,
                                     .parity = kDifUartParityEven,
+                                    .tx_enable = kDifToggleEnabled,
+                                    .rx_enable = kDifToggleDisabled,
                                 }));
   base_uart_stdout(&uart);
   LOG_INFO("[SC] Memory test starts from SC!");

@@ -67,11 +67,11 @@ py_binary(
     ],
     args = [
         "--opentitantool_bin=$(location @lowrisc_opentitan//sw/host/opentitantool)",
-        "--opentitantool_conf=$(location @lowrisc_opentitan//sw/host/opentitantool/config:nexus.json)",
+        "--opentitantool_conf=$(location @lowrisc_opentitan//sw/host/opentitanlib:src/app/config/nexus.json)",
     ],
     data = [
+        "@lowrisc_opentitan//sw/host/opentitanlib:src/app/config/nexus.json",
         "@lowrisc_opentitan//sw/host/opentitantool",
-        "@lowrisc_opentitan//sw/host/opentitantool/config:nexus.json",
     ],
     deps = [
         requirement("Pillow"),
@@ -83,7 +83,7 @@ filegroup(
     name = "topgen_tpl_files",
     srcs = glob(["topgen/**/*.tpl"]) + [
         "@lowrisc_opentitan//util/reggen:tpl_files",
-        "@lowrisc_opentitan//util/topgen:tpl_files",
         "@lowrisc_opentitan//util/tlgen:tpl_files",
+        "@lowrisc_opentitan//util/topgen:tpl_files",
     ],
 )

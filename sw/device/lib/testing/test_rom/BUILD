@@ -20,6 +20,7 @@ ld_library(
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha_memory",
         "@lowrisc_opentitan//sw/device:info_sections",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_sections",
     ],
 )
 
@@ -42,14 +43,18 @@ cc_library(
         ":chip_info",
         "//hw/top_matcha/ip/ast/data:ast_regs",
         "//hw/top_matcha/ip/clkmgr/data/autogen:clkmgr_regs",
+        "//hw/top_matcha/ip/flash_ctrl/data/autogen:flash_ctrl_regs",
         "//hw/top_matcha/ip/sensor_ctrl/data:sensor_ctrl_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/testing:pinmux_testutils",
         "@lowrisc_opentitan//hw/ip/csrng/data:csrng_regs",
         "@lowrisc_opentitan//hw/ip/edn/data:edn_regs",
         "@lowrisc_opentitan//hw/ip/entropy_src/data:entropy_src_regs",
+        "@lowrisc_opentitan//hw/ip/otp_ctrl/data:otp_ctrl_regs",
         "@lowrisc_opentitan//hw/ip/sram_ctrl/data:sram_ctrl_regs",
-        "@lowrisc_opentitan//sw/device/lib:ibex_peri",
+        "@lowrisc_opentitan//sw/device/lib/arch:device",
+        "@lowrisc_opentitan//sw/device/lib/base:abs_mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:bitfield",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib/crt",
         "@lowrisc_opentitan//sw/device/lib/dif:clkmgr",
@@ -58,6 +63,7 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/dif:hmac",
         "@lowrisc_opentitan//sw/device/lib/dif:pinmux",
         "@lowrisc_opentitan//sw/device/lib/dif:rstmgr",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_core_ibex",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
         "@lowrisc_opentitan//sw/device/lib/dif:uart",
         "@lowrisc_opentitan//sw/device/lib/runtime:hart",
@@ -67,8 +73,13 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:status",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:sec_mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_boot_measurements",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_epmp_state",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_sec_mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/drivers:flash_ctrl",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib/drivers:retention_sram",
-        "@lowrisc_opentitan//sw/device/silicon_creator/mask_rom:bootstrap",
+        "@lowrisc_opentitan//sw/device/silicon_creator/rom:bootstrap",
     ],
 )
 
@@ -105,6 +116,7 @@ cc_library(
     copts = [
         "-nostdlib",
         "-DPUPPETEER_ROM",
+        "-Wno-unused-result",
     ],
     target_compatible_with = [OPENTITAN_CPU],
     deps = [

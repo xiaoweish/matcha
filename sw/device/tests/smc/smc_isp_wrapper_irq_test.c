@@ -11,7 +11,7 @@
 #include "sw/device/lib/dif/dif_isp_wrapper.h"
 #include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/dif/dif_uart.h"
-#include "sw/device/lib/irq.h"
+#include "sw/device/lib/runtime/irq.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
@@ -125,6 +125,8 @@ void _ottf_main(void) {
                                         .clk_freq_hz = kClockFreqPeripheralHz,
                                         .parity_enable = kDifToggleDisabled,
                                         .parity = kDifUartParityEven,
+                                        .tx_enable = kDifToggleEnabled,
+                                        .rx_enable = kDifToggleDisabled,
                                     }));
   base_uart_stdout(&smc_uart);
   LOG_INFO("Hello from the SMC!");

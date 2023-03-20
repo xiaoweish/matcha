@@ -21,8 +21,20 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+sec_flash_binary(
+    name = "crt_test",
+    srcs = [
+        "crt_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
     ],
 )
 
@@ -38,8 +50,6 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:cam_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -55,8 +65,6 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:isp_wrapper",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -71,8 +79,6 @@ sec_flash_binary(
     ],
     deps = [
         ":test_lib",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -88,8 +94,6 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -104,11 +108,8 @@ sec_flash_binary(
     ],
     deps = [
         ":test_lib",
-        "//sw/device/lib/dif:rv_plic_sec",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/dif:tlul_mailbox",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -124,8 +125,6 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -142,8 +141,6 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -160,8 +157,6 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -178,9 +173,7 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -200,9 +193,6 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
-        "@lowrisc_opentitan//sw/device/lib:irq",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -219,10 +209,6 @@ sec_flash_binary(
         ":test_lib",
         "//hw/top_matcha/ip/dma/data:dma_regs",
         "//sw/device/lib/dif:dma",
-        "//sw/device/lib/dif:rv_plic_sec",
-        "@lowrisc_opentitan//sw/device/lib:irq",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -234,6 +220,7 @@ cc_library(
         "//sw/device/lib/testing/test_framework:ottf_start",
         "@lowrisc_opentitan//sw/device/lib/dif:gpio",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -253,10 +240,12 @@ cc_library(
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/testing:pinmux_testutils",
         "@lowrisc_opentitan//sw/device/lib/arch:device",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib/crt",
         "@lowrisc_opentitan//sw/device/lib/dif:pinmux",
         "@lowrisc_opentitan//sw/device/lib/dif:uart",
         "@lowrisc_opentitan//sw/device/lib/runtime:hart",
+        "@lowrisc_opentitan//sw/device/lib/runtime:irq",
         "@lowrisc_opentitan//sw/device/lib/runtime:log",
         "@lowrisc_opentitan//sw/device/lib/runtime:print",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
@@ -297,30 +286,31 @@ bin_to_c_file(
     var_name = "smc_bin",
 )
 
-matcha_dv_test(
-    name = "rstmgr_sw_rst_ctrl_test",
-    srcs = ["rstmgr_sw_rst_ctrl_test.c"],
-    deps = [
-        "//hw/top_matcha/sw/autogen:top_matcha",
-        "//sw/device/lib/arch:device",
-        "//sw/device/lib/dif:isp_wrapper",
-        "//sw/device/lib/dif:ml_top",
-        "//sw/device/lib/dif:rstmgr",
-        "//sw/device/lib/testing/test_framework:ottf_main",
-        "@lowrisc_opentitan//hw/ip/i2c/data:i2c_regs",
-        "@lowrisc_opentitan//hw/ip/spi_device/data:spi_device_regs",
-        "@lowrisc_opentitan//hw/ip/spi_host/data:spi_host_regs",
-        "@lowrisc_opentitan//hw/ip/usbdev/data:usbdev_regs",
-        "@lowrisc_opentitan//sw/device/lib/base:memory",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/lib/dif:i2c",
-        "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
-        "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
-        "@lowrisc_opentitan//sw/device/lib/dif:usbdev",
-        "@lowrisc_opentitan//sw/device/lib/runtime:hart",
-        "@lowrisc_opentitan//sw/device/lib/runtime:log",
-    ],
-)
+# TODO(ykwang): rebase dv work later
+#matcha_dv_test(
+#    name = "rstmgr_sw_rst_ctrl_test",
+#    srcs = ["rstmgr_sw_rst_ctrl_test.c"],
+#    deps = [
+#        "//hw/top_matcha/sw/autogen:top_matcha",
+#        "//sw/device/lib/arch:device",
+#        "//sw/device/lib/dif:isp_wrapper",
+#        "//sw/device/lib/dif:ml_top",
+#        "//sw/device/lib/dif:rstmgr",
+#        "//sw/device/lib/testing/test_framework:ottf_main",
+#        "@lowrisc_opentitan//hw/ip/i2c/data:i2c_regs",
+#        "@lowrisc_opentitan//hw/ip/spi_device/data:spi_device_regs",
+#        "@lowrisc_opentitan//hw/ip/spi_host/data:spi_host_regs",
+#        "@lowrisc_opentitan//hw/ip/usbdev/data:usbdev_regs",
+#        "@lowrisc_opentitan//sw/device/lib/base:memory",
+#        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+#        "@lowrisc_opentitan//sw/device/lib/dif:i2c",
+#        "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
+#        "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
+#        "@lowrisc_opentitan//sw/device/lib/dif:usbdev",
+#        "@lowrisc_opentitan//sw/device/lib/runtime:hart",
+#        "@lowrisc_opentitan//sw/device/lib/runtime:log",
+#    ],
+#)
 
 # To test the following targets:
 # bazel test --test_output=streamed --test_tag_filters=verilator,-broken //sw/device/tests/...
@@ -356,6 +346,11 @@ matcha_verilator_test(
 matcha_verilator_test(
     name = "verilator_mem_test",
     sec_flash_binary = ":mem_test",
+)
+
+matcha_verilator_test(
+    name = "verilator_crt_test",
+    sec_flash_binary = ":crt_test",
 )
 
 matcha_verilator_test(
@@ -407,6 +402,7 @@ test_suite(
     tests = [
         "verilator_cam_ctrl_test",
         "verilator_cam_irq_test",
+        "verilator_crt_test",
         "verilator_dma_main_test",
         "verilator_mem_test",
         "verilator_ml_dmem_test",

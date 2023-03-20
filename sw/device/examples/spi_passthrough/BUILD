@@ -15,11 +15,6 @@ sec_flash_binary(
     ],
     deps = [
         "//sw/device/tests:test_lib",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/lib:irq",
-        "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )

@@ -98,11 +98,11 @@ dif_result_t camera_hm01b0_init(void) {
   CHECK_DIF_OK(dif_i2c_configure(&cam_i2c, cam_i2c_config));
   CHECK_DIF_OK(
       dif_i2c_set_watermarks(&cam_i2c, kDifI2cLevel1Byte, kDifI2cLevel1Byte));
-  CHECK_DIF_OK(dif_i2c_irq_set_enabled(&cam_i2c, kDifI2cIrqFmtWatermark,
+  CHECK_DIF_OK(dif_i2c_irq_set_enabled(&cam_i2c, kDifI2cIrqFmtThreshold,
                                        kDifToggleEnabled));
-  CHECK_DIF_OK(dif_i2c_irq_set_enabled(&cam_i2c, kDifI2cIrqRxWatermark,
+  CHECK_DIF_OK(dif_i2c_irq_set_enabled(&cam_i2c, kDifI2cIrqRxThreshold,
                                        kDifToggleEnabled));
-  CHECK_DIF_OK(dif_i2c_irq_set_enabled(&cam_i2c, kDifI2cIrqTransComplete,
+  CHECK_DIF_OK(dif_i2c_irq_set_enabled(&cam_i2c, kDifI2cIrqCmdComplete,
                                        kDifToggleEnabled));
   CHECK_DIF_OK(dif_i2c_host_set_enabled(&cam_i2c, kDifToggleEnabled));
 
@@ -256,35 +256,35 @@ dif_result_t camera_hm01b0_set_frame_count(uint16_t count) {
 dif_result_t camera_hm01b0_irq_init(const dif_rv_plic_t* plic,
                                     const top_matcha_plic_target_smc_t target) {
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
-      plic, kTopMatchaPlicIrqIdCamI2cFmtWatermark, kTopMatchaPlicTargetIbex0Smc,
+      plic, kTopMatchaPlicIrqIdCamI2cFmtThreshold, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
-      plic, kTopMatchaPlicIrqIdCamI2cRxWatermark, kTopMatchaPlicTargetIbex0Smc,
+      plic, kTopMatchaPlicIrqIdCamI2cRxThreshold, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
-      plic, kTopMatchaPlicIrqIdCamI2cTransComplete,
-      kTopMatchaPlicTargetIbex0Smc, kDifToggleEnabled));
+      plic, kTopMatchaPlicIrqIdCamI2cCmdComplete, kTopMatchaPlicTargetIbex0Smc,
+      kDifToggleEnabled));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
-      plic, kTopMatchaPlicIrqIdCamI2cFmtWatermark, kDifRvPlicMaxPriority));
+      plic, kTopMatchaPlicIrqIdCamI2cFmtThreshold, kDifRvPlicMaxPriority));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
-      plic, kTopMatchaPlicIrqIdCamI2cRxWatermark, kDifRvPlicMaxPriority));
+      plic, kTopMatchaPlicIrqIdCamI2cRxThreshold, kDifRvPlicMaxPriority));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
-      plic, kTopMatchaPlicIrqIdCamI2cTransComplete, kDifRvPlicMaxPriority));
+      plic, kTopMatchaPlicIrqIdCamI2cCmdComplete, kDifRvPlicMaxPriority));
   return kDifOk;
 }
 
 dif_result_t camera_hm01b0_irq_handler(dif_rv_plic_irq_id_t interrupt_id) {
   dif_i2c_irq_t i2c_irq =
-      (dif_i2c_irq_t)(interrupt_id - kTopMatchaPlicIrqIdCamI2cFmtWatermark);
+      (dif_i2c_irq_t)(interrupt_id - kTopMatchaPlicIrqIdCamI2cFmtThreshold);
   CHECK_DIF_OK(dif_i2c_irq_acknowledge(&cam_i2c, i2c_irq));
   switch (i2c_irq) {
-    case kDifI2cIrqFmtWatermark:
+    case kDifI2cIrqFmtThreshold:
       fmt_irq_seen = true;
       break;
-    case kDifI2cIrqRxWatermark:
+    case kDifI2cIrqRxThreshold:
       rx_irq_seen = true;
       break;
-    case kDifI2cIrqTransComplete:
+    case kDifI2cIrqCmdComplete:
       done_irq_seen = true;
       break;
     default:

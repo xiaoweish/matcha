@@ -24,9 +24,38 @@ static dif_pinmux_t pinmux;
 static dif_spi_device_handle_t spi;
 static dif_uart_t uart;
 
+static dif_pinmux_index_t leds[] = {
+    kTopMatchaPinmuxMioOutIor10,
+    kTopMatchaPinmuxMioOutIor11,
+    kTopMatchaPinmuxMioOutIor12,
+    kTopMatchaPinmuxMioOutIor13,
+};
+
+static dif_pinmux_index_t switches[] = {
+    kTopMatchaPinmuxInselIob6,
+    kTopMatchaPinmuxInselIob7,
+    kTopMatchaPinmuxInselIob8,
+    kTopMatchaPinmuxInselIob9,
+};
+
+void configure_pinmux(void) {
+  pinmux_testutils_init(&pinmux);
+  // Hook up some LEDs.
+  for (size_t i = 0; i < ARRAYSIZE(leds); ++i) {
+    dif_pinmux_index_t gpio = kTopMatchaPinmuxOutselGpioGpio0 + i;
+    CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, leds[i], gpio));
+  }
+  // Hook up DIP switches.
+  for (size_t i = 0; i < ARRAYSIZE(switches); ++i) {
+    dif_pinmux_index_t gpio = kTopMatchaPinmuxPeripheralInGpioGpio8 + i;
+    CHECK_DIF_OK(dif_pinmux_input_select(&pinmux, gpio, switches[i]));
+  }
+}
+
 void _ottf_main(void) {
   CHECK_DIF_OK(dif_pinmux_init(
       mmio_region_from_addr(TOP_MATCHA_PINMUX_AON_BASE_ADDR), &pinmux));
+  configure_pinmux();
   CHECK_DIF_OK(dif_uart_init(
       mmio_region_from_addr(TOP_MATCHA_UART0_BASE_ADDR), &uart));
   CHECK_DIF_OK(
@@ -35,6 +64,8 @@ void _ottf_main(void) {
                                     .clk_freq_hz = kClockFreqPeripheralHz,
                                     .parity_enable = kDifToggleDisabled,
                                     .parity = kDifUartParityEven,
+                                    .tx_enable = kDifToggleEnabled,
+                                    .rx_enable = kDifToggleEnabled,
                                 }));
   base_uart_stdout(&uart);
 
@@ -63,9 +94,7 @@ void _ottf_main(void) {
   CHECK_DIF_OK(
       dif_gpio_init(mmio_region_from_addr(TOP_MATCHA_GPIO_BASE_ADDR), &gpio));
   // Enable GPIO: 0-7 is output; 8-11 is input.
-  // TODO(ykwang): Apply AntMicro's LED fix for now. Need to revert this and
-  // apply the upstream change in the next codebase upleveling.
-  CHECK_DIF_OK(dif_gpio_output_set_enabled_all(&gpio, 0x0FF00));
+  CHECK_DIF_OK(dif_gpio_output_set_enabled_all(&gpio, 0x000FF));
 
   // Add DATE and TIME because I keep fooling myself with old versions
   LOG_INFO("Hello World!");
@@ -78,7 +107,9 @@ void _ottf_main(void) {
   CHECK_DIF_OK(dif_gpio_write_all(&gpio, 0x0000));
   LOG_INFO("Try out the switches on the board");
   LOG_INFO("or type anything into the console window.");
-  LOG_INFO("The LEDs show the ASCII code of the last character.");
+  LOG_INFO(
+      "The LEDs show the lower nibble of the ASCII code of the last "
+      "character.");
 
   CHECK_DIF_OK(dif_spi_device_send(&spi, "SPI!", 4,
                                    /*bytes_sent=*/NULL));

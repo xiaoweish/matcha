@@ -5,30 +5,31 @@
 
 load("//rules:matcha_test.bzl", "matcha_dv_test")
 
-matcha_dv_test(
-    name = "rv_dm_ndm_reset_req",
-    srcs = ["rv_dm_ndm_reset_req.c"],
-    targets = ["dv"],
-    deps = [
-        "//hw/top_matcha/ip/pinmux/data/autogen:pinmux_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
-        "//sw/device/lib/dif:pinmux",
-        "//sw/device/lib/dif:rstmgr",
-        "//sw/device/lib/testing/test_framework:ottf_main",
-        "@lowrisc_opentitan//hw/ip/adc_ctrl/data:adc_ctrl_regs",
-        "@lowrisc_opentitan//hw/ip/flash_ctrl/data:flash_ctrl_regs",
-        "@lowrisc_opentitan//hw/ip/keymgr/data:keymgr_regs",
-        "@lowrisc_opentitan//hw/ip/otp_ctrl/data:otp_ctrl_regs",
-        "@lowrisc_opentitan//hw/ip/sysrst_ctrl/data:sysrst_ctrl_regs",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/lib/dif:adc_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/dif:flash_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/dif:keymgr",
-        "@lowrisc_opentitan//sw/device/lib/dif:otp_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/dif:sysrst_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/runtime:hart",
-        "@lowrisc_opentitan//sw/device/lib/runtime:log",
-        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
-    ],
-)
+# TODO(ykwang): rebase dv work later
+#matcha_dv_test(
+#    name = "rv_dm_ndm_reset_req",
+#    srcs = ["rv_dm_ndm_reset_req.c"],
+#    targets = ["dv"],
+#    deps = [
+#        "//hw/top_matcha/ip/pinmux/data/autogen:pinmux_regs",
+#        "//hw/top_matcha/sw/autogen:top_matcha",
+#        "//sw/device/lib/dif:pinmux",
+#        "//sw/device/lib/dif:rstmgr",
+#        "//sw/device/lib/testing/test_framework:ottf_main",
+#        "@lowrisc_opentitan//hw/ip/adc_ctrl/data:adc_ctrl_regs",
+#        "@lowrisc_opentitan//hw/ip/flash_ctrl/data:flash_ctrl_regs",
+#        "@lowrisc_opentitan//hw/ip/keymgr/data:keymgr_regs",
+#        "@lowrisc_opentitan//hw/ip/otp_ctrl/data:otp_ctrl_regs",
+#        "@lowrisc_opentitan//hw/ip/sysrst_ctrl/data:sysrst_ctrl_regs",
+#        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+#        "@lowrisc_opentitan//sw/device/lib/dif:adc_ctrl",
+#        "@lowrisc_opentitan//sw/device/lib/dif:flash_ctrl",
+#        "@lowrisc_opentitan//sw/device/lib/dif:keymgr",
+#        "@lowrisc_opentitan//sw/device/lib/dif:otp_ctrl",
+#        "@lowrisc_opentitan//sw/device/lib/dif:sysrst_ctrl",
+#        "@lowrisc_opentitan//sw/device/lib/runtime:hart",
+#        "@lowrisc_opentitan//sw/device/lib/runtime:log",
+#        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
+#        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+#    ],
+#)

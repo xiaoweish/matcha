@@ -4,11 +4,16 @@
 
 #include "sw/device/lib/testing/test_framework/ottf_isrs_smc.h"
 
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/base/csr.h"
 #include "sw/device/lib/base/macros.h"
+#include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/runtime/hart.h"
 #include "sw/device/lib/runtime/ibex.h"
 #include "sw/device/lib/runtime/log.h"
+#include "sw/device/lib/testing/test_framework/check.h"
+
+dif_rv_plic_t ottf_plic;
 
 // Fault reasons from
 // https://riscv.org/wp-content/uploads/2017/05/riscv-privileged-v1.10.pdf
@@ -47,7 +52,7 @@ static const char *exception_reason[] = {
     "Reserved",
 };
 
-static void generic_fault_print(const char *reason, uint32_t mcause) {
+void ottf_generic_fault_print(const char *reason, uint32_t mcause) {
   uint32_t mepc = ibex_mepc_read();
   uint32_t mtval = ibex_mtval_read();
   LOG_ERROR("FAULT: %s. MCAUSE=%08x MEPC=%08x MTVAL=%08x", reason, mcause, mepc,
@@ -56,7 +61,7 @@ static void generic_fault_print(const char *reason, uint32_t mcause) {
 
 static void generic_fault_handler(void) {
   uint32_t mcause = ibex_mcause_read();
-  generic_fault_print(exception_reason[mcause & kIdMax], mcause);
+  ottf_generic_fault_print(exception_reason[mcause & kIbexExcMax], mcause);
   abort();
 }
 
@@ -73,32 +78,32 @@ OT_WEAK
 void ottf_exception_handler(void) {
   uint32_t mcause = ibex_mcause_read();
 
-  switch ((ottf_exc_id_t)(mcause & kIdMax)) {
-    case kInstrMisaligned:
+  switch ((ibex_exc_t)(mcause & kIbexExcMax)) {
+    case kIbexExcInstrMisaligned:
       ottf_instr_misaligned_fault_handler();
       break;
-    case kInstrAccessFault:
+    case kIbexExcInstrAccessFault:
       ottf_instr_access_fault_handler();
       break;
-    case kIllegalInstrFault:
+    case kIbexExcIllegalInstrFault:
       ottf_illegal_instr_fault_handler();
       break;
-    case kBreakpoint:
+    case kIbexExcBreakpoint:
       ottf_breakpoint_handler();
       break;
-    case kLoadAccessFault:
+    case kIbexExcLoadAccessFault:
       ottf_load_store_fault_handler();
       break;
-    case kStoreAccessFault:
+    case kIbexExcStoreAccessFault:
       ottf_load_store_fault_handler();
       break;
-    case kMachineECall:
+    case kIbexExcMachineECall:
       ottf_machine_ecall_handler();
       break;
-    case kSupervisorECall:
+    case kIbexExcSupervisorECall:
       ottf_supervisor_ecall_handler();
       break;
-    case kUserECall:
+    case kIbexExcUserECall:
       ottf_user_ecall_handler();
       break;
     default:
@@ -140,24 +145,41 @@ void ottf_user_ecall_handler(void);
 
 OT_WEAK
 void ottf_software_isr(void) {
-  generic_fault_print("Software IRQ", ibex_mcause_read());
+  ottf_generic_fault_print("Software IRQ", ibex_mcause_read());
   abort();
 }
 
 OT_WEAK
 void ottf_timer_isr(void) {
-  generic_fault_print("Timer IRQ", ibex_mcause_read());
+  ottf_generic_fault_print("Timer IRQ", ibex_mcause_read());
   abort();
 }
 
 OT_WEAK
+bool ottf_flow_control_isr(void) { return false; }
+
+OT_WEAK
 void ottf_external_isr(void) {
-  generic_fault_print("External IRQ", ibex_mcause_read());
+  const uint32_t kPlicTarget = kTopMatchaPlicTargetIbex0;
+  dif_rv_plic_irq_id_t plic_irq_id;
+  CHECK_DIF_OK(dif_rv_plic_irq_claim(&ottf_plic, kPlicTarget, &plic_irq_id));
+
+  top_matcha_plic_peripheral_t peripheral = (top_matcha_plic_peripheral_t)
+      top_matcha_plic_interrupt_for_peripheral_smc[plic_irq_id];
+
+  if (peripheral == kTopMatchaPlicPeripheralUart0 && ottf_flow_control_isr()) {
+    // Complete the IRQ at PLIC.
+    CHECK_DIF_OK(
+        dif_rv_plic_irq_complete(&ottf_plic, kPlicTarget, plic_irq_id));
+    return;
+  }
+
+  ottf_generic_fault_print("External IRQ", ibex_mcause_read());
   abort();
 }
 
 static void generic_internal_irq_handler(void) {
-  generic_fault_print("Internal IRQ", ibex_mcause_read());
+  ottf_generic_fault_print("Internal IRQ", ibex_mcause_read());
   abort();
 }
 
@@ -172,11 +194,11 @@ void ottf_load_integrity_error_handler(void);
 OT_WEAK
 void ottf_internal_isr(void) {
   uint32_t mcause = ibex_mcause_read();
-  switch ((ottf_internal_irq_id_t)(mcause)) {
-    case kInternalIrqLoadInteg:
+  switch ((ibex_internal_irq_t)(mcause)) {
+    case kIbexInternalIrqLoadInteg:
       ottf_load_integrity_error_handler();
       break;
-    case kInternalIrqNmi:
+    case kIbexInternalIrqNmi:
       ottf_external_nmi_handler();
       break;
     default:

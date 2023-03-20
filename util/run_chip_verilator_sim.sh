@@ -33,7 +33,9 @@ FLASH_BIN=$3
 OTP_BIN=$4
 RAM_SMC_BIN=$5
 
-if [[ $6 == "--"* ]]; then
+if [[ $# == 5 ]]; then
+  shift 5
+elif [[ $6 == "--"* ]]; then
   shift 5
 else
   ML_DMEM_BIN=$6

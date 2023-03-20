@@ -8,7 +8,7 @@
 #include "sw/device/lib/dif/dif_ml_top.h"
 #include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/dif/dif_uart.h"
-#include "sw/device/lib/irq.h"
+#include "sw/device/lib/runtime/irq.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
@@ -99,6 +99,8 @@ static void uart_initialise(mmio_region_t base_addr, dif_uart_t *uart) {
                                    .clk_freq_hz = kClockFreqPeripheralHz,
                                    .parity_enable = kDifToggleDisabled,
                                    .parity = kDifUartParityEven,
+                                   .tx_enable = kDifToggleEnabled,
+                                   .rx_enable = kDifToggleDisabled,
                                }));
   base_uart_stdout(uart);
 }

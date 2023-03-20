@@ -36,7 +36,7 @@ set -euo pipefail
 
 : "${BAZEL_VERSION:=$(cat ${REPO_TOP}/.bazelversion)}"
 
-: "${BAZEL_AIRGAPPED_DIR:=bazel-airgapped}"
+: "${BAZEL_AIRGAPPED_DIR:=bazel-airgapped_otf243e680}"
 : "${BAZEL_DISTDIR:=bazel-distdir}"
 : "${BAZEL_CACHEDIR:=bazel-cache}"
 : "${BAZEL_PYTHON_WHEEL_REPO:=ot_python_wheels}"
@@ -141,6 +141,7 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" || \
   git clone -b "${BAZEL_VERSION}" --depth 1 \
     https://github.com/bazelbuild/bazel bazel-repo
   cd bazel-repo
+  echo "Cloned bazel repo @ \"${BAZEL_VERSION}\" (commit $(git rev-parse HEAD))"
   ../bazel build @additional_distfiles//:archives.tar
   tar xvf bazel-bin/external/additional_distfiles/archives.tar \
     -C "../${BAZEL_DISTDIR}" \
@@ -165,12 +166,17 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" || \
   ${BAZEL_AIRGAPPED_DIR}/bazel fetch \
     --repository_cache=${BAZEL_AIRGAPPED_DIR}/${BAZEL_CACHEDIR} \
     //... \
-    @bazel_embedded_upstream_toolchain//... \
+    @bindgen_clang_linux//... \
+    @rules_rust_bindgen__bindgen-0.60.1//... \
+    @lowrisc_rv32imcb_files//... \
     @local_config_cc_toolchains//... \
     @local_config_platform//... \
     @local_config_sh//... \
     @python3_toolchains//... \
-    @remotejdk11_linux//...
+    @remotejdk11_linux//... \
+    @rules_foreign_cc//toolchains/... \
+    @rust_analyzer_1.67.0_tools//... \
+    @rust_linux_x86_64__x86_64-unknown-linux-gnu__nightly_tools//...
   cp -R $(${BAZEL_AIRGAPPED_DIR}/bazel info output_base)/external/${BAZEL_PYTHON_WHEEL_REPO} \
     ${BAZEL_AIRGAPPED_DIR}/
   echo "Done."
@@ -183,5 +189,5 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" ]]; then
   echo $LINE_SEP
   echo "To perform an airgapped build, ship the contents of ${BAZEL_AIRGAPPED_DIR} to your airgapped environment and then:"
   echo ""
-  echo "bazel build --distdir=${BAZEL_AIRGAPPED_DIR}/${BAZEL_DISTDIR} --repository_cache=${BAZEL_AIRGAPPED_DIR}/${BAZEL_DISTDIR} <label>"
+  echo "bazel build --distdir=${BAZEL_AIRGAPPED_DIR}/${BAZEL_DISTDIR} --repository_cache=${BAZEL_AIRGAPPED_DIR}/${BAZEL_CACHEDIR} <label>"
 fi

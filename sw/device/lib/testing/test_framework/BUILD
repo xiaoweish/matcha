@@ -10,10 +10,11 @@ package(default_visibility = ["//visibility:public"])
 
 ld_library(
     name = "linker_script",
-    script = "ottf.ld",
+    script = "ottf_sc.ld",
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha_memory",
         "@lowrisc_opentitan//sw/device:info_sections",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_sections",
     ],
 )
 
@@ -45,20 +46,27 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         ":linker_script",
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/dif:rv_plic_sec",
         "@lowrisc_opentitan//sw/device/lib/base:csr",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/crt",
         "@lowrisc_opentitan//sw/device/lib/runtime:hart",
+        "@lowrisc_opentitan//sw/device/lib/runtime:ibex",
         "@lowrisc_opentitan//sw/device/lib/runtime:log",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_size",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:test_framework_manifest_def",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_boot_measurements",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_epmp_state",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_sec_mmio",
     ],
 )
 
 cc_library(
     name = "ottf_start_smc",
     srcs = [
-        "//sw/device/lib/testing/test_framework:ottf_start_smc.S",
         "//sw/device/lib/testing/test_framework:ottf_isrs_smc.c",
+        "//sw/device/lib/testing/test_framework:ottf_start_smc.S",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_isrs.S",
     ],
     hdrs = [
@@ -68,12 +76,19 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         ":linker_script_smc",
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/dif:rv_plic_smc",
         "@lowrisc_opentitan//sw/device/lib/base:csr",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/crt",
         "@lowrisc_opentitan//sw/device/lib/runtime:hart",
+        "@lowrisc_opentitan//sw/device/lib/runtime:ibex",
         "@lowrisc_opentitan//sw/device/lib/runtime:log",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_size",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:test_framework_manifest_def",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_boot_measurements",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_epmp_state",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_sec_mmio",
     ],
 )
 
@@ -91,12 +106,16 @@ cc_library(
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/arch:device",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_core_ibex",
         "@lowrisc_opentitan//sw/device/lib/dif:uart",
         "@lowrisc_opentitan//sw/device/lib/runtime:hart",
         "@lowrisc_opentitan//sw/device/lib/runtime:log",
         "@lowrisc_opentitan//sw/device/lib/runtime:print",
+        "@lowrisc_opentitan//sw/device/lib/testing:rand_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:coverage",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:coverage_none",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_flow_control",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_start",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:status",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:test_framework_manifest_def",
@@ -118,10 +137,10 @@ cc_library(
     deps = [
         ":ottf_start",
         "//hw/top_matcha/sw/autogen:top_matcha",
-        "@lowrisc_opentitan//sw/device/lib:irq",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
         "@lowrisc_opentitan//sw/device/lib/dif:uart",
         "@lowrisc_opentitan//sw/device/lib/runtime:hart",
+        "@lowrisc_opentitan//sw/device/lib/runtime:irq",
         "@lowrisc_opentitan//sw/device/lib/runtime:log",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:freertos_config",

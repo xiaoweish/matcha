@@ -7,8 +7,8 @@ cc_library(
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib:util",
+        "//sw/device/lib/dif:rv_plic_sec",
         "@lowrisc_opentitan//sw/device/lib/dif:gpio",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
     ],

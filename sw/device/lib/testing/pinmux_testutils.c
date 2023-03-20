@@ -54,6 +54,24 @@ void pinmux_testutils_init(dif_pinmux_t *pinmux) {
   CHECK_DIF_OK(dif_pinmux_output_select(pinmux, kTopMatchaPinmuxMioOutIoc4,
                                         kTopMatchaPinmuxOutselUart0Tx));
 
+  // Enable pull-ups on UART0 RX
+  // Pull-ups are available only on certain platforms.
+  if (kDeviceType == kDeviceSimDV) {
+    dif_pinmux_pad_attr_t out_attr;
+    dif_pinmux_pad_attr_t in_attr = {
+        .slew_rate = 0,
+        .drive_strength = 0,
+        .flags = kDifPinmuxPadAttrPullResistorEnable |
+                 kDifPinmuxPadAttrPullResistorUp};
+
+    CHECK_DIF_OK(dif_pinmux_pad_write_attrs(pinmux, kTopMatchaMuxedPadsIoc3,
+                                            kDifPinmuxPadKindMio, in_attr,
+                                            &out_attr));
+    CHECK_DIF_OK(dif_pinmux_pad_write_attrs(pinmux, kTopMatchaMuxedPadsIoc10,
+                                            kDifPinmuxPadKindMio, in_attr,
+                                            &out_attr));
+  };
+
   // Configure SMC_UART RX input to connect to MIO pad IOC10
   CHECK_DIF_OK(dif_pinmux_input_select(pinmux,
                                        kTopMatchaPinmuxPeripheralInSmcUartRx,

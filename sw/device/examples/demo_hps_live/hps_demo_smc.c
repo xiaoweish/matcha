@@ -15,7 +15,7 @@
 #include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/dif/dif_rv_timer.h"
 #include "sw/device/lib/dif/dif_uart.h"
-#include "sw/device/lib/irq.h"
+#include "sw/device/lib/runtime/irq.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/spi_display/LCD_Driver.h"
@@ -220,6 +220,8 @@ void _ottf_main(void) {
                                         .clk_freq_hz = kClockFreqPeripheralHz,
                                         .parity_enable = kDifToggleDisabled,
                                         .parity = kDifUartParityEven,
+                                        .tx_enable = kDifToggleEnabled,
+                                        .rx_enable = kDifToggleDisabled,
                                     }));
   base_uart_stdout(&smc_uart);
   LOG_INFO("[SMC] ISP_WRAPPER test start.");
@@ -271,7 +273,7 @@ void _ottf_main(void) {
   CHECK_DIF_OK(dif_spi_host_init(
       mmio_region_from_addr(TOP_MATCHA_SPI_HOST2_BASE_ADDR), &spi_host2));
   dif_spi_host_config_t config = {
-      .spi_clock = kClockFreqPeripheralHz,
+      .spi_clock = 1000000,
       .peripheral_clock_freq_hz = kClockFreqPeripheralHz,
   };
   CHECK_DIF_OK(dif_spi_host_configure(&spi_host2, config));

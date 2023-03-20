@@ -4,23 +4,40 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("@lowrisc_opentitan//rules:fusesoc.bzl", "fusesoc_build")
+load("@bazel_skylib//rules:common_settings.bzl", "string_list_flag")
 
 package(default_visibility = ["//visibility:public"])
+
+
+# This configuration exposes fusesoc's "make_options" to enable parallel
+# compilation of the verilated model.
+string_list_flag(
+    name = "make_options",
+    build_setting_default = [
+        "-j",
+        "$(nproc)",
+    ],
+)
 
 fusesoc_build(
     name = "verilator_real",
     srcs = [
         ":all_files",
+        "//hw/top_matcha/dv/verilator:all_files",
     ],
     cores = [
         "//:cores",
     ],
     data = ["@lowrisc_opentitan//hw/ip/otbn:all_files"],
+    make_options = ":make_options",
     output_groups = {
         "binary": ["sim-verilator/Vchip_sim_tb"],
     },
     systems = ["lowrisc:dv:chip_verilator_sim"],
-    tags = ["verilator"],
+    tags = [
+        "manual",
+        "verilator",
+    ],
     target = "sim",
 )
 

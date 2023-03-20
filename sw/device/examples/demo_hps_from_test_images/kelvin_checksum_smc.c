@@ -24,6 +24,8 @@ void _ottf_main(void) {
                                         .clk_freq_hz = kClockFreqPeripheralHz,
                                         .parity_enable = kDifToggleDisabled,
                                         .parity = kDifUartParityEven,
+                                        .tx_enable = kDifToggleEnabled,
+                                        .rx_enable = kDifToggleDisabled,
                                     }));
   base_uart_stdout(&smc_uart);
   LOG_INFO("[SMC] Demo app start from SMC!");
