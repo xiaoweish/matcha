@@ -8,7 +8,7 @@ load("@lowrisc_opentitan//rules:fusesoc.bzl", "fusesoc_build")
 package(default_visibility = ["//visibility:public"])
 
 fusesoc_build(
-    name = "verilator",
+    name = "verilator_real",
     srcs = [
         ":all_files",
     ],
@@ -22,6 +22,38 @@ fusesoc_build(
     systems = ["lowrisc:dv:chip_verilator_sim"],
     tags = ["verilator"],
     target = "sim",
+)
+
+# This is used in CI steps that do not want to run Verilator tests, and thus
+# do not want to accidentally build the Verilator model. This causes the
+# //hw:verilator target to not emit any files, which will break any tests that
+# actually rely on this; builds will succeed, tests will fail.
+config_setting(
+    name = "disable_verilator_build",
+    values = {"define": "DISABLE_VERILATOR_BUILD=true"},
+)
+
+genrule(
+    name = "verilator_stub",
+    outs = ["Vfake_sim_tb"],
+    cmd = """
+        script=$@
+        echo '#!/bin/bash' > $$script
+        echo 'echo "ERROR: sim_verilator tests cannot be run when --define DISABLE_VERILATOR_BUILD=true is set!"' >> $$script
+        echo 'echo "This indicates an error in your Bazel invokation"' >> $$script
+        echo 'exit 1' >> $$script
+        chmod +x $@
+    """,
+)
+
+alias(
+    name = "verilator",
+    actual = select({
+        ":disable_verilator_build": ":verilator_stub",
+        "//conditions:default": ":verilator_real",
+    }),
+    tags = ["verilator"],
+    visibility = ["//visibility:public"],
 )
 
 filegroup(
