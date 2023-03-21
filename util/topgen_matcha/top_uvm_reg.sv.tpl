@@ -84,8 +84,7 @@ ${make_ral_pkg_window_class(block_dv_base_names.mem, 'chip', window)}
         if_inst = inst_name + if_suffix
 
         create_block = "1'b1"
-        if (inst_name == "isp_wrapper" or
-            inst_name == "rv_plic_smc" or
+        if (inst_name == "rv_plic_smc" or
             inst_name == "tlul_mailbox_smc" or
             inst_name == "rv_core_ibex_smc"):
           create_block = "1'b0"

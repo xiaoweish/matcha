@@ -333,16 +333,16 @@ static const test_t kPeripherals[] = {
         .program_val = 0x12345678,
         .reset_index = kTopMatchaResetManagerSwResetsCamI2c,
     },
-    // {
-    //     .name = "ISP",
-    //     .base = TOP_MATCHA_ISP_WRAPPER_BASE_ADDR,
-    //     .offset = 0x0,
-    //     .dif = &isp,
-    //     .init = isp_wrapper_init,
-    //     .config = isp_config,
-    //     .program_val = 0x2,
-    //     .reset_index = kTopMatchaResetManagerSwResetsIsp,
-    // },
+    {
+        .name = "ISP",
+        .base = TOP_MATCHA_ISP_WRAPPER_BASE_ADDR,
+        .offset = 0x0,
+        .dif = &isp,
+        .init = isp_wrapper_init,
+        .config = isp_config,
+        .program_val = 0x2,
+        .reset_index = kTopMatchaResetManagerSwResetsIsp,
+    },
 };
 
 /**
