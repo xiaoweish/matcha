@@ -27,7 +27,7 @@
             - Source and destination memory contain the same data.
 
             '''
-      stage: V0
+      stage: V1
       tests: ["dma_smoke"]
     }
     {
@@ -41,7 +41,7 @@
             - The data written by the writer matches the data written to the reader.
 
       '''
-      stage: V0
+      stage: V1
       tests: []
     }
     {
@@ -54,7 +54,7 @@
             Check
             - Read from the writer and confirm it's the same data fetched by the reader.
       '''
-      stage: V0
+      stage: V1
       tests: []
     }
     {
@@ -68,7 +68,7 @@
             Check
             - Confirm the address stays fixed and valid data is fetched to the reader.
       '''
-      stage: V0
+      stage: V1
       tests: []
     }
     {
@@ -82,7 +82,7 @@
             Check
             - Confirm the address stays fixed and valid data is written by the writer.
       '''
-      stage: V0
+      stage: V1
       tests: []
     }
   ]
