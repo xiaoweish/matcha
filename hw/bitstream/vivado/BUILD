@@ -4,6 +4,7 @@
 
 load("@lowrisc_opentitan//rules:fusesoc.bzl", "fusesoc_build")
 load("@lowrisc_opentitan//rules:splice.bzl", "bitstream_splice")
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -66,6 +67,23 @@ fusesoc_build(
     output_groups = {
         "bitstream": ["synth-vivado/google_systems_chip_matcha_nexus_0.1.bit"],
         "rom_mmi": ["synth-vivado/rom.mmi"],
+        "logs": [
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/synth_1/runme.log",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/runme.log",
+            "synth-vivado/vivado.log",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/synth_1/chip_matcha_nexus_utilization_synth.rpt",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus_power_routed.rpt",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus_utilization_placed.rpt",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus_bus_skew_routed.rpt",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus_drc_routed.rpt",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus_io_placed.rpt",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus_timing_summary_routed.rpt",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus_control_sets_placed.rpt",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus_methodology_drc_routed.rpt",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus_drc_opted.rpt",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus_clock_utilization_routed.rpt",
+            "synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus_route_status.rpt",
+        ],
     },
     systems = ["google:systems:chip_matcha_nexus"],
     tags = ["manual"],
@@ -86,6 +104,13 @@ filegroup(
     tags = ["manual"],
 )
 
+filegroup(
+    name = "logs",
+    srcs = [":fpga_nexus"],
+    output_group = "logs",
+    tags = ["manual"],
+)
+
 bitstream_splice(
     name = "fpga_nexus_mask_test_rom",
     src = ":fpga_nexus_test_rom",
@@ -100,4 +125,17 @@ bitstream_splice(
     data = "//sw/device/lib/testing/test_rom:puppeteer_rom_fpga_nexus_scr_vmem",
     meminfo = ":rom_mmi",
     tags = ["manual"],
+)
+
+pkg_tar(
+    name = "fpga_nexus_smoketest",
+    srcs = [
+        ":fpga_nexus_mask_test_rom",
+        ":logs",
+        ":rom_mmi",
+        "//sw/device/examples/hello_world_multicore:hello_world_multicore_sc_embedded_fpga_nexus_bin",
+    ],
+    extension = "tar.gz",
+    mode = "0755",
+    strip_prefix = "/",
 )
