@@ -101,7 +101,7 @@ module smc_tlb import smc_pkg::*; #(
           if (tlb_entry_q[i].vpn[9:0] == vpn0 || tlb_entry_q[i].superpage) begin
             pte_content_o = tlb_entry_q[i].pte;
             tlb_hit       = 1'b1;
-            is_superpage  = 1'b1;
+            is_superpage  = tlb_entry_q[i].superpage;
             hit_index     = i[$clog2(TLB_ENTRIES)-1:0];
           end
         end
