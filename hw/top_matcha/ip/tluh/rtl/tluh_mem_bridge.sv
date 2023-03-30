@@ -22,7 +22,7 @@ module tluh_mem_bridge #(
     input logic arst,
 
     // TileLink Uncached port
-    tlu_interface.target tlu_port,
+    tlu_interface tlu_port,
 
     // Memory port
     output logic [MemAddrWidth-1 : 0] mem_address,
