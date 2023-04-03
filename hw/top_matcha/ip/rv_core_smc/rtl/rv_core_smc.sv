@@ -43,7 +43,7 @@ module rv_core_smc
   parameter bit                   PipeLine         = 1'b0,
   parameter int                   ITLBEntries      = 4,
   parameter int                   DTLBEntries      = 4,
-  parameter int                   ASIDWidth        = 8,
+  parameter int                   ASIDWidth        = 9,
   parameter logic [smc_pkg::SCRAMBLE_KEY_W-1:0] RndCnstIbexKeyDefault =
       smc_pkg::RndCnstIbexKeyDefault,
   parameter logic [smc_pkg::SCRAMBLE_NONCE_W-1:0] RndCnstIbexNonceDefault =
@@ -397,7 +397,8 @@ module rv_core_smc
     .DmHaltAddr               ( DmHaltAddr               ),
     .DmExceptionAddr          ( DmExceptionAddr          ),
     .ITLBEntries              ( ITLBEntries              ),
-    .DTLBEntries              ( DTLBEntries              )
+    .DTLBEntries              ( DTLBEntries              ),
+    .ASIDWidth                ( ASIDWidth                )
   ) u_core (
     .clk_i,
     .rst_ni,

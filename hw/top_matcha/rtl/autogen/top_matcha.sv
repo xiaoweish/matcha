@@ -158,7 +158,7 @@ module top_matcha #(
   parameter bit RvCoreIbexSmcPipeLine = 0,
   parameter int RvCoreIbexSmcITLBEntries = 4,
   parameter int RvCoreIbexSmcDTLBEntries = 4,
-  parameter int RvCoreIbexSmcASIDWidth = 8
+  parameter int RvCoreIbexSmcASIDWidth = 9
 ) (
   // Multiplexed I/O
   input        [46:0] mio_in_i,
