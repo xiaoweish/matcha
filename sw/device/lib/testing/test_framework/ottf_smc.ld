@@ -11,6 +11,10 @@
  */
 
 INCLUDE hw/top_matcha/sw/autogen/top_matcha_memory.ld
+MEMORY {
+  virtual(rx): ORIGIN = 0x10000, LENGTH = 0x400000
+  super_virtual(rx): ORIGIN = 0xff800000, LENGTH = 0x400000
+}
 
 /**
  * Reserving space at the top of the RAM for the stack.
@@ -208,6 +212,24 @@ SECTIONS {
     _freertos_heap_start = .;
     *(.freertos.heap)
   } > ram_smc
+
+  . = ALIGN(4096);
+  __VIRTUAL_ROM = .;
+  .virtual : AT(__VIRTUAL_ROM)
+  {
+   __virtual_start = .;
+   *(.virtual*)
+   . = ALIGN(4096);
+   __virtual_end = .;
+  } > virtual
+
+  __SUPER_VIRTUAL_ROM = __VIRTUAL_ROM + (__virtual_end - __virtual_start);
+  .super_virtual : AT(__SUPER_VIRTUAL_ROM)
+  {
+   __super_virtual_start = .;
+   *(.super_virtual*)
+   __super_virtual_end = .;
+  } > super_virtual
 
   INCLUDE external/lowrisc_opentitan/sw/device/info_sections.ld
 }

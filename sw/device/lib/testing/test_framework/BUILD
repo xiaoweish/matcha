@@ -65,9 +65,9 @@ cc_library(
 cc_library(
     name = "ottf_start_smc",
     srcs = [
+        "//sw/device/lib/testing/test_framework:ottf_isrs_smc.S",
         "//sw/device/lib/testing/test_framework:ottf_isrs_smc.c",
         "//sw/device/lib/testing/test_framework:ottf_start_smc.S",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_isrs.S",
     ],
     hdrs = [
         "//sw/device/lib/testing/test_framework:ottf_isrs_smc.h",
