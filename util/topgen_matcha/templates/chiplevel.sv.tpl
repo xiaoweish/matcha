@@ -363,74 +363,6 @@ module chip_${top["name"]}_${target["name"]} #(
   );
 
 
-
-###################################################################
-## USB for CW310                                                 ##
-###################################################################
-% if target["name"] == "cw310":
-  // TODO: generalize this USB mux code and align with other tops.
-
-  // Only use the UPHY on CW310, which does not support pin flipping.
-  logic usb_dp_pullup_en;
-  logic usb_dn_pullup_en;
-  logic usb_rx_d;
-  logic usb_tx_d;
-  logic usb_tx_se0;
-  logic usb_rx_enable;
-
-  // DioUsbdevUsbDn
-  assign manual_attr_io_usb_dn_tx = '0;
-  assign manual_out_io_usb_dn_tx = dio_out[DioUsbdevUsbDn];
-  assign manual_oe_io_usb_dn_tx = 1'b1;
-  assign dio_in[DioUsbdevUsbDn] = manual_in_io_usb_dn_rx;
-  // DioUsbdevUsbDp
-  assign manual_attr_io_usb_dp_tx = '0;
-  assign manual_out_io_usb_dp_tx = dio_out[DioUsbdevUsbDp];
-  assign manual_oe_io_usb_dp_tx = 1'b1;
-  assign dio_in[DioUsbdevUsbDp] = manual_in_io_usb_dp_rx;
-
-  assign manual_attr_io_usb_oe_n = '0;
-  assign manual_out_io_usb_oe_n = ~dio_oe[DioUsbdevUsbDp];
-  assign manual_oe_io_usb_oe_n = 1'b1;
-
-  // DioUsbdevD
-  assign manual_attr_io_usb_d_rx = '0;
-  assign usb_rx_d = manual_in_io_usb_d_rx;
-
-  // Pull-up / soft connect pin
-  assign manual_attr_io_usb_connect = '0;
-  assign manual_out_io_usb_connect = usb_dp_pullup_en;
-  assign manual_oe_io_usb_connect = 1'b1;
-
-  // Set SPD to full-speed
-  assign manual_attr_io_usb_speed = '0;
-  assign manual_out_io_usb_speed = 1'b1;
-  assign manual_oe_io_usb_speed = 1'b1;
-
-  // TUSB1106 low-power mode
-  assign manual_attr_io_usb_suspend = '0;
-  assign manual_out_io_usb_suspend = !usb_rx_enable;
-  assign manual_oe_io_usb_suspend = 1'b1;
-
-  logic unused_usb_sigs;
-  assign unused_usb_sigs = ^{
-    usb_dn_pullup_en,
-    usb_tx_d,
-    usb_tx_se0,
-    manual_in_io_usb_connect,
-    manual_in_io_usb_oe_n,
-    manual_in_io_usb_speed,
-    manual_in_io_usb_suspend,
-    // DP and DN are broken out into multiple unidirectional pins
-    dio_oe[DioUsbdevUsbDp],
-    dio_oe[DioUsbdevUsbDn],
-    dio_attr[DioUsbdevUsbDp],
-    dio_attr[DioUsbdevUsbDn]
-  };
-
-% endif
-
-
 ###################################################################
 ## AST For all targets                                           ##
 ###################################################################
@@ -1019,7 +951,7 @@ module chip_${top["name"]}_${target["name"]} #(
 ###################################################################
 ## FPGA shared                                                   ##
 ###################################################################
-% if target["name"] in ["nexus", "cw310", "v6"]:
+% if target["name"] in ["nexus"]:
   //////////////////
   // PLL for FPGA //
   //////////////////
@@ -1055,34 +987,6 @@ module chip_${top["name"]}_${target["name"]} #(
 // TODO(pbf): double check if any different setting needed for Nexus
   top_${top["name"]} #(
 % if target["name"] == "nexus":
-    .SecAesMasking(1'b1),
-    .SecAesSBoxImpl(aes_pkg::SBoxImplDom),
-    .SecAesStartTriggerDelay(40),
-    .SecAesAllowForcingMasks(1'b1),
-    .SecAesSkipPRNGReseeding(1'b1),
-    .KmacEnMasking(0),
-    .SecKmacCmdDelay(40),
-    .SecKmacIdleAcceptSwMsg(1'b1),
-    .KeymgrKmacEnMasking(0),
-    .CsrngSBoxImpl(aes_pkg::SBoxImplLut),
-    .OtbnRegFile(otbn_pkg::RegFileFPGA),
-    .OtpCtrlMemInitFile(OtpCtrlMemInitFile),
-    .UsbdevRcvrWakeTimeUs(10000),
-% elif target["name"] == "v6":
-    .SecAesMasking(1'b1),
-    .SecAesSBoxImpl(aes_pkg::SBoxImplDom),
-    .SecAesStartTriggerDelay(40),
-    .SecAesAllowForcingMasks(1'b1),
-    .SecAesSkipPRNGReseeding(1'b1),
-    .KmacEnMasking(0),
-    .SecKmacCmdDelay(40),
-    .SecKmacIdleAcceptSwMsg(1'b1),
-    .KeymgrKmacEnMasking(0),
-    .CsrngSBoxImpl(aes_pkg::SBoxImplLut),
-    .OtbnRegFile(otbn_pkg::RegFileFPGA),
-    .OtpCtrlMemInitFile(OtpCtrlMemInitFile),
-    .UsbdevRcvrWakeTimeUs(10000),
-% elif target["name"] == "cw310":
     .SecAesMasking(1'b1),
     .SecAesSBoxImpl(aes_pkg::SBoxImplDom),
     .SecAesStartTriggerDelay(40),
@@ -1197,77 +1101,6 @@ module chip_${top["name"]}_${target["name"]} #(
     .scan_en_i          ( 1'b0             ),
     .scanmode_i         ( prim_mubi_pkg::MuBi4False )
   );
-% endif
-
-###################################################################
-## CW310 capture board interface                             ##
-###################################################################
-% if target["name"] in ["cw310"]:
-
-  /////////////////////////////////////////////////////
-  // ChipWhisperer CW310/305 Capture Board Interface //
-  /////////////////////////////////////////////////////
-  // This is used to interface OpenTitan as a target with a capture board trough the ChipWhisperer
-  // 20-pin connector. This is used for SCA/FI experiments only.
-
-  logic unused_inputs;
-  assign unused_inputs = manual_in_io_clkout ^ manual_in_io_trigger;
-
-  // Synchronous clock output to capture board.
-  assign manual_out_io_clkout = manual_in_io_clk;
-  assign manual_oe_io_clkout = 1'b1;
-
-  // Capture trigger.
-  // We use the clkmgr_aon_idle signal of the IP of interest to form a precise capture trigger.
-  // GPIO[11:9] is used for selecting the IP of interest. The encoding is as follows (see
-  // hint_names_e enum in clkmgr_pkg.sv for details).
-  //
-  // IP              - GPIO[11:9] - Index for clkmgr_aon_idle
-  // ------------------------------------------------------------
-  //  AES            -   000      -  0
-  //  HMAC           -   001      -  1
-  //  KMAC           -   010      -  2 - not implemented on CW305
-  //  OTBN (IO_DIV4) -   011      -  3 - not implemented on CW305
-  //  OTBN           -   100      -  4 - not implemented on CW305
-  //
-  // In addition, GPIO8 is used for gating the capture trigger in software.
-  // Note that GPIO[11:8] are connected to LED[3:0] on the CW310.
-  // On the CW305, GPIO[9,8] are connected to LED[5,7].
-
-  clkmgr_pkg::hint_names_e trigger_sel;
-  always_comb begin : trigger_sel_mux
-    unique case ({mio_out[MioOutGpioGpio11], mio_out[MioOutGpioGpio10], mio_out[MioOutGpioGpio9]})
-      3'b000:  trigger_sel = clkmgr_pkg::HintMainAes;
-      3'b001:  trigger_sel = clkmgr_pkg::HintMainHmac;
-      3'b010:  trigger_sel = clkmgr_pkg::HintMainKmac;
-      3'b100:  trigger_sel = clkmgr_pkg::HintMainOtbn;
-      default: trigger_sel = clkmgr_pkg::HintMainAes;
-    endcase;
-  end
-
-  prim_mubi_pkg::mubi4_t clk_trans_idle, manual_in_io_clk_idle;
-  assign clk_trans_idle = top_${top["name"]}.clkmgr_aon_idle[trigger_sel];
-
-  logic clk_io_div4_trigger_en, manual_in_io_clk_trigger_en;
-  logic clk_io_div4_trigger_oe, manual_in_io_clk_trigger_oe;
-  assign clk_io_div4_trigger_en = mio_out[MioOutGpioGpio8];
-  assign clk_io_div4_trigger_oe = mio_oe[MioOutGpioGpio8];
-
-  // Synchronize signals to manual_in_io_clk.
-  prim_flop_2sync #(
-    .Width ($bits(clk_trans_idle) + 2)
-  ) u_sync_trigger (
-    .clk_i (manual_in_io_clk),
-    .rst_ni(manual_in_por_n),
-    .d_i   ({clk_trans_idle,        clk_io_div4_trigger_en,      clk_io_div4_trigger_oe}),
-    .q_o   ({manual_in_io_clk_idle, manual_in_io_clk_trigger_en, manual_in_io_clk_trigger_oe})
-  );
-
-  // Generate the actual trigger signal.
-  assign manual_attr_io_trigger = '0;
-  assign manual_oe_io_trigger  = manual_in_io_clk_trigger_oe;
-  assign manual_out_io_trigger = manual_in_io_clk_trigger_en &
-      prim_mubi_pkg::mubi4_test_false_strict(manual_in_io_clk_idle);
 % endif
 
 endmodule : chip_${top["name"]}_${target["name"]}

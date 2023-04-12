@@ -43,7 +43,7 @@ NEXUS_CORE_TARGETS = {
 
 # This helper function generates a dictionary of per-device dependencies which is used to
 # generate slightly different binaries for each hardware target, including two
-# simulation platforms (DV and Verilator), and one FPGA platform (CW310),
+# simulation platforms (DV and Verilator), and one FPGA platform (Nexus),
 # given a target core from VERILATOR_CORE_TARGETS.
 def device_deps(core):
     per_device_deps = {

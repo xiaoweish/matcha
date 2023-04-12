@@ -1,6 +1,5 @@
 # Matcha
 
-
 ## About the project
 
 [Matcha] will be an open source SOC(system on chip) project.
@@ -53,7 +52,7 @@ m tools
 
 ## Code/Repo Structure
 
-```
+```bash
 <root_dir>/hw/matcha/
     hw/top_matcha/
         BUILD
@@ -113,12 +112,6 @@ Run matcha verilator test suite
 m matcha_hw_verilator_tests
 ```
 
-Run FPGA compilation flow for V6 FPGA board:
-
-```bash
-m matcha_hw_fpga_v6
-```
-
 Run FPGA compilation flow for Nexus FPGA board:
 
 ```bash
@@ -139,10 +132,10 @@ Run matcha test suites
 bazel test --test_output=streamed //sw/device/tests:verilator_test_suite
 ```
 
-Run FPGA compilation flow for V6 FPGA board with debug commands:
+Run FPGA compilation flow for Nexus FPGA board with debug commands:
 
 ```bazel
-bazel build -s //hw/bitstream/vivado:fpga_v6
+bazel build -s //hw/bitstream/vivado:fpga_nexus
 ```
 
 ## Simulation logs
@@ -152,11 +145,12 @@ Enable tracing on a single test
 ```bazel
 bazel test --test_output=streamed  --test_timeout=1000000 --test_arg=--trace //sw/device/tests:verilator_cam_ctrl_test
 ```
+
 *Note: `--test_timeout=1000000` sets timeout in seconds. This helps prevent timeout issues then using trace.*
 
 Waveform dump and peripheral logs for a test located in:
 
-```
+```bash
 <root_dir>/hw/matcha/bazel-testlogs/sw/device/tests/<test_name>/test.outputs/output.zip
     sim.fst (if tracing is enabled)
     uart0.log
@@ -164,15 +158,16 @@ Waveform dump and peripheral logs for a test located in:
     spi0.log
     usb0.log
 ```
+
 *Note: The trace_core_#.log files available in output.zip is currently a TODO
 item.*
 
 ## The FPGA compiled bitstream and reports (resource utilization, pin assignment, etc) can be found in following directory:
-<matcha_root_dir>/bazel-bin/hw/bitstream/vivado/build.fpga_v6/synth-vivado/google_systems_chip_matcha_v6_0.1.runs/impl_1/chip_matcha_v6.bit
-<matcha_root_dir>/bazel-bin/hw/bitstream/vivado/build.fpga_v6/synth-vivado/google_systems_chip_matcha_v6_0.1.runs/impl_1/*.rpt
-<matcha_root_dir>/bazel-bin/hw/bitstream/vivado/build.fpga_v6/synth-vivado/google_systems_chip_matcha_v6_0.1.runs/synth_1/*.rpt
 
+<matcha_root_dir>/bazel-bin/hw/bitstream/vivado/build.fpga_nexus/synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/chip_matcha_nexus.bit
+<matcha_root_dir>/bazel-bin/hw/bitstream/vivado/build.fpga_nexus/synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/impl_1/*.rpt
+<matcha_root_dir>/bazel-bin/hw/bitstream/vivado/build.fpga_nexus/synth-vivado/google_systems_chip_matcha_nexus_0.1.runs/synth_1/*.rpt
 
-## DV flow 
- 
+## DV flow
+
  [Setup DV flow](doc/getting_started/setup_dv.md)

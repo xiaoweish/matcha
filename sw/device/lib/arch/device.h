@@ -2,8 +2,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-#ifndef MATCHA_SW_DEVICE_LIB_ARCH_DEVICE_H_
-#define MATCHA_SW_DEVICE_LIB_ARCH_DEVICE_H_
+#ifndef SW_DEVICE_LIB_ARCH_DEVICE_H_
+#define SW_DEVICE_LIB_ARCH_DEVICE_H_
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -41,19 +41,9 @@ typedef enum device_type {
    */
   kDeviceSimVerilator = 1,
   /**
-   * Represents the "ChipWhisperer CW310 FPGA" device, i.e., the particular
-   * FPGA board blessed for OpenTitan development, containing a Xilinx FPGA.
-   */
-  kDeviceFpgaCw310 = 2,
-  /**
-   * Represents the "Nexys Video FPGA" device, i.e., the previous main FPGA
-   * development board for OpenTitan, containing a Xilinx FPGA.
-   */
-  kDeviceFpgaNexysVideo = 3,
-  /**
    * Represents the Nexus FPGA device, for Shodan.
    */
-  kDeviceFpgaNexus = 4,
+  kDeviceFpgaNexus = 2,
 } device_type_t;
 
 /**
@@ -186,4 +176,4 @@ uint64_t to_cpu_cycles(uint64_t usec);
  */
 void device_fpga_version_print(void);
 
-#endif  // MATCHA_SW_DEVICE_LIB_ARCH_DEVICE_H_
+#endif  // SW_DEVICE_LIB_ARCH_DEVICE_H_

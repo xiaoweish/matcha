@@ -700,9 +700,6 @@ module chip_matcha_nexus #(
 
 
 
-
-
-
   //////////////////////////////////
   // AST - Common for all targets //
   //////////////////////////////////
@@ -1165,6 +1162,5 @@ module chip_matcha_nexus #(
     .scan_en_i          ( 1'b0             ),
     .scanmode_i         ( prim_mubi_pkg::MuBi4False )
   );
-
 
 endmodule : chip_matcha_nexus

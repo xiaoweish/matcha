@@ -10,13 +10,12 @@ package(default_visibility = ["//visibility:public"])
 
 # The readmem directives in the fusesoc-ized build tree will be in the subdir
 # ${build_root}/src/lowrisc_prim_util_memload_0/rtl/prim_util_memload.svh,
-# and ${build_root} will be a subdirectory called `build.fpga_v6` inside of
+# and ${build_root} will be a subdirectory called `build.fpga_nexus` inside of
 # bazel-out/k8-{configname}/bin/hw/bitstream/vivado.
 # Therefore, the relative path between prim_util_memload.svh and the project-root
 # relative $(location ...) resolved labels is up 10 subdirectories.
 _PREFIX = "../../../../../../../../../.."
 
-# TODO(ykwang): Support fpga v6 and nexus boards.
 _FPGA_NEXUS_TESTROM = "//sw/device/lib/testing/test_rom:test_rom_fpga_nexus_scr_vmem"
 
 _FPGA_NEXUS_OTP_RMA = "//hw/top_matcha/data:otp_img_rma"
@@ -128,8 +127,8 @@ pkg_tar(
     srcs = [
         ":fpga_nexus_mask_test_rom",
         ":logs",
-        ":rom_mmi",
         ":otp_mmi",
+        ":rom_mmi",
         "//sw/device/examples/hello_world_multicore:hello_world_multicore_sc_embedded_fpga_nexus_bin",
     ],
     extension = "tar.gz",

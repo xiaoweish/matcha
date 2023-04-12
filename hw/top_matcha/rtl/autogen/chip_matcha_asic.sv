@@ -903,9 +903,6 @@ module chip_matcha_asic #(
 
 
 
-
-
-
   //////////////////////////////////
   // AST - Common for all targets //
   //////////////////////////////////
@@ -1409,7 +1406,6 @@ module chip_matcha_asic #(
     // FPGA build info
     .fpga_info_i                  ( '0                         )
   );
-
 
 
 endmodule : chip_matcha_asic

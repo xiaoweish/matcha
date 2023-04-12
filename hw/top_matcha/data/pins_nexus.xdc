@@ -86,8 +86,8 @@ set_property -dict { PACKAGE_PIN C15 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [ get
 
 ## Nexus PMOD3 connect to interace Connector (J263, 3.3V through level shifter), Bank62 LVCMOS18
 #set_property -dict { PACKAGE_PIN AU40  IOSTANDARD LVCMOS18 } [get_ports { IOC2 }]; #PMOD3_1_FPGA
-#set_property -dict { PACKAGE_PIN AV40  IOSTANDARD LVCMOS18 } [get_ports { IOC3 }]; #PMOD3_2_FPGA USED FOR UART to match v6
-#set_property -dict { PACKAGE_PIN AW40  IOSTANDARD LVCMOS18 } [get_ports { IOC4 }]; #PMOD3_3_FPGA USED FOR UART to match v6
+#set_property -dict { PACKAGE_PIN AV40  IOSTANDARD LVCMOS18 } [get_ports { IOC3 }]; #PMOD3_2_FPGA USED FOR UART to match nexus
+#set_property -dict { PACKAGE_PIN AW40  IOSTANDARD LVCMOS18 } [get_ports { IOC4 }]; #PMOD3_3_FPGA USED FOR UART to match nexus
 set_property -dict { PACKAGE_PIN AY39  IOSTANDARD LVCMOS18 } [get_ports { IOA0 }]; #PMOD3_4_FPGA	IOA0 moved for IOC8 TAP0
 set_property -dict { PACKAGE_PIN AU39  IOSTANDARD LVCMOS18 } [get_ports { IOC6 }]; #PMOD3_7_FPGA
 set_property -dict { PACKAGE_PIN AV39  IOSTANDARD LVCMOS18 } [get_ports { IOC7 }]; #PMOD3_8_FPGA
@@ -95,8 +95,8 @@ set_property -dict { PACKAGE_PIN AW37  IOSTANDARD LVCMOS18 } [get_ports { IOA1 }
 set_property -dict { PACKAGE_PIN AW38  IOSTANDARD LVCMOS18 } [get_ports { IOC9 }]; #PMOD3_10_FPGA
 
 
-## Parallel Camera V6 SMC J14 pins for HPS
-#FORMAT: ASSIGNMENT #SIGNAL_DESCRIPTION  #NEXUS_SIGNAL_NAME #V6_SIGNAL_NAME
+## Parallel Camera Nexus SMC J14 pins for HPS
+#FORMAT: ASSIGNMENT #SIGNAL_DESCRIPTION  #NEXUS_SIGNAL_NAME
 #set_property -dict { PACKAGE_PIN BE35  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D0 }];    #PCAM_D0      #FMC_LA021_P
 #set_property -dict { PACKAGE_PIN BD30  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D1 }];    #PCAM_D1      #FMC_LA12_P
 #set_property -dict { PACKAGE_PIN BB36  IOSTANDARD LVCMOS18 } [get_ports { ISP_DVP_D2 }];    #PCAM_D2      #FMC_LA26_P
@@ -223,4 +223,3 @@ set_property -dict { PACKAGE_PIN AN36  IOSTANDARD LVCMOS18 } [get_ports { IOR10 
 set_property -dict { PACKAGE_PIN AP36  IOSTANDARD LVCMOS18 } [get_ports { IOR11 }]; #FPGA_EXP6X1_3_P3
 set_property -dict { PACKAGE_PIN AP37  IOSTANDARD LVCMOS18 } [get_ports { IOR12 }]; #FPGA_EXP6X1_3_P4
 set_property -dict { PACKAGE_PIN AP38  IOSTANDARD LVCMOS18 } [get_ports { IOR13 }]; #FPGA_EXP6X1_3_P5
-
