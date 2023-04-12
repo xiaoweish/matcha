@@ -1,14 +1,25 @@
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
-// TODO: This module is only a draft implementation that covers most of the ast_wrapper
-// functionality but is incomplete
-
 
 # SENSOR_CTRL register template
 #
 {
-  name: "SENSOR_CTRL",
+  name:               "sensor_ctrl",
+  design_spec:        "../doc",
+  dv_doc:             "../doc/dv",
+  hw_checklist:       "../doc/checklist",
+  sw_checklist:       "/sw/device/lib/dif/dif_sensor_ctrl",
+  revisions: [
+    {
+      version:            "1.0",
+      life_stage:         "L1",
+      design_stage:       "D3",
+      // block level verification not planned
+      verification_stage: "N/A",
+      notes:              "Verified at the top-level."
+    }
+  ]
   clocking: [{clock: "clk_i", reset: "rst_ni", primary: true},
              {clock: "clk_aon_i", reset: "rst_aon_ni"}],
   bus_interfaces: [
@@ -32,7 +43,7 @@
   param_list: [
     { name:    "NumAlertEvents",
       type:    "int",
-      default: "13",
+      default: "11",
       desc:    "Number of alert events from ast",
       local:   "true"
     },
@@ -88,11 +99,12 @@
       package: "ast_pkg",
     },
 
-    { struct:  "logic",
+    { struct:  "mubi4",
       type:    "uni",
       name:    "ast_init_done",
       act:     "rcv",
-      package: "",
+      package: "prim_mubi_pkg",
+      default: "prim_mubi_pkg::MuBi4True"
     },
 
     { struct:  "logic",

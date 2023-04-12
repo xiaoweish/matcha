@@ -219,7 +219,7 @@ module top_matcha #(
   output ast_pkg::ast_alert_rsp_t       sensor_ctrl_ast_alert_rsp_o,
   input  ast_pkg::ast_status_t       sensor_ctrl_ast_status_i,
   input  logic [8:0] ast2pinmux_i,
-  input  logic       ast_init_done_i,
+  input  prim_mubi_pkg::mubi4_t       ast_init_done_i,
   output logic       sck_monitor_o,
   input  logic       usbdev_usb_rx_d_i,
   output logic       usbdev_usb_tx_d_o,

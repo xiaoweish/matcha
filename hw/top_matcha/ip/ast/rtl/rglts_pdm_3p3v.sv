@@ -1,27 +1,33 @@
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
+//
+// -------- W A R N I N G: A U T O - G E N E R A T E D  C O D E !! -------- //
+// PLEASE DO NOT HAND-EDIT THIS FILE. IT HAS BEEN AUTO-GENERATED.
+//
 //############################################################################
 // *Name: rglts_pdm_3p3v
 // *Module Description: Regulators (MAIN & AON) & PDM Logic @3.3V
 //############################################################################
 
+`include "prim_assert.sv"
+
 module rglts_pdm_3p3v (
   input vcc_pok_h_i,                       // VCC Exist @3.3v
-  input vcaon_pok_por_h_i,                 // VCAON_POK_POR (1.1v) @1.1v
-  input vcmain_pok_por_h_i,                // VCMAIN_POK_POR (1.1v) @1.1v
-  input [1:0] vio_pok_h_i,                 // vioa/b_pok signals (1.1v) @3.3v
-  input clk_src_aon_h_i,                   // AON Clock (1.1v) @3.3v
-  input main_pd_h_ni,                      // MAIN Regulator Power Down (1.1v) @3.3v
-  input por_sync_h_ni,                     // POR (Sync to AON clock) (1.1v) @3.3v
-  input [1:0] otp_power_seq_h_i,           // MMR0,24 in @3.3v
-  input scan_mode_h_i,                     // Scan Mode
+  input vcaon_pok_por_h_i,                 // VCAON_POK_POR @1.1v
+  input vcmain_pok_por_h_i,                // VCMAIN_POK_POR @1.1v
+  input [2-1:0] vio_pok_h_i,               // vioa/b_pok signals @1.1v
+  input clk_src_aon_h_i,                   // AON Clock @1.1v
+  input main_pd_h_i,                       // MAIN Regulator Power Down @1.1v
+  input por_sync_h_i,                      // POR (Sync to AON clock) @1.1v
+  input scan_mode_h_i,                     // Scan Mode @1.1v
+  input [2-1:0] otp_power_seq_h_i,         // MMR0,24 in @1.1v
   input vcaon_supp_i,                      //
   input vcmain_supp_i,                     //
   output logic rglssm_vmppr_h_o,           // Regulators SM at VMPPR (vcmaim_pok_por_reset) @3.3v
   output logic rglssm_vcmon_h_o,           // Regulators state machine at VCMON @3.3v
   output logic rglssm_brout_h_o,           // Regulators state machine at BROUT @3.3v
-  output logic vcmain_pok_h_o,             // VCMAIN Exist @3.3v
+  output logic vcmain_pok_h_o,             // VCMAIN POK @3.3v
   output logic vcmain_pok_por_h_o,         // VCMAIN_POK_POR @3.3v
   output logic vcaon_pok_h_o,              // VCAON Exist @3.3v
   output logic vcaon_pok_1p1_h_o,          // VCAON Exist @3.3v for BE 1.1v (UPF issue)
@@ -37,9 +43,9 @@ module rglts_pdm_3p3v (
 
 // Turn 1.1v into 3.3v signals
 ////////////////////////////////////////
-assign vcaon_pok_por_h_o  = vcaon_pok_por_h_i;   // Level Shifter
-assign vcmain_pok_por_h_o = vcmain_pok_por_h_i;  // Level Shifter
-assign vio_pok_h_o[1:0] = vio_pok_h_i[1:0];      // Level Shifter
+assign vcaon_pok_por_h_o = vcaon_pok_por_h_i;    // Level Up Shifter
+assign vcmain_pok_por_h_o = vcmain_pok_por_h_i;  // Level Up Shifter
+assign vio_pok_h_o[1:0] = vio_pok_h_i[1:0];      // Level Up Shifter
 
 
 ///////////////////////////////////////
@@ -50,10 +56,40 @@ logic [9-1:0] dly_cnt, hc2lc_val, lc2hc_val;  // upto 255 aon clock (1275us)
 
 // DV Hook
 logic [1:0] dv_hook, dft_sel;
+
+`ifndef SYNTHESIS
+initial begin
+  // Regulator Power-up time (non cold power-up) selected according to 'dv_hook' value:
+  //
+  //   0: hc2lc_val=HC2LCOC;    lc2hc_val=LC2HCOC;
+  //   1: hc2lc_val=HC2LCOC*2;  lc2hc_val=LC2HCOC*2;
+  //   2: hc2lc_val=9'd2;       lc2hc_val=9'd6;
+  //   3: hc2lc_val=9'd4;       lc2hc_val=9'd12;
+  //
+  if ( !$value$plusargs("accelerate_regulators_power_up_time=%d", dv_hook) ) begin
+    dv_hook = 2'd0;
+  end
+  `ASSERT_I(accelerate_regulators_power_up_time, dv_hook inside {[0:3]})
+end
+`else
 assign dv_hook = 2'd0;
+`endif
 
 localparam int unsigned HC2LCOC = ast_pkg::Hc2LcTrCyc;
 localparam int unsigned LC2HCOC = ast_pkg::Lc2HcTrCyc;
+logic [9-1:0] cld_pu_val;
+
+`ifndef SYNTHESIS
+initial begin
+  // Cold Power-up time can be selected between 2 and LC2HCOC (default: ast_pkg::Lc2HcTrCyc)
+  if ( !$value$plusargs("accelerate_cold_power_up_time=%d", cld_pu_val) ) begin
+    cld_pu_val = LC2HCOC[9-1:0];
+  end
+  `ASSERT_I(accelerate_cold_power_up_time, cld_pu_val inside {[2:LC2HCOC[9-1:0]]})
+end
+`else
+assign cld_pu_val = LC2HCOC[9-1:0];
+`endif
 
 // Force 2'b11 to reduce LDOs time & double LDOs start-up time
 assign dft_sel = dv_hook;
@@ -128,7 +164,7 @@ always_ff @( posedge clk_src_aon_h_i, negedge rgls_rst_h_n ) begin
     rglssm_brout_h_o <= 1'b0;        //
     fla_pdm_h        <= 1'b1;        // !((rgls_sm == RGLS_VCMON) || (rgls_sm == RGLS_BROUT))
     //
-    dly_cnt          <= LC2HCOC[9-1:0];  // VCMAIN Regulator power-up time
+    dly_cnt          <= cld_pu_val;  // VCMAIN Regulator power-up time
     //
     rgls_sm          <= RGLS_CLDPU;  // Power VCMAIN (Cold)
   end else begin
@@ -175,7 +211,7 @@ always_ff @( posedge clk_src_aon_h_i, negedge rgls_rst_h_n ) begin
           rglssm_brout_h_o <= 1'b1;        // (rgls_sm == RGLS_BROUT)
           fla_pdm_h        <= 1'b0;        //
           rgls_sm          <= RGLS_BROUT;  // Brownout
-        end else if ( !main_pd_h_ni && por_sync_h_ni ) begin
+        end else if ( main_pd_h_i && !por_sync_h_i ) begin
           main_pd_str_h    <= 1'b1;        // Power Down Stratch on
           rglssm_vcmon_h_o <= 1'b0;        //
           rglssm_vmppr_h_o <= 1'b0;        // (rgls_sm == RRGLS_[CLDPU | VCAON | VCA2M])
@@ -198,7 +234,7 @@ always_ff @( posedge clk_src_aon_h_i, negedge rgls_rst_h_n ) begin
         //
         dly_cnt            <= dly_cnt - 1'b1;
         //
-        if ( !por_sync_h_ni ) begin
+        if ( por_sync_h_i ) begin
           vcmain_pok_h     <= 1'b1;        // VCMAIN Rail Enable
           vcaon_pok_h      <= 1'b1;        // VCAON Rail Enabled
           rglssm_vcmon_h_o <= 1'b1;        // (rgls_sm == RGLS_VCMON)
@@ -225,7 +261,7 @@ always_ff @( posedge clk_src_aon_h_i, negedge rgls_rst_h_n ) begin
         //
         dly_cnt            <= lc2hc_val;   // VCMAIN Regulator power-up time
         //
-        if ( main_pd_h_ni || !por_sync_h_ni ) begin
+        if ( !main_pd_h_i || por_sync_h_i ) begin
           rglssm_vmppr_h_o <= 1'b1;        // (rgls_sm == RRGLS_[CLDPU | VCAON | VCA2M])
           rgls_sm          <= RGLS_VCA2M;  // VCAON->VCMAIN Transition
         end else begin
@@ -349,7 +385,7 @@ always_ff @( posedge clk_src_aon_h_i, negedge rgls_rst_h_n ) begin
   if ( !rgls_rst_h_n ) begin
     deep_sleep_h_o <= 1'b0;
   end else begin
-    deep_sleep_h_o <= !(main_pd_h_ni && !main_pd_str_h);
+    deep_sleep_h_o <= main_pd_h_i || main_pd_str_h;
   end
 end
 

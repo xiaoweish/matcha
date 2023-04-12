@@ -1,6 +1,10 @@
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
+//
+// -------- W A R N I N G: A U T O - G E N E R A T E D  C O D E !! -------- //
+// PLEASE DO NOT HAND-EDIT THIS FILE. IT HAS BEEN AUTO-GENERATED.
+//
 //############################################################################
 // *Name: ast
 // *Module Description: Analog Sensors Top
@@ -19,7 +23,7 @@ module ast #(
   // tlul if
   input tlul_pkg::tl_h2d_t tl_i,              // TLUL H2D
   output tlul_pkg::tl_d2h_t tl_o,             // TLUL D2H
-  output logic ast_init_done_o,               // AST (registers) Init Done
+  output prim_mubi_pkg::mubi4_t ast_init_done_o,  // AST (registers) Init Done
 
   // clocks / resets
   input clk_ast_adc_i,                        // Buffered AST ADC Clock
@@ -112,8 +116,6 @@ module ast #(
   output edn_pkg::edn_req_t entropy_req_o,    // Entropy Request
 
   // alerts
-  input ast_pkg::ast_dif_t fla_alert_src_i,    // Flash Alert Input
-  input ast_pkg::ast_dif_t otp_alert_src_i,    // OTP Alert Input
   input ast_pkg::ast_alert_rsp_t alert_rsp_i,  // Alerts Trigger & Acknowledge Inputs
   output ast_pkg::ast_alert_req_t alert_req_o, // Alerts Output
 
@@ -123,7 +125,7 @@ module ast #(
   input [8-1:0] fla_obs_i,                    // FLASH Observe Bus
   input [8-1:0] otp_obs_i,                    // OTP Observe Bus
   input [8-1:0] otm_obs_i,                    // OT Modules Observe Bus
-  input usb_obs_i,                            // USB DIFF RX Observe  //JL TODO
+  input usb_obs_i,                            // USB DIFF RX Observe
   output ast_pkg::ast_obs_ctrl_t obs_ctrl_o,  // Observe Control
 
   // pad mux/pad related
@@ -208,21 +210,20 @@ logic vcc_pok_int;
 
 vcc_pgd u_vcc_pok (
   .vcc_pok_o ( vcc_pok_int )
-);  // of u_vcc_pok
+);
 
 assign vcc_pok = vcc_pok_int && vcc_supp_i;
 assign vcc_pok_h = vcc_pok;     // "Level Shifter"
 
 
 ////////////////////////////////////////
-// VCAON POK (Always ON)
+// VCAON POK POR (Always ON)
 ///////////////////////////////////////
 logic rst_poks_n, rst_poks_por_n, por_sync_n;
 logic vcaon_pok_por_src, vcaon_pok_por_lat, poks_por_ack, rglssm_vcmon, rglssm_brout;
 
 assign rst_poks_n = vcc_pok_str && vcaon_pok;
 assign rst_poks_por_n = vcc_pok_str && vcaon_pok && por_ni;
-
 assign poks_por_ack = vcaon_pok_por_src || rglssm_vcmon;
 
 // Reset De-Assert Sync
@@ -262,10 +263,9 @@ assign ast_pwst_o.aon_pok = vcaon_pok_por_lat;
 assign vcaon_pok_por = scan_mode ? scan_reset_n : vcaon_pok_por_lat;
 
 
+////////////////////////////////////////
+// VCMAIN POK POR (Always ON)
 ///////////////////////////////////////
-// VCMAIN POK (Always ON)
-///////////////////////////////////////
-
 logic rglssm_vmppr, vcmain_pok_por_src;
 
 assign vcmain_pok_por_src = vcaon_pok_por_lat && vcmain_pok && !rglssm_vmppr;
@@ -281,7 +281,7 @@ logic vioa_pok_int;
 
 vio_pgd u_vioa_pok (
   .vio_pok_o ( vioa_pok_int )
-);  // of u_vioa_pok
+);
 
 assign vioa_pok = vioa_pok_int && vioa_supp_i;
 assign ast_pwst_o.io_pok[0] = vcaon_pok && vioa_pok;
@@ -295,7 +295,7 @@ logic viob_pok_int;
 
 vio_pgd u_viob_pok (
   .vio_pok_o ( viob_pok_int )
-);  // of u_viob_pok
+);
 
 assign viob_pok = viob_pok_int && viob_supp_i;
 assign ast_pwst_o.io_pok[1] = vcaon_pok && viob_pok;
@@ -305,14 +305,10 @@ assign ast_pwst_o.io_pok[1] = vcaon_pok && viob_pok;
 // Regulators & PDM Logic (VCC)
 ///////////////////////////////////////
 logic deep_sleep;
+logic main_pd, por_sync;
 
-// For UPF level shifter generation
-logic [2-1:0] otp_power_seq;
-
-prim_buf u_otp_power_seq[1:0] (
-  .in_i ( otp_power_seq_i[1:0] ),
-  .out_o ( otp_power_seq[1:0] )
-);
+assign main_pd = !main_pd_ni;
+assign por_sync = !por_sync_n;
 
 rglts_pdm_3p3v u_rglts_pdm_3p3v (
   .vcc_pok_h_i ( vcc_pok_h ),
@@ -320,10 +316,10 @@ rglts_pdm_3p3v u_rglts_pdm_3p3v (
   .vcmain_pok_por_h_i ( vcmain_pok_por_src ),
   .vio_pok_h_i ( ast_pwst_o.io_pok[1:0] ),
   .clk_src_aon_h_i ( clk_aon ),
-  .main_pd_h_ni ( main_pd_ni ),
-  .por_sync_h_ni ( por_sync_n ),
-  .otp_power_seq_h_i ( otp_power_seq[1:0] ),
+  .main_pd_h_i ( main_pd ),
+  .por_sync_h_i ( por_sync ),
   .scan_mode_h_i ( scan_mode ),
+  .otp_power_seq_h_i ( otp_power_seq_i[2-1:0] ),
   .vcaon_supp_i ( vcaon_supp_i ),
   .vcmain_supp_i ( vcmain_supp_i ),
   .rglssm_vmppr_h_o ( rglssm_vmppr ),
@@ -341,7 +337,7 @@ rglts_pdm_3p3v u_rglts_pdm_3p3v (
   .flash_power_down_h_o ( flash_power_down_h_o ),
   .flash_power_ready_h_o ( flash_power_ready_h_o ),
   .otp_power_seq_h_o ( otp_power_seq_h_o[2-1:0] )
-);  // of u_rglts_pdm_3p3v
+);
 
 assign ast_pwst_o.vcc_pok = vcc_pok_str;
 
@@ -385,7 +381,7 @@ sys_clk u_sys_clk (
 `endif
   .clk_src_sys_o ( clk_osc_sys ),
   .clk_src_sys_val_o ( clk_osc_sys_val )
-);  // of u_sys_clk
+);
 
 
 ///////////////////////////////////////
@@ -416,6 +412,8 @@ usb_clk u_usb_clk (
   .clk_src_usb_en_i ( clk_usb_en ),
   .usb_ref_val_i ( usb_ref_val ),
   .usb_ref_pulse_i ( usb_ref_pulse ),
+  .clk_ast_usb_i ( clk_ast_usb_i ),
+  .rst_ast_usb_ni ( rst_ast_usb_ni ),
   .scan_mode_i ( scan_mode ),
   .usb_osc_cal_i ( usb_osc_cal ),
 `ifdef AST_BYPASS_CLK
@@ -423,7 +421,7 @@ usb_clk u_usb_clk (
 `endif
   .clk_src_usb_o ( clk_osc_usb ),
   .clk_src_usb_val_o ( clk_osc_usb_val )
-);  // of u_usb_clk
+);
 
 
 ///////////////////////////////////////
@@ -438,7 +436,7 @@ logic clk_aon_ext;
 assign clk_aon_ext = clk_osc_byp_i.aon;
 `endif
 
-assign rst_aon_clk_n = vcc_pok_str;
+assign rst_aon_clk_n = vcc_pok_str && vcaon_pok;
 assign clk_src_aon_en = 1'b1;  // Always Enabled
 
 aon_clk  u_aon_clk (
@@ -453,9 +451,9 @@ aon_clk  u_aon_clk (
 `endif
   .clk_src_aon_o ( clk_osc_aon ),
   .clk_src_aon_val_o ( clk_osc_aon_val )
-);  // of u_aon_clk
+);
 
-logic vcmpp_aon_sync_n;
+logic vcmpp_aon_sync_n, rst_vcmpp_aon_n;
 
 // Reset De-Assert Sync
 prim_flop_2sync #(
@@ -468,7 +466,6 @@ prim_flop_2sync #(
   .q_o ( vcmpp_aon_sync_n )
 );
 
-logic rst_vcmpp_aon_n;
 assign rst_vcmpp_aon_n = scan_mode ? scan_reset_n : vcmpp_aon_sync_n;
 
 
@@ -500,7 +497,7 @@ io_clk u_io_clk (
 `endif
   .clk_src_io_o ( clk_osc_io ),
   .clk_src_io_val_o ( clk_osc_io_val )
-);  // of u_io_clk
+);
 
 
 ///////////////////////////////////////
@@ -592,14 +589,14 @@ adc #(
   .rst_adc_ni ( rst_ast_adc_ni ),
   .adc_d_o ( adc_d_o[AdcDataWidth-1:0] ),
   .adc_d_val_o ( adc_d_val_o )
-);  // of u_adc
+);
 
 
 ///////////////////////////////////////
 // Entropy (Always ON)
 ///////////////////////////////////////
 localparam int EntropyRateWidth = 4;
-logic [EntropyRateWidth-1:0] entropy_rate_o;
+logic [EntropyRateWidth-1:0] entropy_rate;
 logic vcmain_pok_por_sys, rst_src_sys_n;
 
 // Sync clk_src_sys_jen_i to clk_sys
@@ -628,13 +625,25 @@ prim_flop_2sync #(
 
 assign rst_src_sys_n = scan_mode ? scan_reset_n : vcmain_pok_por_sys;
 
-assign entropy_rate_o = 4'd5;
+`ifndef SYNTHESIS
+logic [EntropyRateWidth-1:0] dv_entropy_rate_value;
+
+initial begin : erate_plusargs
+  dv_entropy_rate_value = EntropyRateWidth'($urandom_range(0, (2**EntropyRateWidth -1)));
+  void'($value$plusargs("entropy_rate_value=%0d", dv_entropy_rate_value));
+  `ASSERT_I(DvErateValueCheck, dv_entropy_rate_value inside {[0:(2**EntropyRateWidth -1)]})
+end
+
+assign entropy_rate = dv_entropy_rate_value;
+`else
+assign entropy_rate = EntropyRateWidth'(5);
+`endif
 
 ast_entropy #(
   .EntropyRateWidth ( EntropyRateWidth )
 ) u_entropy (
   .entropy_rsp_i ( entropy_rsp_i ),
-  .entropy_rate_i ( entropy_rate_o[EntropyRateWidth-1:0] ),
+  .entropy_rate_i ( entropy_rate[EntropyRateWidth-1:0] ),
   .clk_ast_es_i ( clk_ast_es_i ),
   .rst_ast_es_ni ( rst_ast_es_ni ),
   .clk_src_sys_i ( clk_sys ),
@@ -642,7 +651,7 @@ ast_entropy #(
   .clk_src_sys_val_i ( clk_src_sys_val_o ),
   .clk_src_sys_jen_i ( prim_mubi_pkg::mubi4_test_true_loose(clk_src_sys_jen) ),
   .entropy_req_o ( entropy_req_o )
-);  // of u_entropy
+);
 
 
 ///////////////////////////////////////
@@ -662,7 +671,7 @@ rng #(
   .scan_mode_i ( scan_mode ),
   .rng_b_o ( rng_b_o[EntropyStreams-1:0] ),
   .rng_val_o ( rng_val_o )
-);  // of u_rng
+);
 
 
 ///////////////////////////////////////
@@ -679,101 +688,67 @@ ast_pkg::ast_dif_t ot3_alert_src;
 ast_pkg::ast_dif_t ot4_alert_src;
 ast_pkg::ast_dif_t ot5_alert_src;
 
-// Reset De-Assert Sync
-logic rst_ast_alert_da_n;
-
-prim_flop_2sync #(
-  .Width ( 1 ),
-  .ResetValue ( 1'b0 )
-) u_rst_ast_alert_da (
-  .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_ni ),
-  .d_i ( 1'b1 ),
-  .q_o ( rst_ast_alert_da_n )
-);
 
 // Active Shield (AS)
 ///////////////////////////////////////
 ast_alert u_alert_as (
   .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_da_n ),
+  .rst_ni ( rst_ast_alert_ni ),
   .alert_src_i ( as_alert_src ),
   .alert_trig_i ( alert_rsp_i.alerts_trig[ast_pkg::AsSel] ),
   .alert_ack_i ( alert_rsp_i.alerts_ack[ast_pkg::AsSel] ),
   .alert_req_o ( alert_req_o.alerts[ast_pkg::AsSel] )
-);  // u_alert_as
+);
 
 // Clock Glitch (CG)
 ///////////////////////////////////////
 ast_alert u_alert_cg (
   .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_da_n ),
+  .rst_ni ( rst_ast_alert_ni ),
   .alert_src_i ( cg_alert_src ),
   .alert_trig_i ( alert_rsp_i.alerts_trig[ast_pkg::CgSel] ),
   .alert_ack_i ( alert_rsp_i.alerts_ack[ast_pkg::CgSel] ),
   .alert_req_o ( alert_req_o.alerts[ast_pkg::CgSel] )
-);  // of u_alert_cg
+);
 
 // Glitch Detector (GD)
 ///////////////////////////////////////
 ast_alert u_alert_gd (
   .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_da_n ),
+  .rst_ni ( rst_ast_alert_ni ),
   .alert_src_i ( gd_alert_src ),
   .alert_trig_i ( alert_rsp_i.alerts_trig[ast_pkg::GdSel] ),
   .alert_ack_i ( alert_rsp_i.alerts_ack[ast_pkg::GdSel] ),
   .alert_req_o ( alert_req_o.alerts[ast_pkg::GdSel] )
-);  // of u_alert_gd
+);
 
 // Temprature Sensor High (TS Hi)
 ///////////////////////////////////////
 ast_alert u_alert_ts_hi (
   .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_da_n ),
+  .rst_ni ( rst_ast_alert_ni ),
   .alert_src_i ( ts_alert_hi_src ),
   .alert_trig_i ( alert_rsp_i.alerts_trig[ast_pkg::TsHiSel] ),
   .alert_ack_i ( alert_rsp_i.alerts_ack[ast_pkg::TsHiSel] ),
   .alert_req_o ( alert_req_o.alerts[ast_pkg::TsHiSel] )
-);  // of u_alert_ts_hi
+);
 
 // Temprature Sensor Low (TS Lo)
 ///////////////////////////////////////
 ast_alert u_alert_ts_lo (
   .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_da_n ),
+  .rst_ni ( rst_ast_alert_ni ),
   .alert_src_i ( ts_alert_lo_src ),
   .alert_trig_i ( alert_rsp_i.alerts_trig[ast_pkg::TsLoSel] ),
   .alert_ack_i ( alert_rsp_i.alerts_ack[ast_pkg::TsLoSel] ),
   .alert_req_o ( alert_req_o.alerts[ast_pkg::TsLoSel] )
-);  // of u_alert_ts_lo
-
-// Flash Alert (FLA)
-///////////////////////////////////////
-ast_alert u_alert_fla (
-  .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_da_n ),
-  .alert_src_i ( fla_alert_src_i ),  //TODO: Add enable
-  .alert_trig_i ( alert_rsp_i.alerts_trig[ast_pkg::FlaSel] ),
-  .alert_ack_i ( alert_rsp_i.alerts_ack[ast_pkg::FlaSel] ),
-  .alert_req_o ( alert_req_o.alerts[ast_pkg::FlaSel] )
-);  // of u_alert_fla
-
-// OTP Alert (OTP)
-///////////////////////////////////////
-ast_alert u_alert_otp (
-  .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_ni ),
-  .alert_src_i ( otp_alert_src_i ),  //TODO: Add enable
-  .alert_trig_i ( alert_rsp_i.alerts_trig[ast_pkg::OtpSel] ),
-  .alert_ack_i ( alert_rsp_i.alerts_ack[ast_pkg::OtpSel] ),
-  .alert_req_o ( alert_req_o.alerts[ast_pkg::OtpSel] )
-);  // of u_alert_otp
+);
 
 // Other-0 Alert (OT0)
 ///////////////////////////////////////
 ast_alert u_alert_ot0 (
   .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_da_n ),
+  .rst_ni ( rst_ast_alert_ni ),
   .alert_src_i ( ot0_alert_src ),
   .alert_trig_i ( alert_rsp_i.alerts_trig[ast_pkg::Ot0Sel] ),
   .alert_ack_i ( alert_rsp_i.alerts_ack[ast_pkg::Ot0Sel] ),
@@ -784,7 +759,7 @@ ast_alert u_alert_ot0 (
 ///////////////////////////////////////
 ast_alert u_alert_ot1 (
   .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_da_n ),
+  .rst_ni ( rst_ast_alert_ni ),
   .alert_src_i ( ot1_alert_src ),
   .alert_trig_i ( alert_rsp_i.alerts_trig[ast_pkg::Ot1Sel] ),
   .alert_ack_i ( alert_rsp_i.alerts_ack[ast_pkg::Ot1Sel] ),
@@ -795,7 +770,7 @@ ast_alert u_alert_ot1 (
 ///////////////////////////////////////
 ast_alert u_alert_ot2 (
   .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_da_n ),
+  .rst_ni ( rst_ast_alert_ni ),
   .alert_src_i ( ot2_alert_src ),
   .alert_trig_i ( alert_rsp_i.alerts_trig[Ot2Sel] ),
   .alert_ack_i ( alert_rsp_i.alerts_ack[Ot2Sel] ),
@@ -806,7 +781,7 @@ ast_alert u_alert_ot2 (
 ///////////////////////////////////////
 ast_alert u_alert_ot3 (
   .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_da_n ),
+  .rst_ni ( rst_ast_alert_ni ),
   .alert_src_i ( ot3_alert_src ),
   .alert_trig_i ( alert_rsp_i.alerts_trig[Ot3Sel] ),
   .alert_ack_i ( alert_rsp_i.alerts_ack[Ot3Sel] ),
@@ -817,7 +792,7 @@ ast_alert u_alert_ot3 (
 ///////////////////////////////////////
 ast_alert u_alert_ot4 (
   .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_da_n ),
+  .rst_ni ( rst_ast_alert_ni ),
   .alert_src_i ( ot4_alert_src ),
   .alert_trig_i ( alert_rsp_i.alerts_trig[ast_pkg::Ot4Sel] ),
   .alert_ack_i ( alert_rsp_i.alerts_ack[ast_pkg::Ot4Sel] ),
@@ -828,22 +803,25 @@ ast_alert u_alert_ot4 (
 ///////////////////////////////////////
 ast_alert u_alert_ot5 (
   .clk_i ( clk_ast_alert_i ),
-  .rst_ni ( rst_ast_alert_da_n ),
+  .rst_ni ( rst_ast_alert_ni ),
   .alert_src_i ( ot5_alert_src ),
   .alert_trig_i ( alert_rsp_i.alerts_trig[ast_pkg::Ot5Sel] ),
   .alert_ack_i ( alert_rsp_i.alerts_ack[ast_pkg::Ot5Sel] ),
   .alert_req_o ( alert_req_o.alerts[ast_pkg::Ot5Sel] )
 ); // of u_alert_ot5
+
+// Alerts Open-Source Selection
+////////////////////////////////////////
 assign as_alert_src    = '{p: 1'b0, n: 1'b1};
 assign cg_alert_src    = '{p: 1'b0, n: 1'b1};
 assign gd_alert_src    = '{p: 1'b0, n: 1'b1};
+assign ts_alert_hi_src = '{p: 1'b0, n: 1'b1};
+assign ts_alert_lo_src = '{p: 1'b0, n: 1'b1};
+assign ot1_alert_src   = '{p: 1'b0, n: 1'b1};
 assign ot2_alert_src   = '{p: 1'b0, n: 1'b1};
 assign ot3_alert_src   = '{p: 1'b0, n: 1'b1};
 assign ot4_alert_src   = '{p: 1'b0, n: 1'b1};
 assign ot5_alert_src   = '{p: 1'b0, n: 1'b1};
-assign ts_alert_hi_src = '{p: 1'b0, n: 1'b1};
-assign ts_alert_lo_src = '{p: 1'b0, n: 1'b1};
-assign ot1_alert_src   = '{p: 1'b0, n: 1'b1};
 
 
 ///////////////////////////////////////
@@ -861,8 +839,8 @@ ast_reg_top u_reg (
   .reg2hw ( reg2hw ),
   .hw2reg ( hw2reg ),
   .intg_err_o ( intg_err ),
-  .devmode_i ( 1'b0 )
-);  // u_reg
+  .devmode_i ( 1'b1 )
+);
 
 
 ///////////////////////////////////////
@@ -882,10 +860,10 @@ assign hw2reg.regal.d = regal;
 always_ff @( posedge clk_ast_tlul_i, negedge regal_rst_n ) begin
   if ( !regal_rst_n ) begin
     regal           <= ast_reg_pkg::AST_REGAL_RESVAL;
-    ast_init_done_o <= 1'b0;
+    ast_init_done_o <= prim_mubi_pkg::MuBi4False;
   end else if ( regal_we ) begin
     regal           <= regal_di;
-    ast_init_done_o <= 1'b1;
+    ast_init_done_o <= prim_mubi_pkg::MuBi4True;
   end
 end
 
@@ -917,7 +895,7 @@ end
 assign ot0_alert_src = '{p: intg_err, n: !intg_err};
 
 // USB PU-P and PU-N value selection
-assign usb_io_pu_cal_o = (1 << (UsbCalibWidth[5-1:0]/2));
+assign usb_io_pu_cal_o = UsbCalibWidth'(1 << (UsbCalibWidth[5-1:0]/2));
 
 
 ///////////////////////////////////////
@@ -951,14 +929,14 @@ assign ast2pad_t1_ao = 1'bz;
 ////////////////
 
 // Clocks
-`ASSERT_KNOWN(ClkSrcAonKnownO_A, clk_src_aon_o, 1, ast_pwst_o.aon_pok)                   // TODO
+`ASSERT_KNOWN(ClkSrcAonKnownO_A, clk_src_aon_o, 1, ast_pwst_o.aon_pok)
 `ASSERT_KNOWN(ClkSrcAonValKnownO_A, clk_src_aon_val_o, clk_src_aon_o, rst_aon_clk_n)
-`ASSERT_KNOWN(ClkSrcIoKnownO_A, clk_src_io_o, 1, ast_pwst_o.main_pok)                    // TODO
+`ASSERT_KNOWN(ClkSrcIoKnownO_A, clk_src_io_o, 1, ast_pwst_o.main_pok)
 `ASSERT_KNOWN(ClkSrcIoValKnownO_A, clk_src_io_val_o, clk_src_io_o, rst_io_clk_n)
 `ASSERT_KNOWN(ClkSrcIo48mKnownO_A, clk_src_io_48m_o, clk_src_io_o, rst_io_clk_n)
-`ASSERT_KNOWN(ClkSrcSysKnownO_A, clk_src_sys_o, 1, ast_pwst_o.main_pok)                  // TODO
+`ASSERT_KNOWN(ClkSrcSysKnownO_A, clk_src_sys_o, 1, ast_pwst_o.main_pok)
 `ASSERT_KNOWN(ClkSrcSysValKnownO_A, clk_src_sys_val_o, clk_src_sys_o, rst_sys_clk_n)
-`ASSERT_KNOWN(ClkSrcUsbKnownO_A, clk_src_usb_o, 1, ast_pwst_o.main_pok)                  // TODO
+`ASSERT_KNOWN(ClkSrcUsbKnownO_A, clk_src_usb_o, 1, ast_pwst_o.main_pok)
 `ASSERT_KNOWN(ClkSrcUsbValKnownO_A, clk_src_usb_val_o, clk_src_usb_o, rst_usb_clk_n)
 //
 `ASSERT_KNOWN(UsbIoPuCalKnownO_A, usb_io_pu_cal_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)
@@ -976,24 +954,23 @@ assign ast2pad_t1_ao = 1'bz;
 //
 `ASSERT_KNOWN(InitDoneKnownO_A, ast_init_done_o, clk_ast_tlul_i, rst_ast_tlul_ni)
 // POs
-`ASSERT_KNOWN(VcaonPokKnownO_A, ast_pwst_o.aon_pok, clk_src_aon_o, por_ni)               // TODO
-`ASSERT_KNOWN(VcmainPokKnownO_A, ast_pwst_o.main_pok, clk_src_aon_o, por_ni)             // TODO
-`ASSERT_KNOWN(VioaPokKnownO_A, ast_pwst_o.io_pok[0], clk_src_aon_o, por_ni)              // TODO
-`ASSERT_KNOWN(ViobPokKnownO_A, ast_pwst_o.io_pok[1], clk_src_aon_o, por_ni)              // TODO
-`ASSERT_KNOWN(VcaonPokHKnownO_A, ast_pwst_h_o.aon_pok, clk_src_aon_o, por_ni)            // TODO
-`ASSERT_KNOWN(VcmainPokHKnownO_A, ast_pwst_h_o.main_pok, clk_src_aon_o, por_ni)          // TODO
-`ASSERT_KNOWN(VioaPokHKnownO_A, ast_pwst_h_o.io_pok[0], clk_src_aon_o, por_ni)           // TODO
-`ASSERT_KNOWN(ViobPokHKnownO_A, ast_pwst_h_o.io_pok[1], clk_src_aon_o, por_ni)           // TODO
+`ASSERT_KNOWN(VcaonPokKnownO_A, ast_pwst_o.aon_pok, clk_src_aon_o, por_ni)
+`ASSERT_KNOWN(VcmainPokKnownO_A, ast_pwst_o.main_pok, clk_src_aon_o, por_ni)
+`ASSERT_KNOWN(VioaPokKnownO_A, ast_pwst_o.io_pok[0], clk_src_aon_o, por_ni)
+`ASSERT_KNOWN(ViobPokKnownO_A, ast_pwst_o.io_pok[1], clk_src_aon_o, por_ni)
+`ASSERT_KNOWN(VcaonPokHKnownO_A, ast_pwst_h_o.aon_pok, clk_src_aon_o, por_ni)
+`ASSERT_KNOWN(VcmainPokHKnownO_A, ast_pwst_h_o.main_pok, clk_src_aon_o, por_ni)
+`ASSERT_KNOWN(VioaPokHKnownO_A, ast_pwst_h_o.io_pok[0], clk_src_aon_o, por_ni)
+`ASSERT_KNOWN(ViobPokHKnownO_A, ast_pwst_h_o.io_pok[1], clk_src_aon_o, por_ni)
 // FLASH/OTP
-`ASSERT_KNOWN(FlashPowerDownKnownO_A, flash_power_down_h_o, 1, ast_pwst_o.main_pok)      // TODO
-`ASSERT_KNOWN(FlashPowerReadyKnownO_A, flash_power_ready_h_o, 1, ast_pwst_o.main_pok)    // TODO
-`ASSERT_KNOWN(OtpPowerSeqKnownO_A, otp_power_seq_h_o, 1, ast_pwst_o.main_pok)            // TODO
+`ASSERT_KNOWN(FlashPowerDownKnownO_A, flash_power_down_h_o, 1, ast_pwst_o.main_pok)
+`ASSERT_KNOWN(FlashPowerReadyKnownO_A, flash_power_ready_h_o, 1, ast_pwst_o.main_pok)
+`ASSERT_KNOWN(OtpPowerSeqKnownO_A, otp_power_seq_h_o, 1, ast_pwst_o.main_pok)
 //
 // ES
-`ASSERT_KNOWN(EntropyRateKnownO_A, entropy_rate_o, clk_ast_es_i, rst_ast_es_ni)          // TODO
-`ASSERT_KNOWN(EntropyReeqKnownO_A, entropy_req_o, clk_ast_es_i,rst_ast_es_ni)            // TODO
+`ASSERT_KNOWN(EntropyReeqKnownO_A, entropy_req_o, clk_ast_es_i,rst_ast_es_ni)
 // Alerts
-`ASSERT_KNOWN(AlertReqKnownO_A, alert_req_o, clk_ast_alert_i, rst_ast_alert_da_n)
+`ASSERT_KNOWN(AlertReqKnownO_A, alert_req_o, clk_ast_alert_i, rst_ast_alert_ni)
 // DPRAM/SPRAM
 `ASSERT_KNOWN(DpramRmfKnownO_A, dpram_rmf_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)
 `ASSERT_KNOWN(DpramRmlKnownO_A, dpram_rml_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)
@@ -1001,16 +978,16 @@ assign ast2pad_t1_ao = 1'bz;
 `ASSERT_KNOWN(SprgfRmKnownO_A, sprgf_rm_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)
 `ASSERT_KNOWN(SpromRmKnownO_A, sprom_rm_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)
 // DFT
-`ASSERT_KNOWN(Ast2PadmuxKnownO_A, ast2padmux_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)      // TODO
+`ASSERT_KNOWN(Ast2PadmuxKnownO_A, ast2padmux_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)
 // SCAN
-`ASSERT_KNOWN(DftScanMdKnownO_A, dft_scan_md_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)      // TODO
-`ASSERT_KNOWN(ScanShiftEnKnownO_A, scan_shift_en_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)  // TODO
-`ASSERT_KNOWN(ScanResetKnownO_A, scan_reset_no, clk_ast_tlul_i, ast_pwst_o.aon_pok)      // TODO
-`ASSERT_KNOWN(FlashBistEnKnownO_A, flash_bist_en_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)  // TODO
+`ASSERT_KNOWN(DftScanMdKnownO_A, dft_scan_md_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)
+`ASSERT_KNOWN(ScanShiftEnKnownO_A, scan_shift_en_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)
+`ASSERT_KNOWN(ScanResetKnownO_A, scan_reset_no, clk_ast_tlul_i, ast_pwst_o.aon_pok)
+`ASSERT_KNOWN(FlashBistEnKnownO_A, flash_bist_en_o, clk_ast_tlul_i, ast_pwst_o.aon_pok)
 
 // Alert assertions for reg_we onehot check
 `ASSERT_PRIM_REG_WE_ONEHOT_ERROR_TRIGGER_ERR(RegWeOnehot_A,
-   u_reg, alert_req_o.alerts[ast_pkg::Ot0Sel].p, , , clk_ast_alert_i, rst_ast_alert_da_n)
+   u_reg, alert_req_o.alerts[ast_pkg::Ot0Sel].p, , , clk_ast_alert_i, rst_ast_alert_ni)
 
 
 /////////////////////
