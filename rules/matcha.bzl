@@ -113,10 +113,11 @@ def opentitan_rom_binary(
     artifacts created are outputs of the rules emitted by the `opentitan_binary`
     macro and those listed below.
     Args:
-      @param name: The name of this rule.
-      @param per_device_deps: List of devices and device deps to build the target for.
-      @param platform: The target platform for the artifacts.
-      @param **kwargs: Arguments to forward to `opentitan_binary`.
+      name: The name of this rule.
+      per_device_deps: List of devices and device deps to build the target for.
+      platform: The target platform for the artifacts.
+      testonly: The target is built for test only.
+      **kwargs: Arguments to forward to `opentitan_binary`.
     Emits rules:
       For each device in per_device_deps entry:
         rules emitted by `opentitan_binary` named: see `opentitan_binary` macro
@@ -206,17 +207,18 @@ def flash_binary(
     artifacts created are outputs of the rules emitted by the `opentitan_binary`
     macro and those listed below.
     Args:
-      @param name: The name of this rule.
-      @param per_device_deps: List of devices and device deps to build the target for.
-      @param platform: The target platform for the artifacts.
-      @param signing_keys: The signing keys for to sign each BIN file with.
-      @param signed: Whether or not to emit signed binary/VMEM files.
-      @param sim_otp: OTP image that contains flash scrambling keys / enablement flag
+      name: The name of this rule.
+      per_device_deps: List of devices and device deps to build the target for.
+      platform: The target platform for the artifacts.
+      signing_keys: The signing keys for to sign each BIN file with.
+      signed: Whether or not to emit signed binary/VMEM files.
+      sim_otp: OTP image that contains flash scrambling keys / enablement flag
                       (only relevant for VMEM files built for sim targets).
-      @param manifest: Partially populated manifest to set boot stage/slot configs.
-      @param word_size: word_size for vmem. For SEC (flash) it can be 64, but
+      testonly: The target is built for test only.
+      manifest: Partially populated manifest to set boot stage/slot configs.
+      word_size: word_size for vmem. For SEC (flash) it can be 64, but
                         SMC can only take 32.
-      @param **kwargs: Arguments to forward to `opentitan_binary`.
+      **kwargs: Arguments to forward to `opentitan_binary`.
     Emits rules:
       For each device in per_device_deps entry:
         rules emitted by `opentitan_binary` named: see `opentitan_binary` macro
@@ -441,6 +443,8 @@ def bin_to_c_file(
         name: The name of the target.
         srcs: The input binary source files.
         var_name: The variable name of the array in output C include file.
+        testonly: The target is built for test only.
+        **kwargs: Extra arguments forwards to genrule.
     """
 
     xxd_cmd = """
@@ -458,4 +462,5 @@ def bin_to_c_file(
         outs = outs,
         cmd = xxd_cmd,
         testonly = testonly,
+        **kwargs
     )
