@@ -1,4 +1,4 @@
-# Copyright Google LLC, 2022
+# Copyright 2022-2023 Google LLC.
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -39,11 +39,16 @@ def _load_cfg(path, initial_values):
     flow = hjson_data.get('flow')
     if flow is None:
         raise RuntimeError('{!r}: No value for the "flow" key. Are you sure '
-                           'this is a dvsim configuration file?'.format(path))
+                           'this is a dvsim configuration file?'
+                           .format(path))
 
     classes = [
-        RdcCfg.RdcCfg, CdcCfg.CdcCfg, LintCfg.LintCfg, SynCfg.SynCfg,
-        FormalCfg.FormalCfg, SimCfg.SimCfg
+        RdcCfg.RdcCfg,
+        CdcCfg.CdcCfg,
+        LintCfg.LintCfg,
+        SynCfg.SynCfg,
+        FormalCfg.FormalCfg,
+        SimCfg.SimCfg
     ]
     found_cls = None
     known_types = []
@@ -55,8 +60,8 @@ def _load_cfg(path, initial_values):
             break
     if found_cls is None:
         raise RuntimeError('{}: Configuration file sets "flow" to {!r}, but '
-                           'this is not a known flow (known: {}).'.format(
-                               path, flow, ', '.join(known_types)))
+                           'this is not a known flow (known: {}).'
+                           .format(path, flow, ', '.join(known_types)))
 
     return (found_cls, hjson_data)
 
@@ -72,9 +77,9 @@ def _make_child_cfg(path, args, initial_values):
     # make sure that we aren't ourselves a primary configuration. We don't need
     # multi-level hierarchies and this avoids circular dependencies.
     if 'use_cfgs' in hjson_data:
-        raise RuntimeError(
-            '{}: Configuration file has use_cfgs, but is '
-            'itself included from another configuration.'.format(path))
+        raise RuntimeError('{}: Configuration file has use_cfgs, but is '
+                           'itself included from another configuration.'
+                           .format(path))
 
     # Call cls as a constructor. Note that we pass None as the mk_config
     # argument: this is not supposed to load anything else.

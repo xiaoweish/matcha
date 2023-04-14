@@ -2,7 +2,7 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-class chip_sw_uart_tx_rx_vseq extends chip_sw_base_vseq;
+class chip_sw_uart_tx_rx_vseq extends chip_sw_uart_smoke_vseq;
   `uvm_object_utils(chip_sw_uart_tx_rx_vseq)
 
   `uvm_object_new
@@ -22,15 +22,14 @@ class chip_sw_uart_tx_rx_vseq extends chip_sw_base_vseq;
     uart_rx_data.size() == UART_DATASET_SIZE;
   }
 
-  rand int uart_idx;
-
-  constraint uart_idx_c {
-    uart_idx inside {[0 : NUM_UARTS-1]};
-  }
+  function void pre_randomize();
+    uart_idx_smoke_c.constraint_mode(0);
+    super.pre_randomize();
+  endfunction
 
   task pre_start();
     void'($value$plusargs("uart_idx=%0d", uart_idx));
-    `DV_CHECK_LT(uart_idx, NUM_UARTS)
+    `DV_CHECK_FATAL(uart_idx inside {[0:NUM_UARTS-1]})
     super.pre_start();
   endtask
 
@@ -51,13 +50,13 @@ class chip_sw_uart_tx_rx_vseq extends chip_sw_base_vseq;
     fork get_uart_tx_items(uart_idx); join_none
 
     // Wait until we receive at least 1 byte from the DUT (SW test).
-    wait(uart_tx_data_q.size() > 0);
+    `DV_WAIT(uart_tx_data_q.size() > 0)
 
     // Start sending uart_rx_data over RX.
-    send_uart_rx_data();
+    send_uart_rx_data(.instance_num(uart_idx));
 
     // Wait until we receive all bytes over TX.
-    wait(uart_tx_data_q.size() == exp_uart_tx_data.size());
+    `DV_WAIT(uart_tx_data_q.size() == exp_uart_tx_data.size())
 
     // Check if we received the right data set over the TX port.
     `uvm_info(`gfn, "Checking the received UART TX data for consistency.", UVM_LOW)
@@ -66,13 +65,14 @@ class chip_sw_uart_tx_rx_vseq extends chip_sw_base_vseq;
     end
 
     // Send UART_RX_FIFO_SIZE+1 random bytes over RX to create an overflow condition.
-    send_uart_rx_data(.size(UART_RX_FIFO_SIZE + 1), .random(1'b1));
+    send_uart_rx_data(.instance_num(uart_idx), .size(UART_RX_FIFO_SIZE + 1), .random(1'b1));
   endtask
 
   // Send data over RX.
-  virtual task send_uart_rx_data(int size = -1, bit random = 0);
+  virtual task send_uart_rx_data(int instance_num, int size = -1, bit random = 0);
     uart_default_seq send_rx_seq;
-    `uvm_create_on(send_rx_seq, p_sequencer.uart_sequencer_hs[uart_idx]);
+    `DV_CHECK_FATAL(instance_num inside {[0:NUM_UARTS-1]})
+    `uvm_create_on(send_rx_seq, p_sequencer.uart_sequencer_hs[instance_num]);
     if (size == -1) size = uart_rx_data.size();
     for (int i = 0; i < size; i++) begin
       byte rx_data = random ? $urandom : uart_rx_data[i];

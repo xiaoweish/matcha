@@ -14,43 +14,60 @@ class chip_sw_base_vseq extends chip_base_vseq;
 
   virtual task pre_start();
     super.pre_start();
+    set_and_release_sw_strap_nonblocking();
     // Disable mem checks in scoreboard - it does not factor in memory scrambling.
     cfg.en_scb_mem_chk = 1'b0;
+  endtask
+
+  // Drive sw_strap pins only when the ROM / test ROM code is active
+  virtual task set_and_release_sw_strap_nonblocking();
+    fork begin
+      forever begin
+        wait (cfg.sw_test_status_vif.sw_test_status == SwTestStatusInBootRom)
+        cfg.chip_vif.sw_straps_if.drive({3{cfg.use_spi_load_bootstrap}});
+        wait (cfg.sw_test_status_vif.sw_test_status == SwTestStatusInTest)
+        cfg.chip_vif.sw_straps_if.disconnect();
+      end
+    end join_none
   endtask
 
   virtual task dut_init(string reset_kind = "HARD");
     // Reset the sw_test_status.
     cfg.sw_test_status_vif.sw_test_status = SwTestStatusUnderReset;
+
     // Bring the chip out of reset.
     super.dut_init(reset_kind);
   endtask
 
-  // Backdoor load the sw test image, setup UART, logger and test status interfaces.
+  // Initialize the chip to enable SW to boot up and execute code.
+  //
+  // Backdoor load the sw test image, initialize memories, sw logger and test status interfaces.
+  // Note that this function is called the moment POR_N asserts. The chip resources including the
+  // CPU are brought out of reset much later, after the pwrmgr has gone through the wakeup sequence.
+  // Invoke cfg.chip_vif.cpu_clk_rst_vif.wait_for_reset() to bring the simulation to the point where
+  // the CPU is out of reset and ready to execute code.
   virtual task cpu_init();
      int size_bytes;
      int total_bytes;
 
-    `uvm_info(`gfn, "Started cpu_init", UVM_MEDIUM)
-    // TODO: Fixing this for now - need to find a way to pass this on to the SW test.
-    foreach (cfg.m_uart_agent_cfgs[i]) begin
-      cfg.m_uart_agent_cfgs[i].set_parity(1'b0, 1'b0);
-      cfg.m_uart_agent_cfgs[i].set_baud_rate(cfg.uart_baud_rate);
-    end
+    `uvm_info(`gfn, "Starting cpu_init", UVM_MEDIUM)
 
-    // initialize the sw logger interface
+    // Initialize the sw logger interface.
     foreach (cfg.sw_images[i]) begin
-      cfg.sw_logger_vif.add_sw_log_db(cfg.sw_images[i]);
+      if (i inside {SwTypeRom, SwTypeDebug, SwTypeTestSlotA, SwTypeTestSlotB}) begin
+        cfg.sw_logger_vif.add_sw_log_db(cfg.sw_images[i]);
+      end
     end
     cfg.sw_logger_vif.sw_log_addr = SW_DV_LOG_ADDR;
     cfg.sw_logger_vif.write_sw_logs_to_file = cfg.write_sw_logs_to_file;
     cfg.sw_logger_vif.ready();
 
-    // initialize the sw test status
+    // Initialize the sw test status.
     cfg.sw_test_status_vif.sw_test_status_addr = SW_DV_TEST_STATUS_ADDR;
 
-    `uvm_info(`gfn, "Initializing RAM", UVM_MEDIUM)
+    `uvm_info(`gfn, "Initializing SRAMs", UVM_MEDIUM)
 
-    // Assume each tile contains the same number of bytes
+    // Assume each tile contains the same number of bytes.
     size_bytes = cfg.mem_bkdr_util_h[chip_mem_e'(RamMain0)].get_size_bytes();
     total_bytes = size_bytes * cfg.num_ram_main_tiles;
 
@@ -68,36 +85,43 @@ class chip_sw_base_vseq extends chip_base_vseq;
     cfg.mem_bkdr_util_h[FlashBank1Data].set_mem();
 
     // Randomize retention memory.  This is done intentionally with wrong integrity
-    // as early portions of mask ROM will initialize it to the correct value.
+    // as early portions of ROM will initialize it to the correct value.
     // The randomization here is just to ensure we do not have x's in the memory.
     for (int ram_idx = 0; ram_idx < cfg.num_ram_ret_tiles; ram_idx++) begin
-      cfg.mem_bkdr_util_h[int'(RamRet0) + ram_idx].randomize_mem();
+      cfg.mem_bkdr_util_h[chip_mem_e'(RamRet0 + ram_idx)].randomize_mem();
     end
 
     `uvm_info(`gfn, "Initializing ROM", UVM_MEDIUM)
     // Backdoor load memories with sw images.
-    cfg.mem_bkdr_util_h[Rom].load_mem_from_file({cfg.sw_images[SwTypeRom], ".scr.39.vmem"});
+`ifdef DISABLE_ROM_INTEGRITY_CHECK
+    cfg.mem_bkdr_util_h[Rom].load_mem_from_file({cfg.sw_images[SwTypeRom], ".32.vmem"});
+`else
+    cfg.mem_bkdr_util_h[Rom].load_mem_from_file({cfg.sw_images[SwTypeRom], ".39.scr.vmem"});
+`endif
 
-    // TODO: the location of the main execution image should be randomized to either bank in future.
-    if (cfg.sw_images.exists(SwTypeTest)) begin
+    if (cfg.sw_images.exists(SwTypeTestSlotA)) begin
       if (cfg.use_spi_load_bootstrap) begin
         `uvm_info(`gfn, "Initializing SPI flash bootstrap", UVM_MEDIUM)
-        spi_device_load_bootstrap({cfg.sw_images[SwTypeTest], ".frames.vmem"});
+        spi_device_load_bootstrap({cfg.sw_images[SwTypeTestSlotA], ".64.vmem"});
       end else begin
         cfg.mem_bkdr_util_h[FlashBank0Data].load_mem_from_file(
-            {cfg.sw_images[SwTypeTest], ".64.scr.vmem"});
+            {cfg.sw_images[SwTypeTestSlotA], ".64.scr.vmem"});
       end
     end
-    cfg.sw_test_status_vif.sw_test_status = SwTestStatusBooted;
+    if (cfg.sw_images.exists(SwTypeTestSlotB)) begin
+      // TODO: support bootstrapping entire flash address space, not just slot A.
+      cfg.mem_bkdr_util_h[FlashBank1Data].load_mem_from_file(
+          {cfg.sw_images[SwTypeTestSlotB], ".64.scr.vmem"});
+    end
 
     config_jitter();
 
-    `uvm_info(`gfn, "CPU_init done", UVM_MEDIUM)
+    `uvm_info(`gfn, "cpu_init completed", UVM_MEDIUM)
   endtask
 
-  // The jitter enable mechanism is different from test_rom and mask_rom right now.
+  // The jitter enable mechanism is different from test_rom and rom right now.
   // That's why below there is both a symbol overwrite and an otp backdoor load.
-  // Once test_rom and mask_rom are consistent in this area, the symbol backdoor load
+  // Once test_rom and rom are consistent in this area, the symbol backdoor load
   // can be removed.
   task config_jitter();
     bit en_jitter;
@@ -105,13 +129,13 @@ class chip_sw_base_vseq extends chip_base_vseq;
     if (en_jitter) begin
       // enable for test_rom
       bit [7:0] en_jitter_arr[] = {1};
-      sw_symbol_backdoor_overwrite("kJitterEnabled", en_jitter_arr, Rom, SwTypeRom);
+      sw_symbol_backdoor_overwrite("kJitterEnabled", en_jitter_arr, SwTypeRom);
 
-      // enable for mask_rom
+      // enable for rom
       cfg.mem_bkdr_util_h[Otp].write32(otp_ctrl_reg_pkg::CreatorSwCfgJitterEnOffset,
                                        prim_mubi_pkg::MuBi4True);
     end else begin
-      // mask rom blindly copies from otp, backdoor load a false value
+      // rom blindly copies from otp, backdoor load a false value
       cfg.mem_bkdr_util_h[Otp].write32(otp_ctrl_reg_pkg::CreatorSwCfgJitterEnOffset,
                                        prim_mubi_pkg::MuBi4False);
     end
@@ -121,26 +145,29 @@ class chip_sw_base_vseq extends chip_base_vseq;
       bit [bus_params_pkg::BUS_AW-1:0] addr,
       bit [31:0] data,
       bit [sram_scrambler_pkg::SRAM_KEY_WIDTH-1:0]   key = RndCnstSramCtrlMainSramKey,
-      bit [sram_scrambler_pkg::SRAM_BLOCK_WIDTH-1:0] nonce = RndCnstSramCtrlMainSramNonce);
-    _sram_bkdr_write32(addr, data, 1, key, nonce);
+      bit [sram_scrambler_pkg::SRAM_BLOCK_WIDTH-1:0] nonce = RndCnstSramCtrlMainSramNonce,
+      bit [38:0] flip_bits = '0);
+    _sram_bkdr_write32(addr, data, 1, key, nonce, flip_bits);
   endfunction
 
   virtual function void ret_sram_bkdr_write32(
       bit [bus_params_pkg::BUS_AW-1:0] addr,
       bit [31:0] data,
       bit [sram_scrambler_pkg::SRAM_KEY_WIDTH-1:0]   key = RndCnstSramCtrlRetAonSramKey,
-      bit [sram_scrambler_pkg::SRAM_BLOCK_WIDTH-1:0] nonce = RndCnstSramCtrlRetAonSramNonce);
-    _sram_bkdr_write32(addr, data, 0, key, nonce);
+      bit [sram_scrambler_pkg::SRAM_BLOCK_WIDTH-1:0] nonce = RndCnstSramCtrlRetAonSramNonce,
+      bit [38:0] flip_bits = '0);
+    _sram_bkdr_write32(addr, data, 0, key, nonce, flip_bits);
   endfunction
 
   // scrambled address may cross the tile, this function will find out what tile the address is
   // located and backdoor write to it.
-  protected virtual function void _sram_bkdr_write32(
+  protected function void _sram_bkdr_write32(
       bit [bus_params_pkg::BUS_AW-1:0] addr,
       bit [31:0] data,
       bit is_main_ram, // if 1, main ram, otherwise, ret ram
       bit [sram_scrambler_pkg::SRAM_KEY_WIDTH-1:0]   key,
-      bit [sram_scrambler_pkg::SRAM_BLOCK_WIDTH-1:0] nonce);
+      bit [sram_scrambler_pkg::SRAM_BLOCK_WIDTH-1:0] nonce,
+      bit [38:0] flip_bits);
 
     chip_mem_e mem;
     int        num_tiles;
@@ -178,12 +205,12 @@ class chip_sw_base_vseq extends chip_base_vseq;
 
     // write the scrambled data into the targetted memory tile
     mem = chip_mem_e'(mem + tile_idx);
-    cfg.mem_bkdr_util_h[mem].write39integ(addr_scr & addr_mask, data_scr);
+    cfg.mem_bkdr_util_h[mem].write39integ(addr_scr & addr_mask, data_scr ^ flip_bits);
   endfunction
 
   virtual task body();
     cfg.sw_test_status_vif.set_num_iterations(num_trans);
-    // Initialize the CPU to kick off the sw test.
+    // Initialize the CPU to kick off the sw test. TODO: Should be called in pre_start() instead.
     cpu_init();
   endtask
 
@@ -199,7 +226,7 @@ class chip_sw_base_vseq extends chip_base_vseq;
     fork
       begin: isolation_thread
         fork
-          wait(cfg.sw_test_status_vif.sw_test_done);
+          wait (cfg.sw_test_status_vif.sw_test_done);
           #(cfg.sw_test_timeout_ns * 1ns);
         join_any
         disable fork;
@@ -221,54 +248,273 @@ class chip_sw_base_vseq extends chip_base_vseq;
     endcase
   endfunction
 
+  // Configure the provided spi_agent_cfg to use flash mode, and add the
+  // specification for the following common commands:
+  //   ReadSFDP, ReadStatus1, WriteEnable, ChipErase, and PageProgram.
+  virtual function void spi_agent_configure_flash_cmds(spi_agent_cfg agent_cfg);
+    spi_flash_cmd_info info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrDisabled;
+    info.opcode = SpiFlashReadSfdp;
+    info.num_lanes = 1;
+    info.dummy_cycles = 8;
+    info.write_command = 0;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrDisabled;
+    info.opcode = SpiFlashReadJedec;
+    info.num_lanes = 1;
+    info.dummy_cycles = 0;
+    info.write_command = 0;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrDisabled;
+    info.opcode = SpiFlashReadSts1;
+    info.num_lanes = 1;
+    info.dummy_cycles = 0;
+    info.write_command = 0;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrDisabled;
+    info.opcode = SpiFlashReadSts2;
+    info.num_lanes = 1;
+    info.dummy_cycles = 0;
+    info.write_command = 0;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrDisabled;
+    info.opcode = SpiFlashReadSts3;
+    info.num_lanes = 1;
+    info.dummy_cycles = 0;
+    info.write_command = 0;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrCfg;
+    info.opcode = SpiFlashReadNormal;
+    info.num_lanes = 1;
+    info.dummy_cycles = 0;
+    info.write_command = 0;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrCfg;
+    info.opcode = SpiFlashReadFast;
+    info.num_lanes = 1;
+    info.dummy_cycles = 8;
+    info.write_command = 0;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrCfg;
+    info.opcode = SpiFlashReadDual;
+    info.num_lanes = 2;
+    info.dummy_cycles = 8;
+    info.write_command = 0;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrCfg;
+    info.opcode = SpiFlashReadQuad;
+    info.num_lanes = 4;
+    info.dummy_cycles = 8;
+    info.write_command = 0;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrDisabled;
+    info.opcode = SpiFlashWriteEnable;
+    info.num_lanes = 0;
+    info.dummy_cycles = 0;
+    info.write_command = 0;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrDisabled;
+    info.opcode = SpiFlashWriteSts1;
+    info.num_lanes = 1;
+    info.dummy_cycles = 0;
+    info.write_command = 1;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrDisabled;
+    info.opcode = SpiFlashWriteSts2;
+    info.num_lanes = 1;
+    info.dummy_cycles = 0;
+    info.write_command = 1;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrDisabled;
+    info.opcode = SpiFlashWriteSts3;
+    info.num_lanes = 1;
+    info.dummy_cycles = 0;
+    info.write_command = 1;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrDisabled;
+    info.opcode = SpiFlashChipErase;
+    info.num_lanes = 0;
+    info.dummy_cycles = 0;
+    info.write_command = 0;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrCfg;
+    info.opcode = SpiFlashSectorErase;
+    info.num_lanes = 0;
+    info.dummy_cycles = 0;
+    info.write_command = 0;
+    agent_cfg.add_cmd_info(info);
+
+    info = spi_flash_cmd_info::type_id::create("info");
+    info.addr_mode = SpiFlashAddrCfg;
+    info.opcode = SpiFlashPageProgram;
+    info.num_lanes = 1;
+    info.dummy_cycles = 0;
+    info.write_command = 1;
+    agent_cfg.add_cmd_info(info);
+
+    agent_cfg.spi_func_mode = SpiModeFlash;
+  endfunction
+
+  // Periodically probe the device for its busy bit and wait for up to
+  // `timeout_ns` nanoseconds for it to be de-asserted. Commands sent to the
+  // device will be spaced no less than `min_interval_ns` nanoseconds (with a
+  // random additional delay). In some cases, using a longer interval can speed
+  // up simulation.
+  virtual task spi_host_wait_on_busy(
+      uint timeout_ns = default_spinwait_timeout_ns,
+      uint min_interval_ns = 1000);
+    spi_host_flash_seq m_spi_host_seq;
+    `uvm_create_on(m_spi_host_seq, p_sequencer.spi_host_sequencer_h)
+    `DV_SPINWAIT(
+      while (1) begin
+        cfg.clk_rst_vif.wait_clks($urandom_range(1, 100));
+        `DV_CHECK_RANDOMIZE_WITH_FATAL(m_spi_host_seq,
+                                      opcode == SpiFlashReadSts1;
+                                      address_q.size() == 0;
+                                      payload_q.size() == 1;
+                                      read_size == 1;)
+        `uvm_send(m_spi_host_seq)
+        // bit 0 is busy bit
+        if (m_spi_host_seq.rsp.payload_q[0][0] === 0) break;
+        #(min_interval_ns);
+      end,
+      ,
+      timeout_ns
+    )
+  endtask
+
+  // Performs the write command sequence on the spi_host agent, with
+  // a WriteEnable command, followed by the specified command from the
+  // `write_command`, then polling for the busy bit to clear.  `busy_timeout_ns`
+  // and `busy_poll_interval_ns` work similarly as the parameters for
+  // `spi_host_wait_on_busy`.
+  virtual task spi_host_flash_issue_write_cmd(
+      spi_host_flash_seq write_command,
+      uint busy_timeout_ns = default_spinwait_timeout_ns,
+      uint busy_poll_interval_ns = 1000);
+    spi_host_flash_seq m_spi_host_seq;
+    `uvm_create_on(m_spi_host_seq, p_sequencer.spi_host_sequencer_h)
+    m_spi_host_seq.opcode = SpiFlashWriteEnable;
+    `uvm_send(m_spi_host_seq);
+
+    `uvm_send(write_command);
+
+    spi_host_wait_on_busy(busy_timeout_ns, busy_poll_interval_ns);
+  endtask
+
+  // Load the flash binary specified by the `sw_image` path by sending a chip
+  // erase, then programming pages in sequence via the SPI flash interface
+  // presented by the ROM. Afterwards, bring the software straps back to 0,
+  // and issue a power-on reset.
+  // The `sw_image` path should point to an image usable by the
+  // `read_sw_frames` task.
+  // This task assumes the device was booted with software straps set before
+  // entry. In addition, it expects that the spi_agent was connected to the
+  // spi_device and is ready to issue flash transactions.
   virtual task spi_device_load_bootstrap(string sw_image);
-    spi_host_seq m_spi_host_seq;
+    spi_host_flash_seq m_spi_host_seq;
     byte sw_byte_q[$];
-    uint byte_cnt;
-    uint num_frame;
+    uint bytes_to_write;
+    uint byte_cnt = 0;
+    uint SPI_FLASH_PAGE_SIZE = 256;
 
-    // wait until spi init is done
-    // TODO, in some cases though, we might use UART logger instead of SW logger - need to keep that
-    // in mind
-    wait(cfg.sw_logger_vif.printed_log == "HW initialisation completed, waiting for SPI input...");
+    // Set CSB inactive times to reasonable values. sys_clk is at 24 MHz, and
+    // it needs to capture CSB pulses.
+    cfg.m_spi_host_agent_cfg.min_idle_ns_after_csb_drop = 50;
+    cfg.m_spi_host_agent_cfg.max_idle_ns_after_csb_drop = 200;
 
-    // for the first frame of data, sdo from chip is unknown, ignore checking that
-    cfg.m_spi_agent_cfg.en_monitor_checks = 0;
+    // Configure the spi_agent for flash mode and add command info.
+    spi_agent_configure_flash_cmds(cfg.m_spi_host_agent_cfg);
+
+    // Wait for the commands to be ready
+    csr_spinwait(
+      .ptr(ral.spi_device.cmd_info[spi_device_pkg::CmdInfoReadSfdp].opcode),
+      .exp_data(SpiFlashReadSfdp),
+      .backdoor(1),
+      .spinwait_delay_ns(5000));
+    csr_spinwait(
+      .ptr(ral.spi_device.cmd_info[spi_device_pkg::CmdInfoReadStatus1].opcode),
+      .exp_data(SpiFlashReadSts1),
+      .backdoor(1),
+      .spinwait_delay_ns(5000));
+    csr_spinwait(
+      .ptr(ral.spi_device.cmd_info_wren.opcode),
+      .exp_data(SpiFlashWriteEnable),
+      .backdoor(1),
+      .spinwait_delay_ns(5000));
 
     read_sw_frames(sw_image, sw_byte_q);
 
-    `DV_CHECK_EQ_FATAL((sw_byte_q.size % SPI_FRAME_BYTE_SIZE), 0,
-                       "SPI data isn't aligned with frame size")
+    `uvm_create_on(m_spi_host_seq, p_sequencer.spi_host_sequencer_h)
+    m_spi_host_seq.opcode = SpiFlashChipErase;
+    spi_host_flash_issue_write_cmd(
+      .write_command(m_spi_host_seq),
+      .busy_timeout_ns(40_000_000),
+      .busy_poll_interval_ns(1_000_000));
 
     while (sw_byte_q.size > byte_cnt) begin
-      `uvm_create_on(m_spi_host_seq, p_sequencer.spi_sequencer_h)
-      for (int i = byte_cnt; i < SPI_FRAME_BYTE_SIZE; i++) begin
-        `uvm_info(`gfn, $sformatf("SPI flash data[%0d] = 0x%0x", i, sw_byte_q[i]), UVM_LOW)
+      `uvm_create_on(m_spi_host_seq, p_sequencer.spi_host_sequencer_h)
+      m_spi_host_seq.opcode = SpiFlashPageProgram;
+      m_spi_host_seq.address_q = {byte_cnt[23:16], byte_cnt[15:8], byte_cnt[7:0]};
+      if (SPI_FLASH_PAGE_SIZE < (sw_byte_q.size() - byte_cnt)) begin
+        bytes_to_write = SPI_FLASH_PAGE_SIZE;
+      end else begin
+        bytes_to_write = sw_byte_q.size() - byte_cnt;
       end
-      `DV_CHECK_RANDOMIZE_WITH_FATAL(m_spi_host_seq,
-                                     data.size() == SPI_FRAME_BYTE_SIZE;
-                                     foreach (data[i]) {data[i] == sw_byte_q[byte_cnt+i];})
-      `uvm_send(m_spi_host_seq)
-      wait (string'(cfg.sw_logger_vif.printed_log) ==
-            $sformatf("Frame #%0d processed done", num_frame));
-      num_frame++;
-
-      byte_cnt += SPI_FRAME_BYTE_SIZE;
+      for (int i = 0; i < bytes_to_write; i++) begin
+        m_spi_host_seq.payload_q.push_back(sw_byte_q[byte_cnt + i]);
+      end
+      spi_host_flash_issue_write_cmd(m_spi_host_seq);
+      byte_cnt += bytes_to_write;
     end
+
+    cfg.chip_vif.sw_straps_if.drive(3'h0);
+    assert_por_reset();
   endtask
 
+  // Read the flash image pointed to by the `sw_image` path, and place the
+  // data into the `sw_byte_q`. The flash image is assumed to consist of
+  // contiguous data starting from the base of flash.
   virtual function void read_sw_frames(string sw_image, ref byte sw_byte_q[$]);
     int num_returns;
     int mem_fd = $fopen(sw_image, "r");
-    bit [31:0] word_data[7];
+    bit [63:0] word_data[4];
     string addr;
 
     while (!$feof(mem_fd)) begin
-      num_returns = $fscanf(mem_fd, "%s %h %h %h %h %h %h %h", addr, word_data[0], word_data[1],
-                            word_data[2], word_data[3], word_data[4], word_data[5], word_data[6]);
+      num_returns = $fscanf(mem_fd, "%s %h %h %h %h", addr, word_data[0], word_data[1],
+                            word_data[2], word_data[3]);
       if (num_returns <= 1) continue;
       for (int i = 0; i < num_returns - 1; i++) begin
-        repeat (4) begin
+        repeat (8) begin
           sw_byte_q.push_back(word_data[i][7:0]);
           word_data[i] = word_data[i] >> 8;
         end
@@ -277,42 +523,89 @@ class chip_sw_base_vseq extends chip_base_vseq;
     $fclose(mem_fd);
   endfunction
 
-  // Backdoor-override a const symbol in SW to modify the behavior of the test.
+  // Backdoor-read or override a const symbol in SW to modify the behavior of the test.
   //
   // In the extended test vseq, override the cpu_init() to add this function call.
   // TODO: bootstrap mode not supported.
   // TODO: Need to deal with scrambling.
-  virtual function void sw_symbol_backdoor_overwrite(input string symbol,
-                                                     inout bit [7:0] data[],
-                                                     input chip_mem_e mem = FlashBank0Data,
-                                                     input sw_type_e sw_type = SwTypeTest);
+  virtual function void sw_symbol_backdoor_access(input string symbol,
+                                                  inout bit [7:0] data[],
+                                                  input sw_type_e sw_type = SwTypeTestSlotA,
+                                                  input bit does_not_exist_ok = 0,
+                                                  input bit is_write = 0);
 
     bit [bus_params_pkg::BUS_AW-1:0] addr, mem_addr;
+    chip_mem_e mem;
     uint size;
     uint addr_mask;
+    string image;
+    bit ret;
 
     // Elf file name checks.
     `DV_CHECK_FATAL(cfg.sw_images.exists(sw_type))
     `DV_CHECK_STRNE_FATAL(cfg.sw_images[sw_type], "")
-    `DV_CHECK_FATAL(mem inside {Rom, [RamMain0:RamMain15], FlashBank0Data, FlashBank1Data},
-        $sformatf("SW symbol cannot appear in %0s mem", mem))
 
     // Find the symbol in the sw elf file.
-    sw_symbol_get_addr_size({cfg.sw_images[sw_type], ".elf"}, symbol, addr, size);
+    image = $sformatf("%0s.elf", cfg.sw_images[sw_type]);
+    ret = dv_utils_pkg::sw_symbol_get_addr_size(image, symbol, does_not_exist_ok, addr, size);
+    if (!ret) begin
+      string msg = $sformatf("Failed to find symbol %0s in %0s", symbol, image);
+      if (does_not_exist_ok) begin
+        `uvm_info(`gfn, msg, UVM_LOW)
+        return;
+      end else `uvm_fatal(`gfn, msg)
+    end
     `DV_CHECK_EQ_FATAL(size, data.size())
+
+    // Infer mem from address.
+    `DV_CHECK(cfg.get_mem_from_addr(addr, mem))
+    `DV_CHECK_FATAL(mem inside {Rom, [RamMain0:RamMain15], FlashBank0Data, FlashBank1Data},
+        $sformatf("SW symbol %0s is not expected to appear in %0s mem", symbol, mem))
 
     addr_mask = (2**$clog2(cfg.mem_bkdr_util_h[mem].get_size_bytes()))-1;
     mem_addr = addr & addr_mask;
-    `uvm_info(`gfn, $sformatf({"Overwriting symbol \"%s\" via backdoor in %0s: ",
+
+    if (is_write) begin
+      `uvm_info(`gfn, $sformatf({"Overwriting symbol \"%s\" via backdoor in %0s: ",
                                "abs addr = 0x%0h, mem addr = 0x%0h, size = %0d, ",
                                "addr_mask = 0x%0h"},
                               symbol, mem, addr, mem_addr, size, addr_mask), UVM_LOW)
-    for (int i = 0; i < size; i++) mem_bkdr_write8(mem, mem_addr + i, data[i]);
+      for (int i = 0; i < size; i++) mem_bkdr_write8(mem, mem_addr + i, data[i]);
 
-    if (mem == Rom) begin
-      `uvm_info(`gfn, "Regenerate ROM digest and update via backdoor", UVM_LOW)
-      cfg.mem_bkdr_util_h[mem].update_rom_digest(RndCnstRomCtrlScrKey, RndCnstRomCtrlScrNonce);
+      // TODO: Move this specialization to an extended class called rom_bkdr_util.
+      if (mem == Rom) begin
+        `uvm_info(`gfn, "Regenerate ROM digest and update via backdoor", UVM_LOW)
+        cfg.mem_bkdr_util_h[mem].update_rom_digest(RndCnstRomCtrlScrKey, RndCnstRomCtrlScrNonce);
+      end
+    end else begin
+      `uvm_info(`gfn, $sformatf({"Reading symbol \"%s\" via backdoor in %0s: ",
+                             "abs addr = 0x%0h, mem addr = 0x%0h, size = %0d, ",
+                             "addr_mask = 0x%0h"},
+                            symbol, mem, addr, mem_addr, size, addr_mask), UVM_LOW)
+      for (int i = 0; i < size; i++) mem_bkdr_read8(mem, mem_addr + i, data[i]);
     end
+  endfunction
+
+  // Backdoor-read a const symbol in SW to make decisions based on SW constants.
+  //
+  // Wrapper function for reads via sw_symbol_backdoor_access.
+  virtual function void sw_symbol_backdoor_read(input string symbol,
+                                                inout bit [7:0] data[],
+                                                input sw_type_e sw_type = SwTypeTestSlotA,
+                                                input bit does_not_exist_ok = 0);
+
+    sw_symbol_backdoor_access(symbol, data, sw_type, does_not_exist_ok, 0);
+  endfunction
+
+  // Backdoor-override a const symbol in SW to modify the behavior of the test.
+  //
+  // Wrapper function for writes via sw_symbol_backdoor_access.
+  virtual function void sw_symbol_backdoor_overwrite(input string symbol,
+                                                     input bit [7:0] data[],
+                                                     input sw_type_e sw_type = SwTypeTestSlotA,
+                                                     input bit does_not_exist_ok = 0);
+
+    sw_symbol_backdoor_access(symbol, data, sw_type, does_not_exist_ok, 1);
   endfunction
 
   // General-use function to backdoor write a byte of data to any selected memory type
@@ -322,6 +615,8 @@ class chip_sw_base_vseq extends chip_base_vseq;
                                         input bit [bus_params_pkg::BUS_AW-1:0] addr,
                                         input byte data);
     byte prev_data;
+    // TODO: Move these specializations to extended classes so that no special handling is needed at
+    // the call site.
     if (mem == Rom) begin
       bit [127:0] key = RndCnstRomCtrlScrKey;
       bit [63:0] nonce = RndCnstRomCtrlScrNonce;
@@ -334,10 +629,29 @@ class chip_sw_base_vseq extends chip_base_vseq;
     `uvm_info(`gfn, $sformatf("addr %0h = 0x%0h --> 0x%0h", addr, prev_data, data), UVM_HIGH)
   endfunction
 
+  // General-use function to backdoor read a byte of data from any selected memory type
+  //
+  // TODO: Add support for tiled RAM memories.
+  virtual function void mem_bkdr_read8(input chip_mem_e mem,
+                                       input bit [bus_params_pkg::BUS_AW-1:0] addr,
+                                       output byte data);
+    // TODO: Move these specializations to extended classes so that no special handling is needed at
+    // the call site.
+    if (mem == Rom) begin
+      bit [127:0] key = RndCnstRomCtrlScrKey;
+      bit [63:0] nonce = RndCnstRomCtrlScrNonce;
+      data = cfg.mem_bkdr_util_h[mem].rom_encrypt_read8(addr, key, nonce);
+    end else begin // flash
+      data = cfg.mem_bkdr_util_h[mem].read8(addr);
+    end
+    `uvm_info(`gfn, $sformatf("addr %0h = 0x%0h", addr, data), UVM_HIGH)
+  endfunction
+
+
   // LC state transition tasks
   // This function takes the token value from the four LC_CTRL token CSRs, then runs through
   // cshake128 to get a 768-bit XORed token output.
-  // The first 128 bits of the decoded token should match the OTP paritition's descrambled tokens
+  // The first 128 bits of the decoded token should match the OTP partition's descrambled tokens
   // value.
   virtual function bit [TokenWidthBit-1:0] dec_otp_token_from_lc_csrs(
       bit [7:0] token_in[TokenWidthByte]);
@@ -354,9 +668,9 @@ class chip_sw_base_vseq extends chip_base_vseq;
 
 
   // LC_CTRL JTAG tasks
-  virtual task wait_lc_status(lc_ctrl_status_e expect_status, int max_attemp = 5000);
+  virtual task wait_lc_status(lc_ctrl_status_e expect_status, int max_attempt = 5000);
     int i;
-    for (i = 0; i < max_attemp; i++) begin
+    for (i = 0; i < max_attempt; i++) begin
       bit [TL_DW-1:0] status_val;
       lc_ctrl_status_e dummy;
       cfg.clk_rst_vif.wait_clks($urandom_range(0, 10));
@@ -373,14 +687,26 @@ class chip_sw_base_vseq extends chip_base_vseq;
       end
     end
 
-    if (i >= max_attemp) begin
+    if (i >= max_attempt) begin
       `uvm_fatal(`gfn, $sformatf("max attempt reached to get lc status %0s!", expect_status.name))
     end
   endtask
 
-  virtual task wait_lc_ready(bit allow_err = 1);
+  virtual task wait_lc_initialized(bit allow_err = 1, int max_attempt = 5000);
     cfg.m_jtag_riscv_agent_cfg.allow_errors = allow_err;
-    wait_lc_status(LcReady);
+    wait_lc_status(LcInitialized, max_attempt);
+    cfg.m_jtag_riscv_agent_cfg.allow_errors = 0;
+  endtask
+
+  virtual task wait_lc_ready(bit allow_err = 1, int max_attempt = 5000);
+    cfg.m_jtag_riscv_agent_cfg.allow_errors = allow_err;
+    wait_lc_status(LcReady, max_attempt);
+    cfg.m_jtag_riscv_agent_cfg.allow_errors = 0;
+  endtask
+
+  virtual task wait_lc_transition_successful(bit allow_err = 1, int max_attempt = 5000);
+    cfg.m_jtag_riscv_agent_cfg.allow_errors = allow_err;
+    wait_lc_status(LcTransitionSuccessful, max_attempt);
     cfg.m_jtag_riscv_agent_cfg.allow_errors = 0;
   endtask
 
@@ -395,6 +721,11 @@ class chip_sw_base_vseq extends chip_base_vseq;
                                         bit [TokenWidthBit-1:0] test_unlock_token = 0);
     bit [TL_DW-1:0] actual_src_state;
     bit valid_transition;
+    int max_attempt;
+
+    // Check that the LC controller is ready to accept a transition.
+    wait_lc_ready();
+
     jtag_riscv_agent_pkg::jtag_read_csr(ral.lc_ctrl.lc_state.get_offset(),
                                         p_sequencer.jtag_sequencer_h,
                                         actual_src_state);
@@ -405,9 +736,12 @@ class chip_sw_base_vseq extends chip_base_vseq;
       DecLcStRaw: begin
         if (dest_state inside {DecLcStTestUnlocked0, DecLcStTestUnlocked1, DecLcStTestUnlocked2,
                                DecLcStTestUnlocked3, DecLcStTestUnlocked4, DecLcStTestUnlocked5,
-                               DecLcStTestUnlocked6, DecLcStTestUnlocked7, DecLcStScrap}) begin
+                               DecLcStTestUnlocked6, DecLcStTestUnlocked7}) begin
           valid_transition = 1;
           test_unlock_token = RndCnstRawUnlockToken;
+        end else if (dest_state == DecLcStScrap) begin
+          // This transition is unconditional and can use test_unlock_token = 0.
+          valid_transition = 1;
         end
       end
       DecLcStTestLocked0: begin
@@ -447,8 +781,26 @@ class chip_sw_base_vseq extends chip_base_vseq;
           valid_transition = 1;
         end
       end
-       DecLcStTestLocked6: begin
+      DecLcStTestLocked6: begin
         if (dest_state inside {DecLcStTestUnlocked7, DecLcStScrap}) valid_transition = 1;
+      end
+      DecLcStTestUnlocked0,
+      DecLcStTestUnlocked1,
+      DecLcStTestUnlocked2,
+      DecLcStTestUnlocked3,
+      DecLcStTestUnlocked4,
+      DecLcStTestUnlocked5,
+      DecLcStTestUnlocked6,
+      DecLcStTestUnlocked7: begin
+        if (dest_state inside {DecLcStProd, DecLcStScrap}) valid_transition = 1;
+      end
+      DecLcStDev,
+      DecLcStProd: begin
+        if(dest_state inside {DecLcStRma, DecLcStScrap}) valid_transition = 1;
+      end
+      DecLcStProdEnd,
+      DecLcStRma: begin
+        if(dest_state inside {DecLcStScrap}) valid_transition = 1;
       end
      default: `uvm_fatal(`gfn, $sformatf("%0s src state not supported", src_state.name))
     endcase
@@ -482,60 +834,90 @@ class chip_sw_base_vseq extends chip_base_vseq;
                                          1);
     `uvm_info(`gfn, "Sent LC transition request", UVM_LOW)
 
-    wait_lc_status(LcTransitionSuccessful);
-    `uvm_info(`gfn, "LC transition request succeed!", UVM_LOW)
+    // Transitions into RMA take much longer, hence we increase this number.
+    if (dest_state == DecLcStRma) begin
+      max_attempt = 50_000;
+    end else begin
+      max_attempt = 5_000;
+    end
+    wait_lc_transition_successful(.max_attempt(max_attempt));
+    `uvm_info(`gfn, "LC transition request succeeded successfully!", UVM_LOW)
   endtask
 
-  // These assertions check if OTP image sets the correct mubi type. However, when loading the raw
-  // image, the default value is 0 - which not mubi true or false. We expect this unprogrammed
-  // all-zero values to be interpreted as false and relax the assertion below.
-  // Detailed discussion in #12428.
-  virtual function void otp_raw_img_mubi_assertion_ctrl(bit enable);
-    if (enable) begin
-      // verilog_lint: waive line-length-exceeds-max
-      $asserton(0, "tb.dut.top_matcha.u_csrng.u_csrng_core.u_prim_mubi8_sync_sw_app_read.PrimMubi8SyncCheckTransients_A");
-      // verilog_lint: waive line-length-exceeds-max
-      $asserton(0, "tb.dut.top_matcha.u_entropy_src.u_entropy_src_core.u_prim_mubi8_sync_es_fw_over.PrimMubi8SyncCheckTransients_A");
-      // verilog_lint: waive line-length-exceeds-max
-      $asserton(0, "tb.dut.top_matcha.u_entropy_src.u_entropy_src_core.u_prim_mubi8_sync_es_fw_read.PrimMubi8SyncCheckTransients_A");
-    end else begin
-      // verilog_lint: waive line-length-exceeds-max
-      $assertoff(0, "tb.dut.top_matcha.u_csrng.u_csrng_core.u_prim_mubi8_sync_sw_app_read.PrimMubi8SyncCheckTransients_A");
-      // verilog_lint: waive line-length-exceeds-max
-      $assertoff(0, "tb.dut.top_matcha.u_entropy_src.u_entropy_src_core.u_prim_mubi8_sync_es_fw_over.PrimMubi8SyncCheckTransients_A");
-      // verilog_lint: waive line-length-exceeds-max
-      $assertoff(0, "tb.dut.top_matcha.u_entropy_src.u_entropy_src_core.u_prim_mubi8_sync_es_fw_read.PrimMubi8SyncCheckTransients_A");
+  // Use JTAG interface to program OTP fields.
+  virtual task jtag_otp_program32(int addr,
+                                  bit [31:0] data);
+
+    bit [TL_DW-1:0] status;
+    bit [TL_DW-1:0] err_mask = 0;
+    bit idle = 0;
+    int base_addr = top_matcha_pkg::TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR;
+    jtag_riscv_agent_pkg::jtag_write_csr(base_addr +
+                                         ral.otp_ctrl_core.direct_access_address.get_offset(),
+                                         p_sequencer.jtag_sequencer_h,
+                                         addr);
+
+    jtag_riscv_agent_pkg::jtag_write_csr(base_addr +
+                                         ral.otp_ctrl_core.direct_access_wdata[0].get_offset(),
+                                         p_sequencer.jtag_sequencer_h,
+                                         data[31:0]);
+
+    jtag_riscv_agent_pkg::jtag_write_csr(base_addr +
+                                         ral.otp_ctrl_core.direct_access_cmd.get_offset(),
+                                         p_sequencer.jtag_sequencer_h,
+                                         1 << ral.otp_ctrl_core.direct_access_cmd.wr.get_lsb_pos());
+
+
+    while (!idle) begin
+      jtag_riscv_agent_pkg::jtag_read_csr(base_addr +
+                                          ral.otp_ctrl_core.status.get_offset(),
+                                          p_sequencer.jtag_sequencer_h,
+                                          status);
+
+      idle = dv_base_reg_pkg::get_field_val(ral.otp_ctrl_core.status.dai_idle, status);
+
+      err_mask = ~((1 << ral.otp_ctrl_core.status.dai_idle.get_lsb_pos()) |
+                   (1 << ral.otp_ctrl_core.status.check_pending.get_lsb_pos()));
+
+      `uvm_info(`gfn, $sformatf("Waiting for DAI to become idle = 1, actual: %d!", idle),
+         UVM_MEDIUM)
+
+      // If any bits other than dai_idle and check pending are set, error back.
+      `DV_CHECK((status & err_mask) == '0, "Otp program failed")
     end
-  endfunction
+  endtask : jtag_otp_program32
 
-
-  // drive PAD PORN for 6 aon_clk cycles
-  task assert_por_reset(int delay = 0);
-    repeat (delay) @cfg.pwrmgr_low_power_vif.fast_cb;
-    cfg.por_rstn_vif.drive(0);
-    repeat (6) @cfg.pwrmgr_low_power_vif.cb;
-
-    cfg.clk_rst_vif.wait_clks(10);
-    cfg.por_rstn_vif.drive(1);
-  endtask // assert_por_reset
+  // End the test with status.
+  //
+  // SW test code finishes the test sequence usually by returing true or false
+  // in the `test_main()` function. However, some tests may need vseq to
+  // finish the tests. For example, `chip_sw_sleep_pin_mio_dio_val` checks the
+  // PADs output value then finishes the test without waking up the SW again.
+  //
+  // If pass is 1, then `sw_test_status` is set to SwTestStatusPassed.
+  virtual function void override_test_status_and_finish(bit passed);
+    cfg.sw_test_status_vif.sw_test_status = (passed) ? SwTestStatusPassed
+                                                     : SwTestStatusFailed;
+    cfg.sw_test_status_vif.sw_test_done   = 1'b 1;
+  endfunction : override_test_status_and_finish
 
   task assert_por_reset_deep_sleep (int delay = 0);
-    repeat (delay) @cfg.pwrmgr_low_power_vif.cb;
-    cfg.por_rstn_vif.drive(0);
-    repeat (6) @cfg.pwrmgr_low_power_vif.cb;
+    repeat (delay) @cfg.chip_vif.pwrmgr_low_power_if.cb;
+    cfg.chip_vif.por_n_if.drive(0);
+    repeat (6) @cfg.chip_vif.pwrmgr_low_power_if.cb;
 
     cfg.clk_rst_vif.wait_clks(10);
-    cfg.por_rstn_vif.drive(1);
-  endtask // assert_por_reset
+    cfg.chip_vif.por_n_if.drive(1);
+  endtask // assert_por_reset_deep_sleep
 
   // push button 50us;
   // this task requires proper sysrst_ctrl config
   // see sw/device/tests/pwrmgr_b2b_sleep_reset_test.c
   // 'static void prgm_push_button_wakeup()' for example
-  task push_button;
-    cfg.pwrb_in_vif.drive(0);
+  task push_button();
+    cfg.chip_vif.pwrb_in_if.drive(0);
     #50us;
-    cfg.pwrb_in_vif.drive(1);
+    cfg.chip_vif.pwrb_in_if.drive(1);
   endtask // push_button
 
 endclass : chip_sw_base_vseq

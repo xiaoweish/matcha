@@ -19,14 +19,13 @@ class chip_stub_cpu_base_vseq extends chip_base_vseq;
     // monitor in block-level
     foreach (cfg.m_uart_agent_cfgs[i]) cfg.m_uart_agent_cfgs[i].en_tx_monitor = 0;
 
-    super.pre_start();
-    // Deselect JTAG interface.
+    // Select/Deselect JTAG interface.
     if (cfg.jtag_riscv_map != null || cfg.use_jtag_dmi == 1) begin
-      cfg.tap_straps_vif.drive(SelectRVJtagTap);
-    end else begin
-      cfg.tap_straps_vif.drive(DeselectJtagTap);
+      `DV_GET_ENUM_PLUSARG(chip_common_pkg::chip_jtag_tap_e, cfg.select_jtag, select_jtag)
+      cfg.chip_vif.tap_straps_if.drive(cfg.select_jtag);
     end
     enable_asserts_in_hw_reset_rand_wr = 0;
+    super.pre_start();
   endtask
 
   task post_start();
@@ -41,26 +40,27 @@ class chip_stub_cpu_base_vseq extends chip_base_vseq;
 
   virtual task apply_reset(string kind = "HARD");
     super.apply_reset(kind);
-    // internal reset does not immediately go to 0 when external reset is applied
-    wait (cfg.rst_n_mon_vif.pins[0] === 0);
-    wait (cfg.rst_n_mon_vif.pins[0] === 1);
+    `DV_SPINWAIT(cfg.chip_vif.cpu_clk_rst_if.wait_for_reset();)
+  endtask
 
+  virtual task post_apply_reset(string reset_kind = "HARD");
+    super.post_apply_reset(reset_kind);
+    // Wait until rom_ctrl and lc_ctrl have finished to ensure stub_cpu
+    // does not conflict with any background power-up activity
+    `uvm_info(`gfn, "Wait for ROM check to complete", UVM_MEDIUM)
+    wait_rom_check_done();
   endtask
 
   virtual task dut_init(string reset_kind = "HARD");
-    // make sure jtag rst triggers
-    cfg.tap_straps_vif.drive(SelectRVJtagTap);
     super.dut_init(reset_kind);
-    if (cfg.jtag_riscv_map == null && cfg.use_jtag_dmi == 0) begin
-      cfg.tap_straps_vif.drive(DeselectJtagTap);
-    end
     // Program the AST with the configuration data loaded in OTP creator SW config region.
+    `uvm_info(`gfn, "Perform AST configuration", UVM_MEDIUM)
     if (cfg.use_jtag_dmi == 0) do_ast_cfg();
   endtask
 
   // Write AST registers with the configuration data backdoor loaded into OTP creator SW cfg region.
   //
-  // This mimics what the test ROM / mask ROM does in SW based tests, but for non-SW tests. Invoked
+  // This mimics what the test ROM / ROM does in SW based tests, but for non-SW tests. Invoked
   // in dut_init(), which is called in pre_start().
   virtual task do_ast_cfg();
     logic [31:0] data;

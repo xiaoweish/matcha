@@ -1,4 +1,4 @@
-# Copyright 2022 Google LLC
+# Copyright 2022-2023 Google LLC.
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -61,51 +61,90 @@ ifneq (${sw_images},)
 	# `sw_images` is a space-separated list of tests to be built into an image.
 	# Optionally, each item in the list can have additional metadata / flags using
 	# the delimiter ':'. The format is as follows:
-	# <path-to-sw-test>:<index>:<flag1>:<flag2>
+	# <Bazel label>:<index>:<flag1>:<flag2>
 	#
-	# If no delimiter is detected, then the full string is considered to be the
-	# <path-to-sw-test>. If 1 delimiter is detected, then it must be <path-to-sw-
-	# test> followed by <index>. The <flag> is considered optional.
+	# If one delimiter is detected, then the full string is considered to be the
+	# <Bazel label>. If two delimiters are detected, then it must be <Bazel label>
+	# followed by <index>. The <flag> is considered optional.
+	#
+	# After the images are built, we use `bazel cquery ...` to locate the built
+	# software artifacts so they can be copied to the test bench run directory.
+	# We only copy device SW images, and do not copy host-side artifacts (like
+	# opentitantool) that are also dependencies of the Bazel test target that
+	# encode the software image targets.
 	set -e; \
-	mkdir -p ${sw_build_dir}; \
 	for sw_image in ${sw_images}; do \
-		image=`echo $$sw_image | cut -d: -f 1`; \
-		index=`echo $$sw_image | cut -d: -f 2`; \
-		flags=(`echo $$sw_image | cut -d: -f 3- --output-delimiter " "`); \
-		target_dir=`dirname ${sw_build_dir}/build-bin/$$image`; \
-		mkdir -p $$target_dir; \
-		cd ${titan_root}; \
-		if [[ -z $$image ]]; then \
+		if [[ -z $$sw_image ]]; then \
 			echo "ERROR: SW image \"$$sw_image\" is malformed."; \
-			echo "Expected format: path-to-sw-test:index:optional-flags."; \
+			echo "Expected format: <Bazel label>:<index>:<optional-flags>."; \
 			exit 1; \
 		fi; \
-		if [[ $${flags[@]} =~ "prebuilt" ]]; then \
-			echo "SW image \"$$image\" is prebuilt - copying sources."; \
-			cp ${titan_root}/$$image* $$target_dir/.; \
+		prebuilt_path=`echo $$sw_image | cut -d: -f 1`; \
+		bazel_target=`echo $$sw_image | cut -d: -f 2`; \
+		index=`echo $$sw_image | cut -d: -f 3`; \
+		flags=(`echo $$sw_image | cut -d: -f 4- --output-delimiter " "`); \
+		bazel_label="`echo $$sw_image | cut -d: -f 1-2`"; \
+		if [[ $${index} != 4 ]]; then \
+			bazel_label="$${bazel_label}_$${sw_build_device}"; \
+			bazel_cquery="labels(data, $${bazel_label}) union labels(srcs, $${bazel_label})"; \
 		else \
-			echo "Building SW image \"$$image\"."; \
-			bazel_label="//`dirname $${image}`:`basename $${image}`"; \
-			if [[ $$index == "1" ]]; then \
-				bazel_label+="_sim_dv"; \
-			fi; \
+			bazel_cquery="$${bazel_label}"; \
+		fi; \
+		if [[ $$sw_image =~ "test_rom" || $${flags[@]} =~ "matcha" ]]; then \
+	          cd ${proj_root}; \
+		else \
+		  cd ${titan_root}; \
+		fi; \
+		if [[ $${flags[@]} =~ "prebuilt" ]]; then \
+			echo "SW image \"$$bazel_label\" is prebuilt - copying sources."; \
+			cp ${titan_root}/$${prebuilt_path} $${run_dir}/`basename $${prebuilt_path}`; \
+		else \
+			echo "Building SW image \"$${bazel_label}\"."; \
 			bazel_opts="${sw_build_opts} --define DISABLE_VERILATOR_BUILD=true"; \
+			bazel_opts+=" --//hw/ip/otp_ctrl/data:img_seed=${seed}"; \
+			if [[ "${build_seed}" != "None" ]]; then \
+				bazel_opts+=" --//hw/ip/otp_ctrl/data:lc_seed=${build_seed}"; \
+				bazel_opts+=" --//hw/ip/otp_ctrl/data:otp_seed=${build_seed}"; \
+			fi; \
+			if [[ -n $${BAZEL_OTP_DATA_PERM_FLAG} ]]; then \
+				bazel_opts+=" --//hw/ip/otp_ctrl/data:data_perm=$${BAZEL_OTP_DATA_PERM_FLAG}"; \
+			fi; \
 			if [[ -z $${BAZEL_PYTHON_WHEELS_REPO} ]]; then \
 				echo "Building \"$${bazel_label}\" on network connected machine."; \
-				bazel_cmd="./bazelisk.sh"; \
+				if [[ $$sw_image =~ "test_rom" || $${flags[@]} =~ "matcha" ]]; then \
+				  bazel_cmd="bazel"; \
+				  bazel_opts=""; \
+                                else \
+				  bazel_cmd="./bazelisk.sh"; \
+				fi; \
 			else \
 				echo "Building \"$${bazel_label}\" on air-gapped machine."; \
-				bazel_opts+="${sw_build_opts} --distdir=$${BAZEL_DISTDIR} --repository_cache=$${BAZEL_CACHE}"; \
+				bazel_opts+=" --define SPECIFY_BINDGEN_LIBSTDCXX=true"; \
+				bazel_opts+=" --distdir=$${BAZEL_DISTDIR} --repository_cache=$${BAZEL_CACHE}"; \
 				bazel_cmd="bazel"; \
 			fi; \
-			if [[ $${flags[@]} =~ "matcha" ]]; then \
-				cd ${proj_root}; \
-				bazel_cmd="bazel"; \
-			fi; \
+			echo "Building with command: $${bazel_cmd} build $${bazel_opts} $${bazel_label}"; \
 			$${bazel_cmd} build $${bazel_opts} $${bazel_label}; \
-			find -L $$($${bazel_cmd} info output_path)/ \
-				-type f -name "$$(basename $${image})*" | \
-				xargs -I % cp -f % $${target_dir}; \
+			for dep in $$($${bazel_cmd} cquery \
+				$${bazel_cquery} \
+				--ui_event_filters=-info \
+				--noshow_progress \
+				--output=starlark); do \
+				if [[ $$dep != //hw* ]] && [[ $$dep != //util* ]] && [[ $$dep != //sw/host* ]]; then \
+					for artifact in $$($${bazel_cmd} cquery $${dep} \
+						--ui_event_filters=-info \
+						--noshow_progress \
+						--output=starlark \
+						--starlark:expr="\"\\n\".join([f.path for f in target.files.to_list()])"); do \
+						cp -f $${artifact} $${run_dir}/$$(basename $${artifact}); \
+						if [[ $$artifact == *.bin && \
+							-f "$$(echo $${artifact} | cut -d. -f 1).elf" ]]; then \
+							cp -f "$$(echo $${artifact} | cut -d. -f 1).elf" \
+								$${run_dir}/$$(basename -s .bin $${artifact}).elf; \
+						fi; \
+					done; \
+				fi; \
+			done; \
 		fi; \
 	done;
 endif

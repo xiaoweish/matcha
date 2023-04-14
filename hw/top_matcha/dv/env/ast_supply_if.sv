@@ -20,7 +20,7 @@ interface ast_supply_if (
   // The amount of time to hold the glitch. Should be enough to span more than one aon_clk cycles
   // so it is sampled.
   localparam time GlitchTimeSpan = 10us;
-  localparam int GlitchCycles = 2;
+  localparam int GlitchCycles = 6;
 
   // The number of cycles after stopping the glitch in vcmain before restarting
   // assertions in pwrmgr.
@@ -80,6 +80,7 @@ interface ast_supply_if (
     @(posedge low_power_trigger);
     `GLITCH_VCMAIN_POK;
   endtask : glitch_vcmain_pok_on_next_low_power_trigger
+
 `undef GLITCH_VCMAIN_POK
 
   // Create pulses in key0 after a trigger transitions high.

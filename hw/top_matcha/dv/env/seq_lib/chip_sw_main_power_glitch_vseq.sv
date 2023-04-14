@@ -14,7 +14,6 @@ class chip_sw_main_power_glitch_vseq extends chip_sw_base_vseq;
   virtual task pre_start();
     super.pre_start();
     // disable expected assertion error for power glitch test
-    $assertoff(0,"pwrmgr_ast_sva_if");
     $assertoff(1,"tb.dut.top_matcha.pwrmgr_rstmgr_sva_if.MainPwrRstOff_A");
     $assertoff(1,"tb.dut.top_matcha.pwrmgr_rstmgr_sva_if.MainPwrRstOn_A");
   endtask
@@ -22,12 +21,12 @@ class chip_sw_main_power_glitch_vseq extends chip_sw_base_vseq;
   virtual task body();
     super.body();
     // Wait until we reach the SW test state.
-    wait(cfg.sw_test_status_vif.sw_test_status == SwTestStatusInTest);
+    `DV_WAIT(cfg.sw_test_status_vif.sw_test_status == SwTestStatusInTest)
     cfg.ast_supply_vif.glitch_vcmain_pok_on_next_core_sleeping_trigger(cycles_after_trigger);
 
     // the above glitch should cause the system to reboot, now wait for reset
     // before re-enabling assertion
-    wait(cfg.sw_test_status_vif.sw_test_status == SwTestStatusInBootRom);
+    `DV_WAIT(cfg.sw_test_status_vif.sw_test_status == SwTestStatusInBootRom)
     cfg.ast_supply_vif.reenable_vcmain_assertion();
   endtask
 endclass
