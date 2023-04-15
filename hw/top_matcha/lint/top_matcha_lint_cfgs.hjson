@@ -43,7 +43,7 @@
                   rel_path: "hw/ip/aon_timer/lint/{tool}"
              },
              {    name: ast
-                  fusesoc_core: lowrisc:systems:ast
+                  fusesoc_core: google:systems:ast
                   import_cfgs: ["{proj_root}/hw/lint/tools/dvsim/common_lint_cfg.hjson"]
                   rel_path: "hw/top_matcha/ip/ast/lint/{tool}"
                   overrides: [
@@ -175,7 +175,7 @@
                   ]
              },
              {    name: pwrmgr
-                  fusesoc_core: lowrisc:ip:pwrmgr
+                  fusesoc_core: google:systems:pwrmgr
                   import_cfgs: ["{proj_root}/hw/lint/tools/dvsim/common_lint_cfg.hjson"],
                   rel_path: "hw/ip/pwrmgr/lint/{tool}",
                   overrides: [

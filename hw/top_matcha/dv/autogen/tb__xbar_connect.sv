@@ -33,6 +33,14 @@ wire clk_io;
 clk_rst_if clk_rst_if_io(.clk(clk_io), .rst_n(rst_n));
 wire clk_usb;
 clk_rst_if clk_rst_if_usb(.clk(clk_usb), .rst_n(rst_n));
+wire clk_smc;
+clk_rst_if clk_rst_if_smc(.clk(clk_smc), .rst_n(rst_n));
+wire clk_ml;
+clk_rst_if clk_rst_if_ml(.clk(clk_ml), .rst_n(rst_n));
+wire clk_video;
+clk_rst_if clk_rst_if_video(.clk(clk_video), .rst_n(rst_n));
+wire clk_audio;
+clk_rst_if clk_rst_if_audio(.clk(clk_audio), .rst_n(rst_n));
 wire clk_io_div4;
 clk_rst_if clk_rst_if_io_div4(.clk(clk_io_div4), .rst_n(rst_n));
 
@@ -41,10 +49,10 @@ tl_if rv_core_ibex_sec__cored_tl_if(clk_main, rst_n);
 tl_if rv_dm__sba_tl_if(clk_main, rst_n);
 tl_if dma0__reader_tl_if(clk_main, rst_n);
 tl_if dma0__writer_tl_if(clk_main, rst_n);
-tl_if rv_core_ibex_smc__corei_tl_if(clk_main, rst_n);
-tl_if rv_core_ibex_smc__cored_tl_if(clk_main, rst_n);
-tl_if dma_smc__reader_tl_if(clk_main, rst_n);
-tl_if dma_smc__writer_tl_if(clk_main, rst_n);
+tl_if rv_core_ibex_smc__corei_tl_if(clk_smc, rst_n);
+tl_if rv_core_ibex_smc__cored_tl_if(clk_smc, rst_n);
+tl_if dma_smc__reader_tl_if(clk_smc, rst_n);
+tl_if dma_smc__writer_tl_if(clk_smc, rst_n);
 
 tl_if dma0_tl_if(clk_main, rst_n);
 tl_if rom_ctrl__rom_tl_if(clk_main, rst_n);
@@ -96,19 +104,19 @@ tl_if aon_timer_aon_tl_if(clk_io_div4, rst_n);
 tl_if sysrst_ctrl_aon_tl_if(clk_io_div4, rst_n);
 tl_if adc_ctrl_aon_tl_if(clk_io_div4, rst_n);
 tl_if ast_tl_if(clk_io_div4, rst_n);
-tl_if rv_plic_smc_tl_if(clk_main, rst_n);
-tl_if rv_core_ibex_smc__cfg_tl_if(clk_main, rst_n);
-tl_if ram_smc_tl_if(clk_main, rst_n);
+tl_if rv_plic_smc_tl_if(clk_smc, rst_n);
+tl_if rv_core_ibex_smc__cfg_tl_if(clk_smc, rst_n);
+tl_if ram_smc_tl_if(clk_smc, rst_n);
 tl_if smc_uart_tl_if(clk_io_div4, rst_n);
 tl_if rv_timer_smc_tl_if(clk_io_div4, rst_n);
 tl_if tlul_mailbox_smc_tl_if(clk_main, rst_n);
-tl_if smc_ctrl_tl_if(clk_main, rst_n);
+tl_if smc_ctrl_tl_if(clk_smc, rst_n);
 tl_if cam_i2c_tl_if(clk_io_div4, rst_n);
 tl_if cam_ctrl_tl_if(clk_io_div4, rst_n);
-tl_if ml_top__dmem_tl_if(clk_main, rst_n);
-tl_if ml_top__core_tl_if(clk_main, rst_n);
-tl_if isp_wrapper_tl_if(clk_main, rst_n);
-tl_if dma_smc_tl_if(clk_main, rst_n);
+tl_if ml_top__dmem_tl_if(clk_ml, rst_n);
+tl_if ml_top__core_tl_if(clk_ml, rst_n);
+tl_if isp_wrapper_tl_if(clk_smc, rst_n);
+tl_if dma_smc_tl_if(clk_smc, rst_n);
 tl_if spi_host2_tl_if(clk_io, rst_n);
 tl_if rv_timer_smc2_tl_if(clk_io_div4, rst_n);
 tl_if i2s0_tl_if(clk_io_div4, rst_n);
@@ -126,11 +134,19 @@ initial begin
     $asserton(0, tb.dut.top_matcha.u_xbar_dbg);
 
     clk_rst_if_main.set_active(.drive_rst_n_val(0));
-    clk_rst_if_main.set_freq_khz(100000000 / 1000);
+    clk_rst_if_main.set_freq_khz(96000000 / 1000);
     clk_rst_if_io.set_active(.drive_rst_n_val(0));
     clk_rst_if_io.set_freq_khz(96000000 / 1000);
     clk_rst_if_usb.set_active(.drive_rst_n_val(0));
     clk_rst_if_usb.set_freq_khz(48000000 / 1000);
+    clk_rst_if_smc.set_active(.drive_rst_n_val(0));
+    clk_rst_if_smc.set_freq_khz(96000000 / 1000);
+    clk_rst_if_ml.set_active(.drive_rst_n_val(0));
+    clk_rst_if_ml.set_freq_khz(250000000 / 1000);
+    clk_rst_if_video.set_active(.drive_rst_n_val(0));
+    clk_rst_if_video.set_freq_khz(192000000 / 1000);
+    clk_rst_if_audio.set_active(.drive_rst_n_val(0));
+    clk_rst_if_audio.set_freq_khz(12288000 / 1000);
     clk_rst_if_io_div4.set_active(.drive_rst_n_val(0));
     clk_rst_if_io_div4.set_freq_khz(24000000 / 1000);
 
@@ -140,10 +156,15 @@ initial begin
     force tb.dut.top_matcha.u_xbar_main.clk_usb_i = clk_usb;
     force tb.dut.top_matcha.u_xbar_main.clk_spi_host0_i = clk_io;
     force tb.dut.top_matcha.u_xbar_main.clk_spi_host1_i = clk_io;
+    force tb.dut.top_matcha.u_xbar_main.clk_smc_i = clk_smc;
     force tb.dut.top_matcha.u_xbar_peri.clk_peri_i = clk_io_div4;
-    force tb.dut.top_matcha.u_xbar_smc.clk_smc_i = clk_main;
+    force tb.dut.top_matcha.u_xbar_smc.clk_smc_i = clk_smc;
     force tb.dut.top_matcha.u_xbar_smc.clk_peri_i = clk_io_div4;
     force tb.dut.top_matcha.u_xbar_smc.clk_spi_host2_i = clk_io;
+    force tb.dut.top_matcha.u_xbar_smc.clk_ml_i = clk_ml;
+    force tb.dut.top_matcha.u_xbar_smc.clk_video_i = clk_video;
+    force tb.dut.top_matcha.u_xbar_smc.clk_audio_i = clk_audio;
+    force tb.dut.top_matcha.u_xbar_smc.clk_main_i = clk_main;
     force tb.dut.top_matcha.u_xbar_dbg.clk_main_i = clk_main;
 
     // bypass rstmgr, force resets directly
@@ -152,10 +173,15 @@ initial begin
     force tb.dut.top_matcha.u_xbar_main.rst_usb_ni = rst_n;
     force tb.dut.top_matcha.u_xbar_main.rst_spi_host0_ni = rst_n;
     force tb.dut.top_matcha.u_xbar_main.rst_spi_host1_ni = rst_n;
+    force tb.dut.top_matcha.u_xbar_main.rst_smc_ni = rst_n;
     force tb.dut.top_matcha.u_xbar_peri.rst_peri_ni = rst_n;
     force tb.dut.top_matcha.u_xbar_smc.rst_smc_ni = rst_n;
     force tb.dut.top_matcha.u_xbar_smc.rst_peri_ni = rst_n;
     force tb.dut.top_matcha.u_xbar_smc.rst_spi_host2_ni = rst_n;
+    force tb.dut.top_matcha.u_xbar_smc.rst_ml_ni = rst_n;
+    force tb.dut.top_matcha.u_xbar_smc.rst_video_ni = rst_n;
+    force tb.dut.top_matcha.u_xbar_smc.rst_audio_ni = rst_n;
+    force tb.dut.top_matcha.u_xbar_smc.rst_main_ni = rst_n;
     force tb.dut.top_matcha.u_xbar_dbg.rst_main_ni = rst_n;
 
     `DRIVE_CHIP_TL_HOST_IF(rv_core_ibex_sec__corei, rv_core_ibex_sec, corei_tl_h)

@@ -15,6 +15,7 @@
     clk_usb_i: usb
     clk_spi_host0_i: io
     clk_spi_host1_i: io
+    clk_smc_i: smc
   }
   clock_group: infra
   reset: rst_main_ni
@@ -45,6 +46,11 @@
       name: lc_io
       domain: "0"
     }
+    rst_smc_ni:
+    {
+      name: smc
+      domain: "0"
+    }
   }
   clock_connections:
   {
@@ -53,6 +59,7 @@
     clk_usb_i: clkmgr_aon_clocks.clk_usb_infra
     clk_spi_host0_i: clkmgr_aon_clocks.clk_io_infra
     clk_spi_host1_i: clkmgr_aon_clocks.clk_io_infra
+    clk_smc_i: clkmgr_aon_clocks.clk_smc_infra
   }
   domain:
   [
@@ -662,8 +669,8 @@
     {
       name: smc
       type: device
-      clock: clk_main_i
-      reset: rst_main_ni
+      clock: clk_smc_i
+      reset: rst_smc_ni
       pipeline_byp: false
       xbar: true
       stub: false

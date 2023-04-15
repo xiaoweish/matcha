@@ -29,10 +29,11 @@ package rstmgr_pkg;
   parameter int I2C0 = 6;
   parameter int I2C1 = 7;
   parameter int I2C2 = 8;
-  parameter int ML_TOP = 9;
-  parameter int CAM_I2C = 10;
-  parameter int ISP = 11;
-  parameter int ZSP = 12;
+  parameter int SMC = 9;
+  parameter int ML = 10;
+  parameter int CAM_I2C = 11;
+  parameter int VIDEO = 12;
+  parameter int AUDIO = 13;
 
   // resets generated and broadcast
   // SEC_CM: LEAF.RST.SHADOW
@@ -43,6 +44,10 @@ package rstmgr_pkg;
     logic [PowerDomains-1:0] rst_por_io_div2_n;
     logic [PowerDomains-1:0] rst_por_io_div4_n;
     logic [PowerDomains-1:0] rst_por_usb_n;
+    logic [PowerDomains-1:0] rst_por_smc_n;
+    logic [PowerDomains-1:0] rst_por_ml_n;
+    logic [PowerDomains-1:0] rst_por_video_n;
+    logic [PowerDomains-1:0] rst_por_audio_n;
     logic [PowerDomains-1:0] rst_lc_shadowed_n;
     logic [PowerDomains-1:0] rst_lc_n;
     logic [PowerDomains-1:0] rst_lc_aon_n;
@@ -51,6 +56,10 @@ package rstmgr_pkg;
     logic [PowerDomains-1:0] rst_lc_io_div4_shadowed_n;
     logic [PowerDomains-1:0] rst_lc_io_div4_n;
     logic [PowerDomains-1:0] rst_lc_usb_n;
+    logic [PowerDomains-1:0] rst_lc_smc_n;
+    logic [PowerDomains-1:0] rst_lc_ml_n;
+    logic [PowerDomains-1:0] rst_lc_video_n;
+    logic [PowerDomains-1:0] rst_lc_audio_n;
     logic [PowerDomains-1:0] rst_sys_n;
     logic [PowerDomains-1:0] rst_sys_io_div4_n;
     logic [PowerDomains-1:0] rst_spi_device_n;
@@ -62,10 +71,11 @@ package rstmgr_pkg;
     logic [PowerDomains-1:0] rst_i2c0_n;
     logic [PowerDomains-1:0] rst_i2c1_n;
     logic [PowerDomains-1:0] rst_i2c2_n;
-    logic [PowerDomains-1:0] rst_ml_top_n;
+    logic [PowerDomains-1:0] rst_smc_n;
+    logic [PowerDomains-1:0] rst_ml_n;
     logic [PowerDomains-1:0] rst_cam_i2c_n;
-    logic [PowerDomains-1:0] rst_isp_n;
-    logic [PowerDomains-1:0] rst_zsp_n;
+    logic [PowerDomains-1:0] rst_video_n;
+    logic [PowerDomains-1:0] rst_audio_n;
   } rstmgr_out_t;
 
   // reset indication for alert handler
@@ -76,6 +86,10 @@ package rstmgr_pkg;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] por_io_div2;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] por_io_div4;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] por_usb;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] por_smc;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] por_ml;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] por_video;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] por_audio;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] lc_shadowed;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] lc;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] lc_aon;
@@ -84,6 +98,10 @@ package rstmgr_pkg;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] lc_io_div4_shadowed;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] lc_io_div4;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] lc_usb;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] lc_smc;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] lc_ml;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] lc_video;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] lc_audio;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] sys;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] sys_io_div4;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] spi_device;
@@ -95,13 +113,14 @@ package rstmgr_pkg;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] i2c0;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] i2c1;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] i2c2;
-    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] ml_top;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] smc;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] ml;
     prim_mubi_pkg::mubi4_t [PowerDomains-1:0] cam_i2c;
-    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] isp;
-    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] zsp;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] video;
+    prim_mubi_pkg::mubi4_t [PowerDomains-1:0] audio;
   } rstmgr_rst_en_t;
 
-  parameter int NumOutputRst = 29 * PowerDomains;
+  parameter int NumOutputRst = 38 * PowerDomains;
 
   // cpu reset requests and status
   typedef struct packed {

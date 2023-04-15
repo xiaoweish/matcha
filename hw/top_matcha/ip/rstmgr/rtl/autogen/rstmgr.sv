@@ -32,6 +32,10 @@ module rstmgr
   input clk_io_i,
   input clk_io_div2_i,
   input clk_usb_i,
+  input clk_smc_i,
+  input clk_ml_i,
+  input clk_video_i,
+  input clk_audio_i,
   input clk_por_i,
   input rst_por_ni,
 
@@ -192,12 +196,12 @@ module rstmgr
   ////////////////////////////////////////////////////
 
   // consistency check errors
-  logic [25:0][PowerDomains-1:0] cnsty_chk_errs;
-  logic [25:0][PowerDomains-1:0] shadow_cnsty_chk_errs;
+  logic [34:0][PowerDomains-1:0] cnsty_chk_errs;
+  logic [34:0][PowerDomains-1:0] shadow_cnsty_chk_errs;
 
   // consistency sparse fsm errors
-  logic [25:0][PowerDomains-1:0] fsm_errs;
-  logic [25:0][PowerDomains-1:0] shadow_fsm_errs;
+  logic [34:0][PowerDomains-1:0] fsm_errs;
+  logic [34:0][PowerDomains-1:0] shadow_fsm_errs;
 
   assign hw2reg.err_code.reg_intg_err.d  = 1'b1;
   assign hw2reg.err_code.reg_intg_err.de = reg_intg_err;
@@ -464,6 +468,142 @@ module rstmgr
   assign shadow_cnsty_chk_errs[4] = '0;
   assign shadow_fsm_errs[4] = '0;
 
+  // Generating resets for por_smc
+  // Power Domains: ['Aon']
+  // Shadowed: False
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b0)
+  ) u_daon_por_smc (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_smc_i),
+    .parent_rst_ni(rst_por_aon_n[DomainAonSel]),
+    .sw_rst_req_ni(1'b1),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.por_smc[DomainAonSel]),
+    .leaf_rst_o(resets_o.rst_por_smc_n[DomainAonSel]),
+    .err_o(cnsty_chk_errs[5][DomainAonSel]),
+    .fsm_err_o(fsm_errs[5][DomainAonSel])
+  );
+
+  if (SecCheck) begin : gen_daon_por_smc_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    DAonPorSmcFsmCheck_A,
+    u_daon_por_smc.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
+  assign resets_o.rst_por_smc_n[Domain0Sel] = '0;
+  assign cnsty_chk_errs[5][Domain0Sel] = '0;
+  assign fsm_errs[5][Domain0Sel] = '0;
+  assign rst_en_o.por_smc[Domain0Sel] = MuBi4True;
+  assign shadow_cnsty_chk_errs[5] = '0;
+  assign shadow_fsm_errs[5] = '0;
+
+  // Generating resets for por_ml
+  // Power Domains: ['Aon']
+  // Shadowed: False
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b0)
+  ) u_daon_por_ml (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_ml_i),
+    .parent_rst_ni(rst_por_aon_n[DomainAonSel]),
+    .sw_rst_req_ni(1'b1),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.por_ml[DomainAonSel]),
+    .leaf_rst_o(resets_o.rst_por_ml_n[DomainAonSel]),
+    .err_o(cnsty_chk_errs[6][DomainAonSel]),
+    .fsm_err_o(fsm_errs[6][DomainAonSel])
+  );
+
+  if (SecCheck) begin : gen_daon_por_ml_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    DAonPorMlFsmCheck_A,
+    u_daon_por_ml.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
+  assign resets_o.rst_por_ml_n[Domain0Sel] = '0;
+  assign cnsty_chk_errs[6][Domain0Sel] = '0;
+  assign fsm_errs[6][Domain0Sel] = '0;
+  assign rst_en_o.por_ml[Domain0Sel] = MuBi4True;
+  assign shadow_cnsty_chk_errs[6] = '0;
+  assign shadow_fsm_errs[6] = '0;
+
+  // Generating resets for por_video
+  // Power Domains: ['Aon']
+  // Shadowed: False
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b0)
+  ) u_daon_por_video (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_video_i),
+    .parent_rst_ni(rst_por_aon_n[DomainAonSel]),
+    .sw_rst_req_ni(1'b1),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.por_video[DomainAonSel]),
+    .leaf_rst_o(resets_o.rst_por_video_n[DomainAonSel]),
+    .err_o(cnsty_chk_errs[7][DomainAonSel]),
+    .fsm_err_o(fsm_errs[7][DomainAonSel])
+  );
+
+  if (SecCheck) begin : gen_daon_por_video_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    DAonPorVideoFsmCheck_A,
+    u_daon_por_video.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
+  assign resets_o.rst_por_video_n[Domain0Sel] = '0;
+  assign cnsty_chk_errs[7][Domain0Sel] = '0;
+  assign fsm_errs[7][Domain0Sel] = '0;
+  assign rst_en_o.por_video[Domain0Sel] = MuBi4True;
+  assign shadow_cnsty_chk_errs[7] = '0;
+  assign shadow_fsm_errs[7] = '0;
+
+  // Generating resets for por_audio
+  // Power Domains: ['Aon']
+  // Shadowed: False
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b0)
+  ) u_daon_por_audio (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_audio_i),
+    .parent_rst_ni(rst_por_aon_n[DomainAonSel]),
+    .sw_rst_req_ni(1'b1),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.por_audio[DomainAonSel]),
+    .leaf_rst_o(resets_o.rst_por_audio_n[DomainAonSel]),
+    .err_o(cnsty_chk_errs[8][DomainAonSel]),
+    .fsm_err_o(fsm_errs[8][DomainAonSel])
+  );
+
+  if (SecCheck) begin : gen_daon_por_audio_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    DAonPorAudioFsmCheck_A,
+    u_daon_por_audio.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
+  assign resets_o.rst_por_audio_n[Domain0Sel] = '0;
+  assign cnsty_chk_errs[8][Domain0Sel] = '0;
+  assign fsm_errs[8][Domain0Sel] = '0;
+  assign rst_en_o.por_audio[Domain0Sel] = MuBi4True;
+  assign shadow_cnsty_chk_errs[8] = '0;
+  assign shadow_fsm_errs[8] = '0;
+
   // Generating resets for lc
   // Power Domains: ['0', 'Aon']
   // Shadowed: True
@@ -481,8 +621,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc[DomainAonSel]),
     .leaf_rst_o(resets_o.rst_lc_n[DomainAonSel]),
-    .err_o(cnsty_chk_errs[5][DomainAonSel]),
-    .fsm_err_o(fsm_errs[5][DomainAonSel])
+    .err_o(cnsty_chk_errs[9][DomainAonSel]),
+    .fsm_err_o(fsm_errs[9][DomainAonSel])
   );
 
   if (SecCheck) begin : gen_daon_lc_assert
@@ -505,8 +645,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_lc_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[5][Domain0Sel]),
-    .fsm_err_o(fsm_errs[5][Domain0Sel])
+    .err_o(cnsty_chk_errs[9][Domain0Sel]),
+    .fsm_err_o(fsm_errs[9][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_lc_assert
@@ -529,8 +669,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc_shadowed[DomainAonSel]),
     .leaf_rst_o(resets_o.rst_lc_shadowed_n[DomainAonSel]),
-    .err_o(shadow_cnsty_chk_errs[5][DomainAonSel]),
-    .fsm_err_o(shadow_fsm_errs[5][DomainAonSel])
+    .err_o(shadow_cnsty_chk_errs[9][DomainAonSel]),
+    .fsm_err_o(shadow_fsm_errs[9][DomainAonSel])
   );
 
   if (SecCheck) begin : gen_daon_lc_shadowed_assert
@@ -553,8 +693,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc_shadowed[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_lc_shadowed_n[Domain0Sel]),
-    .err_o(shadow_cnsty_chk_errs[5][Domain0Sel]),
-    .fsm_err_o(shadow_fsm_errs[5][Domain0Sel])
+    .err_o(shadow_cnsty_chk_errs[9][Domain0Sel]),
+    .fsm_err_o(shadow_fsm_errs[9][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_lc_shadowed_assert
@@ -581,8 +721,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc_aon[DomainAonSel]),
     .leaf_rst_o(resets_o.rst_lc_aon_n[DomainAonSel]),
-    .err_o(cnsty_chk_errs[6][DomainAonSel]),
-    .fsm_err_o(fsm_errs[6][DomainAonSel])
+    .err_o(cnsty_chk_errs[10][DomainAonSel]),
+    .fsm_err_o(fsm_errs[10][DomainAonSel])
   );
 
   if (SecCheck) begin : gen_daon_lc_aon_assert
@@ -592,11 +732,11 @@ module rstmgr
     alert_tx_o[0])
   end
   assign resets_o.rst_lc_aon_n[Domain0Sel] = '0;
-  assign cnsty_chk_errs[6][Domain0Sel] = '0;
-  assign fsm_errs[6][Domain0Sel] = '0;
+  assign cnsty_chk_errs[10][Domain0Sel] = '0;
+  assign fsm_errs[10][Domain0Sel] = '0;
   assign rst_en_o.lc_aon[Domain0Sel] = MuBi4True;
-  assign shadow_cnsty_chk_errs[6] = '0;
-  assign shadow_fsm_errs[6] = '0;
+  assign shadow_cnsty_chk_errs[10] = '0;
+  assign shadow_fsm_errs[10] = '0;
 
   // Generating resets for lc_io
   // Power Domains: ['Aon', '0']
@@ -615,8 +755,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc_io[DomainAonSel]),
     .leaf_rst_o(resets_o.rst_lc_io_n[DomainAonSel]),
-    .err_o(cnsty_chk_errs[7][DomainAonSel]),
-    .fsm_err_o(fsm_errs[7][DomainAonSel])
+    .err_o(cnsty_chk_errs[11][DomainAonSel]),
+    .fsm_err_o(fsm_errs[11][DomainAonSel])
   );
 
   if (SecCheck) begin : gen_daon_lc_io_assert
@@ -639,8 +779,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc_io[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_lc_io_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[7][Domain0Sel]),
-    .fsm_err_o(fsm_errs[7][Domain0Sel])
+    .err_o(cnsty_chk_errs[11][Domain0Sel]),
+    .fsm_err_o(fsm_errs[11][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_lc_io_assert
@@ -649,8 +789,8 @@ module rstmgr
     u_d0_lc_io.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[7] = '0;
-  assign shadow_fsm_errs[7] = '0;
+  assign shadow_cnsty_chk_errs[11] = '0;
+  assign shadow_fsm_errs[11] = '0;
 
   // Generating resets for lc_io_div2
   // Power Domains: ['Aon']
@@ -669,8 +809,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc_io_div2[DomainAonSel]),
     .leaf_rst_o(resets_o.rst_lc_io_div2_n[DomainAonSel]),
-    .err_o(cnsty_chk_errs[8][DomainAonSel]),
-    .fsm_err_o(fsm_errs[8][DomainAonSel])
+    .err_o(cnsty_chk_errs[12][DomainAonSel]),
+    .fsm_err_o(fsm_errs[12][DomainAonSel])
   );
 
   if (SecCheck) begin : gen_daon_lc_io_div2_assert
@@ -680,11 +820,11 @@ module rstmgr
     alert_tx_o[0])
   end
   assign resets_o.rst_lc_io_div2_n[Domain0Sel] = '0;
-  assign cnsty_chk_errs[8][Domain0Sel] = '0;
-  assign fsm_errs[8][Domain0Sel] = '0;
+  assign cnsty_chk_errs[12][Domain0Sel] = '0;
+  assign fsm_errs[12][Domain0Sel] = '0;
   assign rst_en_o.lc_io_div2[Domain0Sel] = MuBi4True;
-  assign shadow_cnsty_chk_errs[8] = '0;
-  assign shadow_fsm_errs[8] = '0;
+  assign shadow_cnsty_chk_errs[12] = '0;
+  assign shadow_fsm_errs[12] = '0;
 
   // Generating resets for lc_io_div4
   // Power Domains: ['0', 'Aon']
@@ -703,8 +843,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc_io_div4[DomainAonSel]),
     .leaf_rst_o(resets_o.rst_lc_io_div4_n[DomainAonSel]),
-    .err_o(cnsty_chk_errs[9][DomainAonSel]),
-    .fsm_err_o(fsm_errs[9][DomainAonSel])
+    .err_o(cnsty_chk_errs[13][DomainAonSel]),
+    .fsm_err_o(fsm_errs[13][DomainAonSel])
   );
 
   rstmgr_leaf_rst #(
@@ -721,8 +861,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc_io_div4[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_lc_io_div4_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[9][Domain0Sel]),
-    .fsm_err_o(fsm_errs[9][Domain0Sel])
+    .err_o(cnsty_chk_errs[13][Domain0Sel]),
+    .fsm_err_o(fsm_errs[13][Domain0Sel])
   );
 
   rstmgr_leaf_rst #(
@@ -739,8 +879,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc_io_div4_shadowed[DomainAonSel]),
     .leaf_rst_o(resets_o.rst_lc_io_div4_shadowed_n[DomainAonSel]),
-    .err_o(shadow_cnsty_chk_errs[9][DomainAonSel]),
-    .fsm_err_o(shadow_fsm_errs[9][DomainAonSel])
+    .err_o(shadow_cnsty_chk_errs[13][DomainAonSel]),
+    .fsm_err_o(shadow_fsm_errs[13][DomainAonSel])
   );
 
   rstmgr_leaf_rst #(
@@ -757,8 +897,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc_io_div4_shadowed[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_lc_io_div4_shadowed_n[Domain0Sel]),
-    .err_o(shadow_cnsty_chk_errs[9][Domain0Sel]),
-    .fsm_err_o(shadow_fsm_errs[9][Domain0Sel])
+    .err_o(shadow_cnsty_chk_errs[13][Domain0Sel]),
+    .fsm_err_o(shadow_fsm_errs[13][Domain0Sel])
   );
 
 
@@ -779,8 +919,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc_usb[DomainAonSel]),
     .leaf_rst_o(resets_o.rst_lc_usb_n[DomainAonSel]),
-    .err_o(cnsty_chk_errs[10][DomainAonSel]),
-    .fsm_err_o(fsm_errs[10][DomainAonSel])
+    .err_o(cnsty_chk_errs[14][DomainAonSel]),
+    .fsm_err_o(fsm_errs[14][DomainAonSel])
   );
 
   if (SecCheck) begin : gen_daon_lc_usb_assert
@@ -803,8 +943,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.lc_usb[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_lc_usb_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[10][Domain0Sel]),
-    .fsm_err_o(fsm_errs[10][Domain0Sel])
+    .err_o(cnsty_chk_errs[14][Domain0Sel]),
+    .fsm_err_o(fsm_errs[14][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_lc_usb_assert
@@ -813,15 +953,151 @@ module rstmgr
     u_d0_lc_usb.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[10] = '0;
-  assign shadow_fsm_errs[10] = '0;
+  assign shadow_cnsty_chk_errs[14] = '0;
+  assign shadow_fsm_errs[14] = '0;
+
+  // Generating resets for lc_smc
+  // Power Domains: ['Aon']
+  // Shadowed: False
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b0)
+  ) u_daon_lc_smc (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_smc_i),
+    .parent_rst_ni(rst_lc_src_n[DomainAonSel]),
+    .sw_rst_req_ni(1'b1),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.lc_smc[DomainAonSel]),
+    .leaf_rst_o(resets_o.rst_lc_smc_n[DomainAonSel]),
+    .err_o(cnsty_chk_errs[15][DomainAonSel]),
+    .fsm_err_o(fsm_errs[15][DomainAonSel])
+  );
+
+  if (SecCheck) begin : gen_daon_lc_smc_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    DAonLcSmcFsmCheck_A,
+    u_daon_lc_smc.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
+  assign resets_o.rst_lc_smc_n[Domain0Sel] = '0;
+  assign cnsty_chk_errs[15][Domain0Sel] = '0;
+  assign fsm_errs[15][Domain0Sel] = '0;
+  assign rst_en_o.lc_smc[Domain0Sel] = MuBi4True;
+  assign shadow_cnsty_chk_errs[15] = '0;
+  assign shadow_fsm_errs[15] = '0;
+
+  // Generating resets for lc_ml
+  // Power Domains: ['Aon']
+  // Shadowed: False
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b0)
+  ) u_daon_lc_ml (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_ml_i),
+    .parent_rst_ni(rst_lc_src_n[DomainAonSel]),
+    .sw_rst_req_ni(1'b1),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.lc_ml[DomainAonSel]),
+    .leaf_rst_o(resets_o.rst_lc_ml_n[DomainAonSel]),
+    .err_o(cnsty_chk_errs[16][DomainAonSel]),
+    .fsm_err_o(fsm_errs[16][DomainAonSel])
+  );
+
+  if (SecCheck) begin : gen_daon_lc_ml_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    DAonLcMlFsmCheck_A,
+    u_daon_lc_ml.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
+  assign resets_o.rst_lc_ml_n[Domain0Sel] = '0;
+  assign cnsty_chk_errs[16][Domain0Sel] = '0;
+  assign fsm_errs[16][Domain0Sel] = '0;
+  assign rst_en_o.lc_ml[Domain0Sel] = MuBi4True;
+  assign shadow_cnsty_chk_errs[16] = '0;
+  assign shadow_fsm_errs[16] = '0;
+
+  // Generating resets for lc_video
+  // Power Domains: ['Aon']
+  // Shadowed: False
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b0)
+  ) u_daon_lc_video (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_video_i),
+    .parent_rst_ni(rst_lc_src_n[DomainAonSel]),
+    .sw_rst_req_ni(1'b1),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.lc_video[DomainAonSel]),
+    .leaf_rst_o(resets_o.rst_lc_video_n[DomainAonSel]),
+    .err_o(cnsty_chk_errs[17][DomainAonSel]),
+    .fsm_err_o(fsm_errs[17][DomainAonSel])
+  );
+
+  if (SecCheck) begin : gen_daon_lc_video_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    DAonLcVideoFsmCheck_A,
+    u_daon_lc_video.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
+  assign resets_o.rst_lc_video_n[Domain0Sel] = '0;
+  assign cnsty_chk_errs[17][Domain0Sel] = '0;
+  assign fsm_errs[17][Domain0Sel] = '0;
+  assign rst_en_o.lc_video[Domain0Sel] = MuBi4True;
+  assign shadow_cnsty_chk_errs[17] = '0;
+  assign shadow_fsm_errs[17] = '0;
+
+  // Generating resets for lc_audio
+  // Power Domains: ['Aon']
+  // Shadowed: False
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b0)
+  ) u_daon_lc_audio (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_audio_i),
+    .parent_rst_ni(rst_lc_src_n[DomainAonSel]),
+    .sw_rst_req_ni(1'b1),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.lc_audio[DomainAonSel]),
+    .leaf_rst_o(resets_o.rst_lc_audio_n[DomainAonSel]),
+    .err_o(cnsty_chk_errs[18][DomainAonSel]),
+    .fsm_err_o(fsm_errs[18][DomainAonSel])
+  );
+
+  if (SecCheck) begin : gen_daon_lc_audio_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    DAonLcAudioFsmCheck_A,
+    u_daon_lc_audio.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
+  assign resets_o.rst_lc_audio_n[Domain0Sel] = '0;
+  assign cnsty_chk_errs[18][Domain0Sel] = '0;
+  assign fsm_errs[18][Domain0Sel] = '0;
+  assign rst_en_o.lc_audio[Domain0Sel] = MuBi4True;
+  assign shadow_cnsty_chk_errs[18] = '0;
+  assign shadow_fsm_errs[18] = '0;
 
   // Generating resets for sys
   // Power Domains: ['0']
   // Shadowed: False
   assign resets_o.rst_sys_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[11][DomainAonSel] = '0;
-  assign fsm_errs[11][DomainAonSel] = '0;
+  assign cnsty_chk_errs[19][DomainAonSel] = '0;
+  assign fsm_errs[19][DomainAonSel] = '0;
   assign rst_en_o.sys[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
@@ -837,8 +1113,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.sys[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_sys_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[11][Domain0Sel]),
-    .fsm_err_o(fsm_errs[11][Domain0Sel])
+    .err_o(cnsty_chk_errs[19][Domain0Sel]),
+    .fsm_err_o(fsm_errs[19][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_sys_assert
@@ -847,8 +1123,8 @@ module rstmgr
     u_d0_sys.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[11] = '0;
-  assign shadow_fsm_errs[11] = '0;
+  assign shadow_cnsty_chk_errs[19] = '0;
+  assign shadow_fsm_errs[19] = '0;
 
   // Generating resets for sys_io_div4
   // Power Domains: ['Aon', '0']
@@ -867,8 +1143,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.sys_io_div4[DomainAonSel]),
     .leaf_rst_o(resets_o.rst_sys_io_div4_n[DomainAonSel]),
-    .err_o(cnsty_chk_errs[12][DomainAonSel]),
-    .fsm_err_o(fsm_errs[12][DomainAonSel])
+    .err_o(cnsty_chk_errs[20][DomainAonSel]),
+    .fsm_err_o(fsm_errs[20][DomainAonSel])
   );
 
   if (SecCheck) begin : gen_daon_sys_io_div4_assert
@@ -891,8 +1167,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.sys_io_div4[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_sys_io_div4_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[12][Domain0Sel]),
-    .fsm_err_o(fsm_errs[12][Domain0Sel])
+    .err_o(cnsty_chk_errs[20][Domain0Sel]),
+    .fsm_err_o(fsm_errs[20][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_sys_io_div4_assert
@@ -901,15 +1177,15 @@ module rstmgr
     u_d0_sys_io_div4.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[12] = '0;
-  assign shadow_fsm_errs[12] = '0;
+  assign shadow_cnsty_chk_errs[20] = '0;
+  assign shadow_fsm_errs[20] = '0;
 
   // Generating resets for spi_device
   // Power Domains: ['0']
   // Shadowed: False
   assign resets_o.rst_spi_device_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[13][DomainAonSel] = '0;
-  assign fsm_errs[13][DomainAonSel] = '0;
+  assign cnsty_chk_errs[21][DomainAonSel] = '0;
+  assign fsm_errs[21][DomainAonSel] = '0;
   assign rst_en_o.spi_device[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
@@ -925,8 +1201,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.spi_device[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_spi_device_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[13][Domain0Sel]),
-    .fsm_err_o(fsm_errs[13][Domain0Sel])
+    .err_o(cnsty_chk_errs[21][Domain0Sel]),
+    .fsm_err_o(fsm_errs[21][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_spi_device_assert
@@ -935,15 +1211,15 @@ module rstmgr
     u_d0_spi_device.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[13] = '0;
-  assign shadow_fsm_errs[13] = '0;
+  assign shadow_cnsty_chk_errs[21] = '0;
+  assign shadow_fsm_errs[21] = '0;
 
   // Generating resets for spi_host0
   // Power Domains: ['0']
   // Shadowed: False
   assign resets_o.rst_spi_host0_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[14][DomainAonSel] = '0;
-  assign fsm_errs[14][DomainAonSel] = '0;
+  assign cnsty_chk_errs[22][DomainAonSel] = '0;
+  assign fsm_errs[22][DomainAonSel] = '0;
   assign rst_en_o.spi_host0[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
@@ -959,8 +1235,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.spi_host0[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_spi_host0_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[14][Domain0Sel]),
-    .fsm_err_o(fsm_errs[14][Domain0Sel])
+    .err_o(cnsty_chk_errs[22][Domain0Sel]),
+    .fsm_err_o(fsm_errs[22][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_spi_host0_assert
@@ -969,15 +1245,15 @@ module rstmgr
     u_d0_spi_host0.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[14] = '0;
-  assign shadow_fsm_errs[14] = '0;
+  assign shadow_cnsty_chk_errs[22] = '0;
+  assign shadow_fsm_errs[22] = '0;
 
   // Generating resets for spi_host1
   // Power Domains: ['0']
   // Shadowed: False
   assign resets_o.rst_spi_host1_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[15][DomainAonSel] = '0;
-  assign fsm_errs[15][DomainAonSel] = '0;
+  assign cnsty_chk_errs[23][DomainAonSel] = '0;
+  assign fsm_errs[23][DomainAonSel] = '0;
   assign rst_en_o.spi_host1[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
@@ -993,8 +1269,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.spi_host1[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_spi_host1_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[15][Domain0Sel]),
-    .fsm_err_o(fsm_errs[15][Domain0Sel])
+    .err_o(cnsty_chk_errs[23][Domain0Sel]),
+    .fsm_err_o(fsm_errs[23][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_spi_host1_assert
@@ -1003,15 +1279,15 @@ module rstmgr
     u_d0_spi_host1.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[15] = '0;
-  assign shadow_fsm_errs[15] = '0;
+  assign shadow_cnsty_chk_errs[23] = '0;
+  assign shadow_fsm_errs[23] = '0;
 
   // Generating resets for spi_host2
   // Power Domains: ['0']
   // Shadowed: False
   assign resets_o.rst_spi_host2_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[16][DomainAonSel] = '0;
-  assign fsm_errs[16][DomainAonSel] = '0;
+  assign cnsty_chk_errs[24][DomainAonSel] = '0;
+  assign fsm_errs[24][DomainAonSel] = '0;
   assign rst_en_o.spi_host2[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
@@ -1027,8 +1303,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.spi_host2[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_spi_host2_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[16][Domain0Sel]),
-    .fsm_err_o(fsm_errs[16][Domain0Sel])
+    .err_o(cnsty_chk_errs[24][Domain0Sel]),
+    .fsm_err_o(fsm_errs[24][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_spi_host2_assert
@@ -1037,15 +1313,15 @@ module rstmgr
     u_d0_spi_host2.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[16] = '0;
-  assign shadow_fsm_errs[16] = '0;
+  assign shadow_cnsty_chk_errs[24] = '0;
+  assign shadow_fsm_errs[24] = '0;
 
   // Generating resets for usb
   // Power Domains: ['0']
   // Shadowed: False
   assign resets_o.rst_usb_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[17][DomainAonSel] = '0;
-  assign fsm_errs[17][DomainAonSel] = '0;
+  assign cnsty_chk_errs[25][DomainAonSel] = '0;
+  assign fsm_errs[25][DomainAonSel] = '0;
   assign rst_en_o.usb[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
@@ -1061,8 +1337,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.usb[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_usb_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[17][Domain0Sel]),
-    .fsm_err_o(fsm_errs[17][Domain0Sel])
+    .err_o(cnsty_chk_errs[25][Domain0Sel]),
+    .fsm_err_o(fsm_errs[25][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_usb_assert
@@ -1071,15 +1347,15 @@ module rstmgr
     u_d0_usb.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[17] = '0;
-  assign shadow_fsm_errs[17] = '0;
+  assign shadow_cnsty_chk_errs[25] = '0;
+  assign shadow_fsm_errs[25] = '0;
 
   // Generating resets for usb_aon
   // Power Domains: ['0']
   // Shadowed: False
   assign resets_o.rst_usb_aon_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[18][DomainAonSel] = '0;
-  assign fsm_errs[18][DomainAonSel] = '0;
+  assign cnsty_chk_errs[26][DomainAonSel] = '0;
+  assign fsm_errs[26][DomainAonSel] = '0;
   assign rst_en_o.usb_aon[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
@@ -1095,8 +1371,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.usb_aon[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_usb_aon_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[18][Domain0Sel]),
-    .fsm_err_o(fsm_errs[18][Domain0Sel])
+    .err_o(cnsty_chk_errs[26][Domain0Sel]),
+    .fsm_err_o(fsm_errs[26][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_usb_aon_assert
@@ -1105,15 +1381,15 @@ module rstmgr
     u_d0_usb_aon.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[18] = '0;
-  assign shadow_fsm_errs[18] = '0;
+  assign shadow_cnsty_chk_errs[26] = '0;
+  assign shadow_fsm_errs[26] = '0;
 
   // Generating resets for i2c0
   // Power Domains: ['0']
   // Shadowed: False
   assign resets_o.rst_i2c0_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[19][DomainAonSel] = '0;
-  assign fsm_errs[19][DomainAonSel] = '0;
+  assign cnsty_chk_errs[27][DomainAonSel] = '0;
+  assign fsm_errs[27][DomainAonSel] = '0;
   assign rst_en_o.i2c0[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
@@ -1129,8 +1405,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.i2c0[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_i2c0_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[19][Domain0Sel]),
-    .fsm_err_o(fsm_errs[19][Domain0Sel])
+    .err_o(cnsty_chk_errs[27][Domain0Sel]),
+    .fsm_err_o(fsm_errs[27][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_i2c0_assert
@@ -1139,15 +1415,15 @@ module rstmgr
     u_d0_i2c0.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[19] = '0;
-  assign shadow_fsm_errs[19] = '0;
+  assign shadow_cnsty_chk_errs[27] = '0;
+  assign shadow_fsm_errs[27] = '0;
 
   // Generating resets for i2c1
   // Power Domains: ['0']
   // Shadowed: False
   assign resets_o.rst_i2c1_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[20][DomainAonSel] = '0;
-  assign fsm_errs[20][DomainAonSel] = '0;
+  assign cnsty_chk_errs[28][DomainAonSel] = '0;
+  assign fsm_errs[28][DomainAonSel] = '0;
   assign rst_en_o.i2c1[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
@@ -1163,8 +1439,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.i2c1[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_i2c1_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[20][Domain0Sel]),
-    .fsm_err_o(fsm_errs[20][Domain0Sel])
+    .err_o(cnsty_chk_errs[28][Domain0Sel]),
+    .fsm_err_o(fsm_errs[28][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_i2c1_assert
@@ -1173,15 +1449,15 @@ module rstmgr
     u_d0_i2c1.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[20] = '0;
-  assign shadow_fsm_errs[20] = '0;
+  assign shadow_cnsty_chk_errs[28] = '0;
+  assign shadow_fsm_errs[28] = '0;
 
   // Generating resets for i2c2
   // Power Domains: ['0']
   // Shadowed: False
   assign resets_o.rst_i2c2_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[21][DomainAonSel] = '0;
-  assign fsm_errs[21][DomainAonSel] = '0;
+  assign cnsty_chk_errs[29][DomainAonSel] = '0;
+  assign fsm_errs[29][DomainAonSel] = '0;
   assign rst_en_o.i2c2[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
@@ -1197,8 +1473,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.i2c2[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_i2c2_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[21][Domain0Sel]),
-    .fsm_err_o(fsm_errs[21][Domain0Sel])
+    .err_o(cnsty_chk_errs[29][Domain0Sel]),
+    .fsm_err_o(fsm_errs[29][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_i2c2_assert
@@ -1207,49 +1483,83 @@ module rstmgr
     u_d0_i2c2.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[21] = '0;
-  assign shadow_fsm_errs[21] = '0;
+  assign shadow_cnsty_chk_errs[29] = '0;
+  assign shadow_fsm_errs[29] = '0;
 
-  // Generating resets for ml_top
+  // Generating resets for smc
   // Power Domains: ['0']
   // Shadowed: False
-  assign resets_o.rst_ml_top_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[22][DomainAonSel] = '0;
-  assign fsm_errs[22][DomainAonSel] = '0;
-  assign rst_en_o.ml_top[DomainAonSel] = MuBi4True;
+  assign resets_o.rst_smc_n[DomainAonSel] = '0;
+  assign cnsty_chk_errs[30][DomainAonSel] = '0;
+  assign fsm_errs[30][DomainAonSel] = '0;
+  assign rst_en_o.smc[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
     .SecMaxSyncDelay(SecMaxSyncDelay),
     .SwRstReq(1'b1)
-  ) u_d0_ml_top (
+  ) u_d0_smc (
     .clk_i,
     .rst_ni,
-    .leaf_clk_i(clk_main_i),
+    .leaf_clk_i(clk_smc_i),
     .parent_rst_ni(rst_lc_src_n[Domain0Sel]),
-    .sw_rst_req_ni(reg2hw.sw_rst_ctrl_n[ML_TOP].q),
+    .sw_rst_req_ni(reg2hw.sw_rst_ctrl_n[SMC].q),
     .scan_rst_ni,
     .scanmode_i,
-    .rst_en_o(rst_en_o.ml_top[Domain0Sel]),
-    .leaf_rst_o(resets_o.rst_ml_top_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[22][Domain0Sel]),
-    .fsm_err_o(fsm_errs[22][Domain0Sel])
+    .rst_en_o(rst_en_o.smc[Domain0Sel]),
+    .leaf_rst_o(resets_o.rst_smc_n[Domain0Sel]),
+    .err_o(cnsty_chk_errs[30][Domain0Sel]),
+    .fsm_err_o(fsm_errs[30][Domain0Sel])
   );
 
-  if (SecCheck) begin : gen_d0_ml_top_assert
+  if (SecCheck) begin : gen_d0_smc_assert
   `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
-    D0MlTopFsmCheck_A,
-    u_d0_ml_top.gen_rst_chk.u_rst_chk.u_state_regs,
+    D0SmcFsmCheck_A,
+    u_d0_smc.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[22] = '0;
-  assign shadow_fsm_errs[22] = '0;
+  assign shadow_cnsty_chk_errs[30] = '0;
+  assign shadow_fsm_errs[30] = '0;
+
+  // Generating resets for ml
+  // Power Domains: ['0']
+  // Shadowed: False
+  assign resets_o.rst_ml_n[DomainAonSel] = '0;
+  assign cnsty_chk_errs[31][DomainAonSel] = '0;
+  assign fsm_errs[31][DomainAonSel] = '0;
+  assign rst_en_o.ml[DomainAonSel] = MuBi4True;
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b1)
+  ) u_d0_ml (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_ml_i),
+    .parent_rst_ni(rst_lc_src_n[Domain0Sel]),
+    .sw_rst_req_ni(reg2hw.sw_rst_ctrl_n[ML].q),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.ml[Domain0Sel]),
+    .leaf_rst_o(resets_o.rst_ml_n[Domain0Sel]),
+    .err_o(cnsty_chk_errs[31][Domain0Sel]),
+    .fsm_err_o(fsm_errs[31][Domain0Sel])
+  );
+
+  if (SecCheck) begin : gen_d0_ml_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    D0MlFsmCheck_A,
+    u_d0_ml.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
+  assign shadow_cnsty_chk_errs[31] = '0;
+  assign shadow_fsm_errs[31] = '0;
 
   // Generating resets for cam_i2c
   // Power Domains: ['0']
   // Shadowed: False
   assign resets_o.rst_cam_i2c_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[23][DomainAonSel] = '0;
-  assign fsm_errs[23][DomainAonSel] = '0;
+  assign cnsty_chk_errs[32][DomainAonSel] = '0;
+  assign fsm_errs[32][DomainAonSel] = '0;
   assign rst_en_o.cam_i2c[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
@@ -1265,8 +1575,8 @@ module rstmgr
     .scanmode_i,
     .rst_en_o(rst_en_o.cam_i2c[Domain0Sel]),
     .leaf_rst_o(resets_o.rst_cam_i2c_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[23][Domain0Sel]),
-    .fsm_err_o(fsm_errs[23][Domain0Sel])
+    .err_o(cnsty_chk_errs[32][Domain0Sel]),
+    .fsm_err_o(fsm_errs[32][Domain0Sel])
   );
 
   if (SecCheck) begin : gen_d0_cam_i2c_assert
@@ -1275,56 +1585,76 @@ module rstmgr
     u_d0_cam_i2c.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[23] = '0;
-  assign shadow_fsm_errs[23] = '0;
+  assign shadow_cnsty_chk_errs[32] = '0;
+  assign shadow_fsm_errs[32] = '0;
 
-  // Generating resets for isp
+  // Generating resets for video
   // Power Domains: ['0']
   // Shadowed: False
-  assign resets_o.rst_isp_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[24][DomainAonSel] = '0;
-  assign fsm_errs[24][DomainAonSel] = '0;
-  assign rst_en_o.isp[DomainAonSel] = MuBi4True;
+  assign resets_o.rst_video_n[DomainAonSel] = '0;
+  assign cnsty_chk_errs[33][DomainAonSel] = '0;
+  assign fsm_errs[33][DomainAonSel] = '0;
+  assign rst_en_o.video[DomainAonSel] = MuBi4True;
   rstmgr_leaf_rst #(
     .SecCheck(SecCheck),
     .SecMaxSyncDelay(SecMaxSyncDelay),
     .SwRstReq(1'b1)
-  ) u_d0_isp (
+  ) u_d0_video (
     .clk_i,
     .rst_ni,
-    .leaf_clk_i(clk_main_i),
+    .leaf_clk_i(clk_video_i),
     .parent_rst_ni(rst_lc_src_n[Domain0Sel]),
-    .sw_rst_req_ni(reg2hw.sw_rst_ctrl_n[ISP].q),
+    .sw_rst_req_ni(reg2hw.sw_rst_ctrl_n[VIDEO].q),
     .scan_rst_ni,
     .scanmode_i,
-    .rst_en_o(rst_en_o.isp[Domain0Sel]),
-    .leaf_rst_o(resets_o.rst_isp_n[Domain0Sel]),
-    .err_o(cnsty_chk_errs[24][Domain0Sel]),
-    .fsm_err_o(fsm_errs[24][Domain0Sel])
+    .rst_en_o(rst_en_o.video[Domain0Sel]),
+    .leaf_rst_o(resets_o.rst_video_n[Domain0Sel]),
+    .err_o(cnsty_chk_errs[33][Domain0Sel]),
+    .fsm_err_o(fsm_errs[33][Domain0Sel])
   );
 
-  if (SecCheck) begin : gen_d0_isp_assert
+  if (SecCheck) begin : gen_d0_video_assert
   `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
-    D0IspFsmCheck_A,
-    u_d0_isp.gen_rst_chk.u_rst_chk.u_state_regs,
+    D0VideoFsmCheck_A,
+    u_d0_video.gen_rst_chk.u_rst_chk.u_state_regs,
     alert_tx_o[0])
   end
-  assign shadow_cnsty_chk_errs[24] = '0;
-  assign shadow_fsm_errs[24] = '0;
+  assign shadow_cnsty_chk_errs[33] = '0;
+  assign shadow_fsm_errs[33] = '0;
 
-  // Generating resets for zsp
-  // Power Domains: []
+  // Generating resets for audio
+  // Power Domains: ['0']
   // Shadowed: False
-  assign resets_o.rst_zsp_n[DomainAonSel] = '0;
-  assign cnsty_chk_errs[25][DomainAonSel] = '0;
-  assign fsm_errs[25][DomainAonSel] = '0;
-  assign rst_en_o.zsp[DomainAonSel] = MuBi4True;
-  assign resets_o.rst_zsp_n[Domain0Sel] = '0;
-  assign cnsty_chk_errs[25][Domain0Sel] = '0;
-  assign fsm_errs[25][Domain0Sel] = '0;
-  assign rst_en_o.zsp[Domain0Sel] = MuBi4True;
-  assign shadow_cnsty_chk_errs[25] = '0;
-  assign shadow_fsm_errs[25] = '0;
+  assign resets_o.rst_audio_n[DomainAonSel] = '0;
+  assign cnsty_chk_errs[34][DomainAonSel] = '0;
+  assign fsm_errs[34][DomainAonSel] = '0;
+  assign rst_en_o.audio[DomainAonSel] = MuBi4True;
+  rstmgr_leaf_rst #(
+    .SecCheck(SecCheck),
+    .SecMaxSyncDelay(SecMaxSyncDelay),
+    .SwRstReq(1'b1)
+  ) u_d0_audio (
+    .clk_i,
+    .rst_ni,
+    .leaf_clk_i(clk_audio_i),
+    .parent_rst_ni(rst_lc_src_n[Domain0Sel]),
+    .sw_rst_req_ni(reg2hw.sw_rst_ctrl_n[AUDIO].q),
+    .scan_rst_ni,
+    .scanmode_i,
+    .rst_en_o(rst_en_o.audio[Domain0Sel]),
+    .leaf_rst_o(resets_o.rst_audio_n[Domain0Sel]),
+    .err_o(cnsty_chk_errs[34][Domain0Sel]),
+    .fsm_err_o(fsm_errs[34][Domain0Sel])
+  );
+
+  if (SecCheck) begin : gen_d0_audio_assert
+  `ASSERT_PRIM_FSM_ERROR_TRIGGER_ALERT(
+    D0AudioFsmCheck_A,
+    u_d0_audio.gen_rst_chk.u_rst_chk.u_state_regs,
+    alert_tx_o[0])
+  end
+  assign shadow_cnsty_chk_errs[34] = '0;
+  assign shadow_fsm_errs[34] = '0;
 
 
   ////////////////////////////////////////////////////

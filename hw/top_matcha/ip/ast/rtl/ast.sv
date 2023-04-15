@@ -97,6 +97,22 @@ module ast #(
   output logic clk_src_usb_val_o,             // USB Source Clock Valid
   output logic [UsbCalibWidth-1:0] usb_io_pu_cal_o,  // USB IO Pull-up Calibration Setting
 
+  // smc source clock
+  output logic clk_src_smc_o,                 // SMC Source Clock
+  output logic clk_src_smc_val_o,             // SMC Source Clock Valid
+
+  // ml source clock
+  output logic clk_src_ml_o,                  // ML Source Clock
+  output logic clk_src_ml_val_o,              // ML Source Clock Valid
+
+  // video source clock
+  output logic clk_src_video_o,               // Video Source Clock
+  output logic clk_src_video_val_o,           // Video Source Clock Valid
+
+  // audio source clock
+  output logic clk_src_audio_o,               // audio Source Clock
+  output logic clk_src_audio_val_o,           // audio Source Clock Valid
+
   // adc interface
   input adc_pd_i,                             // ADC Power Down
   input ast_pkg::awire_t adc_a0_ai,           // ADC A0 Analog Input
@@ -349,6 +365,7 @@ assign ast_pwst_o.vcc_pok = vcc_pok_str;
 ///////////////////////////////////////
 
 
+
 ///////////////////////////////////////
 // System Clock (Always ON)
 ///////////////////////////////////////
@@ -572,6 +589,50 @@ prim_clock_buf #(
   .clk_o ( clk_src_aon_o )
 );
 
+
+// TO-DO(pbf): Add PLL output for new clocks: smc, ml, video, audio
+// For now, just use the same clock as clk_osc_ss
+
+assign clk_src_smc_val_o = 1'b1;
+assign clk_src_ml_val_o = 1'b1;
+assign clk_src_video_val_o = 1'b1;
+assign clk_src_audio_val_o = 1'b1;
+
+// SMC source clock buffer
+////////////////////////////////////////
+prim_clock_buf #(
+  .NoFpgaBuf ( 1'b1 )
+) u_clk_src_smc_buf (
+  .clk_i ( clk_src_sys ),  // TO-DO(pbf): use the sys_clk for now. Change to different clock late.
+  .clk_o ( clk_src_smc_o )
+);
+
+// ML source clock buffer
+////////////////////////////////////////
+prim_clock_buf #(
+  .NoFpgaBuf ( 1'b1 )
+) u_clk_src_ml_buf (
+  .clk_i ( clk_src_sys ),  // TO-DO(pbf):use the sys_clk for now. Change to different clock late.
+  .clk_o ( clk_src_ml_o )
+);
+
+// video source clock buffer
+////////////////////////////////////////
+prim_clock_buf #(
+  .NoFpgaBuf ( 1'b1 )
+) u_clk_src_video_buf (
+  .clk_i ( clk_src_sys ),  // TO-DO(pbf):use the sys_clk for now. Change to different clock late.
+  .clk_o ( clk_src_video_o )
+);
+
+// audio source clock buffer
+////////////////////////////////////////
+prim_clock_buf #(
+  .NoFpgaBuf ( 1'b1 )
+) u_clk_src_audio_buf (
+  .clk_i ( clk_src_usb ),  // TO-DO(pbf): use 48Mhz usb clock as audio clock for FPGA for now.
+  .clk_o ( clk_src_audio_o )
+);
 
 ///////////////////////////////////////
 // ADC (Always ON)

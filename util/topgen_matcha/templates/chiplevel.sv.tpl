@@ -582,12 +582,18 @@ module chip_${top["name"]}_${target["name"]} #(
     .info_o(fpga_info)
   );
 
+  // TO-DO(pbf): fix the new 4 clock sources: smc, ml, video, audio
+  // Currently use te same clk_main for smc, ml and video, while 48mhz for audio.
   ast_pkg::clks_osc_byp_t clks_osc_byp;
   assign clks_osc_byp = '{
     usb: clk_usb_48mhz,
     sys: clk_main,
     io:  clk_main,
-    aon: clk_aon
+    aon: clk_aon,
+    smc: clk_main,
+    ml: clk_main,
+    video: clk_main,
+    audio: clk_usb_48mhz
   };
 
 % endif
@@ -690,6 +696,18 @@ module chip_${top["name"]}_${target["name"]} #(
     .clk_src_usb_en_i      ( base_ast_pwr.usb_clk_en ),
     .clk_src_usb_o         ( ast_base_clks.clk_usb ),
     .clk_src_usb_val_o     ( ast_base_pwr.usb_clk_val ),
+    // smc source clock
+    .clk_src_smc_o         ( ast_base_clks.clk_smc ),
+    .clk_src_smc_val_o     ( ast_base_pwr.smc_clk_val),
+    // ml source clock
+    .clk_src_ml_o          ( ast_base_clks.clk_ml ),
+    .clk_src_ml_val_o      ( ast_base_pwr.ml_clk_val),
+    // video source clock
+    .clk_src_video_o       ( ast_base_clks.clk_video ),
+    .clk_src_video_val_o   ( ast_base_pwr.video_clk_val),
+    // audio source clock
+    .clk_src_audio_o       ( ast_base_clks.clk_audio ),
+    .clk_src_audio_val_o   ( ast_base_pwr.audio_clk_val),
     // adc
     .adc_pd_i              ( adc_req.pd ),
     .adc_chnsel_i          ( adc_req.channel_sel ),
@@ -863,6 +881,10 @@ module chip_${top["name"]}_${target["name"]} #(
     .clk_io_i                     ( ast_base_clks.clk_io       ),
     .clk_usb_i                    ( ast_base_clks.clk_usb      ),
     .clk_aon_i                    ( ast_base_clks.clk_aon      ),
+    .clk_smc_i                    ( ast_base_clks.clk_smc      ),
+    .clk_ml_i                     ( ast_base_clks.clk_ml       ),
+    .clk_video_i                  ( ast_base_clks.clk_video    ),
+    .clk_audio_i                  ( ast_base_clks.clk_audio    ),
     .clks_ast_o                   ( clkmgr_aon_clocks          ),
     .clk_main_jitter_en_o         ( jen                        ),
     .rsts_ast_o                   ( rstmgr_aon_resets          ),
@@ -1030,6 +1052,10 @@ module chip_${top["name"]}_${target["name"]} #(
     .clk_io_i                     ( ast_base_clks.clk_io  ),
     .clk_usb_i                    ( ast_base_clks.clk_usb ),
     .clk_aon_i                    ( ast_base_clks.clk_aon ),
+    .clk_smc_i                    ( ast_base_clks.clk_smc      ),
+    .clk_ml_i                     ( ast_base_clks.clk_ml       ),
+    .clk_video_i                  ( ast_base_clks.clk_video    ),
+    .clk_audio_i                  ( ast_base_clks.clk_audio    ),
     .clks_ast_o                   ( clkmgr_aon_clocks     ),
     .clk_main_jitter_en_o         ( jen                   ),
     .rsts_ast_o                   ( rstmgr_aon_resets     ),

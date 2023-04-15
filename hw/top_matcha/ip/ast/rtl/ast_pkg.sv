@@ -90,6 +90,10 @@ typedef struct packed {
   logic clk_io;
   logic clk_usb;
   logic clk_aon;
+  logic clk_smc;
+  logic clk_ml;
+  logic clk_video;
+  logic clk_audio;
 } ast_clks_t;
 
 typedef struct packed {
@@ -138,6 +142,10 @@ typedef struct packed {
   logic     sys;
   logic     io;
   logic     aon;
+  logic     smc;
+  logic     ml;
+  logic     video;
+  logic     audio;
 } clks_osc_byp_t;
 
 typedef enum logic [4-1:0] {

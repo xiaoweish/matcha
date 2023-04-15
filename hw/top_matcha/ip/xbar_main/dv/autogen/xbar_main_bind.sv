@@ -183,8 +183,8 @@ module xbar_main_bind;
     .d2h    (tl_tlul_mailbox_sec_i)
   );
   bind xbar_main tlul_assert #(.EndpointType("Host")) tlul_assert_device_smc (
-    .clk_i  (clk_main_i),
-    .rst_ni (rst_main_ni),
+    .clk_i  (clk_smc_i),
+    .rst_ni (rst_smc_ni),
     .h2d    (tl_smc_o),
     .d2h    (tl_smc_i)
   );
