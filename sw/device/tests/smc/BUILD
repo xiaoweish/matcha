@@ -189,6 +189,7 @@ smc_flash_binary(
         "-ffreestanding",
     ],
     deps = [
+        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
