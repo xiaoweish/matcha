@@ -61,13 +61,14 @@ static void handle_cam_ctrl_isr(const dif_rv_plic_irq_id_t interrupt_id) {
 void ottf_external_isr(void) {
   //// Claim the IRQ by reading the Ibex specific CC register.
   dif_rv_plic_irq_id_t interrupt_id;
-  CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_smc, kTopMatchaPlicTargetIbex0Smc, &interrupt_id));
+  CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_smc, kTopMatchaPlicTargetIbex0Smc,
+                                     &interrupt_id));
 
   // Check if the interrupted peripheral is UART.
   top_matcha_plic_peripheral_smc_t peripheral_id =
       top_matcha_plic_interrupt_for_peripheral_smc[interrupt_id];
-  CHECK(peripheral_id == kTopMatchaPlicPeripheralCamCtrl
-        || peripheral_id == kTopMatchaPlicPeripheralIspWrapper,
+  CHECK(peripheral_id == kTopMatchaPlicPeripheralCamCtrl ||
+            peripheral_id == kTopMatchaPlicPeripheralIspWrapper,
         "ISR interrupted peripheral is not CAM_CTRL or ISP_WRAPPER!");
   switch (peripheral_id) {
     case kTopMatchaPlicPeripheralCamCtrl:
@@ -79,20 +80,8 @@ void ottf_external_isr(void) {
 
   // Complete the IRQ by writing the IRQ source to the Ibex specific CC
   // register.
-  CHECK_DIF_OK(dif_rv_plic_irq_complete(&plic_smc, kTopMatchaPlicTargetIbex0Smc, interrupt_id));
-}
-
-static void uart_initialise(mmio_region_t base_addr, dif_uart_t *uart) {
-  CHECK_DIF_OK(dif_uart_init(base_addr, uart));
-  CHECK_DIF_OK(
-      dif_uart_configure(uart, (dif_uart_config_t){
-                                   .baudrate = kUartBaudrate,
-                                   .clk_freq_hz = kClockFreqPeripheralHz,
-                                   .parity_enable = kDifToggleDisabled,
-                                   .parity = kDifUartParityEven,
-                                   .tx_enable = kDifToggleEnabled,
-                                   .rx_enable = kDifToggleDisabled,
-                               }));
+  CHECK_DIF_OK(dif_rv_plic_irq_complete(&plic_smc, kTopMatchaPlicTargetIbex0Smc,
+                                        interrupt_id));
 }
 
 /**
@@ -136,26 +125,39 @@ static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
 static void execute_test() {
   // Force CAM_CTRL motion detect interrupt.
   cam_ctrl_motion_detect_handled = false;
-  CHECK_DIF_OK(dif_cam_ctrl_irq_force(&cam_ctrl, kDifCamCtrlIrqCamMotionDetect));
+  CHECK_DIF_OK(
+      dif_cam_ctrl_irq_force(&cam_ctrl, kDifCamCtrlIrqCamMotionDetect));
   // Check if the IRQ has occured and has been handled appropriately.
   if (!cam_ctrl_motion_detect_handled) {
     busy_spin_micros(10);
   }
-  CHECK(cam_ctrl_motion_detect_handled, "CAM_CTRL motion detect IRQ has not been handled!");
+  CHECK(cam_ctrl_motion_detect_handled,
+        "CAM_CTRL motion detect IRQ has not been handled!");
 }
 
 void _ottf_main(void) {
+  CHECK_DIF_OK(dif_uart_init(
+      mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR), &uart));
+  CHECK_DIF_OK(
+      dif_uart_configure(&uart, (dif_uart_config_t){
+                                    .baudrate = kUartBaudrate,
+                                    .clk_freq_hz = kClockFreqPeripheralHz,
+                                    .parity_enable = kDifToggleDisabled,
+                                    .parity = kDifUartParityEven,
+                                    .tx_enable = kDifToggleEnabled,
+                                    .rx_enable = kDifToggleDisabled,
+                                }));
+  base_uart_stdout(&uart);
+
   test_status_set(kTestStatusInTest);
   irq_global_ctrl(true);
   irq_external_ctrl(true);
 
   // Initialize each dif device.
-  CHECK_DIF_OK(
-    dif_rv_plic_init(mmio_region_from_addr(TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR),
-                     &plic_smc));
-  CHECK_DIF_OK(
-    dif_cam_ctrl_init(mmio_region_from_addr(TOP_MATCHA_CAM_CTRL_BASE_ADDR),
-                      &cam_ctrl));
+  CHECK_DIF_OK(dif_rv_plic_init(
+      mmio_region_from_addr(TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR), &plic_smc));
+  CHECK_DIF_OK(dif_cam_ctrl_init(
+      mmio_region_from_addr(TOP_MATCHA_CAM_CTRL_BASE_ADDR), &cam_ctrl));
 
   // Configure irqs for cam, isp and plic.
   cam_ctrl_configure_irqs(&cam_ctrl);
