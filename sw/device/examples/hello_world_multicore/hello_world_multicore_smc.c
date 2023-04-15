@@ -23,6 +23,6 @@ void _ottf_main(void) {
                                         .rx_enable = kDifToggleDisabled,
                                     }));
   base_uart_stdout(&smc_uart);
-  base_printf("hello_world_multicore_smc\r\n");
+  LOG_INFO("hello_world_multicore_smc");
   asm volatile("wfi");
 }

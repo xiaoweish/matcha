@@ -9,6 +9,7 @@
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
+#include "sw/device/lib/testing/test_framework/status.h"
 
 /*
  * Sample program to run some code on all cores in the system.
@@ -36,6 +37,8 @@ void _ottf_main(void) {
                                 }));
   base_uart_stdout(&uart);
 
+  test_status_set(kTestStatusInTest);
+
   LOG_INFO("hello_world_multicore_sc");
   // Do any initialization needed before loading SMC and Kelvin.
   load_init();
@@ -44,8 +47,8 @@ void _ottf_main(void) {
   load_smc();
 
   // Load Kelvin's memory space.
-  uint32_t kelvin_data_offset = 0x100000; // 1MB
-  uint32_t kelvin_data_size = 0x1000;     // 1024 32-bit words
+  const uint32_t kKelvinDataOffset = 0x100000;  // 1MB
+  const uint32_t kKelvinDataSize = 0x1000;      // 1024 32-bit words
   mmio_region_t ml_dmem =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
 
@@ -59,21 +62,10 @@ void _ottf_main(void) {
   load_kelvin();
 
   // Fill Kelvin's working region with known values.
-  for (uint32_t i = kelvin_data_offset;
-       i < kelvin_data_offset + kelvin_data_size; i += sizeof(uint32_t)) {
+  for (uint32_t i = kKelvinDataOffset; i < kKelvinDataOffset + kKelvinDataSize;
+       i += sizeof(uint32_t)) {
     mmio_region_write32(ml_dmem, i, i);
   }
-
-  LOG_INFO("Kelvin data before execution:");
-  for (uint32_t i = kelvin_data_offset;
-       i < kelvin_data_offset + kelvin_data_size; i += sizeof(uint32_t)) {
-    uint32_t val = mmio_region_read32(ml_dmem, i);
-    if (i % 64 == 0) {
-      base_printf("\r\n0x%08x:", i);
-    }
-    base_printf(" 0x%08x", val);
-  }
-  base_printf("\r\n");
 
   // Enable SMC.
   CHECK_DIF_OK(dif_smc_ctrl_init(
@@ -95,17 +87,13 @@ void _ottf_main(void) {
   }
 
   LOG_INFO("Kelvin finished executing.");
-
-  LOG_INFO("Kelvin data after execution:");
-  for (uint32_t i = kelvin_data_offset;
-       i < kelvin_data_offset + kelvin_data_size; i += sizeof(uint32_t)) {
+  for (uint32_t i = kKelvinDataOffset; i < kKelvinDataOffset + kKelvinDataSize;
+       i += sizeof(uint32_t)) {
     uint32_t val = mmio_region_read32(ml_dmem, i);
-    if (i % 64 == 0) {
-      base_printf("\r\n0x%08x:", i);
-    }
-    base_printf(" 0x%08x", val);
+    CHECK(val == i + 1,
+          "Mismatch data at offset 0x%h - Expected: 0x%h | Actual: 0x%h", i,
+          i + 1, val);
   }
-  base_printf("\r\n");
-
+  test_status_set(kTestStatusPassed);
   asm volatile("wfi");
 }

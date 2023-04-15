@@ -20,7 +20,6 @@ cc_library(
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/testing/test_framework:ottf_start",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
@@ -81,7 +80,8 @@ smc_flash_binary(
     },
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
-        "//sw/device/tests:test_lib_smc",
+        "//sw/device/lib/testing/test_framework:ottf_start_smc",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
     ],
 )
 
