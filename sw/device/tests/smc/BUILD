@@ -237,8 +237,6 @@ matcha_verilator_test(
 
 matcha_verilator_test(
     name = "verilator_ml_top_irq_test",
-    #TODO(b/259327675): support building kelvin binaries in matcha repo
-    ml_flash_binary = "//sw/device/tests/testdata:kelvin",
     sec_flash_binary = "//sw/device/tests:simple_sec",
     smc_flash_binary = ":smc_ml_top_irq_test",
 )

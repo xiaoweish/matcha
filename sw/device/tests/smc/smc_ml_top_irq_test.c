@@ -160,7 +160,7 @@ static void execute_test() {
 void _ottf_main(void) {
   uart_initialise(mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR),
                   &smc_uart);
-  LOG_INFO("Hello Shodan! let's do a Kelvin core IRQ test!");
+  LOG_INFO("Hello Shodan! let's do a ML_TOP IRQ test!");
   test_status_set(kTestStatusInTest);
   irq_global_ctrl(true);
   irq_external_ctrl(true);
@@ -177,6 +177,6 @@ void _ottf_main(void) {
 
   execute_test();
 
-  LOG_INFO("End of Kelvin_core IRQ test.");
+  LOG_INFO("End of ML_TOP IRQ test.");
   test_status_set(kTestStatusPassed);
 }
