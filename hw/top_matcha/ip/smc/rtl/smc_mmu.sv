@@ -301,12 +301,13 @@ module smc_mmu #(
     // ITLB miss
     end else if (paging_en && ptw_active_o) begin
 
-      // Stall IF while PTW occurs through DMEM
+      // Stall IF while PTW occurs through DMEM. Allow fetches that cross
+      // page boundaries to complete.
       instr_addr_o        = mmu_instr_addr_i;
       instr_req_o         = '0;
-      mmu_instr_rvalid_o  = 1'b1;
-      mmu_instr_rdata_o   = '0;
-      mmu_instr_gnt_o     = 1'b1;
+      mmu_instr_rvalid_o  = legal_boundary_q ? instr_rvalid_i : 1'b1;
+      mmu_instr_rdata_o   = instr_rdata_i;
+      mmu_instr_gnt_o     = legal_boundary_q ? instr_gnt_i : 1'b1;
 
       instr_page_fault_o = ptw_error && ptw_instr_walk_o;
 

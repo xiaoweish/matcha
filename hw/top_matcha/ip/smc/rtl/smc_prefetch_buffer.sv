@@ -89,7 +89,7 @@ module smc_prefetch_buffer #(
   // The fifo is ready to accept a new request if it is not full - including space reserved for
   // requests already outstanding.
   // Overlay the fifo fill state with the outstanding requests to see if there is space.
-  assign fifo_ready = ~&(fifo_busy | rdata_outstanding_rev);
+  assign fifo_ready = ~&(fifo_busy | rdata_outstanding_rev) & ~ptw_spec_iwalk_i & ~ptw_instr_walk_i;
 
   smc_fetch_fifo #(
     .NUM_REQS (NUM_REQS),
