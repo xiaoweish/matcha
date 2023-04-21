@@ -894,7 +894,7 @@ module smc_cs_registers #(
 
           // currently not supported:
           dcsr_d.nmip = 1'b0;
-          dcsr_d.mprven = 1'b0;  // TODO(hoangm): Determine if we want to support
+          dcsr_d.mprven = 1'b0;
           dcsr_d.stopcount = 1'b0;
           dcsr_d.stoptime = 1'b0;
 
@@ -973,7 +973,7 @@ module smc_cs_registers #(
         if (debug_csr_save_i) begin
           // All interrupts are masked.
           // Do not update cause, epc, tval, epc and status.
-          // TODO(hoangm): add s-mode debug mode.
+          priv_lvl_d   = PRIV_LVL_M;
           dcsr_d.prv   = priv_lvl_q;
           dcsr_d.cause = debug_cause_i;
           dcsr_en      = 1'b1;
