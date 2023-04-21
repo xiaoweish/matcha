@@ -560,7 +560,7 @@ module smc_id_stage #(
   assign lsu_req_in_dec_o = lsu_req_dec;
   assign sfence_valid     = sfence_insn_dec & instr_valid_i;
 
-  always_comb begin: sfence_forward
+  always_comb begin: sfence_foward
     sfence_rs1_vaddr_o = '0;
     sfence_rs2_asid_o  = '0;
 

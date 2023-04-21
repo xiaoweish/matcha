@@ -110,7 +110,7 @@ module smc_cs_registers #(
   input  smc_pkg::exc_cause_t csr_cause_i,
   input  logic [31:0]          csr_tval_i,
   output logic                 illegal_csr_insn_o,     // access to non-existent CSR,
-                                                        // with wrong privilege level, or
+                                                        // with wrong priviledge level, or
                                                         // missing write permissions
   output logic                 double_fault_seen_o,
 
@@ -173,7 +173,7 @@ module smc_cs_registers #(
     priv_lvl_e  spp;
     priv_lvl_e  mpp;
     logic [1:0] xs;               // encodes status of additional extensions
-    logic       mprv;             // modify privilege for mem load/stores
+    logic       mprv;             // modify priviledge for mem load/stores
     logic       sum;              // modify S-mode PTE accesses. In effect when mprv=1,mpp=S
     logic       mxr;              // modify read access privilede to PTEs based on R/X
     logic       tvm;              // intercepts S-mode virt memory operations when 1
@@ -730,14 +730,7 @@ module smc_cs_registers #(
     cpuctrl_we         = 1'b0;
     cpuctrl_d          = cpuctrl_q;
     mask               = '0;
-
     priv_lvl_trap      = PRIV_LVL_M;
-    // Determine if the M-mode exception can be delegated to S-mode
-    if ((csr_cause_i[5] && mideleg_q[csr_cause_i[4:0]]) ||
-        (~csr_cause_i[5] && medeleg_q[csr_cause_i[4:0]])) begin
-        // traps cant transition to a less privileged mode
-        priv_lvl_trap = (priv_lvl_q == PRIV_LVL_M) ? PRIV_LVL_M : PRIV_LVL_S;
-    end
 
     double_fault_seen_o = 1'b0;
 
@@ -975,7 +968,7 @@ module smc_cs_registers #(
         endcase
 
         // Debug mode causes exception to be taken in M-mode.
-        // Determine privilege mode and update cause, pc, and tval registers.
+        // Determine priviledge mode and update cause, pc, and tval registers.
 
         if (debug_csr_save_i) begin
           // All interrupts are masked.
@@ -989,6 +982,13 @@ module smc_cs_registers #(
         end else if (!debug_mode_i) begin
           // In debug mode, "exceptions do not update any registers. That
           // includes cause, epc, tval, dpc and mstatus." [Debug Spec v0.13.2, p.39]
+
+          // Determine if the M-mode exception can be delegated to S-mode
+          if ((csr_cause_i[5] && mideleg_q[csr_cause_i[4:0]]) ||
+              (~csr_cause_i[5] && medeleg_q[csr_cause_i[4:0]])) begin
+              // traps cant transition to a less priviledged mode
+              priv_lvl_trap = (priv_lvl_q == PRIV_LVL_M) ? PRIV_LVL_M : PRIV_LVL_S;
+          end
 
           // S-mode trap
           if (priv_lvl_trap == PRIV_LVL_S) begin
@@ -1044,7 +1044,7 @@ module smc_cs_registers #(
       end // csr_restore_dret_i
 
       csr_restore_sret_i: begin // SRET
-        //restore previous privilege mode
+        //restore previous priviledge mode
         priv_lvl_d     = mstatus_q.spp;
 
         //enable mstatus bits to update

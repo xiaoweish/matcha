@@ -274,7 +274,7 @@ module smc_core import smc_pkg::*; #(
   logic [31:0] csr_rdata;
   logic [31:0] csr_wdata;
   logic        illegal_csr_insn_id;    // CSR access to non-existent register,
-                                       // with wrong privilege level,
+                                       // with wrong priviledge level,
                                        // or missing write permissions
   logic        illegal_satp_write_id;
 

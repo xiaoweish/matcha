@@ -237,7 +237,7 @@ module smc_mmu #(
   );
 
 
-  // ID stage and LSU requests have different privilege levels based on mprv
+  // ID stage and LSU requests have different priviledge levels based on mprv
   assign paging_en      = satp_i.mode & (priv_lvl_if_i  != PRIV_LVL_M);
   assign paging_en_lsu  = satp_i.mode & (priv_lvl_lsu_i != PRIV_LVL_M);
 
@@ -333,7 +333,7 @@ module smc_mmu #(
 
       // Check access permissions for current lsu requests which can come from:
       // 1. pte permissions for entries already in TLB
-      // 2. core permissions from privilege mode & mstatus bits
+      // 2. core permissions from priviledge mode & mstatus bits
       if (is_write) begin
         store_page_fault_d = !dtlb_pte_content.w || !dtlb_pte_content.d || dmem_access_error;
       end else begin
