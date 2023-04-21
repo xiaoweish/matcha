@@ -104,7 +104,7 @@ module ml_top #(
 
   // Kelvin core
 
-  kelvin u_kelvin (
+  Kelvin u_kelvin (
     .clk_i,
     .rst_ni,
 

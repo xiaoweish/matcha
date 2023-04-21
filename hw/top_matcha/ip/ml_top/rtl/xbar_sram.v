@@ -1,4 +1,4 @@
-// Copyright 2022 Google LLC.
+// Copyright 2023 Google LLC.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //----------------------------------------------
@@ -13,6 +13,7 @@
 `define STOP_COND 0
 `define PRINTF_COND 0
 
+// SHA: b07e5a3168f36e80ae0186116e2bc9abef6595c3
 module xbar_sram(
   input          clock,
   input          reset,
@@ -80,161 +81,121 @@ module xbar_sram(
   reg [31:0] _RAND_13;
   reg [255:0] _RAND_14;
 `endif // RANDOMIZE_REG_INIT
-  reg [3:0] csel0; // @[Crossbar.scala 60:22]
-  wire [1:0] _T_4 = csel0[0] + csel0[1]; // @[Bitwise.scala 48:55]
-  wire [1:0] _T_6 = csel0[2] + csel0[3]; // @[Bitwise.scala 48:55]
-  wire [2:0] _T_8 = _T_4 + _T_6; // @[Bitwise.scala 48:55]
-  wire  _T_12 = ~reset; // @[Crossbar.scala 61:9]
-  wire [3:0] _T_14 = {io_in_3_cvalid,io_in_2_cvalid,io_in_1_cvalid,io_in_0_cvalid}; // @[Crossbar.scala 87:16]
-  wire  _csel0_T = io_in_0_cvalid | io_in_1_cvalid; // @[Crossbar.scala 73:16]
-  wire  _csel0_T_2 = io_in_1_cvalid & ~io_in_0_cvalid; // @[Crossbar.scala 74:29]
-  wire  _csel0_T_5 = io_in_0_cvalid | io_in_1_cvalid | io_in_2_cvalid; // @[Crossbar.scala 73:16]
-  wire  _csel0_T_7 = io_in_2_cvalid & ~_csel0_T; // @[Crossbar.scala 74:29]
-  wire  _csel0_T_12 = io_in_3_cvalid & ~_csel0_T_5; // @[Crossbar.scala 74:29]
+  reg [3:0] csel0; // @[Crossbar.scala 61:24]
+  wire [1:0] _T_5 = csel0[0] + csel0[1]; // @[Bitwise.scala 48:55]
+  wire [1:0] _T_7 = csel0[2] + csel0[3]; // @[Bitwise.scala 48:55]
+  wire [2:0] _T_9 = _T_5 + _T_7; // @[Bitwise.scala 48:55]
+  wire  _T_13 = ~reset; // @[Crossbar.scala 62:11]
+  wire [3:0] _T_15 = {io_in_3_cvalid,io_in_2_cvalid,io_in_1_cvalid,io_in_0_cvalid}; // @[Crossbar.scala 88:18]
+  wire  _csel0_T = io_in_0_cvalid | io_in_1_cvalid; // @[Crossbar.scala 74:18]
+  wire  _csel0_T_2 = io_in_1_cvalid & ~io_in_0_cvalid; // @[Crossbar.scala 75:31]
+  wire  _csel0_T_5 = io_in_0_cvalid | io_in_1_cvalid | io_in_2_cvalid; // @[Crossbar.scala 74:18]
+  wire  _csel0_T_7 = io_in_2_cvalid & ~_csel0_T; // @[Crossbar.scala 75:31]
+  wire  _csel0_T_12 = io_in_3_cvalid & ~_csel0_T_5; // @[Crossbar.scala 75:31]
   wire [3:0] _csel0_T_14 = {_csel0_T_12,_csel0_T_7,_csel0_T_2,io_in_0_cvalid}; // @[Cat.scala 31:58]
   wire  cen0 = io_in_0_cvalid & csel0[0] | io_in_1_cvalid & csel0[1] | io_in_2_cvalid & csel0[2] | io_in_3_cvalid &
-    csel0[3]; // @[Crossbar.scala 101:16]
-  reg  cvalid1; // @[Crossbar.scala 112:24]
-  reg  cwrite1; // @[Crossbar.scala 113:24]
-  reg [16:0] cindex1; // @[Crossbar.scala 114:20]
-  reg [9:0] cid1; // @[Crossbar.scala 115:20]
-  reg [255:0] wdata1; // @[Crossbar.scala 116:20]
-  reg [31:0] wmask1; // @[Crossbar.scala 117:20]
-  wire [16:0] _T_21 = csel0[0] ? io_in_0_caddr[21:5] : 17'h0; // @[Crossbar.scala 127:22]
-  wire [8:0] _T_24 = {1'h0,io_in_0_cid}; // @[Cat.scala 31:58]
-  wire [8:0] _T_25 = csel0[0] ? _T_24 : 9'h0; // @[Crossbar.scala 128:22]
-  wire [9:0] _T_26 = {{1'd0}, _T_25}; // @[Crossbar.scala 128:17]
-  wire [255:0] _T_28 = csel0[0] ? io_in_0_wdata : 256'h0; // @[Crossbar.scala 129:22]
-  wire [31:0] _T_31 = csel0[0] ? io_in_0_wmask : 32'h0; // @[Crossbar.scala 130:22]
-  wire [16:0] _T_38 = csel0[1] ? io_in_1_caddr[21:5] : 17'h0; // @[Crossbar.scala 127:22]
-  wire [16:0] _T_39 = _T_21 | _T_38; // @[Crossbar.scala 127:17]
-  wire [8:0] _T_41 = {1'h1,io_in_1_cid}; // @[Cat.scala 31:58]
-  wire [8:0] _T_42 = csel0[1] ? _T_41 : 9'h0; // @[Crossbar.scala 128:22]
-  wire [9:0] _GEN_10 = {{1'd0}, _T_42}; // @[Crossbar.scala 128:17]
-  wire [9:0] _T_43 = _T_26 | _GEN_10; // @[Crossbar.scala 128:17]
-  wire [255:0] _T_45 = csel0[1] ? io_in_1_wdata : 256'h0; // @[Crossbar.scala 129:22]
-  wire [255:0] _T_46 = _T_28 | _T_45; // @[Crossbar.scala 129:17]
-  wire [31:0] _T_48 = csel0[1] ? io_in_1_wmask : 32'h0; // @[Crossbar.scala 130:22]
-  wire [31:0] _T_49 = _T_31 | _T_48; // @[Crossbar.scala 130:17]
-  wire [16:0] _T_55 = csel0[2] ? io_in_2_caddr[21:5] : 17'h0; // @[Crossbar.scala 127:22]
-  wire [16:0] _T_56 = _T_39 | _T_55; // @[Crossbar.scala 127:17]
-  wire [9:0] _T_58 = {2'h2,io_in_2_cid}; // @[Cat.scala 31:58]
-  wire [9:0] _T_59 = csel0[2] ? _T_58 : 10'h0; // @[Crossbar.scala 128:22]
-  wire [9:0] _T_60 = _T_43 | _T_59; // @[Crossbar.scala 128:17]
-  wire [255:0] _T_62 = csel0[2] ? io_in_2_wdata : 256'h0; // @[Crossbar.scala 129:22]
-  wire [255:0] _T_63 = _T_46 | _T_62; // @[Crossbar.scala 129:17]
-  wire [31:0] _T_65 = csel0[2] ? io_in_2_wmask : 32'h0; // @[Crossbar.scala 130:22]
-  wire [31:0] _T_66 = _T_49 | _T_65; // @[Crossbar.scala 130:17]
+    csel0[3]; // @[Crossbar.scala 102:18]
+  reg  cvalid1; // @[Crossbar.scala 113:26]
+  reg  cwrite1; // @[Crossbar.scala 114:26]
+  reg [16:0] cindex1; // @[Crossbar.scala 115:22]
+  reg [9:0] cid1; // @[Crossbar.scala 116:22]
+  reg [255:0] wdata1; // @[Crossbar.scala 117:22]
+  reg [31:0] wmask1; // @[Crossbar.scala 118:22]
+  wire [16:0] _T_22 = csel0[0] ? io_in_0_caddr[21:5] : 17'h0; // @[Crossbar.scala 128:24]
+  wire [8:0] _T_25 = {1'h0,io_in_0_cid}; // @[Cat.scala 31:58]
+  wire [8:0] _T_26 = csel0[0] ? _T_25 : 9'h0; // @[Crossbar.scala 129:24]
+  wire [9:0] _T_27 = {{1'd0}, _T_26}; // @[Crossbar.scala 129:19]
+  wire [255:0] _T_29 = csel0[0] ? io_in_0_wdata : 256'h0; // @[Crossbar.scala 130:24]
+  wire [31:0] _T_32 = csel0[0] ? io_in_0_wmask : 32'h0; // @[Crossbar.scala 131:24]
+  wire [16:0] _T_39 = csel0[1] ? io_in_1_caddr[21:5] : 17'h0; // @[Crossbar.scala 128:24]
+  wire [16:0] _T_40 = _T_22 | _T_39; // @[Crossbar.scala 128:19]
+  wire [8:0] _T_42 = {1'h1,io_in_1_cid}; // @[Cat.scala 31:58]
+  wire [8:0] _T_43 = csel0[1] ? _T_42 : 9'h0; // @[Crossbar.scala 129:24]
+  wire [9:0] _GEN_10 = {{1'd0}, _T_43}; // @[Crossbar.scala 129:19]
+  wire [9:0] _T_44 = _T_27 | _GEN_10; // @[Crossbar.scala 129:19]
+  wire [255:0] _T_46 = csel0[1] ? io_in_1_wdata : 256'h0; // @[Crossbar.scala 130:24]
+  wire [255:0] _T_47 = _T_29 | _T_46; // @[Crossbar.scala 130:19]
+  wire [31:0] _T_49 = csel0[1] ? io_in_1_wmask : 32'h0; // @[Crossbar.scala 131:24]
+  wire [31:0] _T_50 = _T_32 | _T_49; // @[Crossbar.scala 131:19]
+  wire [16:0] _T_56 = csel0[2] ? io_in_2_caddr[21:5] : 17'h0; // @[Crossbar.scala 128:24]
+  wire [16:0] _T_57 = _T_40 | _T_56; // @[Crossbar.scala 128:19]
+  wire [9:0] _T_59 = {2'h2,io_in_2_cid}; // @[Cat.scala 31:58]
+  wire [9:0] _T_60 = csel0[2] ? _T_59 : 10'h0; // @[Crossbar.scala 129:24]
+  wire [9:0] _T_61 = _T_44 | _T_60; // @[Crossbar.scala 129:19]
+  wire [255:0] _T_63 = csel0[2] ? io_in_2_wdata : 256'h0; // @[Crossbar.scala 130:24]
+  wire [255:0] _T_64 = _T_47 | _T_63; // @[Crossbar.scala 130:19]
+  wire [31:0] _T_66 = csel0[2] ? io_in_2_wmask : 32'h0; // @[Crossbar.scala 131:24]
+  wire [31:0] _T_67 = _T_50 | _T_66; // @[Crossbar.scala 131:19]
   wire  cwriteNxt = csel0[0] & io_in_0_cwrite | csel0[1] & io_in_1_cwrite | csel0[2] & io_in_2_cwrite | csel0[3] &
-    io_in_3_cwrite; // @[Crossbar.scala 126:16]
-  wire [16:0] _T_71 = csel0[3] ? io_in_3_caddr[21:5] : 17'h0; // @[Crossbar.scala 127:22]
-  wire [16:0] cindexNxt = _T_56 | _T_71; // @[Crossbar.scala 127:17]
-  wire [9:0] _T_73 = {2'h3,io_in_3_cid}; // @[Cat.scala 31:58]
-  wire [9:0] _T_74 = csel0[3] ? _T_73 : 10'h0; // @[Crossbar.scala 128:22]
-  wire [9:0] cidNxt = _T_60 | _T_74; // @[Crossbar.scala 128:17]
-  wire [255:0] _T_76 = csel0[3] ? io_in_3_wdata : 256'h0; // @[Crossbar.scala 129:22]
-  wire [255:0] wdataNxt = _T_63 | _T_76; // @[Crossbar.scala 129:17]
-  wire [31:0] _T_78 = csel0[3] ? io_in_3_wmask : 32'h0; // @[Crossbar.scala 130:22]
-  wire [31:0] wmaskNxt = _T_66 | _T_78; // @[Crossbar.scala 130:17]
-  reg  rvalid2; // @[Crossbar.scala 160:24]
-  reg [9:0] rid2; // @[Crossbar.scala 161:20]
-  reg  rvalid3_0; // @[Crossbar.scala 168:24]
-  reg  rvalid3_1; // @[Crossbar.scala 168:24]
-  reg  rvalid3_2; // @[Crossbar.scala 168:24]
-  reg  rvalid3_3; // @[Crossbar.scala 168:24]
-  reg [7:0] rid3; // @[Crossbar.scala 169:20]
-  reg [255:0] rdata3; // @[Crossbar.scala 170:20]
-  assign io_in_0_cready = csel0[0]; // @[Crossbar.scala 92:29]
-  assign io_in_0_rvalid = rvalid3_0; // @[Crossbar.scala 186:21]
-  assign io_in_0_rid = rvalid3_0 ? rid3 : 8'h0; // @[Crossbar.scala 188:27]
-  assign io_in_0_rdata = rvalid3_0 ? rdata3 : 256'h0; // @[Crossbar.scala 187:27]
-  assign io_in_1_cready = csel0[1]; // @[Crossbar.scala 92:29]
-  assign io_in_1_rvalid = rvalid3_1; // @[Crossbar.scala 186:21]
-  assign io_in_1_rid = rvalid3_1 ? rid3 : 8'h0; // @[Crossbar.scala 188:27]
-  assign io_in_1_rdata = rvalid3_1 ? rdata3 : 256'h0; // @[Crossbar.scala 187:27]
-  assign io_in_2_cready = csel0[2]; // @[Crossbar.scala 92:29]
-  assign io_in_2_rvalid = rvalid3_2; // @[Crossbar.scala 186:21]
-  assign io_in_2_rid = rvalid3_2 ? rid3 : 8'h0; // @[Crossbar.scala 188:27]
-  assign io_in_2_rdata = rvalid3_2 ? rdata3 : 256'h0; // @[Crossbar.scala 187:27]
-  assign io_in_3_cready = csel0[3]; // @[Crossbar.scala 92:29]
-  assign io_in_3_rvalid = rvalid3_3; // @[Crossbar.scala 186:21]
-  assign io_in_3_rid = rvalid3_3 ? rid3 : 8'h0; // @[Crossbar.scala 188:27]
-  assign io_in_3_rdata = rvalid3_3 ? rdata3 : 256'h0; // @[Crossbar.scala 187:27]
-  assign io_out_valid = cvalid1; // @[Crossbar.scala 150:16]
-  assign io_out_write = cwrite1; // @[Crossbar.scala 151:16]
+    io_in_3_cwrite; // @[Crossbar.scala 127:18]
+  wire [16:0] _T_72 = csel0[3] ? io_in_3_caddr[21:5] : 17'h0; // @[Crossbar.scala 128:24]
+  wire [16:0] cindexNxt = _T_57 | _T_72; // @[Crossbar.scala 128:19]
+  wire [9:0] _T_74 = {2'h3,io_in_3_cid}; // @[Cat.scala 31:58]
+  wire [9:0] _T_75 = csel0[3] ? _T_74 : 10'h0; // @[Crossbar.scala 129:24]
+  wire [9:0] cidNxt = _T_61 | _T_75; // @[Crossbar.scala 129:19]
+  wire [255:0] _T_77 = csel0[3] ? io_in_3_wdata : 256'h0; // @[Crossbar.scala 130:24]
+  wire [255:0] wdataNxt = _T_64 | _T_77; // @[Crossbar.scala 130:19]
+  wire [31:0] _T_79 = csel0[3] ? io_in_3_wmask : 32'h0; // @[Crossbar.scala 131:24]
+  wire [31:0] wmaskNxt = _T_67 | _T_79; // @[Crossbar.scala 131:19]
+  reg  rvalid2; // @[Crossbar.scala 161:26]
+  reg [9:0] rid2; // @[Crossbar.scala 162:22]
+  reg  rvalid3_0; // @[Crossbar.scala 169:26]
+  reg  rvalid3_1; // @[Crossbar.scala 169:26]
+  reg  rvalid3_2; // @[Crossbar.scala 169:26]
+  reg  rvalid3_3; // @[Crossbar.scala 169:26]
+  reg [7:0] rid3; // @[Crossbar.scala 170:22]
+  reg [255:0] rdata3; // @[Crossbar.scala 171:22]
+  assign io_in_0_cready = csel0[0]; // @[Crossbar.scala 93:31]
+  assign io_in_0_rvalid = rvalid3_0; // @[Crossbar.scala 187:23]
+  assign io_in_0_rid = rvalid3_0 ? rid3 : 8'h0; // @[Crossbar.scala 189:29]
+  assign io_in_0_rdata = rvalid3_0 ? rdata3 : 256'h0; // @[Crossbar.scala 188:29]
+  assign io_in_1_cready = csel0[1]; // @[Crossbar.scala 93:31]
+  assign io_in_1_rvalid = rvalid3_1; // @[Crossbar.scala 187:23]
+  assign io_in_1_rid = rvalid3_1 ? rid3 : 8'h0; // @[Crossbar.scala 189:29]
+  assign io_in_1_rdata = rvalid3_1 ? rdata3 : 256'h0; // @[Crossbar.scala 188:29]
+  assign io_in_2_cready = csel0[2]; // @[Crossbar.scala 93:31]
+  assign io_in_2_rvalid = rvalid3_2; // @[Crossbar.scala 187:23]
+  assign io_in_2_rid = rvalid3_2 ? rid3 : 8'h0; // @[Crossbar.scala 189:29]
+  assign io_in_2_rdata = rvalid3_2 ? rdata3 : 256'h0; // @[Crossbar.scala 188:29]
+  assign io_in_3_cready = csel0[3]; // @[Crossbar.scala 93:31]
+  assign io_in_3_rvalid = rvalid3_3; // @[Crossbar.scala 187:23]
+  assign io_in_3_rid = rvalid3_3 ? rid3 : 8'h0; // @[Crossbar.scala 189:29]
+  assign io_in_3_rdata = rvalid3_3 ? rdata3 : 256'h0; // @[Crossbar.scala 188:29]
+  assign io_out_valid = cvalid1; // @[Crossbar.scala 151:18]
+  assign io_out_write = cwrite1; // @[Crossbar.scala 152:18]
   assign io_out_addr = {cindex1,5'h0}; // @[Cat.scala 31:58]
-  assign io_out_wdata = wdata1; // @[Crossbar.scala 153:16]
-  assign io_out_wmask = wmask1; // @[Crossbar.scala 154:16]
+  assign io_out_wdata = wdata1; // @[Crossbar.scala 154:18]
+  assign io_out_wmask = wmask1; // @[Crossbar.scala 155:18]
   always @(posedge clock) begin
-    if (reset) begin // @[Crossbar.scala 60:22]
-      csel0 <= 4'h1; // @[Crossbar.scala 60:22]
-    end else if (_T_14 != 4'h0) begin // @[Crossbar.scala 87:32]
-      csel0 <= _csel0_T_14; // @[Crossbar.scala 88:11]
+    if (cen0) begin // @[Crossbar.scala 140:17]
+      cindex1 <= cindexNxt; // @[Crossbar.scala 143:15]
     end
-    if (reset) begin // @[Crossbar.scala 112:24]
-      cvalid1 <= 1'h0; // @[Crossbar.scala 112:24]
-    end else begin
-      cvalid1 <= cen0; // @[Crossbar.scala 137:11]
+    if (cen0) begin // @[Crossbar.scala 140:17]
+      cid1 <= cidNxt; // @[Crossbar.scala 144:15]
     end
-    if (reset) begin // @[Crossbar.scala 113:24]
-      cwrite1 <= 1'h0; // @[Crossbar.scala 113:24]
-    end else if (cen0) begin // @[Crossbar.scala 139:15]
-      cwrite1 <= cwriteNxt; // @[Crossbar.scala 141:13]
-    end
-    if (cen0) begin // @[Crossbar.scala 139:15]
-      cindex1 <= cindexNxt; // @[Crossbar.scala 142:13]
-    end
-    if (cen0) begin // @[Crossbar.scala 139:15]
-      cid1 <= cidNxt; // @[Crossbar.scala 143:13]
-    end
-    if (cen0) begin // @[Crossbar.scala 139:15]
-      if (cwriteNxt) begin // @[Crossbar.scala 144:22]
-        wdata1 <= wdataNxt; // @[Crossbar.scala 145:15]
+    if (cen0) begin // @[Crossbar.scala 140:17]
+      if (cwriteNxt) begin // @[Crossbar.scala 145:24]
+        wdata1 <= wdataNxt; // @[Crossbar.scala 146:17]
       end
     end
-    if (cen0) begin // @[Crossbar.scala 139:15]
-      if (cwriteNxt) begin // @[Crossbar.scala 144:22]
-        wmask1 <= wmaskNxt; // @[Crossbar.scala 146:15]
+    if (cen0) begin // @[Crossbar.scala 140:17]
+      if (cwriteNxt) begin // @[Crossbar.scala 145:24]
+        wmask1 <= wmaskNxt; // @[Crossbar.scala 147:17]
       end
     end
-    if (reset) begin // @[Crossbar.scala 160:24]
-      rvalid2 <= 1'h0; // @[Crossbar.scala 160:24]
-    end else begin
-      rvalid2 <= cvalid1 & ~cwrite1; // @[Crossbar.scala 163:11]
+    rid2 <= cid1; // @[Crossbar.scala 165:13]
+    if (rvalid2) begin // @[Crossbar.scala 181:20]
+      rid3 <= rid2[7:0]; // @[Crossbar.scala 183:14]
     end
-    rid2 <= cid1; // @[Crossbar.scala 164:11]
-    if (reset) begin // @[Crossbar.scala 168:24]
-      rvalid3_0 <= 1'h0; // @[Crossbar.scala 168:24]
-    end else begin
-      rvalid3_0 <= rvalid2 & rid2[9:8] == 2'h0; // @[Crossbar.scala 174:18]
-    end
-    if (reset) begin // @[Crossbar.scala 168:24]
-      rvalid3_1 <= 1'h0; // @[Crossbar.scala 168:24]
-    end else begin
-      rvalid3_1 <= rvalid2 & rid2[9:8] == 2'h1; // @[Crossbar.scala 174:18]
-    end
-    if (reset) begin // @[Crossbar.scala 168:24]
-      rvalid3_2 <= 1'h0; // @[Crossbar.scala 168:24]
-    end else begin
-      rvalid3_2 <= rvalid2 & rid2[9:8] == 2'h2; // @[Crossbar.scala 174:18]
-    end
-    if (reset) begin // @[Crossbar.scala 168:24]
-      rvalid3_3 <= 1'h0; // @[Crossbar.scala 168:24]
-    end else begin
-      rvalid3_3 <= rvalid2 & rid2[9:8] == 2'h3; // @[Crossbar.scala 174:18]
-    end
-    if (rvalid2) begin // @[Crossbar.scala 180:18]
-      rid3 <= rid2[7:0]; // @[Crossbar.scala 182:12]
-    end
-    if (rvalid2) begin // @[Crossbar.scala 180:18]
-      rdata3 <= io_out_rdata; // @[Crossbar.scala 181:12]
+    if (rvalid2) begin // @[Crossbar.scala 181:20]
+      rdata3 <= io_out_rdata; // @[Crossbar.scala 182:14]
     end
     `ifndef SYNTHESIS
     `ifdef STOP_COND
       if (`STOP_COND) begin
     `endif
-        if (~reset & ~(_T_8 == 3'h1)) begin
-          $fatal; // @[Crossbar.scala 61:9]
+        if (~reset & ~(_T_9 == 3'h1)) begin
+          $fatal; // @[Crossbar.scala 62:11]
         end
     `ifdef STOP_COND
       end
@@ -244,8 +205,8 @@ module xbar_sram(
     `ifdef PRINTF_COND
       if (`PRINTF_COND) begin
     `endif
-        if (~reset & ~(_T_8 == 3'h1)) begin
-          $fwrite(32'h80000002,"Assertion failed\n    at Crossbar.scala:61 assert(PopCount(csel0) === 1.U)\n"); // @[Crossbar.scala 61:9]
+        if (~reset & ~(_T_9 == 3'h1)) begin
+          $fwrite(32'h80000002,"Assertion failed\n    at Crossbar.scala:62 assert(PopCount(csel0) === 1.U)\n"); // @[Crossbar.scala 62:11]
         end
     `ifdef PRINTF_COND
       end
@@ -255,8 +216,8 @@ module xbar_sram(
     `ifdef STOP_COND
       if (`STOP_COND) begin
     `endif
-        if (_T_12 & ~(~(io_out_valid & io_out_addr[4:0] != 5'h0))) begin
-          $fatal; // @[Crossbar.scala 156:9]
+        if (_T_13 & ~(~(io_out_valid & io_out_addr[4:0] != 5'h0))) begin
+          $fatal; // @[Crossbar.scala 157:11]
         end
     `ifdef STOP_COND
       end
@@ -266,15 +227,72 @@ module xbar_sram(
     `ifdef PRINTF_COND
       if (`PRINTF_COND) begin
     `endif
-        if (_T_12 & ~(~(io_out_valid & io_out_addr[4:0] != 5'h0))) begin
+        if (_T_13 & ~(~(io_out_valid & io_out_addr[4:0] != 5'h0))) begin
           $fwrite(32'h80000002,
-            "Assertion failed\n    at Crossbar.scala:156 assert(!(io.out.valid && io.out.addr(alsb - 1, 0) =/= 0.U))\n"
-            ); // @[Crossbar.scala 156:9]
+            "Assertion failed\n    at Crossbar.scala:157 assert(!(io.out.valid && io.out.addr(alsb - 1, 0) =/= 0.U))\n"
+            ); // @[Crossbar.scala 157:11]
         end
     `ifdef PRINTF_COND
       end
     `endif
     `endif // SYNTHESIS
+  end
+  always @(posedge clock or posedge reset) begin
+    if (reset) begin // @[Crossbar.scala 88:34]
+      csel0 <= 4'h1; // @[Crossbar.scala 89:13]
+    end else if (_T_15 != 4'h0) begin // @[Crossbar.scala 61:24]
+      csel0 <= _csel0_T_14;
+    end
+  end
+  always @(posedge clock or posedge reset) begin
+    if (reset) begin // @[Crossbar.scala 102:18]
+      cvalid1 <= 1'h0;
+    end else begin
+      cvalid1 <= io_in_0_cvalid & csel0[0] | io_in_1_cvalid & csel0[1] | io_in_2_cvalid & csel0[2] | io_in_3_cvalid &
+        csel0[3];
+    end
+  end
+  always @(posedge clock or posedge reset) begin
+    if (reset) begin // @[Crossbar.scala 140:17]
+      cwrite1 <= 1'h0; // @[Crossbar.scala 142:15]
+    end else if (cen0) begin // @[Crossbar.scala 114:26]
+      cwrite1 <= cwriteNxt;
+    end
+  end
+  always @(posedge clock or posedge reset) begin
+    if (reset) begin // @[Crossbar.scala 164:24]
+      rvalid2 <= 1'h0;
+    end else begin
+      rvalid2 <= cvalid1 & ~cwrite1;
+    end
+  end
+  always @(posedge clock or posedge reset) begin
+    if (reset) begin // @[Crossbar.scala 175:31]
+      rvalid3_0 <= 1'h0;
+    end else begin
+      rvalid3_0 <= rvalid2 & rid2[9:8] == 2'h0;
+    end
+  end
+  always @(posedge clock or posedge reset) begin
+    if (reset) begin // @[Crossbar.scala 175:31]
+      rvalid3_1 <= 1'h0;
+    end else begin
+      rvalid3_1 <= rvalid2 & rid2[9:8] == 2'h1;
+    end
+  end
+  always @(posedge clock or posedge reset) begin
+    if (reset) begin // @[Crossbar.scala 175:31]
+      rvalid3_2 <= 1'h0;
+    end else begin
+      rvalid3_2 <= rvalid2 & rid2[9:8] == 2'h2;
+    end
+  end
+  always @(posedge clock or posedge reset) begin
+    if (reset) begin // @[Crossbar.scala 175:31]
+      rvalid3_3 <= 1'h0;
+    end else begin
+      rvalid3_3 <= rvalid2 & rid2[9:8] == 2'h3;
+    end
   end
 // Register and memory initialization
 `ifdef RANDOMIZE_GARBAGE_ASSIGN
@@ -343,6 +361,30 @@ initial begin
   _RAND_14 = {8{`RANDOM}};
   rdata3 = _RAND_14[255:0];
 `endif // RANDOMIZE_REG_INIT
+  if (reset) begin
+    csel0 = 4'h1;
+  end
+  if (reset) begin
+    cvalid1 = 1'h0;
+  end
+  if (reset) begin
+    cwrite1 = 1'h0;
+  end
+  if (reset) begin
+    rvalid2 = 1'h0;
+  end
+  if (reset) begin
+    rvalid3_0 = 1'h0;
+  end
+  if (reset) begin
+    rvalid3_1 = 1'h0;
+  end
+  if (reset) begin
+    rvalid3_2 = 1'h0;
+  end
+  if (reset) begin
+    rvalid3_3 = 1'h0;
+  end
   `endif // RANDOMIZE
 end // initial
 `ifdef FIRRTL_AFTER_INITIAL
