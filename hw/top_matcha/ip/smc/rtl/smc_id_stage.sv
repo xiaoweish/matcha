@@ -228,8 +228,8 @@ module smc_id_stage #(
   logic        ecall_insn_dec;
   logic        wfi_insn_dec;
   logic        sfence_insn_dec;
+
   logic        sfence_valid;
-  logic        mmu_data_req_fault;
 
   logic        wb_exception;
   logic        id_exception;
@@ -1161,8 +1161,7 @@ module smc_id_stage #(
                                (outstanding_memory_access | stall_ld_hz);
   end else begin : gen_no_stall_mem
 
-    assign mmu_data_req_fault = mmu_store_fault_i | mmu_load_fault_i;
-    assign multicycle_done = lsu_req_dec ? (lsu_resp_valid_i | mmu_data_req_fault) : ex_valid_i;
+    assign multicycle_done = lsu_req_dec ? lsu_resp_valid_i : ex_valid_i;
 
     assign data_req_allowed = instr_first_cycle;
 
