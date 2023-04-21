@@ -9,6 +9,7 @@
 #include "sw/device/lib/dif/dif_smc_ctrl.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/runtime/hart.h"
+#include "sw/device/lib/runtime/irq.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
@@ -19,6 +20,16 @@ OTTF_DEFINE_TEST_CONFIG();
 static dif_rv_timer_t rv_timer;
 static dif_smc_ctrl_t smc_ctrl;
 static dif_uart_t uart;
+static volatile bool timer_isr_seen = false;
+
+void ottf_timer_isr(void) {
+  CHECK(!timer_isr_seen);
+  timer_isr_seen = true;
+  CHECK_DIF_OK(
+      dif_rv_timer_counter_set_enabled(&rv_timer, 0, kDifToggleDisabled));
+  CHECK_DIF_OK(dif_rv_timer_irq_acknowledge(
+      &rv_timer, kDifRvTimerIrqTimerExpiredHart0Timer0));
+}
 
 void _ottf_main(void) {
   CHECK_DIF_OK(
@@ -36,6 +47,8 @@ void _ottf_main(void) {
 
   LOG_INFO("Begin RV_TIMER test.");
   test_status_set(kTestStatusInTest);
+  irq_timer_ctrl(true);
+  irq_global_ctrl(true);
   dif_rv_timer_tick_params_t tick_params;
   CHECK_DIF_OK(dif_rv_timer_approximate_tick_params(kClockFreqPeripheralHz,
                                                     1000000, &tick_params));
@@ -43,12 +56,20 @@ void _ottf_main(void) {
   CHECK_DIF_OK(dif_rv_timer_init(
       mmio_region_from_addr(TOP_MATCHA_RV_TIMER_BASE_ADDR), &rv_timer));
   CHECK_DIF_OK(dif_rv_timer_set_tick_params(&rv_timer, 0, tick_params));
-  CHECK_DIF_OK(
-      dif_rv_timer_counter_set_enabled(&rv_timer, 0, kDifToggleEnabled));
+  CHECK_DIF_OK(dif_rv_timer_irq_set_enabled(
+      &rv_timer, kDifRvTimerIrqTimerExpiredHart0Timer0, kDifToggleEnabled));
 
   uint64_t counter_start, counter_end;
   CHECK_DIF_OK(dif_rv_timer_counter_read(&rv_timer, 0, &counter_start));
-  busy_spin_micros(1000);
+  CHECK_DIF_OK(dif_rv_timer_arm(&rv_timer, 0, 0, counter_start + 1000));
+  CHECK_DIF_OK(
+      dif_rv_timer_counter_set_enabled(&rv_timer, 0, kDifToggleEnabled));
+  while (true) {
+    wait_for_interrupt();
+    if (timer_isr_seen) {
+      break;
+    }
+  }
   CHECK_DIF_OK(dif_rv_timer_counter_read(&rv_timer, 0, &counter_end));
   CHECK((counter_end - counter_start) >= 1000);
   CHECK((counter_end - counter_start) < 2000);
