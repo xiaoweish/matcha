@@ -100,7 +100,6 @@ module smc_mmu #(
   logic store_page_fault_q, store_page_fault_d;
   logic load_page_fault_q, load_page_fault_d;
   logic mmu_data_rvalid;
-  logic instr_ptw;
 
   mem_out_t mem_out;
 
@@ -272,7 +271,6 @@ module smc_mmu #(
 
 
   // Both ITLB and DTLB misses cause a PTW into DMEM
-  assign instr_ptw = ptw_spec_iwalk_o || ptw_instr_walk_o;
   always_comb begin
     mem_in_gnt    = data_gnt_i;
     mem_in_rvalid = data_rvalid_i;
@@ -331,7 +329,7 @@ module smc_mmu #(
     store_page_fault_d   = 1'b0;
 
     // DTLB hit
-    if (paging_en_lsu & dtlb_hit_lsu_op & ~instr_ptw) begin
+    if (paging_en_lsu & dtlb_hit_lsu_op) begin
 
       // Check access permissions for current lsu requests which can come from:
       // 1. pte permissions for entries already in TLB
@@ -354,7 +352,7 @@ module smc_mmu #(
       mmu_data_rdata_o   = data_rdata_i;
       mmu_data_gnt_o     = data_gnt_i;
 
-    // DTLB or ITLB miss
+    // DTLB miss
     end else if (paging_en || paging_en_lsu) begin
 
       if (ptw_error && dtlb_ptw_active) begin
