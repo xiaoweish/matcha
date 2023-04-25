@@ -3,8 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "sw/device/lib/arch/device.h"
-// #include "sw/device/lib/dif/dif_cam_ctrl.h"
-#include "sw/device/lib/dif/dif_i2s.h"
+#include "sw/device/lib/dif/dif_smc_ctrl.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/runtime/hart.h"
 #include "sw/device/lib/runtime/log.h"
@@ -12,18 +11,15 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
-#include "i2s_regs.h"
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
+#include "sw/device/tests/smc_i2s_test_bin.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
 static dif_uart_t uart;
-static dif_i2s_t i2s;
+static dif_smc_ctrl_t smc_ctrl;
 
 void _ottf_main(void) {
-  uint32_t en_result, regwen_result;
-  uint32_t mem_val;
-
   CHECK_DIF_OK(dif_uart_init(
       mmio_region_from_addr(TOP_MATCHA_UART0_BASE_ADDR), &uart));
   CHECK_DIF_OK(
@@ -37,12 +33,19 @@ void _ottf_main(void) {
                                 }));
   base_uart_stdout(&uart);
 
-
-
-
-  //Obsolete code: Use I2S test on SMC CL-36329
-
+  // Start testing
   test_status_set(kTestStatusInTest);
-  busy_spin_micros(10);
-  test_status_set(kTestStatusPassed);
+
+  // Copy embedded binary to SMC RAM.
+  if (kDeviceType != kDeviceSimVerilator) {
+    memcpy((void *)TOP_MATCHA_RAM_SMC_BASE_ADDR, smc_bin, smc_bin_len);
+  }
+
+  CHECK_DIF_OK(dif_smc_ctrl_init(
+      mmio_region_from_addr(TOP_MATCHA_SMC_CTRL_BASE_ADDR), &smc_ctrl));
+  CHECK_DIF_OK(dif_smc_ctrl_set_en(&smc_ctrl));
+
+  while (true) {
+    asm volatile("wfi");
+  }
 }

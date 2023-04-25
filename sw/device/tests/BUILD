@@ -42,6 +42,7 @@ sec_flash_binary(
     name = "i2s_test",
     srcs = [
         "i2s_test.c",
+        "smc_i2s_test_bin.h",
     ],
     copts = [
         "-nostdlib",
@@ -304,6 +305,14 @@ bin_to_c_file(
     var_name = "smc_bin",
 )
 
+bin_to_c_file(
+    name = "smc_i2s_test_bin",
+    srcs = [
+        "//sw/device/tests/smc:smc_i2s_test_fpga_nexus_bin",
+    ],
+    var_name = "smc_bin",
+)
+
 # TODO(ykwang): rebase dv work later
 #matcha_dv_test(
 #    name = "rstmgr_sw_rst_ctrl_test",
@@ -413,6 +422,7 @@ matcha_verilator_test(
     name = "verilator_i2s_test",
     timeout = "eternal",
     sec_flash_binary = ":i2s_test",
+    smc_flash_binary = "//sw/device/tests/smc:smc_i2s_test",
 )
 
 # All the verilator tests should be added to this test suite

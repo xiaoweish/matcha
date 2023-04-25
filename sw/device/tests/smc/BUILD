@@ -227,6 +227,23 @@ smc_flash_binary(
     ],
 )
 
+smc_flash_binary(
+    name = "smc_i2s_test",
+    srcs = [
+        "smc_i2s_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/lib/dif:i2s",
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/lib/runtime:irq",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
+    ],
+)
+
 matcha_verilator_test(
     name = "verilator_kelvin_hello_test",
     #TODO(b/259327675): support building kelvin binaries in matcha repo
