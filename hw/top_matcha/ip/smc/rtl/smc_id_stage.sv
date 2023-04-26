@@ -753,16 +753,18 @@ module smc_id_stage #(
     amo_sc_success_d = id_ptw_active_i ? amo_sc_success_q : 1'b0;
     amo_rf_success_d = 1'b0;
 
-    if (amo_lr) begin
-      amo_outstanding_res_d = 1'b1;
-    end else if (amo_sc_valid) begin
-      amo_outstanding_res_d = 1'b0;
-      amo_sc_success_d      = 1'b1;
-    end
+    if (lsu_req) begin
+      if (amo_lr) begin
+        amo_outstanding_res_d = 1'b1;
+      end else if (amo_sc_valid) begin
+        amo_outstanding_res_d = 1'b0;
+        amo_sc_success_d      = 1'b1;
+      end
 
-    // Only write 1 to rd one cycle after valid SC.W (PTW and non-PTW).
-    if ((amo_sc_valid && !ptw_spec_walk_i) || (amo_ptw_finished_q && amo_sc_success_q)) begin
-      amo_rf_success_d = 1'b1;
+      // Only write 1 to rd one cycle after valid SC.W (PTW and non-PTW).
+      if ((amo_sc_valid && !ptw_spec_walk_i) || (amo_ptw_finished_q && amo_sc_success_q)) begin
+        amo_rf_success_d = 1'b1;
+      end
     end
   end
 
