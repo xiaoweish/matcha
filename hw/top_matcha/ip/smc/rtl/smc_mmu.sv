@@ -55,6 +55,7 @@ module smc_mmu #(
     // General Control Signals
     input smc_pkg::priv_lvl_e    priv_lvl_if_i,
     input smc_pkg::priv_lvl_e    priv_lvl_lsu_i,
+    input logic                  pc_mod_instr_i,
 
     output logic                 ptw_active_o,
     output logic                 ptw_instr_walk_o,
@@ -96,11 +97,12 @@ module smc_mmu #(
   logic paging_en_lsu;
   logic is_write;
   logic data_we;
-  logic ptw_finish_delay;
+  logic ptw_finish_lsu_dec_q, ptw_finish_lsu_dec_d;
   logic store_page_fault_q, store_page_fault_d;
   logic load_page_fault_q, load_page_fault_d;
   logic mmu_data_rvalid;
   logic instr_ptw;
+  logic lsu_outstanding_req;
 
   mem_out_t mem_out;
 
@@ -114,6 +116,7 @@ module smc_mmu #(
 
   logic [19:0] instr_addr_prev_upper;
   logic legal_boundary_q, legal_boundary_d;
+  logic cross_page_boundary;
 
   logic mem_in_gnt;
   logic mem_in_rvalid;
@@ -184,6 +187,7 @@ module smc_mmu #(
     .ptw_spec_iwalk_o       ( ptw_spec_iwalk_o            ),
 
     .lsu_req_i              ( lsu_req_i                   ),
+    .lsu_outstanding_req_i  ( lsu_outstanding_req         ),
     .is_write_i             ( is_write                    ),
 
     .mstatus_mxr_i          ( mstatus_mxr_i               ),
@@ -255,15 +259,24 @@ module smc_mmu #(
             (priv_lvl_if_i == PRIV_LVL_U && !itlb_pte_content.u);
 
 
-  // Don't flush the fifo for legal 4KiB boundary crossing
+  // Don't flush the fifo for legal 4KiB boundary crossing. Immediately alert
+  // the IF stage so only outstanding instr requests are accepted.
+  assign cross_page_boundary = (mmu_instr_addr_i[11:0] == 12'b0) &&
+                               (mmu_instr_addr_i[31:12] == (instr_addr_prev_upper + 20'b1));
   always_comb begin
-    legal_boundary_d = legal_boundary_q;
-    if (!ptw_instr_walk_o)
-      legal_boundary_d = 1'b0;
+    legal_boundary_d = 1'b0;
+    if (paging_en) begin
+      if ((~itlb_hit & lsu_outstanding_req & dtlb_ptw_active) | instr_ptw) begin
+        legal_boundary_d = cross_page_boundary & ~pc_mod_instr_i;
+      end
+    end
+  end
 
-    if ((mmu_instr_addr_i[11:0] == 12'b0) && ptw_spec_iwalk_o &&
-        (mmu_instr_addr_i[31:12] == (instr_addr_prev_upper + 20'b1))) begin
-      legal_boundary_d = 1'b1;
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      instr_addr_prev_upper  <= '0;
+    end else if (mmu_instr_req_i) begin
+      instr_addr_prev_upper  <= mmu_instr_addr_i[31:12];
     end
   end
 
@@ -271,9 +284,13 @@ module smc_mmu #(
   assign ptw_if_flush_o = ptw_spec_iwalk_o & !legal_boundary_d;
 
 
-  // Both ITLB and DTLB misses cause a PTW into DMEM
+  // Both ITLB and DTLB misses cause a PTW into DMEM. We let outstanding
+  // LSU requests finish.
   assign instr_ptw = ptw_spec_iwalk_o || ptw_instr_walk_o;
+
   always_comb begin
+    lsu_outstanding_req = lsu_req_in_dec_i & ~lsu_req_i & ~load_page_fault_q & ~store_page_fault_q;
+
     mem_in_gnt    = data_gnt_i;
     mem_in_rvalid = data_rvalid_i;
     mem_in_rdata  = data_rdata_i;
@@ -305,16 +322,16 @@ module smc_mmu #(
       // page boundaries to complete.
       instr_addr_o        = mmu_instr_addr_i;
       instr_req_o         = '0;
-      mmu_instr_rvalid_o  = legal_boundary_q ? instr_rvalid_i : 1'b1;
+      mmu_instr_rvalid_o  = legal_boundary_d ? instr_rvalid_i : 1'b1;
       mmu_instr_rdata_o   = instr_rdata_i;
-      mmu_instr_gnt_o     = legal_boundary_q ? instr_gnt_i : 1'b1;
+      mmu_instr_gnt_o     = legal_boundary_d ? instr_gnt_i : 1'b1;
 
       instr_page_fault_o = ptw_error && ptw_instr_walk_o;
 
     // Paging disabled
     end else begin
       instr_addr_o        = mmu_instr_addr_i;
-      instr_req_o         = mmu_instr_req_i && !ptw_spec_walk_o;
+      instr_req_o         = mmu_instr_req_i && !instr_ptw;
 
       mmu_instr_rvalid_o  = instr_rvalid_i;
       mmu_instr_rdata_o   = instr_rdata_i;
@@ -324,7 +341,7 @@ module smc_mmu #(
 
   // If we enter a multicycle state, we must pass rvalid to the LSU
   // immediately to perform ops reliant on instr_first_cycle
-  assign mmu_data_rvalid = amo_sc_lsu_written_i || load_page_fault_q;
+  assign mmu_data_rvalid = amo_sc_lsu_written_i || load_page_fault_q || store_page_fault_q;
 
   // DMEM Interface
   always_comb begin: dmem_addr_translate
@@ -346,8 +363,8 @@ module smc_mmu #(
       // Construct outputs
       data_addr_o        = dtlb_superpage ? {dtlb_pte_content.ppn[19:10], mmu_data_addr_i[21:0]} :
                                             {dtlb_pte_content.ppn[19:0],  mmu_data_addr_i[11:0]};
-      data_req_o         = ptw_finish_delay || mmu_data_req_i;
-      data_we            = is_write & (ptw_finish_delay | lsu_req_done_i);
+      data_req_o         = mmu_data_req_i;
+      data_we            = is_write & (ptw_finish_lsu_dec_q | lsu_req_done_i);
       data_be_o          = mmu_data_be_i;
       data_wdata_o       = mmu_data_wdata_i;
 
@@ -398,19 +415,22 @@ module smc_mmu #(
   // hardware exception requests as they trap to M mode and disable paging
   assign data_we_o = data_cmd_e'({mmu_data_we_i[4:1], (data_we & (!store_page_fault_d && !store_page_fault_q))});
 
+  // Send data requests originally suppressed due to a PTW
+  assign ptw_finish_lsu_dec_d = ptw_finished_o & lsu_req_in_dec_i;
+
   assign store_page_fault_o = store_page_fault_q;
   assign load_page_fault_o = load_page_fault_q;
 
 
+
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
-      ptw_finish_delay       <= 1'b0;
-      instr_addr_prev_upper  <= '0;
+      ptw_finish_lsu_dec_q   <= 1'b0;
       legal_boundary_q       <= 1'b0;
       store_page_fault_q     <= 1'b0;
+      load_page_fault_q      <= 1'b0;
     end else begin
-      ptw_finish_delay       <= ptw_finished_o;
-      instr_addr_prev_upper  <= mmu_instr_addr_i[31:12];
+      ptw_finish_lsu_dec_q   <= ptw_finish_lsu_dec_d;
       legal_boundary_q       <= legal_boundary_d;
       store_page_fault_q     <= store_page_fault_d;
       load_page_fault_q      <= load_page_fault_d;

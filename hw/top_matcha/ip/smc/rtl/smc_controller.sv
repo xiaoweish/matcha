@@ -121,6 +121,8 @@ module smc_controller #(
   input logic                   ptw_spec_walk_i,
   input logic                   ptw_finished_i,
   input logic                   mmu_legal_boundary_i,
+  input logic                   ptw_finish_lsu_req_i,
+  output logic                  pc_mod_instr_o,
   output logic                  ptw_pc_change_instr_o,
   output logic                  tlb_flush_o
 );
@@ -480,6 +482,11 @@ module smc_controller #(
   // instruction that triggers a PTW is a jump or branch
   assign ptw_pc_change_instr_o = ptw_pc_change_instr_q;
 
+  // Inform the MMU of instructions that change may change control flow
+  // during a page boundary fetch
+  assign pc_mod_instr_o = special_req_pc_change | sfence_insn_i;
+
+
   /////////////////////
   // Core controller //
   /////////////////////
@@ -800,7 +807,7 @@ module smc_controller #(
       // physical addresses to Sv32, but not vice versa. If a fault occurs, we
       // need to flush instead.
       PAGING_IF: begin
-        flush_id         = 1'b1;
+        flush_id         = ~ptw_finish_lsu_req_i;  // Don't flush an outstanding req
         pc_set_o         = mmu_legal_boundary_i ? 1'b0 : 1'b1;
         controller_run_o = 1'b1;
         // TODO(hoangm): Need more generalization similar to pc changes
@@ -858,6 +865,7 @@ module smc_controller #(
             instr_page_fault_prio: begin
               exc_cause_o = ExcCauseInstrPageFault;
               csr_save_if_o = 1'b1;  // save the faulting virtual instruction
+              ptw_pc_change_instr_d = 1'b0;  // exc logic handles pc change
             end
             instr_fetch_err_prio: begin
               exc_cause_o = ExcCauseInstrAccessFault;

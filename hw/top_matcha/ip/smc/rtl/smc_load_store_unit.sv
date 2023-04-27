@@ -66,7 +66,10 @@ module smc_load_store_unit import smc_pkg::*; #(
   output logic                 busy_o,
 
   output logic                 perf_load_o,
-  output logic                 perf_store_o
+  output logic                 perf_store_o,
+
+  // mmu
+  input logic                  ptw_spec_iwalk_i
 );
 
   logic [31:0]  data_addr;
@@ -392,7 +395,7 @@ module smc_load_store_unit import smc_pkg::*; #(
 
       IDLE: begin
         pmp_err_d = 1'b0;
-        if (lsu_req_i) begin
+        if (lsu_req_i & ~ptw_spec_iwalk_i) begin
           data_req_o   = 1'b1;
           pmp_err_d    = data_pmp_err_i;
           lsu_err_d    = 1'b0;

@@ -103,6 +103,7 @@ module smc_tlb import smc_pkg::*; #(
             tlb_hit       = 1'b1;
             is_superpage  = tlb_entry_q[i].superpage;
             hit_index     = i[$clog2(TLB_ENTRIES)-1:0];
+            hit_rank      = tlb_rank_q[i];
           end
         end
 

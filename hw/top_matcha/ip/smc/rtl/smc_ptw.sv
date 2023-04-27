@@ -35,6 +35,7 @@ module smc_ptw import smc_pkg::*; #(
     output logic             ptw_spec_iwalk_o,
 
     input logic              lsu_req_i,
+    input logic              lsu_outstanding_req_i,
     input logic              is_write_i,
 
     // CSRs
@@ -117,7 +118,7 @@ module smc_ptw import smc_pkg::*; #(
        instr_walk_d  = 1'b0;
 
        // ITLB Miss. Begin PTW
-       if (translation_en_i & ~itlb_hit_i) begin
+       if (translation_en_i & ~itlb_hit_i & ~lsu_outstanding_req_i) begin
          ptw_pptr_d        = {satp_root_ppn_i, itlb_vaddr_i[31:22], 2'b0};
          vaddr_d           = itlb_vaddr_i;
          state_d           = WAIT_GRANT;

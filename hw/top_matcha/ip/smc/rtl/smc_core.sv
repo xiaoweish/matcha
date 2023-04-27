@@ -399,6 +399,7 @@ module smc_core import smc_pkg::*; #(
   logic                  mmu_ptw_if_flush;
   logic                  mmu_ptw_instr_walk;
   logic                  mmu_legal_boundary;
+  logic                  mmu_pc_mod_instr;
   logic                  ptw_pc_change_instr;
   logic                  lsu_req_in_dec;
 
@@ -726,6 +727,7 @@ module smc_core import smc_pkg::*; #(
     .ptw_finished_i       (mmu_ptw_finished),
     .ptw_spec_walk_i      (mmu_ptw_spec_walk),
     .mmu_legal_boundary_i (mmu_legal_boundary),
+    .pc_mod_instr_o       (mmu_pc_mod_instr),
     .ptw_pc_change_instr_o(ptw_pc_change_instr),
     .lsu_req_in_dec_o     (lsu_req_in_dec),
 
@@ -841,7 +843,10 @@ module smc_core import smc_pkg::*; #(
     .busy_o(lsu_busy),
 
     .perf_load_o (perf_load),
-    .perf_store_o(perf_store)
+    .perf_store_o(perf_store),
+
+    // mmu
+    .ptw_spec_iwalk_i(mmu_ptw_spec_iwalk)
   );
 
   ////////////////////////////
@@ -909,6 +914,7 @@ module smc_core import smc_pkg::*; #(
       // General Control Signals
       .priv_lvl_if_i         ( priv_mode_if       ),
       .priv_lvl_lsu_i        ( priv_mode_lsu      ),
+      .pc_mod_instr_i        ( mmu_pc_mod_instr   ),
       .ptw_active_o          ( mmu_ptw_active     ),
       .ptw_finished_o        ( mmu_ptw_finished   ),
       .ptw_spec_walk_o       ( mmu_ptw_spec_walk  ),

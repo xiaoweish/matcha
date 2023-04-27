@@ -202,6 +202,7 @@ module smc_id_stage #(
   input logic                        ptw_finished_i,
   input logic                        ptw_spec_walk_i,
   input logic                        mmu_legal_boundary_i,
+  output logic                       pc_mod_instr_o,
   output logic                       ptw_pc_change_instr_o,
   output logic                       tlb_flush_o,
   output logic                       lsu_req_in_dec_o,
@@ -328,7 +329,9 @@ module smc_id_stage #(
   logic amo_rf_success_d, amo_rf_success_q;
   logic amo_outstanding_res_q, amo_outstanding_res_d;
   logic amo_outstanding_req;
-  logic amo_ptw_finished_q;
+
+  // MMU
+  logic ptw_finished_q;
 
 
   /////////////
@@ -553,7 +556,7 @@ module smc_id_stage #(
     .amo_sc_o             (amo_sc),
     .amo_lr_o             (amo_lr),
     .amo_outstanding_req_i(amo_outstanding_req),
-    .amo_ptw_finished_i   (amo_ptw_finished_q),
+    .amo_ptw_finished_i   (ptw_finished_q),
     .amo_rf_success_i     (amo_rf_success_o)
   );
 
@@ -627,6 +630,7 @@ module smc_id_stage #(
   assign illegal_insn_o = instr_valid_i &
       (illegal_insn_dec | illegal_csr_insn_i | illegal_dret_insn | illegal_mode_insn |
        illegal_smode_insn | illegal_umode_insn | illegal_satp_write_i);
+
 
   smc_controller #(
     .WritebackStage (WritebackStage),
@@ -733,6 +737,8 @@ module smc_id_stage #(
     .ptw_spec_walk_i      (ptw_spec_walk_i),
     .ptw_finished_i       (ptw_finished_i),
     .mmu_legal_boundary_i (mmu_legal_boundary_i),
+    .ptw_finish_lsu_req_i (lsu_req),
+    .pc_mod_instr_o       (pc_mod_instr_o),
     .ptw_pc_change_instr_o(ptw_pc_change_instr_o),
     .tlb_flush_o          (tlb_flush_o)
   );
@@ -762,7 +768,7 @@ module smc_id_stage #(
       end
 
       // Only write 1 to rd one cycle after valid SC.W (PTW and non-PTW).
-      if ((amo_sc_valid && !ptw_spec_walk_i) || (amo_ptw_finished_q && amo_sc_success_q)) begin
+      if ((amo_sc_valid && !ptw_spec_walk_i) || (ptw_finished_q && amo_sc_success_q)) begin
         amo_rf_success_d = 1'b1;
       end
     end
@@ -772,28 +778,29 @@ module smc_id_stage #(
     if (!rst_ni) begin
       amo_outstanding_res_q <= 1'b0;
       amo_sc_success_q      <= 1'b0;
-      amo_ptw_finished_q    <= 1'b0;
       amo_rf_success_q      <= 1'b0;
+      ptw_finished_q        <= 1'b0;
     end else begin
       amo_outstanding_res_q <= amo_outstanding_res_d;
       amo_sc_success_q      <= amo_sc_success_d;
-      amo_ptw_finished_q    <= ptw_finished_i;
       amo_rf_success_q      <= amo_rf_success_d;
+      ptw_finished_q        <= ptw_finished_i;
     end
   end
 
 
   assign multdiv_en_dec   = mult_en_dec | div_en_dec;
 
-  assign lsu_req         = instr_executing ? data_req_allowed & lsu_req_dec  : 1'b0;
-  assign mult_en_id      = instr_executing ? mult_en_dec                     : 1'b0;
-  assign div_en_id       = instr_executing ? div_en_dec                      : 1'b0;
+  assign lsu_req      = instr_executing ? (data_req_allowed | ptw_finished_q) &
+                                           lsu_req_dec & ~mmu_data_req_fault   : 1'b0;
+  assign mult_en_id   = instr_executing ? mult_en_dec                          : 1'b0;
+  assign div_en_id    = instr_executing ? div_en_dec                           : 1'b0;
 
-  assign lsu_req_o               = lsu_req;
-  assign lsu_we_o                = lsu_we;
-  assign lsu_type_o              = lsu_type;
-  assign lsu_sign_ext_o          = lsu_sign_ext;
-  assign lsu_wdata_o             = rf_rdata_b_fwd;
+  assign lsu_req_o        = lsu_req;
+  assign lsu_we_o         = lsu_we;
+  assign lsu_type_o       = lsu_type;
+  assign lsu_sign_ext_o   = lsu_sign_ext;
+  assign lsu_wdata_o      = rf_rdata_b_fwd;
 
   // csr_op_en_o is set when CSR access should actually happen.
   // csv_access_o is set when CSR access instruction is present and is used to compute whether a CSR
