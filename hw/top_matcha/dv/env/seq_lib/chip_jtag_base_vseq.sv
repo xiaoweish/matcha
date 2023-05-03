@@ -13,15 +13,9 @@ class chip_jtag_base_vseq extends chip_sw_base_vseq;
   `uvm_object_utils(chip_jtag_base_vseq)
 
   `uvm_object_new
-  jtag_dmi_reg_block jtag_dmi_ral;
-
-  virtual function void set_handles();
-    super.set_handles();
-    jtag_dmi_ral = cfg.jtag_dmi_ral;
-  endfunction // set_handles
 
   virtual task pre_start();
-    select_jtag = SelectRVJtagTap;
+    cfg.chip_vif.tap_straps_if.drive(JtagTapRvDm);
     super.pre_start();
     max_outstanding_accesses = 1;
   endtask
@@ -31,13 +25,20 @@ class chip_jtag_base_vseq extends chip_sw_base_vseq;
     csr_wr(.ptr(jtag_dmi_ral.dmcontrol.dmactive), .value(1), .blocking(1), .predict(1));
     cfg.clk_rst_vif.wait_clks(5);
     csr_wr(.ptr(jtag_dmi_ral.dmcontrol.ndmreset), .value(1));
-    cfg.clk_rst_vif.wait_clks(5);
 
+    // spin wait on reset completion
+    `DV_WAIT(cfg.chip_vif.lc_ready == '0)
+    `uvm_info(`gfn, "LC controller reset", UVM_MEDIUM)
+
+    `DV_WAIT(cfg.chip_vif.lc_ready == 1'b1)
+    `uvm_info(`gfn, "LC controller initialized", UVM_MEDIUM)
+
+    #10us;
   endtask
 
    task ndm_reset_off();
-      csr_wr(.ptr(jtag_dmi_ral.dmcontrol.ndmreset), .value(0));
-      cfg.clk_rst_vif.wait_clks(5);
+     csr_wr(.ptr(jtag_dmi_ral.dmcontrol.ndmreset), .value(0));
+     cfg.clk_rst_vif.wait_clks(5);
    endtask
 
   virtual task apply_reset(string kind = "HARD");
@@ -48,4 +49,5 @@ class chip_jtag_base_vseq extends chip_sw_base_vseq;
       super.apply_reset(kind);
     join
   endtask
+
 endclass

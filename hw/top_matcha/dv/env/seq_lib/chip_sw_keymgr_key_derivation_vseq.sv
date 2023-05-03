@@ -10,7 +10,7 @@
 //  - For HardwareRevisionSecret, use the constant values in design.
 //  - Configure the keymgr and advance to `CreatorRootKey` and `OwnerIntermediateKey`.
 //  - Check keymgr internal keys after advance operations.
-//  - Generate identity / SW output for both Attestation CDI and Sealing CDI.
+//  - Generate identity / SW output for the Sealing CDI.
 //  - KMAC should finish hashing successfully (not visible to SW) and return digest to
 //    keymgr.
 //  - Verify that the keymgr has received valid output from the KMAC.
@@ -73,47 +73,53 @@ class chip_sw_keymgr_key_derivation_vseq extends chip_sw_base_vseq;
       32'hde919d54, 32'h322288d8, 32'h4bd127c7, 32'h9f89bc56,
       32'hb4fb0fdf, 32'h1ca1567b, 32'h13a0e876, 32'hb6521d8f};
 
+  localparam bit [31:0] SwKeyVersion = 32'h11;
+
   localparam gen_out_data_t GenSWOutData = '{
-      32'haa, // KeyVersion
+      SwKeyVersion,
       Salt,
       top_matcha_rnd_cnst_pkg::RndCnstKeymgrNoneSeed,
       top_matcha_rnd_cnst_pkg::RndCnstKeymgrSoftOutputSeed};
 
   localparam gen_out_data_t GenKmacOutData = '{
-      32'haa, // KeyVersion
+      SwKeyVersion,
       Salt,
       top_matcha_rnd_cnst_pkg::RndCnstKeymgrKmacSeed,
       top_matcha_rnd_cnst_pkg::RndCnstKeymgrHardOutputSeed};
 
   localparam gen_out_data_t GenAesOutData = '{
-      32'haa, // KeyVersion
+      SwKeyVersion,
       Salt,
       top_matcha_rnd_cnst_pkg::RndCnstKeymgrAesSeed,
       top_matcha_rnd_cnst_pkg::RndCnstKeymgrHardOutputSeed};
 
   localparam gen_out_data_t GenOtbnOutData = '{
-      32'haa, // KeyVersion
+      SwKeyVersion,
       Salt,
       top_matcha_rnd_cnst_pkg::RndCnstKeymgrOtbnSeed,
       top_matcha_rnd_cnst_pkg::RndCnstKeymgrHardOutputSeed};
 
+  bit lc_at_prod;
+
+  virtual task dut_init(string reset_kind = "HARD");
+    super.dut_init(reset_kind);
+    void'($value$plusargs("lc_at_prod=%0d", lc_at_prod));
+    if (lc_at_prod) begin
+      cfg.mem_bkdr_util_h[Otp].otp_write_lc_partition_state(LcStProd);
+    end
+  endtask
+
   virtual task body();
     string path_internal_key = "tb.dut.top_matcha.u_keymgr.u_ctrl.key_o.key";
-    string path_kmac_key = "tb.dut.top_matcha.u_keymgr.kmac_key_o";
-    string path_aes_key = "tb.dut.top_matcha.u_keymgr.aes_key_o";
-    string path_otbn_key = "tb.dut.top_matcha.u_keymgr.otbn_key_o";
     key_shares_t new_key;
-    keymgr_pkg::hw_key_req_t hw_key;
-    keymgr_pkg::otbn_key_req_t otbn_key;
     bit [keymgr_pkg::KeyWidth-1:0] cur_unmasked_key;
     bit [keymgr_pkg::KeyWidth-1:0] new_unmasked_key;
     bit [keymgr_pkg::AdvDataWidth-1:0] creator_data;
-    bit [keymgr_pkg::KeyWidth-1:0]     exp_digest;
 
     super.body();
 
     // wait and check Keymgr entered CreatorRootKey State
-    wait (cfg.sw_logger_vif.printed_log == "Keymgr entered CreatorRootKey State");
+    `DV_WAIT(cfg.sw_logger_vif.printed_log == "Keymgr entered CreatorRootKey State")
     cur_unmasked_key = get_unmasked_key(get_otp_root_key());
     `DV_CHECK_FATAL(uvm_hdl_check_path(path_internal_key))
     `DV_CHECK_FATAL(uvm_hdl_read(path_internal_key, new_key))
@@ -122,45 +128,43 @@ class chip_sw_keymgr_key_derivation_vseq extends chip_sw_base_vseq;
     get_creator_data(creator_data);
     check_internal_key(cur_unmasked_key, creator_data, new_unmasked_key);
 
-    wait (cfg.sw_logger_vif.printed_log == "Keymgr generated identity at CreatorRootKey State");
+    `DV_WAIT(cfg.sw_logger_vif.printed_log == "Keymgr generated identity at CreatorRootKey State")
     check_gen_id(new_unmasked_key, top_matcha_rnd_cnst_pkg::RndCnstKeymgrCreatorIdentitySeed);
 
     // wait and check Keymgr entered OwnerIntKey State
-    wait (cfg.sw_logger_vif.printed_log == "Keymgr entered OwnerIntKey State");
+    `DV_WAIT(cfg.sw_logger_vif.printed_log == "Keymgr entered OwnerIntKey State");
     cur_unmasked_key = new_unmasked_key;
     `DV_CHECK_FATAL(uvm_hdl_read(path_internal_key, new_key))
     new_unmasked_key = get_unmasked_key(new_key);
 
     check_internal_key(cur_unmasked_key, get_owner_int_data(), new_unmasked_key);
+    check_op_in_owner_int_state(new_unmasked_key);
+  endtask
 
-    wait (cfg.sw_logger_vif.printed_log == "Keymgr generated identity at OwnerIntKey State");
-    check_gen_id(new_unmasked_key, top_matcha_rnd_cnst_pkg::RndCnstKeymgrOwnerIntIdentitySeed);
+  virtual task check_op_in_owner_int_state(bit [keymgr_pkg::KeyWidth-1:0] unmasked_key);
+    string path_otbn_key = "tb.dut.top_matcha.u_keymgr.otbn_key_o";
+    bit [keymgr_pkg::KeyWidth-1:0]     exp_digest;
+    bit [keymgr_pkg::KeyWidth-1:0]     unused_key;
 
-    wait (cfg.sw_logger_vif.printed_log == "Keymgr generated SW output at OwnerIntKey State");
+    `DV_WAIT(cfg.sw_logger_vif.printed_log == "Keymgr generated identity at OwnerIntKey State")
+    check_gen_id(unmasked_key, top_matcha_rnd_cnst_pkg::RndCnstKeymgrOwnerIntIdentitySeed);
+
+    `DV_WAIT(cfg.sw_logger_vif.printed_log == "Keymgr generated SW output at OwnerIntKey State")
     get_sw_shares(exp_digest);
-    check_gen_out(new_unmasked_key, GenSWOutData, exp_digest);
+    check_gen_out(unmasked_key, GenSWOutData, exp_digest);
 
     // check 3 sideload interfaces
-    wait (cfg.sw_logger_vif.printed_log ==
-          "Keymgr generated HW output for Kmac at OwnerIntKey State");
-    `DV_CHECK_FATAL(uvm_hdl_check_path(path_kmac_key))
-    `DV_CHECK_FATAL(uvm_hdl_read(path_kmac_key, hw_key))
-    `DV_CHECK_EQ(hw_key.valid, 1)
-    check_gen_out(new_unmasked_key, GenKmacOutData, get_unmasked_key(hw_key.key));
+    check_kmac_sideload(unmasked_key, unused_key);
 
-    wait (cfg.sw_logger_vif.printed_log ==
-          "Keymgr generated HW output for Aes at OwnerIntKey State");
-    `DV_CHECK_FATAL(uvm_hdl_check_path(path_aes_key))
-    `DV_CHECK_FATAL(uvm_hdl_read(path_aes_key, hw_key))
-    `DV_CHECK_EQ(hw_key.valid, 1)
-    check_gen_out(new_unmasked_key, GenAesOutData, get_unmasked_key(hw_key.key));
+    check_aes_sideload(unmasked_key, unused_key);
 
     // otbn sideload key is 384 bit, so it's treated a bit differently
     begin
+      keymgr_pkg::otbn_key_req_t otbn_key;
       bit [7:0] data_arr[];
       bit [kmac_pkg::AppDigestW-1:0] unmask_act_key, unmask_exp_key;
-      wait (cfg.sw_logger_vif.printed_log ==
-            "Keymgr generated HW output for Otbn at OwnerIntKey State");
+      `DV_WAIT(cfg.sw_logger_vif.printed_log ==
+            "Keymgr generated HW output for Otbn at OwnerIntKey State")
       `DV_CHECK_FATAL(uvm_hdl_check_path(path_otbn_key))
       `DV_CHECK_FATAL(uvm_hdl_read(path_otbn_key, otbn_key))
       `DV_CHECK_EQ(otbn_key.valid, 1)
@@ -168,13 +172,40 @@ class chip_sw_keymgr_key_derivation_vseq extends chip_sw_base_vseq;
       unmask_act_key = otbn_key.key[0] ^ otbn_key.key[1];
 
       {<< byte {data_arr}} = GenOtbnOutData;
-      unmask_exp_key = get_kmac_digest(new_unmasked_key, data_arr);
+      unmask_exp_key = get_kmac_digest(unmasked_key, data_arr);
 
       `DV_CHECK_EQ(unmask_act_key, unmask_exp_key)
     end
 
     // The next operation is disable, and key will be wiped and changed every cycle.
     $assertoff(0, "tb.dut.top_matcha.u_kmac.u_kmac_core.KeyDataStable_M");
+  endtask
+
+  virtual task check_kmac_sideload(bit [keymgr_pkg::KeyWidth-1:0] unmasked_key,
+                                   output bit [keymgr_pkg::KeyWidth-1:0] sideload_kmac_key);
+    keymgr_pkg::hw_key_req_t hw_key;
+    string path_kmac_key = "tb.dut.top_matcha.u_keymgr.kmac_key_o";
+    `DV_WAIT(cfg.sw_logger_vif.printed_log ==
+          "Keymgr generated HW output for Kmac at OwnerIntKey State")
+    `DV_CHECK_FATAL(uvm_hdl_check_path(path_kmac_key))
+    `DV_CHECK_FATAL(uvm_hdl_read(path_kmac_key, hw_key))
+    `DV_CHECK_EQ(hw_key.valid, 1)
+    sideload_kmac_key = get_unmasked_key(hw_key.key);
+    check_gen_out(unmasked_key, GenKmacOutData, sideload_kmac_key);
+  endtask
+
+  virtual task check_aes_sideload(bit [keymgr_pkg::KeyWidth-1:0] unmasked_key,
+                                  output bit [keymgr_pkg::KeyWidth-1:0] sideload_aes_key);
+    keymgr_pkg::hw_key_req_t hw_key;
+    string path_aes_key = "tb.dut.top_matcha.u_keymgr.aes_key_o";
+    `DV_WAIT(cfg.sw_logger_vif.printed_log ==
+          "Keymgr generated HW output for Aes at OwnerIntKey State")
+    `DV_CHECK_FATAL(uvm_hdl_check_path(path_aes_key))
+    `DV_CHECK_FATAL(uvm_hdl_read(path_aes_key, hw_key))
+    `DV_CHECK_EQ(hw_key.valid, 1)
+    sideload_aes_key = get_unmasked_key(hw_key.key);
+    check_gen_out(unmasked_key, GenAesOutData, get_unmasked_key(hw_key.key));
+
   endtask
 
   virtual function bit [keymgr_pkg::KeyWidth-1:0] get_unmasked_key(key_shares_t two_share_key);
@@ -200,7 +231,15 @@ class chip_sw_keymgr_key_derivation_vseq extends chip_sw_base_vseq;
     `uvm_info(`gfn, $sformatf("DeviceIdentifier 0x%0h", creator_data.DeviceIdentifier),
               UVM_LOW)
 
-    creator_data.HealthMeasurement = top_matcha_rnd_cnst_pkg::RndCnstLcCtrlLcKeymgrDivTestDevRma;
+    // this test uses either PROD or RMA state
+    if (lc_at_prod) begin
+      creator_data.HealthMeasurement =
+          top_matcha_rnd_cnst_pkg::RndCnstLcCtrlLcKeymgrDivProduction;
+    end else begin
+      creator_data.HealthMeasurement =
+          top_matcha_rnd_cnst_pkg::RndCnstLcCtrlLcKeymgrDivTestDevRma;
+    end
+
     for (int i = 0; i < keymgr_pkg::KeyWidth / TL_DW; i++) begin
       bit [TL_DW-1:0] rdata;
       csr_peek(ral.rom_ctrl_regs.digest[i], rdata);

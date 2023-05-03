@@ -18,11 +18,14 @@ class chip_sw_lc_walkthrough_testunlocks_vseq extends chip_sw_base_vseq;
   bit [7:0] otp_exit_token[TokenWidthByte];
   bit [7:0] otp_unlock_token[TokenWidthByte];
 
-  // Reassign `select_jtag` variable to drive LC JTAG tap and disable mubi assertion errors.
   virtual task pre_start();
-    select_jtag = SelectLCJtagTap;
-    otp_raw_img_mubi_assertion_ctrl(.enable(0));
+    cfg.chip_vif.tap_straps_if.drive(JtagTapLc);
     super.pre_start();
+  endtask
+
+  virtual task apply_reset(string kind = "HARD");
+    super.apply_reset();
+    set_otp_creator_sw_cfg_rom_exec_en(1);
   endtask
 
   virtual task body();
@@ -48,8 +51,8 @@ class chip_sw_lc_walkthrough_testunlocks_vseq extends chip_sw_base_vseq;
     apply_reset();
 
     repeat (NumIterations) begin
-      wait (string'(cfg.sw_logger_vif.printed_log) ==
-            $sformatf("Waiting for LC transtition %0d done and reboot.", curr_state));
+      `DV_WAIT(string'(cfg.sw_logger_vif.printed_log) ==
+            $sformatf("Waiting for LC transtition %0d done and reboot.", curr_state))
       wait_lc_status(LcTransitionSuccessful);
       apply_reset();
 

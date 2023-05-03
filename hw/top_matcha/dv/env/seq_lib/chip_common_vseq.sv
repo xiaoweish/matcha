@@ -14,32 +14,39 @@ class chip_common_vseq extends chip_stub_cpu_base_vseq;
     super.post_apply_reset(reset_kind);
 
     for (int ram_idx = 0; ram_idx < cfg.num_ram_ret_tiles; ram_idx++) begin
-      cfg.mem_bkdr_util_h[int'(RamRet0) + ram_idx].randomize_mem();
+      cfg.mem_bkdr_util_h[chip_mem_e'(RamRet0 + ram_idx)].randomize_mem();
     end
     for (int ram_idx = 0; ram_idx < cfg.num_ram_main_tiles; ram_idx++) begin
-      cfg.mem_bkdr_util_h[int'(RamMain0) + ram_idx].randomize_mem();
+      cfg.mem_bkdr_util_h[chip_mem_e'(RamMain0 + ram_idx)].randomize_mem();
     end
-    wait_rom_check_done();
   endtask
 
   virtual task body();
     string csr_test_type;
     void'($value$plusargs("+csr_%0s", csr_test_type));
+    // sio are driven X when csb is inactive, but these pins can be configured as wakeup cause,
+    // assign a known value to avoid X propagation in case that `PINMUX.WKUP_CAUSE` is programmed.
+    cfg.chip_vif.spi_host_if.sio_out = $urandom;
+
     // These types of CSR tests are quite long; run them only once.
     if (csr_test_type inside {"bit_bash", "aliasing"}) num_trans = 1;
     run_common_vseq_wrapper(num_trans);
   endtask : body
 
   virtual task pre_start();
+    // CSR tests write to chip CSRs, which includes the pinmux registers. Random writes to the
+    // pinmux may inadvertently connect the chip IOs to peripherals, causing Xs to propagate, if
+    // the chip MIOs are not initialized. Hence, we weakly pull down ALL MIOs for these tests.
+    cfg.chip_vif.mios_if.pins_pd = '1;
+    cfg.chip_vif.dios_if.pins_pd[top_matcha_pkg::DioPadSpiDevD3:
+                                 top_matcha_pkg::DioPadSpiHostD0] = '1;
+
     super.pre_start();
     // Disable assertions failed due to CSR random write value.
     $assertoff(0,
         "tb.dut.top_matcha.u_adc_ctrl_aon.u_adc_ctrl_core.u_adc_ctrl_fsm.LpSampleCntCfg_M");
     $assertoff(0,
         "tb.dut.top_matcha.u_adc_ctrl_aon.u_adc_ctrl_core.u_adc_ctrl_fsm.NpSampleCntCfg_M");
-    $assertoff(0, "tb.dut.u_ast.u_jitter_en_sync.PrimMubi4SyncCheckTransients_A");
-    $assertoff(0, "tb.dut.u_ast.u_jitter_en_sync.PrimMubi4SyncCheckTransients0_A");
-    $assertoff(0, "tb.dut.u_ast.u_jitter_en_sync.PrimMubi4SyncCheckTransients1_A");
   endtask
 
   virtual task post_start();
@@ -48,8 +55,9 @@ class chip_common_vseq extends chip_stub_cpu_base_vseq;
         "tb.dut.top_matcha.u_adc_ctrl_aon.u_adc_ctrl_core.u_adc_ctrl_fsm.LpSampleCntCfg_M");
     $asserton(0,
         "tb.dut.top_matcha.u_adc_ctrl_aon.u_adc_ctrl_core.u_adc_ctrl_fsm.NpSampleCntCfg_M");
-    $asserton(0, "tb.dut.u_ast.u_jitter_en_sync.PrimMubi4SyncCheckTransients_A");
-    $asserton(0, "tb.dut.u_ast.u_jitter_en_sync.PrimMubi4SyncCheckTransients0_A");
-    $asserton(0, "tb.dut.u_ast.u_jitter_en_sync.PrimMubi4SyncCheckTransients1_A");
+    cfg.chip_vif.mios_if.pins_pd = '0;
+    cfg.chip_vif.dios_if.pins_pd[top_matcha_pkg::DioPadSpiDevD3:
+                                 top_matcha_pkg::DioPadSpiHostD0] = '0;
   endtask
+
 endclass

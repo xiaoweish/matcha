@@ -20,14 +20,16 @@ class chip_sw_lc_walkthrough_vseq extends chip_sw_base_vseq;
 
   lc_ctrl_state_pkg::dec_lc_state_e dest_dec_state = lc_ctrl_state_pkg::DecLcStProdEnd;
 
-  // Reassign `select_jtag` variable to drive LC JTAG tap and disable mubi assertion errors.
   virtual task pre_start();
     `DV_GET_ENUM_PLUSARG(lc_ctrl_state_pkg::dec_lc_state_e, dest_dec_state, dest_dec_state)
     `uvm_info(`gfn, $sformatf("Destination state is %0s", dest_dec_state.name), UVM_MEDIUM)
-
-    select_jtag = SelectLCJtagTap;
-    otp_raw_img_mubi_assertion_ctrl(.enable(0));
+    cfg.chip_vif.tap_straps_if.drive(JtagTapLc);
     super.pre_start();
+  endtask
+
+  virtual task apply_reset(string kind = "HARD");
+    super.apply_reset();
+    set_otp_creator_sw_cfg_rom_exec_en(1);
   endtask
 
   virtual task body();
@@ -61,7 +63,7 @@ class chip_sw_lc_walkthrough_vseq extends chip_sw_base_vseq;
     jtag_lc_state_transition(DecLcStRaw, DecLcStTestUnlocked0);
     apply_reset();
 
-    wait (cfg.sw_logger_vif.printed_log == "Waiting for LC transition done and reboot.");
+    `DV_WAIT(cfg.sw_logger_vif.printed_log == "Waiting for LC transition done and reboot.")
     // Wait for a large number of cycles to transit to RMA state.
     wait_lc_status(LcTransitionSuccessful, 50_000);
     apply_reset();
@@ -70,7 +72,7 @@ class chip_sw_lc_walkthrough_vseq extends chip_sw_base_vseq;
 
     // The following states will transfer twice to make sure LC_EXIT and RMA tokens are used.
     if (dest_dec_state inside {DecLcStProd, DecLcStDev}) begin
-      wait (cfg.sw_logger_vif.printed_log == "Waiting for LC RMA transition done and reboot.");
+      `DV_WAIT(cfg.sw_logger_vif.printed_log == "Waiting for LC RMA transition done and reboot.")
       // Wait for a large number of cycles to transit to RMA state.
       wait_lc_status(LcTransitionSuccessful, 50_000);
       apply_reset();
@@ -83,7 +85,7 @@ class chip_sw_lc_walkthrough_vseq extends chip_sw_base_vseq;
     bit [7:0] selected_dest_state[];
     selected_dest_state = {dest_dec_state};
     cfg.mem_bkdr_util_h[FlashBank0Data].load_mem_from_file(
-        {cfg.sw_images[SwTypeTest], ".64.scr.vmem"});
+        {cfg.sw_images[SwTypeTestSlotA], ".64.scr.vmem"});
     sw_symbol_backdoor_overwrite("kDestState", selected_dest_state);
   endtask
 endclass

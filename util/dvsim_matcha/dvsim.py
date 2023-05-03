@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright Google LLC, 2022
+# Copyright 2022-2023 Google LLC.
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -34,6 +34,7 @@ from pathlib import Path
 import Launcher
 import LauncherFactory
 import LocalLauncher
+import SgeLauncher
 from dvsim_matcha.CfgFactory import make_cfg
 from Deploy import RunTest
 from Timer import Timer
@@ -432,10 +433,24 @@ def parse_args():
                         help=('The options for each build_mode in this list '
                               'are applied to all build and run targets.'))
 
+    buildg.add_argument("--build-timeout-mins",
+                        type=int,
+                        metavar="MINUTES",
+                        help=('Wall-clock timeout for builds in minutes: if '
+                              'the build takes longer it will be killed. If '
+                              'GUI mode is enabled, this timeout mechanism will '
+                              'be disabled.'))
+
     disg.add_argument("--gui",
                       action='store_true',
-                      help=('Run the flow in interactive mode instead of the '
-                            'batch mode.'))
+                      help=('Run the flow in GUI mode instead of the batch '
+                            'mode.'))
+
+    disg.add_argument("--interactive",
+                      action='store_true',
+                      help=('Run the job in non-GUI interactive mode '
+                            'accepting manual user inputs and displaying the '
+                            'tool outputs transparently.'))
 
     rung = parser.add_argument_group('Options for running')
 
@@ -479,6 +494,22 @@ def parse_args():
                       help=("Disable the default behaviour, where failing "
                             "tests are automatically rerun with waves "
                             "enabled."))
+
+    rung.add_argument("--run-timeout-mins",
+                      type=int,
+                      metavar="MINUTES",
+                      help=('Wall-clock timeout for runs in minutes: if '
+                            'the run takes longer it will be killed. If '
+                            'GUI mode is enabled, this timeout mechanism will '
+                            'be disabled.'))
+
+    rung.add_argument("--run-timeout-multiplier",
+                      type=float,
+                      metavar="MULTIPLIER",
+                      help=('Multiplier for wall-clock run timeout as a '
+                            'floating point number: typical use is to '
+                            'uniformly magnify timeout when running '
+                            'gate-level or foundry tests.'))
 
     rung.add_argument("--verbosity",
                       "-v",
@@ -535,17 +566,12 @@ def parse_args():
 
     waveg = parser.add_argument_group('Dumping waves')
 
-    waveg.add_argument(
-        "--waves",
-        "-w",
-        nargs="?",
-        choices=["default", "fsdb", "shm", "vpd", "vcd", "evcd", "fst"],
-        const="default",
-        help=("Enable dumping of waves. It takes an optional "
-              "argument to pick the desired wave format. If "
-              "the optional argument is not supplied, it picks "
-              "whatever is the default for the chosen tool. "
-              "By default, dumping waves is not enabled."))
+    waveg.add_argument("--waves",
+                       "-w",
+                       choices=["fsdb", "shm", "vpd", "vcd", "evcd", "fst"],
+                       help=("Enable dumping of waves. It takes an "
+                             "argument to pick the desired wave format."
+                             "By default, dumping waves is not enabled."))
 
     waveg.add_argument("--max-waves",
                        "-mw",
@@ -619,6 +645,14 @@ def parse_args():
     if args.version:
         print(version)
         sys.exit()
+
+    # Check conflicts
+    # interactive and remote, r
+    if args.interactive and args.remote:
+        log.error("--interactive and --remote cannot be set together")
+        sys.exit()
+    if args.interactive and args.reseed != 1:
+        args.reseed = 1
 
     # We want the --list argument to default to "all categories", but allow
     # filtering. If args.list is None, then --list wasn't supplied. If it is
@@ -700,6 +734,7 @@ def main():
     # Register the common deploy settings.
     Timer.print_interval = args.print_interval
     LocalLauncher.LocalLauncher.max_parallel = args.max_parallel
+    SgeLauncher.SgeLauncher.max_parallel = args.max_parallel
     Launcher.Launcher.max_odirs = args.max_odirs
     LauncherFactory.set_launcher_type(args.local)
 
@@ -716,6 +751,7 @@ def main():
     # Purge the scratch path if --purge option is set.
     if args.purge:
         cfg.purge()
+
     # If --cov-unr is passed, run UNR to generate report for unreachable
     # exclusion file.
     if args.cov_unr:

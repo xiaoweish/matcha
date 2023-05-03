@@ -11,10 +11,15 @@ class chip_env extends cip_base_env #(
   `uvm_component_utils(chip_env)
 
   uart_agent             m_uart_agents[NUM_UARTS];
+  // spi device agents that receive transactions from dut spi host
+  spi_agent              m_spi_device_agents[NUM_SPI_HOSTS];
+  i2c_agent              m_i2c_agents[NUM_I2CS];
   jtag_riscv_agent       m_jtag_riscv_agent;
   jtag_riscv_reg_adapter m_jtag_riscv_reg_adapter;
-  spi_agent              m_spi_agent;
+  // spi host agent that transmits trasnactions to dut spi device
+  spi_agent              m_spi_host_agent;
   pwm_monitor            m_pwm_monitor[NUM_PWM_CHANNELS];
+  pattgen_agent          m_pattgen_agent;
 
   `uvm_component_new
 
@@ -22,65 +27,12 @@ class chip_env extends cip_base_env #(
     super.build_phase(phase);
     // configure the cpu d tl agent
     // get the vifs from config db
-    if (!uvm_config_db#(gpio_vif)::get(this, "", "gpio_vif", cfg.gpio_vif)) begin
-      `uvm_fatal(`gfn, "failed to get gpio_vif from uvm_config_db")
+    if (!uvm_config_db#(virtual chip_if)::get(this, "", "chip_vif", cfg.chip_vif)) begin
+      `uvm_fatal(`gfn, "failed to get chip_vif from uvm_config_db")
     end
 
-    if (!uvm_config_db#(virtual pins_if #(2))::get(
-            this, "", "tap_straps_vif", cfg.tap_straps_vif
-        )) begin
-      `uvm_fatal(`gfn, "failed to get tap_straps_vif from uvm_config_db")
-    end
-
-    if (!uvm_config_db#(virtual pins_if #(2))::get(
-            this, "", "dft_straps_vif", cfg.dft_straps_vif
-        )) begin
-      `uvm_fatal(`gfn, "failed to get dft_straps_vif from uvm_config_db")
-    end
-
-    if (!uvm_config_db#(virtual pins_if #(3))::get(
-            this, "", "sw_straps_vif", cfg.sw_straps_vif
-        )) begin
-      `uvm_fatal(`gfn, "failed to get sw_straps_vif from uvm_config_db")
-    end
-
-    if (!uvm_config_db#(virtual pins_if #(1))::get(
-            this, "", "rst_n_mon_vif", cfg.rst_n_mon_vif
-        )) begin
-      `uvm_fatal(`gfn, "failed to get rst_n_mon_vif from uvm_config_db")
-    end
-
-    if (!uvm_config_db#(virtual clk_rst_if)::get(
-            this, "", "cpu_clk_rst_vif", cfg.cpu_clk_rst_vif
-        )) begin
-      `uvm_fatal(`gfn, "failed to get cpu_clk_rst_vif from uvm_config_db")
-    end
-
-    if (!uvm_config_db#(virtual pins_if #(1))::get(
-            this, "", "pinmux_wkup_vif", cfg.pinmux_wkup_vif
-        )) begin
-      `uvm_fatal(`gfn, "failed to get pinmux_wkup_vif from uvm_config_db")
-    end
-
-    if (!uvm_config_db#(virtual pins_if #(1))::get(this, "", "pwrb_in_vif", cfg.pwrb_in_vif)) begin
-      `uvm_fatal(`gfn, "failed to get pwrb_in_vif from uvm_config_db")
-    end
-
-    if (!uvm_config_db#(virtual pins_if #(1))::get(this, "", "ec_rst_vif", cfg.ec_rst_vif)) begin
-      `uvm_fatal(`gfn, "failed to get ec_rst_vif from uvm_config_db")
-    end
-
-    if (!uvm_config_db#(virtual pins_if #(1))::get(
-            this, "", "flash_wp_vif", cfg.flash_wp_vif
-        )) begin
-      `uvm_fatal(`gfn, "failed to get flash_wp_vif from uvm_config_db")
-    end
-
-    if (!uvm_config_db#(virtual pins_if #(8))::get(
-            this, "", "sysrst_ctrl_vif", cfg.sysrst_ctrl_vif
-        )) begin
-      `uvm_fatal(`gfn, "failed to get sysrst_ctrl_vif from uvm_config_db")
-    end
+    // Set tl_agent's is_active bit based on the stub_cpu value.
+    cfg.m_tl_agent_cfg.is_active = cfg.chip_vif.stub_cpu;
 
     for (chip_mem_e mem = mem.first(), int i = 0; i < mem.num(); mem = mem.next(), i++) begin
       string inst = $sformatf("mem_bkdr_util[%0s]", mem.name());
@@ -91,6 +43,9 @@ class chip_env extends cip_base_env #(
 
       is_invalid |= mem inside {[RamRet0:RamRet15]} && (int'(mem - RamRet0) >
                                                         cfg.num_ram_ret_tiles - 1);
+
+      is_invalid |= mem inside {[OtbnDmem0:OtbnDmem15]} && (int'(mem - OtbnDmem0) >
+                                                            cfg.num_otbn_dmem_tiles - 1);
       if (is_invalid) continue;
       if (!uvm_config_db#(mem_bkdr_util)::get(this, "", inst, cfg.mem_bkdr_util_h[mem])) begin
         `uvm_fatal(`gfn, {"failed to get ", inst, " from uvm_config_db"})
@@ -122,18 +77,25 @@ class chip_env extends cip_base_env #(
       `uvm_fatal(`gfn, "failed to get ast_ext_clk_vif from uvm_config_db")
     end
 
-    // get the handle to the pwrmgr interface
-    if (!uvm_config_db#(virtual pwrmgr_low_power_if)::get(
-            this, "", "pwrmgr_low_power_vif", cfg.pwrmgr_low_power_vif
-        )) begin
-      `uvm_fatal(`gfn, "failed to get pwrmgr_low_power_vif from uvm_config_db")
-    end
-
     // create components
     foreach (m_uart_agents[i]) begin
       m_uart_agents[i] = uart_agent::type_id::create($sformatf("m_uart_agent%0d", i), this);
       uvm_config_db#(uart_agent_cfg)::set(this, $sformatf("m_uart_agent%0d*", i), "cfg",
                                           cfg.m_uart_agent_cfgs[i]);
+    end
+
+    // dut spi host, tb spi device
+    foreach (m_spi_device_agents[i]) begin
+      m_spi_device_agents[i] =
+        spi_agent::type_id::create($sformatf("m_spi_device_agents%0d", i), this);
+      uvm_config_db#(spi_agent_cfg)::set(this, $sformatf("m_spi_device_agents%0d*", i), "cfg",
+                                         cfg.m_spi_device_agent_cfgs[i]);
+    end
+
+    foreach (m_i2c_agents[i]) begin
+      m_i2c_agents[i] = i2c_agent::type_id::create($sformatf("m_i2c_agent%0d", i), this);
+      uvm_config_db#(i2c_agent_cfg)::set(this, $sformatf("m_i2c_agent%0d*", i), "cfg",
+                                          cfg.m_i2c_agent_cfgs[i]);
     end
 
     m_jtag_riscv_agent = jtag_riscv_agent::type_id::create("m_jtag_riscv_agent", this);
@@ -145,28 +107,25 @@ class chip_env extends cip_base_env #(
     );
     m_jtag_riscv_reg_adapter.cfg = cfg.m_jtag_riscv_agent_cfg;
 
-    m_spi_agent = spi_agent::type_id::create("m_spi_agent", this);
-    uvm_config_db#(spi_agent_cfg)::set(this, "m_spi_agent*", "cfg", cfg.m_spi_agent_cfg);
+    // dut spi device, tb spi host
+    m_spi_host_agent = spi_agent::type_id::create("m_spi_host_agent", this);
+    uvm_config_db#(spi_agent_cfg)::set(this, "m_spi_host_agent*", "cfg", cfg.m_spi_host_agent_cfg);
 
     // instantiate pwm_monitor
     foreach (m_pwm_monitor[i]) begin
       m_pwm_monitor[i] = pwm_monitor::type_id::create($sformatf("m_pwm_monitor%0d", i), this);
-      uvm_config_db#(pwm_monitor_cfg)::set(this, $sformatf("m_pwm_monitor%0d*", i), $sformatf(
-                                           "m_pwm_monitor%0d_cfg", i), cfg.m_pwm_monitor_cfg[i]);
+      uvm_config_db#(pwm_monitor_cfg)::set(this, $sformatf("m_pwm_monitor%0d*", i), "cfg",
+                                           cfg.m_pwm_monitor_cfg[i]);
     end
 
-    if (!uvm_config_db#(virtual pins_if #(1))::get(
-            this, "", "por_rstn_vif", cfg.por_rstn_vif
-        )) begin
-      `uvm_fatal(`gfn, "failed to get por_rstn_vif from uvm_config_db")
-    end
-    if (!uvm_config_db#(virtual pins_if #(1))::get(this, "", "pwrb_in_vif", cfg.pwrb_in_vif)) begin
-      `uvm_fatal(`gfn, "failed to get pwrb_in_vif from uvm_config_db")
-    end
+    // Instantiate pattgen agent
+    m_pattgen_agent = pattgen_agent::type_id::create("m_pattgen_agent", this);
+    uvm_config_db#(pattgen_agent_cfg)::set(this, "m_pattgen_agent*", "cfg",
+                                           cfg.m_pattgen_agent_cfg);
 
     // disable alert_esc_agent's driver and only use its monitor
     foreach (LIST_OF_ALERTS[i]) begin
-      cfg.m_alert_agent_cfg[LIST_OF_ALERTS[i]].is_active = 0;
+      cfg.m_alert_agent_cfgs[LIST_OF_ALERTS[i]].is_active = 0;
     end
   endfunction
 
@@ -180,22 +139,46 @@ class chip_env extends cip_base_env #(
         virtual_sequencer.uart_sequencer_hs[i] = m_uart_agents[i].sequencer;
       end
     end
+
+    foreach (m_spi_device_agents[i]) begin
+      if (cfg.is_active && cfg.m_spi_device_agent_cfgs[i].is_active) begin
+        virtual_sequencer.spi_device_sequencer_hs[i] = m_spi_device_agents[i].sequencer;
+      end
+    end
+
+    foreach (m_i2c_agents[i]) begin
+      virtual_sequencer.i2c_sequencer_hs[i] = m_i2c_agents[i].sequencer;
+      // Set default monitor enable to zero for shared io agents.
+      cfg.m_i2c_agent_cfgs[i].en_monitor = 1'b0;
+
+      m_i2c_agents[i].monitor.analysis_port.connect(
+          virtual_sequencer.i2c_rd_fifos[i].analysis_export);
+    end
+
     if (cfg.is_active && cfg.m_jtag_riscv_agent_cfg.is_active) begin
       virtual_sequencer.jtag_sequencer_h = m_jtag_riscv_agent.sequencer;
     end
-    if (cfg.is_active && cfg.m_spi_agent_cfg.is_active) begin
-      virtual_sequencer.spi_sequencer_h = m_spi_agent.sequencer;
+
+    if (cfg.is_active && cfg.m_spi_host_agent_cfg.is_active) begin
+      virtual_sequencer.spi_host_sequencer_h = m_spi_host_agent.sequencer;
     end
 
-    // Connect the DUT's UART TX TLM port to the sequencer.
+    // The chip level scoreboard is intentionally kept lightweight, since most tests are directed,
+    // with stimulus and checks both contained in the sequence. The following TLM connections from
+    // the interface agent's monitor to the sequencer enables sequences to directly retrieve the
+    // packets from the monitor for processing / end-to-end checks.
+
     foreach (m_uart_agents[i]) begin
       m_uart_agents[i].monitor.tx_analysis_port.connect(
           virtual_sequencer.uart_tx_fifos[i].analysis_export);
     end
 
-    // Connect pwm_monitor analysis_port to sequencer.
     foreach (m_pwm_monitor[i]) begin
-      m_pwm_monitor[i].item_port.connect(virtual_sequencer.pwm_rx_fifo[i].analysis_export);
+      m_pwm_monitor[i].analysis_port.connect(virtual_sequencer.pwm_rx_fifo[i].analysis_export);
+    end
+    for (int i = 0; i < NUM_PATTGEN_CH; i++) begin
+      m_pattgen_agent.monitor.item_port[i].connect(
+                                          virtual_sequencer.pattgen_rx_fifo[i].analysis_export);
     end
   endfunction
 

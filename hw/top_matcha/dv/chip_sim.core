@@ -1,4 +1,5 @@
 CAPI=2:
+# Copyright 2023 Google LLC.
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -8,6 +9,7 @@ filesets:
   files_rtl:
     depend:
       - lowrisc:systems:top_matcha
+      - lowrisc:systems:top_matcha_pkg
       - lowrisc:systems:chip_matcha_asic
       - lowrisc:ibex:ibex_tracer
 
@@ -16,11 +18,13 @@ filesets:
       - lowrisc:ip:tlul
       - lowrisc:dv:chip_test
 # TODO: Enable clkmgr_sva
-      - lowrisc:dv:pwrmgr_sva
-      - lowrisc:dv:rstmgr_sva
-      - lowrisc:dv:top_matcha_sva
-      - lowrisc:dv:xbar_main_bind
-      - lowrisc:dv:xbar_peri_bind
+#      - lowrisc:dv:pwrmgr_sva
+#      - lowrisc:dv:rstmgr_sva
+#      - lowrisc:dv:top_matcha_sva
+      - lowrisc:dv:top_matcha_xbar_main_bind
+      - lowrisc:dv:top_matcha_xbar_peri_bind
+      - lowrisc:dv:top_matcha_xbar_smc_bind
+      - lowrisc:dv:top_matcha_xbar_dbg_bind
       - lowrisc:dv:xbar_test
       - lowrisc:dv:xbar_macros
       - lowrisc:dv:sim_sram

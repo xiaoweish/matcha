@@ -1,3 +1,4 @@
+// Copyright 2023 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -41,7 +42,7 @@ interface chip_if;
 `define AON_TIMER_HIER      `TOP_HIER.u_aon_timer_aon
 `define AST_HIER            u_ast
 `define CLKMGR_HIER         `TOP_HIER.u_clkmgr_aon
-`define CPU_HIER            `TOP_HIER.u_rv_core_ibex
+`define CPU_HIER            `TOP_HIER.u_rv_core_ibex_sec
 `define CPU_CORE_HIER       `CPU_HIER.u_core
 `define CPU_TL_ADAPT_D_HIER `CPU_HIER.tl_adapter_host_d_ibex
 `define CSRNG_HIER          `TOP_HIER.u_csrng
@@ -64,7 +65,7 @@ interface chip_if;
 `define PWRMGR_HIER         `TOP_HIER.u_pwrmgr_aon
 `define ROM_CTRL_HIER       `TOP_HIER.u_rom_ctrl
 `define RSTMGR_HIER         `TOP_HIER.u_rstmgr_aon
-`define RV_CORE_IBEX_HIER   `TOP_HIER.u_rv_core_ibex
+`define RV_CORE_IBEX_HIER   `TOP_HIER.u_rv_core_ibex_sec
 `define RV_DM_HIER          `TOP_HIER.u_rv_dm
 `define RV_PLIC_HIER        `TOP_HIER.u_rv_plic
 `define RV_TIMER_HIER       `TOP_HIER.u_rv_timer
@@ -396,22 +397,22 @@ interface chip_if;
   // subset. The selection below prevents as much contention as possible on the IOs, considering
   // various modes the testbench AND the device can be in.
   pins_if #(.Width(NUM_GPIOS), .PullStrength("Weak")) gpios_if(
-    .pins({mios[top_matcha_pkg::MioPadIor13], mios[top_matcha_pkg::MioPadIor12],
-           mios[top_matcha_pkg::MioPadIor11], mios[top_matcha_pkg::MioPadIor10],
-           mios[top_matcha_pkg::MioPadIor7], mios[top_matcha_pkg::MioPadIor6],
-           mios[top_matcha_pkg::MioPadIor5], mios[top_matcha_pkg::MioPadIor4],
-           mios[top_matcha_pkg::MioPadIor3], mios[top_matcha_pkg::MioPadIor2],
-           mios[top_matcha_pkg::MioPadIor1], mios[top_matcha_pkg::MioPadIor0],
-           mios[top_matcha_pkg::MioPadIoc12], mios[top_matcha_pkg::MioPadIoc11],
-           mios[top_matcha_pkg::MioPadIoc10], mios[top_matcha_pkg::MioPadIoc9],
-           mios[top_matcha_pkg::MioPadIob12], mios[top_matcha_pkg::MioPadIob11],
-           mios[top_matcha_pkg::MioPadIob10], mios[top_matcha_pkg::MioPadIob9],
-           mios[top_matcha_pkg::MioPadIob8], mios[top_matcha_pkg::MioPadIob7],
-           mios[top_matcha_pkg::MioPadIob6], mios[top_matcha_pkg::MioPadIoa8],
-           mios[top_matcha_pkg::MioPadIoa7], mios[top_matcha_pkg::MioPadIoa6],
-           mios[top_matcha_pkg::MioPadIoa5], mios[top_matcha_pkg::MioPadIoa4],
-           mios[top_matcha_pkg::MioPadIoa3], mios[top_matcha_pkg::MioPadIoa2],
-           mios[top_matcha_pkg::MioPadIoa1], mios[top_matcha_pkg::MioPadIoa0]})
+    .pins({mios[top_matcha_pkg::MioPadIoa0], mios[top_matcha_pkg::MioPadIoa1],
+           mios[top_matcha_pkg::MioPadIoa2], mios[top_matcha_pkg::MioPadIoa3],
+           mios[top_matcha_pkg::MioPadIoa4], mios[top_matcha_pkg::MioPadIoa5],
+           mios[top_matcha_pkg::MioPadIoa6], mios[top_matcha_pkg::MioPadIoa7],
+           mios[top_matcha_pkg::MioPadIoa8], mios[top_matcha_pkg::MioPadIob0],
+           mios[top_matcha_pkg::MioPadIob1], mios[top_matcha_pkg::MioPadIob2],
+           mios[top_matcha_pkg::MioPadIob3], mios[top_matcha_pkg::MioPadIob6],
+           mios[top_matcha_pkg::MioPadIob7], mios[top_matcha_pkg::MioPadIob8],
+           mios[top_matcha_pkg::MioPadIob9], mios[top_matcha_pkg::MioPadIob10],
+           mios[top_matcha_pkg::MioPadIob11], mios[top_matcha_pkg::MioPadIob12],
+           mios[top_matcha_pkg::MioPadIoc0], mios[top_matcha_pkg::MioPadIoc1],
+           mios[top_matcha_pkg::MioPadIoc2], mios[top_matcha_pkg::MioPadIoc5],
+           mios[top_matcha_pkg::MioPadIoc6], mios[top_matcha_pkg::MioPadIoc7],
+           mios[top_matcha_pkg::MioPadIoc8], mios[top_matcha_pkg::MioPadIoc9],
+           mios[top_matcha_pkg::MioPadIoc12], mios[top_matcha_pkg::MioPadIor0],
+           mios[top_matcha_pkg::MioPadIor1], mios[top_matcha_pkg::MioPadIor2]})
   );
 
   // Functional (muxed) interface: JTAG (valid during debug enabled LC state only).
@@ -482,11 +483,11 @@ interface chip_if;
   // Functional (muxed) interface: UARTs.
   localparam int AssignedUartTxIos[NUM_UARTS] = {
       top_matcha_pkg::MioPadIoc4, top_matcha_pkg::MioPadIob5,
-      top_matcha_pkg::MioPadIoa5, top_matcha_pkg::MioPadIoa1
+      top_matcha_pkg::MioPadIoa5, top_matcha_pkg::MioPadIoc11
   };
   localparam int AssignedUartRxIos[NUM_UARTS] = {
       top_matcha_pkg::MioPadIoc3, top_matcha_pkg::MioPadIob4,
-      top_matcha_pkg::MioPadIoa4, top_matcha_pkg::MioPadIoa0
+      top_matcha_pkg::MioPadIoa4, top_matcha_pkg::MioPadIoc10
   };
   bit [NUM_UARTS-1:0] __enable_uart;  // Internal signal.
 
@@ -894,7 +895,7 @@ interface chip_if;
       PeripheralPwrmgrAon:      path = {path, ".", `DV_STRINGIFY(`PWRMGR_HIER)};
       PeripheralRomCtrl:        path = {path, ".", `DV_STRINGIFY(`ROM_CTRL_HIER)};
       PeripheralRstmgrAon:      path = {path, ".", `DV_STRINGIFY(`RSTMGR_HIER)};
-      PeripheralRvCoreIbex:     path = {path, ".", `DV_STRINGIFY(`RV_CORE_IBEX_HIER)};
+      PeripheralRvCoreIbexSec:  path = {path, ".", `DV_STRINGIFY(`RV_CORE_IBEX_HIER)};
       PeripheralRvDm:           path = {path, ".", `DV_STRINGIFY(`RV_DM_HIER)};
       PeripheralRvPlic:         path = {path, ".", `DV_STRINGIFY(`RV_PLIC_HIER)};
       PeripheralRvTimer:        path = {path, ".", `DV_STRINGIFY(`RV_TIMER_HIER)};

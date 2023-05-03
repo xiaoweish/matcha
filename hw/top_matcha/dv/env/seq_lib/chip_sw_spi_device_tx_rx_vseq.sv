@@ -2,8 +2,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-class chip_sw_spi_tx_rx_vseq extends chip_sw_base_vseq;
-  `uvm_object_utils(chip_sw_spi_tx_rx_vseq)
+class chip_sw_spi_device_tx_rx_vseq extends chip_sw_base_vseq;
+  `uvm_object_utils(chip_sw_spi_device_tx_rx_vseq)
 
   `uvm_object_new
 
@@ -60,7 +60,7 @@ class chip_sw_spi_tx_rx_vseq extends chip_sw_base_vseq;
 
   virtual task send_spi_host_rx_data(ref bit [7:0] device_data[$],input int size);
     spi_host_seq m_spi_host_seq;
-    `uvm_create_on(m_spi_host_seq, p_sequencer.spi_sequencer_h)
+    `uvm_create_on(m_spi_host_seq, p_sequencer.spi_host_sequencer_h)
     if (size == SPI_DEVICE_DATA_SIZE) begin
       `DV_CHECK_RANDOMIZE_WITH_FATAL(m_spi_host_seq,
                                      data.size() == size;
@@ -72,4 +72,4 @@ class chip_sw_spi_tx_rx_vseq extends chip_sw_base_vseq;
     device_data = m_spi_host_seq.rsp.data;
   endtask
 
-endclass : chip_sw_spi_tx_rx_vseq
+endclass : chip_sw_spi_device_tx_rx_vseq

@@ -25,7 +25,6 @@ class chip_sw_pwm_pulses_vseq extends chip_sw_base_vseq;
     foreach (duty_cycle[i]) duty_cycle[i] inside {[1 : BEATS_PER_PULSE_CYCLE - 1]};
   }
 
-
   virtual task cpu_init();
     bit[7:0] byte_arr[];
     super.cpu_init();
@@ -37,7 +36,7 @@ class chip_sw_pwm_pulses_vseq extends chip_sw_base_vseq;
   virtual task body();
     super.body();
     `uvm_info(`gfn, $sformatf("PWMSEQ : duty_cycle = %p",duty_cycle), UVM_MEDIUM)
-    wait(cfg.sw_logger_vif.printed_log == "pinmux_init end");
+    `DV_WAIT(cfg.sw_logger_vif.printed_log == "pinmux_init end")
     `uvm_info(`gfn, $sformatf("set mon active 1"), UVM_MEDIUM)
     foreach (cfg.m_pwm_monitor_cfg[i]) begin
       cfg.m_pwm_monitor_cfg[i].active = 1;
@@ -84,7 +83,7 @@ class chip_sw_pwm_pulses_vseq extends chip_sw_base_vseq;
     // Flushing first 2 packets will remove such a false alarm.
     if (pkt_cnt[channel] <= 2) return;
 
-    if (cfg.pwrmgr_low_power_vif.low_power == 1) begin
+    if (cfg.chip_vif.pwrmgr_low_power_if.low_power == 1) begin
       low_power_cnt[channel]++;
     end
     if (item.period != CLOCK_PERIOD) begin
