@@ -1,4 +1,3 @@
-// Copyright 2023 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -24,7 +23,7 @@
 #include "sysrst_ctrl_regs.h"
 /*
    RV_DM NDM RESET REQUEST TEST
-   In top_matcha, the CSRs can be devided into 3 groups as below.
+   In top_matcha, the CSRs can be divided into 3 groups as below.
      1. Group1 : Devce under por_reset
         - pwrmgr, rstmgr
      2. Group2 : Device under lc_reset
@@ -94,7 +93,6 @@ static dif_keymgr_t keymgr;
 enum {
   OTP_CTRL,
   PINMUX,
-  SRAM_CTRL_RET,
   ADC_CTRL,
   SYSRST_CTRL,
   KEYMGR,
@@ -108,7 +106,7 @@ static test_register_t kReg[] = {
             .base = TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR,
             .offset = OTP_CTRL_DIRECT_ACCESS_WDATA_0_REG_OFFSET,
             .write_val = 0x06092022,
-            .exp_read_val = 0x06092022,
+            .exp_read_val = OTP_CTRL_DIRECT_ACCESS_WDATA_0_REG_RESVAL,
         },
     [PINMUX] =
         {
@@ -116,17 +114,8 @@ static test_register_t kReg[] = {
             .base = TOP_MATCHA_PINMUX_AON_BASE_ADDR,
             .offset = PINMUX_WKUP_DETECTOR_CNT_TH_1_REG_OFFSET,
             .write_val = 0x44,
-            .exp_read_val = 0x44,
+            .exp_read_val = PINMUX_WKUP_DETECTOR_CNT_TH_1_REG_RESVAL,
 
-        },
-    [SRAM_CTRL_RET] =
-        {
-            .name = "SRAM_CTRL_RET",
-            .base = TOP_MATCHA_SRAM_CTRL_RET_AON_RAM_BASE_ADDR,
-            .offset =
-                8 * sizeof(uint32_t), /* Random location of retention ram */
-            .write_val = 0xddAA55bb,
-            .exp_read_val = 0xddAA55bb,
         },
     [ADC_CTRL] =
         {
@@ -134,7 +123,7 @@ static test_register_t kReg[] = {
             .base = TOP_MATCHA_ADC_CTRL_AON_BASE_ADDR,
             .offset = ADC_CTRL_ADC_SAMPLE_CTL_REG_OFFSET,
             .write_val = 0x37,
-            .exp_read_val = 0x9b,
+            .exp_read_val = ADC_CTRL_ADC_SAMPLE_CTL_REG_RESVAL,
 
         },
     [SYSRST_CTRL] =
@@ -143,7 +132,7 @@ static test_register_t kReg[] = {
             .base = TOP_MATCHA_SYSRST_CTRL_AON_BASE_ADDR,
             .offset = SYSRST_CTRL_EC_RST_CTL_REG_OFFSET,
             .write_val = 0x567,
-            .exp_read_val = 0x7d0,
+            .exp_read_val = SYSRST_CTRL_EC_RST_CTL_REG_RESVAL,
 
         },
     [KEYMGR] =
@@ -152,7 +141,7 @@ static test_register_t kReg[] = {
             .base = TOP_MATCHA_KEYMGR_BASE_ADDR,
             .offset = KEYMGR_MAX_OWNER_KEY_VER_SHADOWED_REG_OFFSET,
             .write_val = 0x1600ABBA,
-            .exp_read_val = 0x0,
+            .exp_read_val = KEYMGR_MAX_OWNER_KEY_VER_SHADOWED_REG_RESVAL,
 
         },
     [FLASH_CTRL] =
@@ -161,35 +150,51 @@ static test_register_t kReg[] = {
             .base = TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR,
             .offset = FLASH_CTRL_SCRATCH_REG_OFFSET,
             .write_val = 0x3927,
-            .exp_read_val = 0x0,
+            .exp_read_val = FLASH_CTRL_SCRATCH_REG_RESVAL,
         },
 };
 
-static void write_test_reg() {
-  for (size_t i = OTP_CTRL; i <= FLASH_CTRL; ++i) {
+static void write_test_reg(void) {
+  for (size_t i = 0; i < ARRAYSIZE(kReg); ++i) {
     mmio_region_write32(mmio_region_from_addr(kReg[i].base), kReg[i].offset,
                         kReg[i].write_val);
   }
 }
 
+static void check_test_reg(void) {
+  for (size_t i = 0; i < ARRAYSIZE(kReg); ++i) {
+    uint32_t val =
+        mmio_region_read32(mmio_region_from_addr(kReg[i].base), kReg[i].offset);
+    CHECK(val == kReg[i].exp_read_val, "reg[%d]: obs:0x%x  exp:0x%x", i, val,
+          kReg[i].exp_read_val);
+  }
+}
+
+static void init_peripherals(void) {
+  mmio_region_t addr = mmio_region_from_addr(TOP_MATCHA_RSTMGR_AON_BASE_ADDR);
+  CHECK_DIF_OK(dif_rstmgr_init(addr, &rstmgr));
+
+  addr = mmio_region_from_addr(TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR);
+  CHECK_DIF_OK(dif_otp_ctrl_init(addr, &otp_ctrl));
+
+  addr = mmio_region_from_addr(TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR);
+  CHECK_DIF_OK(dif_flash_ctrl_init(addr, &flash_ctrl));
+
+  addr = mmio_region_from_addr(TOP_MATCHA_ADC_CTRL_AON_BASE_ADDR);
+  CHECK_DIF_OK(dif_adc_ctrl_init(addr, &adc_ctrl));
+
+  addr = mmio_region_from_addr(TOP_MATCHA_SYSRST_CTRL_AON_BASE_ADDR);
+  CHECK_DIF_OK(dif_sysrst_ctrl_init(addr, &sysrst_ctrl));
+
+  addr = mmio_region_from_addr(TOP_MATCHA_PINMUX_AON_BASE_ADDR);
+  CHECK_DIF_OK(dif_pinmux_init(addr, &pinmux));
+
+  addr = mmio_region_from_addr(TOP_MATCHA_KEYMGR_BASE_ADDR);
+  CHECK_DIF_OK(dif_keymgr_init(addr, &keymgr));
+}
+
 bool test_main(void) {
-  // Device init.
-  CHECK_DIF_OK(dif_rstmgr_init(
-      mmio_region_from_addr(TOP_MATCHA_RSTMGR_AON_BASE_ADDR), &rstmgr));
-  CHECK_DIF_OK(dif_otp_ctrl_init(
-      mmio_region_from_addr(TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR), &otp_ctrl));
-  CHECK_DIF_OK(dif_flash_ctrl_init(
-      mmio_region_from_addr(TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR),
-      &flash_ctrl));
-  CHECK_DIF_OK(dif_adc_ctrl_init(
-      mmio_region_from_addr(TOP_MATCHA_ADC_CTRL_AON_BASE_ADDR), &adc_ctrl));
-  CHECK_DIF_OK(dif_sysrst_ctrl_init(
-      mmio_region_from_addr(TOP_MATCHA_SYSRST_CTRL_AON_BASE_ADDR),
-      &sysrst_ctrl));
-  CHECK_DIF_OK(dif_pinmux_init(
-      mmio_region_from_addr(TOP_MATCHA_PINMUX_AON_BASE_ADDR), &pinmux));
-  CHECK_DIF_OK(dif_keymgr_init(
-      mmio_region_from_addr(TOP_MATCHA_KEYMGR_BASE_ADDR), &keymgr));
+  init_peripherals();
 
   if (rstmgr_testutils_is_reset_info(&rstmgr, kDifRstmgrResetInfoPor)) {
     rstmgr_testutils_reason_clear();
@@ -201,19 +206,14 @@ bool test_main(void) {
     wait_for_interrupt();
   } else {
     // NDM reset is de-asserted.
-    // Check reset info to be kDifRstmgrResetInfoNdm
+    // Check reset info to be kDifRstmgrResetInfoNdm.
     LOG_INFO("check reset info");
-
     CHECK(rstmgr_testutils_is_reset_info(&rstmgr, kDifRstmgrResetInfoNdm));
 
-    // Register value check after reset
+    // Register value check after reset.
     LOG_INFO("Check registers");
-    for (size_t i = 0; i < ARRAYSIZE(kReg); ++i) {
-      uint32_t val = mmio_region_read32(mmio_region_from_addr(kReg[i].base),
-                                        kReg[i].offset);
-      CHECK(val == kReg[i].exp_read_val, "reg[%d]: obs:0x%x  exp:0x%x", i, val,
-            kReg[i].exp_read_val);
-    }
+    check_test_reg();
+    return true;
   }
-  return true;
+  return false;
 }

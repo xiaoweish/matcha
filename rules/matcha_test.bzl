@@ -207,7 +207,8 @@ def matcha_dv_test(
         test_binary = name + "_prog"
         flash_binary(
             name = test_binary,
-            output_signed = signed,
+            signed = signed,
+            word_size = 64,
             deps = deps,
             **kwargs
         )
@@ -231,12 +232,12 @@ def matcha_dv_test(
 
         # Set flash image.
         if target in ["sim_dv"]:
-            flash = "{}_{}_scr_vmem64".format(test_binary, target)
+            flash = "{}_{}_scr_vmem".format(test_binary, target)
             sw_logs_db.append("{}_{}_logs_db".format(test_binary, target))
         else:
             flash = "{}_{}_bin".format(test_binary, target)
         if signed:
-            flash += "_signed_{}".format(key)
+            flash += "_signed"
 
         # If the (flash) test image is to be loaded via bootstrap in the DV
         # simulation environment, then we need to use a special VMEM image

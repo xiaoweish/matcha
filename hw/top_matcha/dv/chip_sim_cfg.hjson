@@ -296,6 +296,7 @@
     {
       name: sw_test_mode_common
       run_opts: ["+sw_build_device={sw_build_device}",
+                 "+stub_smc_core=1",
                  // Format SW image names (which are Bazel labels concatenated with an index
                  // and/or flags, see below) into output file names separated by commas to feed into
                  // +sw_images plusarg. For example, if the input list of SW images is
