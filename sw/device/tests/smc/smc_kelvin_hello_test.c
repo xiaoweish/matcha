@@ -23,7 +23,7 @@ void _ottf_main(void) {
   uint32_t intr_state;
 
   const uint32_t kKelvinDataOffset = 0x100000;  // 1MB
-  const uint32_t kKelvinDataSize = 0x10;        // 16 32-bit words
+  const uint32_t kKelvinDataSize = 0x1000;      // 1024 32-bit words
 
   CHECK_DIF_OK(dif_uart_init(
       mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR), &smc_uart));
