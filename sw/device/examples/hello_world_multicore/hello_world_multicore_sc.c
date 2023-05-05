@@ -77,8 +77,7 @@ void _ottf_main(void) {
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR);
   mmio_region_write32(base_addr, ML_TOP_CTRL_REG_OFFSET,
                       ML_TOP_CTRL_REG_RESVAL);
-  mmio_region_write32(base_addr, ML_TOP_CTRL_REG_OFFSET,
-                      ~(1 << ML_TOP_CTRL_ML_RESET_BIT));
+  mmio_region_write32(base_addr, ML_TOP_CTRL_REG_OFFSET, 0x0);
   uint32_t intr_state =
       mmio_region_read32(base_addr, ML_TOP_INTR_STATE_REG_OFFSET);
   while (intr_state == 0x0) {
@@ -87,6 +86,11 @@ void _ottf_main(void) {
   }
 
   LOG_INFO("Kelvin finished executing.");
+  // Received interrupts from Kelvin core, check if only FINISH asserted
+  CHECK(intr_state == (1 << ML_TOP_INTR_STATE_FINISH_BIT),
+        "INTR_STATE read out: expected : 0x%x | actual: 0x%x",
+        (1 << ML_TOP_INTR_STATE_FINISH_BIT), intr_state);
+
   for (uint32_t i = kKelvinDataOffset; i < kKelvinDataOffset + kKelvinDataSize;
        i += sizeof(uint32_t)) {
     uint32_t val = mmio_region_read32(ml_dmem, i);
