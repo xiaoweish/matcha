@@ -215,13 +215,6 @@ module smc_cs_registers #(
     logic        icache_enable;
   } cpu_ctrl_t;
 
-  // Registered S-mode interrupts, separate from fully combinational mip
-  typedef struct packed {
-    logic        irq_software;
-    logic        irq_external;
-    logic        irq_timer;
-  } s_irqs_t;
-
   // Interrupt and exception control signals
   logic [31:0] exception_pc;
 
@@ -230,10 +223,8 @@ module smc_cs_registers #(
   status_t     mstatus_q, mstatus_d;
   logic        mstatus_err;
   logic        mstatus_en;
-  irqs_t       mie_q, mie_d;  // includes sie
+  irqs_t       mie_q, mie_d;
   logic        mie_en;
-  s_irqs_t     sip_q, sip_d;
-  logic        sip_en;
   logic [31:0] mscratch_q;
   logic        mscratch_en;
   logic [31:0] mepc_q, mepc_d;
@@ -362,14 +353,13 @@ module smc_cs_registers #(
 
   assign illegal_satp_write_o = illegal_satp_write;
 
-  // M-mode fields in mip are purely combinational - must be able to re-enable the clock upon WFI.
-  // S-mode fields are registered.
+  // Fields in mip are purely combinational - must be able to re-enable the clock upon WFI.
   assign mip.irq_m_software = irq_software_i;
   assign mip.irq_m_timer    = irq_timer_i;
   assign mip.irq_m_external = irq_external_i;
-  assign mip.irq_s_software = sip_q.irq_software;
-  assign mip.irq_s_timer    = sip_q.irq_timer;
-  assign mip.irq_s_external = sip_q.irq_external;
+  assign mip.irq_s_software = irq_software_i & mideleg_q[CSR_SSIX_BIT];
+  assign mip.irq_s_timer    = irq_timer_i & mideleg_q[CSR_STIX_BIT];
+  assign mip.irq_s_external = irq_external_i & mideleg_q[CSR_SEIX_BIT];
   assign mip.irq_fast     = irq_fast_i;
 
   // read logic
@@ -490,6 +480,9 @@ module smc_cs_registers #(
         csr_rdata_int[CSR_MSIX_BIT]                       = mie_q.irq_m_software;
         csr_rdata_int[CSR_MTIX_BIT]                       = mie_q.irq_m_timer;
         csr_rdata_int[CSR_MEIX_BIT]                       = mie_q.irq_m_external;
+        csr_rdata_int[CSR_SSIX_BIT]                       = mie_q.irq_s_software;
+        csr_rdata_int[CSR_STIX_BIT]                       = mie_q.irq_s_timer;
+        csr_rdata_int[CSR_SEIX_BIT]                       = mie_q.irq_s_external;
         csr_rdata_int[CSR_MFIX_BIT_HIGH:CSR_MFIX_BIT_LOW] = mie_q.irq_fast;
       end
 
@@ -676,6 +669,7 @@ module smc_cs_registers #(
     mideleg_en   = 1'b0;
     mideleg_d    = mideleg_q;
     mie_en       = 1'b0;
+    mie_d        = mie_q;
     mcounteren_en = 1'b0;
     mcounteren_d = mcounteren_q;
     mscratch_en  = 1'b0;
@@ -712,7 +706,6 @@ module smc_cs_registers #(
     // Supervisor mode update
     scounteren_d       = scounteren_q;
     scounteren_en      = 1'b0;
-    sip_en             = 1'b0;
     sscratch_d         = sscratch_q;
     sscratch_en        = 1'b0;
     sepc_d             = {csr_wdata_int[31:1], 1'b0};
@@ -747,13 +740,18 @@ module smc_cs_registers #(
 
     // Supervisor mode registers
 
-      // interrupt enable
+      //  m-mode interrupts can be set by s-mode if correct mideleg bits are
+      //  set
         CSR_SIE: begin
           mie_en = 1'b1;
-        end
-
-        CSR_SIP: begin
-          sip_en = 1'b1;
+          mie_d.irq_m_software = csr_wdata_int[CSR_MSIX_BIT] & mideleg_q[CSR_MSIX_BIT];
+          mie_d.irq_m_timer    = csr_wdata_int[CSR_MTIX_BIT] & mideleg_q[CSR_MTIX_BIT];
+          mie_d.irq_m_external = csr_wdata_int[CSR_MEIX_BIT] & mideleg_q[CSR_MEIX_BIT];
+          mie_d.irq_s_software = csr_wdata_int[CSR_SSIX_BIT] & mideleg_q[CSR_SSIX_BIT];
+          mie_d.irq_s_timer    = csr_wdata_int[CSR_STIX_BIT] & mideleg_q[CSR_STIX_BIT];
+          mie_d.irq_s_external = csr_wdata_int[CSR_SEIX_BIT] & mideleg_q[CSR_SEIX_BIT];
+          // TODO(hoangm): Determine ibex-specific local interrupts in s-mode
+          mie_d.irq_fast       = csr_wdata_int[CSR_MFIX_BIT_HIGH:CSR_MFIX_BIT_LOW];
         end
 
         CSR_SCOUNTEREN: begin
@@ -868,7 +866,16 @@ module smc_cs_registers #(
         end
 
         // interrupt enable
-        CSR_MIE: mie_en = 1'b1;
+        CSR_MIE: begin
+          mie_en = 1'b1;
+          mie_d.irq_m_software = csr_wdata_int[CSR_MSIX_BIT];
+          mie_d.irq_m_timer    = csr_wdata_int[CSR_MTIX_BIT];
+          mie_d.irq_m_external = csr_wdata_int[CSR_MEIX_BIT];
+          mie_d.irq_s_software = csr_wdata_int[CSR_SSIX_BIT];
+          mie_d.irq_s_timer    = csr_wdata_int[CSR_STIX_BIT];
+          mie_d.irq_s_external = csr_wdata_int[CSR_SEIX_BIT];
+          mie_d.irq_fast       = csr_wdata_int[CSR_MFIX_BIT_HIGH:CSR_MFIX_BIT_LOW];
+        end
 
         CSR_MSCRATCH: mscratch_en = 1'b1;
 
@@ -1236,13 +1243,6 @@ module smc_cs_registers #(
   );
 
   // MIE
-  assign mie_d.irq_m_software = csr_wdata_int[CSR_MSIX_BIT];
-  assign mie_d.irq_m_timer    = csr_wdata_int[CSR_MTIX_BIT];
-  assign mie_d.irq_m_external = csr_wdata_int[CSR_MEIX_BIT];
-  assign mie_d.irq_s_software = csr_wdata_int[CSR_SSIX_BIT];
-  assign mie_d.irq_s_timer    = csr_wdata_int[CSR_STIX_BIT];
-  assign mie_d.irq_s_external = csr_wdata_int[CSR_SEIX_BIT];
-  assign mie_d.irq_fast     = csr_wdata_int[CSR_MFIX_BIT_HIGH:CSR_MFIX_BIT_LOW];
   smc_csr #(
     .Width     ($bits(irqs_t)),
     .ShadowCopy(1'b0),
@@ -1459,23 +1459,6 @@ module smc_cs_registers #(
     .wr_en_i    (mcounteren_en),
     .rd_data_o  (mcounteren_q),
     .rd_error_o ()
-  );
-
-  // SIP
-  assign sip_d.irq_software = csr_wdata_int[CSR_SSIX_BIT];
-  assign sip_d.irq_timer    = csr_wdata_int[CSR_STIX_BIT];
-  assign sip_d.irq_external = csr_wdata_int[CSR_SEIX_BIT];
-  smc_csr #(
-    .Width     ($bits(s_irqs_t)),
-    .ShadowCopy(1'b0),
-    .ResetValue('0)
-  ) u_sip_csr (
-    .clk_i     (clk_i),
-    .rst_ni    (rst_ni),
-    .wr_data_i ({sip_d}),
-    .wr_en_i   (sip_en),
-    .rd_data_o (sip_q),
-    .rd_error_o()
   );
 
   // SCOUNTEREN

@@ -914,6 +914,7 @@ module smc_core import smc_pkg::*; #(
       // General Control Signals
       .priv_lvl_if_i         ( priv_mode_if       ),
       .priv_lvl_lsu_i        ( priv_mode_lsu      ),
+      .instr_valid_id_i      ( instr_valid_id     ),
       .pc_mod_instr_i        ( mmu_pc_mod_instr   ),
       .ptw_active_o          ( mmu_ptw_active     ),
       .ptw_finished_o        ( mmu_ptw_finished   ),

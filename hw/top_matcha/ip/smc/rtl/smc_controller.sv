@@ -168,6 +168,8 @@ module smc_controller #(
   logic enter_debug_mode_prio_q;
   logic enter_debug_mode;
   logic ebreak_into_debug;
+  logic irq_enabled;
+  logic irq_s_enabled;
   logic handle_irq;
   logic id_wb_pending;
 
@@ -193,9 +195,10 @@ module smc_controller #(
   logic instr_fetch_err;
 
   // MMU
-  logic       ptw_pc_change_instr_q, ptw_pc_change_instr_d;
-  pc_sel_e    ptw_pc_mux_q, ptw_pc_mux_d;
-  exc_cause_t ptw_exc_cause_q, ptw_exc_cause_d;
+  logic         ptw_pc_change_instr_q, ptw_pc_change_instr_d;
+  pc_sel_e      ptw_pc_mux_q, ptw_pc_mux_d;
+  exc_pc_sel_e  ptw_exc_pc_mux_q, ptw_exc_pc_mux_d;
+  exc_cause_t   ptw_exc_cause_q, ptw_exc_cause_d;
 
 `ifndef SYNTHESIS
   // synopsys translate_off
@@ -236,8 +239,7 @@ module smc_controller #(
 
 
   // MMU LSU exception requests
-  assign lsu_mmu_fault = (store_page_fault_i && !store_page_fault_q) ||
-                         (load_page_fault_i && !load_page_fault_q);
+  assign lsu_mmu_fault = store_page_fault_d | load_page_fault_d;
 
   // Instruction page faults come from:
   // 1. PTW faults
@@ -458,12 +460,18 @@ module smc_controller #(
   // ibex_core) source. For internal sources the cause is specified via irq_nm_int_cause.
   assign irq_nm = irq_nm_ext_i | irq_nm_int;
 
+    // MIE and SIE bits only apply when in M mode and S mode, respectively.
+  assign irq_enabled = (csr_mstatus_mie_i & (priv_mode_i == PRIV_LVL_M)) |
+                        (priv_mode_i == PRIV_LVL_S) | (priv_mode_i == PRIV_LVL_U);
+  assign irq_s_enabled = (csr_mstatus_sie_i & (priv_mode_i == PRIV_LVL_S)) |
+                          (priv_mode_i == PRIV_LVL_U);
+
   // Interrupts including NMI are ignored,
   // - while in debug mode [Debug Spec v0.13.2, p.39],
   // - while in NMI mode (nested NMIs are not supported, NMI has highest priority and
   //   cannot be interrupted by regular interrupts).
   assign handle_irq = ~debug_mode_q & ~nmi_mode_q &
-      (irq_nm | (irq_pending_i & csr_mstatus_mie_i) | (irq_s_pending_i & csr_mstatus_sie_i));
+      (irq_nm | (irq_pending_i & irq_enabled) | (irq_s_pending_i & irq_s_enabled));
 
   // generate ID of fast interrupts, highest priority to lowest ID
   always_comb begin : gen_mfip_id
@@ -535,6 +543,7 @@ module smc_controller #(
     ptw_pc_change_instr_d  = ptw_pc_change_instr_q;
     ptw_pc_mux_d           = ptw_pc_mux_q;
     ptw_exc_cause_d        = ptw_exc_cause_q;
+    ptw_exc_pc_mux_d       = ptw_exc_pc_mux_q;
     tlb_flush_o            = 1'b0;
 
     unique case (ctrl_fsm_cs)
@@ -735,6 +744,7 @@ module smc_controller #(
             ptw_pc_change_instr_d = 1'b1;
             ctrl_fsm_ns = PAGING_IF;
             ptw_exc_cause_d = exc_cause_o;
+            ptw_exc_pc_mux_d = exc_pc_mux_o;
           end
 
         end
@@ -821,6 +831,7 @@ module smc_controller #(
         end else begin
           pc_mux_o = ptw_pc_mux_q;
           exc_cause_o = ptw_exc_cause_q;
+          exc_pc_mux_o = ptw_exc_pc_mux_q;
         end
 
         if (instr_page_fault_i) begin
@@ -982,6 +993,8 @@ module smc_controller #(
     // a PTW, save the pc_mux for after the PTW.
     if (pc_set_o && ptw_spec_walk_i) begin
       ptw_pc_mux_d = pc_mux_o;
+      ptw_exc_cause_d = exc_cause_o;
+      ptw_exc_pc_mux_d = exc_pc_mux_o;
       ptw_pc_change_instr_d = 1'b1;
     end
   end
@@ -1031,6 +1044,7 @@ module smc_controller #(
       ptw_pc_change_instr_q   <= 1'b0;
       ptw_pc_mux_q            <= PC_BOOT;
       ptw_exc_cause_q         <= '0;
+      ptw_exc_pc_mux_q        <= EXC_PC_IRQ;
     end else begin
       ctrl_fsm_cs             <= ctrl_fsm_ns;
       nmi_mode_q              <= nmi_mode_d;
@@ -1047,6 +1061,7 @@ module smc_controller #(
       ptw_pc_change_instr_q   <= ptw_pc_change_instr_d;
       ptw_pc_mux_q            <= ptw_pc_mux_d;
       ptw_exc_cause_q         <= ptw_exc_cause_d;
+      ptw_exc_pc_mux_q        <= ptw_exc_pc_mux_d;
     end
   end
 

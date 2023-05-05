@@ -55,6 +55,7 @@ module smc_mmu #(
     // General Control Signals
     input smc_pkg::priv_lvl_e    priv_lvl_if_i,
     input smc_pkg::priv_lvl_e    priv_lvl_lsu_i,
+    input logic                  instr_valid_id_i,
     input logic                  pc_mod_instr_i,
 
     output logic                 ptw_active_o,
@@ -355,9 +356,11 @@ module smc_mmu #(
       // 1. pte permissions for entries already in TLB
       // 2. core permissions from privilege mode & mstatus bits
       if (is_write) begin
-        store_page_fault_d = !dtlb_pte_content.w || !dtlb_pte_content.d || dmem_access_error;
+        store_page_fault_d = instr_valid_id_i &
+                              (!dtlb_pte_content.w || !dtlb_pte_content.d || dmem_access_error);
       end else begin
-        load_page_fault_d  = !dtlb_pte_content.r || dmem_access_error;
+        load_page_fault_d  = instr_valid_id_i &
+                              (!dtlb_pte_content.r || dmem_access_error);
       end
 
       // Construct outputs
@@ -377,9 +380,9 @@ module smc_mmu #(
 
       if (ptw_error && dtlb_ptw_active) begin
         if (is_write) begin
-          store_page_fault_d = 1'b1;
+          store_page_fault_d = instr_valid_id_i;
         end else begin
-          load_page_fault_d = 1'b1;
+          load_page_fault_d = instr_valid_id_i;
         end
       end
 
