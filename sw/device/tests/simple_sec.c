@@ -12,11 +12,20 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 
+#if defined(PAGE_BOUNDARY_TEST)
+#include "sw/device/tests/smc_page_boundary_test_bin.h"
+#endif
+
 OTTF_DEFINE_TEST_CONFIG();
 
 static dif_smc_ctrl_t smc_ctrl;
 
 void _ottf_main(void) {
+#if defined(HAS_SMC_BIN)
+  if (kDeviceType == kDeviceFpgaNexus) {
+    memcpy((void*)TOP_MATCHA_RAM_SMC_BASE_ADDR, smc_bin, smc_bin_len);
+  }
+#endif
   CHECK_DIF_OK(dif_smc_ctrl_init(
       mmio_region_from_addr(TOP_MATCHA_SMC_CTRL_BASE_ADDR), &smc_ctrl));
 
