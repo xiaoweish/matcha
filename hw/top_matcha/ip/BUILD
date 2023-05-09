@@ -9,7 +9,21 @@ exports_files(glob(["autogen/**"]))
 
 filegroup(
     name = "all_files",
-    srcs = glob(["**"]),
+    srcs = glob(["**"]) + [
+        "//hw/top_matcha/ip/ast:all_files",
+        "//hw/top_matcha/ip/clkmgr:all_files",
+        "//hw/top_matcha/ip/dma:all_files",
+        "//hw/top_matcha/ip/flash_ctrl:all_files",
+        "//hw/top_matcha/ip/i2s:all_files",
+        "//hw/top_matcha/ip/isp_wrapper/data:all_files",
+        "//hw/top_matcha/ip/ml_top/data:all_files",
+        "//hw/top_matcha/ip/padctrl:all_files",
+        "//hw/top_matcha/ip/pinmux:all_files",
+        "//hw/top_matcha/ip/rstmgr:all_files",
+        "//hw/top_matcha/ip/sensor_ctrl:all_files",
+        "//hw/top_matcha/ip/smc_ctrl:all_files",
+        "//hw/top_matcha/ip/tlul_mailbox:all_files",
+    ],
 )
 
 filegroup(
