@@ -228,9 +228,27 @@ smc_flash_binary(
 )
 
 smc_flash_binary(
-    name = "smc_i2s_test",
+    name = "smc_i2s_rx_test",
     srcs = [
-        "smc_i2s_test.c",
+        "smc_i2s_rx_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/lib/dif:i2s",
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/lib/runtime:irq",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
+    ],
+)
+
+smc_flash_binary(
+    name = "smc_i2s_tx_test",
+    srcs = [
+        "smc_i2s_tx_test.c",
+        "//sw/device/tests/testdata:i2s_440hz_audio_tx.h",
     ],
     copts = [
         "-nostdlib",

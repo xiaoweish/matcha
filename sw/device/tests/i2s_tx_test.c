@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_smc_ctrl.h"
 #include "sw/device/lib/dif/dif_uart.h"
@@ -11,8 +12,7 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
-#include "hw/top_matcha/sw/autogen/top_matcha.h"
-#include "sw/device/tests/smc_i2s_test_bin.h"
+#include "sw/device/tests/smc_i2s_tx_test_bin.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -20,8 +20,8 @@ static dif_uart_t uart;
 static dif_smc_ctrl_t smc_ctrl;
 
 void _ottf_main(void) {
-  CHECK_DIF_OK(dif_uart_init(
-      mmio_region_from_addr(TOP_MATCHA_UART0_BASE_ADDR), &uart));
+  CHECK_DIF_OK(
+      dif_uart_init(mmio_region_from_addr(TOP_MATCHA_UART0_BASE_ADDR), &uart));
   CHECK_DIF_OK(
       dif_uart_configure(&uart, (dif_uart_config_t){
                                     .baudrate = kUartBaudrate,

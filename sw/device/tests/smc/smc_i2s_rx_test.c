@@ -19,8 +19,6 @@
 
 OTTF_DEFINE_TEST_CONFIG();
 
-dif_result_t dif_i2s_txfifo_full(dif_i2s_t* i2s, bool* full);
-
 static dif_i2s_t i2s;
 static dif_rv_plic_t plic_smc;
 static dif_uart_t smc_uart;
@@ -30,7 +28,8 @@ volatile bool i2s_rx_overflow_seen = false;
 
 void ottf_external_isr(void) {
   dif_rv_plic_irq_id_t interrupt_id;
-  CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_smc, kTopMatchaPlicTargetIbex0Smc, &interrupt_id));
+  CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_smc, kTopMatchaPlicTargetIbex0Smc,
+                                     &interrupt_id));
 
   top_matcha_plic_peripheral_smc_t peripheral_id =
       top_matcha_plic_interrupt_for_peripheral_smc[interrupt_id];
@@ -43,13 +42,15 @@ void ottf_external_isr(void) {
           // Acknowledge and disable the interrupt.
           // It will be re-enabled after the RX FIFO is drained.
           CHECK_DIF_OK(dif_i2s_irq_acknowledge(&i2s, kDifI2sIrqRxWatermark));
-          CHECK_DIF_OK(dif_i2s_irq_set_enabled(&i2s, kDifI2sIrqRxWatermark, kDifToggleDisabled));
+          CHECK_DIF_OK(dif_i2s_irq_set_enabled(&i2s, kDifI2sIrqRxWatermark,
+                                               kDifToggleDisabled));
           i2s_rx_watermark_seen = true;
           break;
         case kTopMatchaPlicIrqIdI2s0RxOverflow:
           // Acknowlege and disable the interrupt.
           CHECK_DIF_OK(dif_i2s_irq_acknowledge(&i2s, kDifI2sIrqRxOverflow));
-          CHECK_DIF_OK(dif_i2s_irq_set_enabled(&i2s, kDifI2sIrqRxWatermark, kDifToggleDisabled));
+          CHECK_DIF_OK(dif_i2s_irq_set_enabled(&i2s, kDifI2sIrqRxWatermark,
+                                               kDifToggleDisabled));
           i2s_rx_overflow_seen = true;
           break;
         default:
@@ -63,17 +64,8 @@ void ottf_external_isr(void) {
 
   // Complete the IRQ by writing the IRQ source to the Ibex specific CC
   // register.
-  CHECK_DIF_OK(dif_rv_plic_irq_complete(&plic_smc, kTopMatchaPlicTargetIbex0Smc, interrupt_id));
-}
-
-dif_result_t dif_i2s_rxfifo_empty(dif_i2s_t* i2s, bool* empty) {
-  if (!i2s || !empty) {
-    return kDifBadArg;
-  }
-
-  uint32_t reg_val = mmio_region_read32(i2s->base_addr, I2S_STATUS_REG_OFFSET);
-  *empty = bitfield_bit32_read(reg_val, I2S_STATUS_RXEMPTY_BIT);
-  return kDifOk;
+  CHECK_DIF_OK(dif_rv_plic_irq_complete(&plic_smc, kTopMatchaPlicTargetIbex0Smc,
+                                        interrupt_id));
 }
 
 #define kSamples (6)
@@ -96,18 +88,15 @@ void _ottf_main(void) {
                                     }));
   base_uart_stdout(&smc_uart);
 
-  CHECK_DIF_OK(
-    dif_rv_plic_init(mmio_region_from_addr(TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR),
-                     &plic_smc));
+  CHECK_DIF_OK(dif_rv_plic_init(
+      mmio_region_from_addr(TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR), &plic_smc));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
-      &plic_smc, kTopMatchaPlicIrqIdI2s0RxWatermark,
-      kDifRvPlicMaxPriority));
+      &plic_smc, kTopMatchaPlicIrqIdI2s0RxWatermark, kDifRvPlicMaxPriority));
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       &plic_smc, kTopMatchaPlicIrqIdI2s0RxWatermark,
       kTopMatchaPlicTargetIbex0Smc, kDifToggleEnabled));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
-      &plic_smc, kTopMatchaPlicIrqIdI2s0RxOverflow,
-      kDifRvPlicMaxPriority));
+      &plic_smc, kTopMatchaPlicIrqIdI2s0RxOverflow, kDifRvPlicMaxPriority));
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       &plic_smc, kTopMatchaPlicIrqIdI2s0RxOverflow,
       kTopMatchaPlicTargetIbex0Smc, kDifToggleEnabled));
@@ -115,8 +104,8 @@ void _ottf_main(void) {
   irq_external_ctrl(true);
 
   memset(samples, 0xa5, ARRAYSIZE(samples));
-  CHECK_DIF_OK(dif_i2s_init(mmio_region_from_addr(TOP_MATCHA_I2S0_BASE_ADDR), &i2s));
-
+  CHECK_DIF_OK(
+      dif_i2s_init(mmio_region_from_addr(TOP_MATCHA_I2S0_BASE_ADDR), &i2s));
 
   // Clear RX FIFO
   reg_val = mmio_region_read32(i2s.base_addr, I2S_FIFO_CTRL_REG_OFFSET);
@@ -126,15 +115,18 @@ void _ottf_main(void) {
   int sample = 0;
 
   CHECK_DIF_OK(dif_i2s_irq_acknowledge_all(&i2s));
-  CHECK_DIF_OK(dif_i2s_irq_set_enabled(&i2s, kDifI2sIrqRxOverflow, kDifToggleEnabled));
+  CHECK_DIF_OK(
+      dif_i2s_irq_set_enabled(&i2s, kDifI2sIrqRxOverflow, kDifToggleEnabled));
 
   reg_val = mmio_region_read32(i2s.base_addr, I2S_CTRL_REG_OFFSET);
   reg_val = bitfield_bit32_write(reg_val, I2S_CTRL_RX_BIT, 1);
-  reg_val = bitfield_field32_write(reg_val, I2S_CTRL_NCO_RX_FIELD, 11);     //divide by 22
+  reg_val = bitfield_field32_write(reg_val, I2S_CTRL_NCO_RX_FIELD,
+                                   11);  // divide by 22
   mmio_region_write32(i2s.base_addr, I2S_CTRL_REG_OFFSET, reg_val);
 
   while (sample < ARRAYSIZE(samples)) {
-    CHECK_DIF_OK(dif_i2s_irq_set_enabled(&i2s, kDifI2sIrqRxWatermark, kDifToggleEnabled));
+    CHECK_DIF_OK(dif_i2s_irq_set_enabled(&i2s, kDifI2sIrqRxWatermark,
+                                         kDifToggleEnabled));
     while (!i2s_rx_watermark_seen) {
       wait_for_interrupt();
     }
