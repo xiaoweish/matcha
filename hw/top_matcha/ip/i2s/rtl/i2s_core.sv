@@ -6,7 +6,9 @@
 // Description: I2S core module
 //
 
-module i2s_core (
+module i2s_core
+    import i2s_pkg::*;
+(
   input                  clk_i,
   input                  clk_audio_i,
   input                  rst_ni,
@@ -32,27 +34,26 @@ module i2s_core (
   localparam int NcoRxWidth = $bits(reg2hw.ctrl.nco_rx.q);
   localparam int NcoTxWidth = $bits(reg2hw.ctrl.nco_tx.q);
 
-  logic   [15:0]  rx_val_q;
-  logic   [31:0]  i2s_rdata;
-  logic   [5:0]   tx_fifo_depth, rx_fifo_depth;     //TODO: Update size
-  logic   [5:0]   rx_fifo_depth_prev_q;
-  logic   [6:0]   rx_sclk_divide;         //WIP
-  logic   [6:0]   tx_sclk_divide;
-  logic           tx_enable, rx_enable;
-  logic           sys_loopback;
-  logic           i2s_fifo_rxrst, i2s_fifo_txrst;
-  logic   [2:0]   i2s_fifo_rxilvl;
-  logic   [1:0]   i2s_fifo_txilvl;
-  logic   [31:0]  tx_fifo_data;
-  logic           tx_fifo_rready, tx_fifo_rvalid;
-  logic           tx_fifo_wready, tx_i2s_load;
-  logic   [31:0]  rx_fifo_data;
-  logic           rx_fifo_wvalid, rx_fifo_rvalid;
-  logic           rx_fifo_wready;
-  logic           rx_in;
-  logic           event_tx_watermark, event_rx_watermark, event_tx_empty, event_rx_overflow;
-  logic           tx_watermark_d;
-  logic           rx_watermark_d;
+  logic   [SAMPLE_REG_WIDTH-1:0]  i2s_rdata;
+  logic   [5:0]                   tx_fifo_depth, rx_fifo_depth;     //TODO: Update size
+  logic   [5:0]                   rx_sclk_divide;         //WIP
+  logic   [5:0]                   tx_sclk_divide;
+  logic                           tx_enable, rx_enable;
+  logic                           sys_loopback;
+  logic                           i2s_fifo_rxrst, i2s_fifo_txrst;
+  logic   [2:0]                   i2s_fifo_rxilvl;
+  logic   [1:0]                   i2s_fifo_txilvl;
+  logic   [SAMPLE_REG_WIDTH-1:0]  tx_fifo_data;
+  logic                           tx_fifo_rready, tx_fifo_rvalid;
+  logic                           tx_fifo_wready, tx_i2s_load;
+  logic   [SAMPLE_REG_WIDTH-1:0]  rx_fifo_data;
+  logic                           rx_fifo_wvalid, rx_fifo_rvalid;
+  logic                           rx_fifo_wready;
+  logic                           rx_in;
+  logic                           event_tx_watermark, event_rx_watermark;
+  logic                           event_tx_empty, event_rx_overflow;
+  logic                           tx_watermark_d;
+  logic                           rx_watermark_d;
 
   assign tx_enable                  = reg2hw.ctrl.tx.q;
   assign rx_enable                  = reg2hw.ctrl.rx.q;
@@ -117,8 +118,8 @@ module i2s_core (
   assign tx_fifo_rready             = tx_i2s_load & tx_enable;
 
   prim_fifo_async #(
-    .Width(32),
-    .Depth(32)
+    .Width(SAMPLE_REG_WIDTH),
+    .Depth(FIFO_DEPTH)
   ) u_tx_fifo (
     .clk_wr_i (clk_i),
     .rst_wr_ni(~i2s_fifo_txrst),
@@ -139,7 +140,8 @@ module i2s_core (
   );
 
   i2s_tx #(
-    .WordWidth(16)
+    .WordWidth(WORD_WIDTH),
+    .TxDataRegWidth(SAMPLE_REG_WIDTH)
   ) i2s_tx (
     .clk_i          (tx_clk_buf),
     .rst_ni,
@@ -189,7 +191,8 @@ module i2s_core (
 
   logic rx_channel;
   i2s_rx #(
-    .WordWidth(16)
+    .WordWidth(WORD_WIDTH),
+    .RxDataRegWidth(SAMPLE_REG_WIDTH)
   ) i2s_rx (
     .clk_i          (rx_clk_buf),
     .rst_ni,
@@ -202,8 +205,8 @@ module i2s_core (
   );
 
   prim_fifo_async #(
-    .Width(32),
-    .Depth(32)
+    .Width(SAMPLE_REG_WIDTH),
+    .Depth(FIFO_DEPTH)
   ) u_rx_fifo (
     .clk_wr_i (rx_sclk_o),       // Gated in i2s_rx. Could use rx_clk_buf ungated clk.
     .rst_wr_ni(~i2s_fifo_rxrst),

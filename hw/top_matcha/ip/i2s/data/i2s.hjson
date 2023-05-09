@@ -55,12 +55,12 @@
         }
         { bits: "24:18",
           name: "NCO_RX",
-          desc: "SCLK / BCLK Clock divide control TX. CLK_divided = clk_audio/(2*NCO_RX)."
+          desc: "SCLK / BCLK Clock divide control TX. CLK_divided = clk_audio/(2*(2*NCO_RX))."
           resval: "1"
         }
         { bits: "31:25",
           name: "NCO_TX",
-          desc: "SCLK / BCLK Clock divide control RX. CLK_divided = clk_audio/(2*NCO_TX)."
+          desc: "SCLK / BCLK Clock divide control RX. CLK_divided = clk_audio/(2*(2*NCO_TX))."
           resval: "1"
         }
       ]

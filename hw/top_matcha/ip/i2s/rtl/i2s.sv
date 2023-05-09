@@ -7,6 +7,8 @@
 
 module i2s
     import i2s_reg_pkg::*;
+    import i2s_pkg::*;
+
 (
   input           clk_i,
   input           rst_ni,

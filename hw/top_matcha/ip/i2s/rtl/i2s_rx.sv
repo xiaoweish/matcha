@@ -17,42 +17,43 @@
 // Oversample rate is 64 clock per sample, so 64 clock cycles are required before each WS edge.
 // Sample frequency is: 2.048M / 64Cycles per sample = 32ksps.
 
-module i2s_rx #(
-    parameter int unsigned WordWidth = 16
+module i2s_rx
+  import i2s_pkg::*;
+#(
+    parameter  int unsigned WordWidth = 16,
+    parameter  int unsigned RxDataRegWidth = 32
 ) (
     input                               clk_i,
     input                               rst_ni,
     input                               en_i,
-    output logic [OUTPUT_REG_WIDTH-1:0] data_o,
+    output logic [RxDataRegWidth-1:0]   data_o,
     output logic                        write_rx_fifo_o,
     output logic                        sclk_o,
     output logic                        word_select_o,
     input                               serial_data_i
 );
 
-  parameter int unsigned OUTPUT_REG_WIDTH = 2 * WordWidth;
-  parameter int unsigned OVERSAMPLE_RATE = 64;
-  parameter int unsigned RX_CYCLES_PER_CHANNEL = OVERSAMPLE_RATE / 2;
-  parameter int unsigned RX_CYCLES_RESET_VAL = RX_CYCLES_PER_CHANNEL - 1;
+  localparam  int unsigned RxCyclesPerChannel = OVERSAMPLE_RATE / 2;
+  localparam  int unsigned RxCyclesResetVal = RxCyclesPerChannel - 1;
 
   //Total sclk_o Cycles Per Transaction Counter
-  logic [$clog2(RX_CYCLES_PER_CHANNEL):0] cycles_counter;
+  logic [$clog2(RxCyclesPerChannel):0] cycles_counter;
 
   logic word_sel, word_sel_lag;
   logic [WordWidth-1:0] shift_reg;
-  logic [OUTPUT_REG_WIDTH-1:0] i2s_both_channels;
+  logic [RxDataRegWidth-1:0] i2s_both_channels;
 
   assign sclk_o          = clk_i && en_i;
   assign word_select_o   = word_sel_lag;  //Our mic likes a 1/2 cycle lagging ws
-  assign write_rx_fifo_o = (cycles_counter == (RX_CYCLES_RESET_VAL - 1)) && (word_sel == 1);
+  assign write_rx_fifo_o = (cycles_counter == (RxCyclesResetVal - 1)) && (word_sel == 1);
   assign data_o          = i2s_both_channels;
 
   // Fill up 32 bit registers with two 16 bit i2s transactions (left TOP + right BOT)
   always_ff @(posedge sclk_o or negedge rst_ni) begin
     if (!rst_ni) begin
       i2s_both_channels <= '0;
-    end else if (cycles_counter == (RX_CYCLES_RESET_VAL - WordWidth)) begin
-      if (word_sel == 0) i2s_both_channels[OUTPUT_REG_WIDTH-1:WordWidth] <= shift_reg;
+    end else if (cycles_counter == (RxCyclesResetVal - WordWidth)) begin
+      if (word_sel == 0) i2s_both_channels[RxDataRegWidth-1:WordWidth] <= shift_reg;
       if (word_sel == 1) i2s_both_channels[WordWidth-1:0] <= shift_reg;
     end
   end
@@ -60,9 +61,9 @@ module i2s_rx #(
   // Count down all cycles in a channel (including bits for oversampling)
   always_ff @(posedge sclk_o or negedge rst_ni) begin
     if (!rst_ni) begin
-      cycles_counter <= RX_CYCLES_RESET_VAL;
+      cycles_counter <= RxCyclesResetVal;
     end else begin
-      cycles_counter <= (cycles_counter == 0) ? (RX_CYCLES_RESET_VAL) : (cycles_counter - 1);
+      cycles_counter <= (cycles_counter == 0) ? (RxCyclesResetVal) : (cycles_counter - 1);
     end
   end
 
@@ -83,10 +84,7 @@ module i2s_rx #(
     if (!rst_ni) begin
       word_sel_lag <= 1'b0;
     end else begin
-      if (cycles_counter == 0) begin
-        word_sel_lag <= ~word_sel_lag;
-      end
-
+      word_sel_lag <= word_sel;
     end
   end
 

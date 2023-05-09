@@ -14,6 +14,7 @@ filesets:
     files:
       - rtl/i2s_reg_pkg.sv
       - rtl/i2s_reg_top.sv
+      - rtl/i2s_pkg.sv
       - rtl/i2s_rx.sv
       - rtl/i2s_tx.sv
       - rtl/i2s_core.sv
