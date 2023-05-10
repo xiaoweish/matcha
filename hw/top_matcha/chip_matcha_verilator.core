@@ -12,7 +12,7 @@ filesets:
       - lowrisc:smc:smc_tracer
       - lowrisc:ibex:ibex_tracer
       - lowrisc:prim:clock_div
-      - lowrisc:systems:ast
+      - google:systems:ast
       - lowrisc:systems:scan_role_pkg
 
     files:

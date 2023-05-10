@@ -2179,11 +2179,12 @@ typedef enum top_matcha_reset_manager_sw_resets {
   kTopMatchaResetManagerSwResetsI2c0 = 6, /**<  */
   kTopMatchaResetManagerSwResetsI2c1 = 7, /**<  */
   kTopMatchaResetManagerSwResetsI2c2 = 8, /**<  */
-  kTopMatchaResetManagerSwResetsMlTop = 9, /**<  */
-  kTopMatchaResetManagerSwResetsCamI2c = 10, /**<  */
-  kTopMatchaResetManagerSwResetsIsp = 11, /**<  */
-  kTopMatchaResetManagerSwResetsZsp = 12, /**<  */
-  kTopMatchaResetManagerSwResetsLast = 12, /**< \internal Last valid rstmgr software reset request */
+  kTopMatchaResetManagerSwResetsSmc = 9, /**<  */
+  kTopMatchaResetManagerSwResetsMl = 10, /**<  */
+  kTopMatchaResetManagerSwResetsCamI2c = 11, /**<  */
+  kTopMatchaResetManagerSwResetsVideo = 12, /**<  */
+  kTopMatchaResetManagerSwResetsAudio = 13, /**<  */
+  kTopMatchaResetManagerSwResetsLast = 13, /**< \internal Last valid rstmgr software reset request */
 } top_matcha_reset_manager_sw_resets_t;
 
 /**
@@ -2205,8 +2206,9 @@ typedef enum top_matcha_gateable_clocks {
   kTopMatchaGateableClocksIoDiv2Peri = 1, /**< Clock clk_io_div2_peri in group peri */
   kTopMatchaGateableClocksIoPeri = 2, /**< Clock clk_io_peri in group peri */
   kTopMatchaGateableClocksUsbPeri = 3, /**< Clock clk_usb_peri in group peri */
-  kTopMatchaGateableClocksMainPeri = 4, /**< Clock clk_main_peri in group peri */
-  kTopMatchaGateableClocksLast = 4, /**< \internal Last Valid Gateable Clock */
+  kTopMatchaGateableClocksSmcPeri = 4, /**< Clock clk_smc_peri in group peri */
+  kTopMatchaGateableClocksMlPeri = 5, /**< Clock clk_ml_peri in group peri */
+  kTopMatchaGateableClocksLast = 5, /**< \internal Last Valid Gateable Clock */
 } top_matcha_gateable_clocks_t;
 
 /**

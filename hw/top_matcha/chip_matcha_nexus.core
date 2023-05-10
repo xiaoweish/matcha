@@ -9,7 +9,7 @@ filesets:
     depend:
       - lowrisc:systems:top_matcha:0.1
       - lowrisc:systems:top_matcha_pkg
-      - lowrisc:systems:ast
+      - google:systems:ast
       - lowrisc:systems:padring
     files:
       - rtl/clkgen_xilultrascaleplus.sv

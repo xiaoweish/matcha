@@ -44,6 +44,10 @@
     {clock: "clk_io_i"},
     {clock: "clk_io_div2_i"},
     {clock: "clk_usb_i"},
+    {clock: "clk_smc_i"},
+    {clock: "clk_ml_i"},
+    {clock: "clk_video_i"},
+    {clock: "clk_audio_i"},
     {clock: "clk_por_i", reset: "rst_por_ni"},
   ]
   bus_interfaces: [
@@ -114,7 +118,7 @@
     { name: "NumSwResets",
       desc: "Number of software resets",
       type: "int",
-      default: "13",
+      default: "14",
       local: "true"
     },
 

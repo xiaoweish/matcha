@@ -42,6 +42,10 @@
     {clock: "clk_io_i", reset: "rst_io_ni"},
     {clock: "clk_usb_i", reset: "rst_usb_ni"},
     {clock: "clk_aon_i", reset: "rst_aon_ni"},
+    {clock: "clk_smc_i", reset: "rst_smc_ni"},
+    {clock: "clk_ml_i", reset: "rst_ml_ni"},
+    {clock: "clk_video_i", reset: "rst_video_ni"},
+    {clock: "clk_audio_i", reset: "rst_audio_ni"},
     {clock: "clk_io_div2_i", reset: "rst_io_div2_ni", internal: true},
     {clock: "clk_io_div4_i", reset: "rst_io_div4_ni", internal: true},
     {reset: "rst_root_main_ni"},
@@ -49,6 +53,10 @@
     {reset: "rst_root_io_div2_ni"},
     {reset: "rst_root_io_div4_ni"},
     {reset: "rst_root_usb_ni"},
+    {reset: "rst_root_smc_ni"},
+    {reset: "rst_root_ml_ni"},
+    {reset: "rst_root_video_ni"},
+    {reset: "rst_root_audio_ni"},
   ]
   bus_interfaces: [
     { protocol: "tlul", direction: "device" }
@@ -76,7 +84,7 @@
     { name: "NumSwGateableClocks",
       desc: "Number of SW gateable clocks",
       type: "int",
-      default: "5",
+      default: "6",
       local: "true"
     },
     { name: "NumHintableClocks",
@@ -424,11 +432,20 @@
         }
         {
           bits: "4",
-          name: "CLK_MAIN_PERI_EN",
+          name: "CLK_SMC_PERI_EN",
           resval: 1,
           desc: '''
-            0 CLK_MAIN_PERI is disabled.
-            1 CLK_MAIN_PERI is enabled.
+            0 CLK_SMC_PERI is disabled.
+            1 CLK_SMC_PERI is enabled.
+          '''
+        }
+        {
+          bits: "5",
+          name: "CLK_ML_PERI_EN",
+          resval: 1,
+          desc: '''
+            0 CLK_ML_PERI is disabled.
+            1 CLK_ML_PERI is enabled.
           '''
         }
       ]
@@ -561,6 +578,60 @@
             When 1, the value of the measurement control can be set.  When 0, writes have no
             effect.
           '''
+        },
+      ]
+    },
+    { name: "AUDIO_MEAS_CTRL_EN",
+      desc: '''
+        Enable for measurement control
+      ''',
+      regwen: "MEASURE_CTRL_REGWEN",
+      swaccess: "rw",
+      hwaccess: "hrw",
+      async: "clk_audio_i",
+      fields: [
+        {
+          bits: "3:0",
+          name: "EN",
+          desc: "Enable measurement for audio",
+          mubi: true,
+          resval: false,
+        },
+      ]
+      // Measurements can cause recoverable errors depending on the
+      // thresholds which randomized CSR tests will not predict correctly.
+      // To provide better CSR coverage we allow writing the threshold
+      // fields, but not enabling the counters.
+      tags: ["excl:CsrAllTests:CsrExclWrite"]
+    },
+
+    { name: "AUDIO_MEAS_CTRL_SHADOWED",
+      desc: '''
+        Configuration controls for audio measurement.
+
+        The threshold fields are made wider than required (by 1 bit) to ensure
+        there is room to adjust for measurement inaccuracies.
+      ''',
+      regwen: "MEASURE_CTRL_REGWEN",
+      swaccess: "rw",
+      hwaccess: "hro",
+      async: "clk_audio_i",
+      shadowed: "true",
+      update_err_alert: "recov_fault",
+      storage_err_alert: "fatal_fault",
+      fields: [
+        {
+          bits: "6:0",
+          name: "HI",
+          desc: "Max threshold for audio measurement",
+          resval: "71"
+        },
+
+        {
+          bits: "13:7",
+          name: "LO",
+          desc: "Min threshold for audio measurement",
+          resval: "51"
         },
       ]
     },
@@ -769,14 +840,122 @@
           bits: "9:0",
           name: "HI",
           desc: "Max threshold for main measurement",
-          resval: "510"
+          resval: "490"
         },
 
         {
           bits: "19:10",
           name: "LO",
           desc: "Min threshold for main measurement",
+          resval: "470"
+        },
+      ]
+    },
+    { name: "ML_MEAS_CTRL_EN",
+      desc: '''
+        Enable for measurement control
+      ''',
+      regwen: "MEASURE_CTRL_REGWEN",
+      swaccess: "rw",
+      hwaccess: "hrw",
+      async: "clk_ml_i",
+      fields: [
+        {
+          bits: "3:0",
+          name: "EN",
+          desc: "Enable measurement for ml",
+          mubi: true,
+          resval: false,
+        },
+      ]
+      // Measurements can cause recoverable errors depending on the
+      // thresholds which randomized CSR tests will not predict correctly.
+      // To provide better CSR coverage we allow writing the threshold
+      // fields, but not enabling the counters.
+      tags: ["excl:CsrAllTests:CsrExclWrite"]
+    },
+
+    { name: "ML_MEAS_CTRL_SHADOWED",
+      desc: '''
+        Configuration controls for ml measurement.
+
+        The threshold fields are made wider than required (by 1 bit) to ensure
+        there is room to adjust for measurement inaccuracies.
+      ''',
+      regwen: "MEASURE_CTRL_REGWEN",
+      swaccess: "rw",
+      hwaccess: "hro",
+      async: "clk_ml_i",
+      shadowed: "true",
+      update_err_alert: "recov_fault",
+      storage_err_alert: "fatal_fault",
+      fields: [
+        {
+          bits: "11:0",
+          name: "HI",
+          desc: "Max threshold for ml measurement",
+          resval: "1260"
+        },
+
+        {
+          bits: "23:12",
+          name: "LO",
+          desc: "Min threshold for ml measurement",
+          resval: "1240"
+        },
+      ]
+    },
+    { name: "SMC_MEAS_CTRL_EN",
+      desc: '''
+        Enable for measurement control
+      ''',
+      regwen: "MEASURE_CTRL_REGWEN",
+      swaccess: "rw",
+      hwaccess: "hrw",
+      async: "clk_smc_i",
+      fields: [
+        {
+          bits: "3:0",
+          name: "EN",
+          desc: "Enable measurement for smc",
+          mubi: true,
+          resval: false,
+        },
+      ]
+      // Measurements can cause recoverable errors depending on the
+      // thresholds which randomized CSR tests will not predict correctly.
+      // To provide better CSR coverage we allow writing the threshold
+      // fields, but not enabling the counters.
+      tags: ["excl:CsrAllTests:CsrExclWrite"]
+    },
+
+    { name: "SMC_MEAS_CTRL_SHADOWED",
+      desc: '''
+        Configuration controls for smc measurement.
+
+        The threshold fields are made wider than required (by 1 bit) to ensure
+        there is room to adjust for measurement inaccuracies.
+      ''',
+      regwen: "MEASURE_CTRL_REGWEN",
+      swaccess: "rw",
+      hwaccess: "hro",
+      async: "clk_smc_i",
+      shadowed: "true",
+      update_err_alert: "recov_fault",
+      storage_err_alert: "fatal_fault",
+      fields: [
+        {
+          bits: "9:0",
+          name: "HI",
+          desc: "Max threshold for smc measurement",
           resval: "490"
+        },
+
+        {
+          bits: "19:10",
+          name: "LO",
+          desc: "Min threshold for smc measurement",
+          resval: "470"
         },
       ]
     },
@@ -834,6 +1013,60 @@
         },
       ]
     },
+    { name: "VIDEO_MEAS_CTRL_EN",
+      desc: '''
+        Enable for measurement control
+      ''',
+      regwen: "MEASURE_CTRL_REGWEN",
+      swaccess: "rw",
+      hwaccess: "hrw",
+      async: "clk_video_i",
+      fields: [
+        {
+          bits: "3:0",
+          name: "EN",
+          desc: "Enable measurement for video",
+          mubi: true,
+          resval: false,
+        },
+      ]
+      // Measurements can cause recoverable errors depending on the
+      // thresholds which randomized CSR tests will not predict correctly.
+      // To provide better CSR coverage we allow writing the threshold
+      // fields, but not enabling the counters.
+      tags: ["excl:CsrAllTests:CsrExclWrite"]
+    },
+
+    { name: "VIDEO_MEAS_CTRL_SHADOWED",
+      desc: '''
+        Configuration controls for video measurement.
+
+        The threshold fields are made wider than required (by 1 bit) to ensure
+        there is room to adjust for measurement inaccuracies.
+      ''',
+      regwen: "MEASURE_CTRL_REGWEN",
+      swaccess: "rw",
+      hwaccess: "hro",
+      async: "clk_video_i",
+      shadowed: "true",
+      update_err_alert: "recov_fault",
+      storage_err_alert: "fatal_fault",
+      fields: [
+        {
+          bits: "10:0",
+          name: "HI",
+          desc: "Max threshold for video measurement",
+          resval: "970"
+        },
+
+        {
+          bits: "21:11",
+          name: "LO",
+          desc: "Min threshold for video measurement",
+          resval: "950"
+        },
+      ]
+    },
 
     { name: "RECOV_ERR_CODE",
       desc: "Recoverable Error code ",
@@ -849,6 +1082,14 @@
         },
         {
           bits: "1",
+          name: "AUDIO_MEASURE_ERR",
+          resval: 0,
+          desc: '''
+            audio has encountered a measurement error.
+          '''
+        },
+        {
+          bits: "2",
           name: "IO_MEASURE_ERR",
           resval: 0,
           desc: '''
@@ -856,7 +1097,7 @@
           '''
         },
         {
-          bits: "2",
+          bits: "3",
           name: "IO_DIV2_MEASURE_ERR",
           resval: 0,
           desc: '''
@@ -864,7 +1105,7 @@
           '''
         },
         {
-          bits: "3",
+          bits: "4",
           name: "IO_DIV4_MEASURE_ERR",
           resval: 0,
           desc: '''
@@ -872,7 +1113,7 @@
           '''
         },
         {
-          bits: "4",
+          bits: "5",
           name: "MAIN_MEASURE_ERR",
           resval: 0,
           desc: '''
@@ -880,7 +1121,23 @@
           '''
         },
         {
-          bits: "5",
+          bits: "6",
+          name: "ML_MEASURE_ERR",
+          resval: 0,
+          desc: '''
+            ml has encountered a measurement error.
+          '''
+        },
+        {
+          bits: "7",
+          name: "SMC_MEASURE_ERR",
+          resval: 0,
+          desc: '''
+            smc has encountered a measurement error.
+          '''
+        },
+        {
+          bits: "8",
           name: "USB_MEASURE_ERR",
           resval: 0,
           desc: '''
@@ -888,7 +1145,23 @@
           '''
         },
         {
-          bits: "6",
+          bits: "9",
+          name: "VIDEO_MEASURE_ERR",
+          resval: 0,
+          desc: '''
+            video has encountered a measurement error.
+          '''
+        },
+        {
+          bits: "10",
+          name: "AUDIO_TIMEOUT_ERR",
+          resval: 0,
+          desc: '''
+            audio has timed out.
+          '''
+        }
+        {
+          bits: "11",
           name: "IO_TIMEOUT_ERR",
           resval: 0,
           desc: '''
@@ -896,7 +1169,7 @@
           '''
         }
         {
-          bits: "7",
+          bits: "12",
           name: "IO_DIV2_TIMEOUT_ERR",
           resval: 0,
           desc: '''
@@ -904,7 +1177,7 @@
           '''
         }
         {
-          bits: "8",
+          bits: "13",
           name: "IO_DIV4_TIMEOUT_ERR",
           resval: 0,
           desc: '''
@@ -912,7 +1185,7 @@
           '''
         }
         {
-          bits: "9",
+          bits: "14",
           name: "MAIN_TIMEOUT_ERR",
           resval: 0,
           desc: '''
@@ -920,11 +1193,35 @@
           '''
         }
         {
-          bits: "10",
+          bits: "15",
+          name: "ML_TIMEOUT_ERR",
+          resval: 0,
+          desc: '''
+            ml has timed out.
+          '''
+        }
+        {
+          bits: "16",
+          name: "SMC_TIMEOUT_ERR",
+          resval: 0,
+          desc: '''
+            smc has timed out.
+          '''
+        }
+        {
+          bits: "17",
           name: "USB_TIMEOUT_ERR",
           resval: 0,
           desc: '''
             usb has timed out.
+          '''
+        }
+        {
+          bits: "18",
+          name: "VIDEO_TIMEOUT_ERR",
+          resval: 0,
+          desc: '''
+            video has timed out.
           '''
         }
       ]

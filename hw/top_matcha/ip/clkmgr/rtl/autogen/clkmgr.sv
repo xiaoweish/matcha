@@ -37,6 +37,14 @@
   input rst_usb_ni,
   input clk_aon_i,
   input rst_aon_ni,
+  input clk_smc_i,
+  input rst_smc_ni,
+  input clk_ml_i,
+  input rst_ml_ni,
+  input clk_video_i,
+  input rst_video_ni,
+  input clk_audio_i,
+  input rst_audio_ni,
 
   // Resets for derived clocks
   // clocks are derived locally
@@ -50,6 +58,10 @@
   input rst_root_io_div2_ni,
   input rst_root_io_div4_ni,
   input rst_root_usb_ni,
+  input rst_root_smc_ni,
+  input rst_root_ml_ni,
+  input rst_root_video_ni,
+  input rst_root_audio_ni,
 
   // Bus Interface
   input tlul_pkg::tl_h2d_t tl_i,
@@ -204,6 +216,8 @@
     .clk_i,
     .rst_ni,
     .rst_shadowed_ni,
+    .clk_audio_i,
+    .rst_audio_ni,
     .clk_io_i,
     .rst_io_ni,
     .clk_io_div2_i,
@@ -212,8 +226,14 @@
     .rst_io_div4_ni,
     .clk_main_i,
     .rst_main_ni,
+    .clk_ml_i,
+    .rst_ml_ni,
+    .clk_smc_i,
+    .rst_smc_ni,
     .clk_usb_i,
     .rst_usb_ni,
+    .clk_video_i,
+    .rst_video_ni,
     .tl_i,
     .tl_o,
     .reg2hw,
@@ -239,6 +259,8 @@
 
   logic recov_alert;
   assign recov_alert =
+    hw2reg.recov_err_code.audio_measure_err.de |
+    hw2reg.recov_err_code.audio_timeout_err.de |
     hw2reg.recov_err_code.io_measure_err.de |
     hw2reg.recov_err_code.io_timeout_err.de |
     hw2reg.recov_err_code.io_div2_measure_err.de |
@@ -247,8 +269,14 @@
     hw2reg.recov_err_code.io_div4_timeout_err.de |
     hw2reg.recov_err_code.main_measure_err.de |
     hw2reg.recov_err_code.main_timeout_err.de |
+    hw2reg.recov_err_code.ml_measure_err.de |
+    hw2reg.recov_err_code.ml_timeout_err.de |
+    hw2reg.recov_err_code.smc_measure_err.de |
+    hw2reg.recov_err_code.smc_timeout_err.de |
     hw2reg.recov_err_code.usb_measure_err.de |
     hw2reg.recov_err_code.usb_timeout_err.de |
+    hw2reg.recov_err_code.video_measure_err.de |
+    hw2reg.recov_err_code.video_timeout_err.de |
     hw2reg.recov_err_code.shadow_update_err.de;
 
   assign alerts = {
@@ -353,6 +381,34 @@
 
   // clock gated indication for alert handler: these clocks are never gated.
   assign cg_en_o.io_div2_powerup = MuBi4False;
+  prim_clock_buf u_clk_smc_powerup_buf (
+    .clk_i(clk_smc_i),
+    .clk_o(clocks_o.clk_smc_powerup)
+  );
+
+  // clock gated indication for alert handler: these clocks are never gated.
+  assign cg_en_o.smc_powerup = MuBi4False;
+  prim_clock_buf u_clk_ml_powerup_buf (
+    .clk_i(clk_ml_i),
+    .clk_o(clocks_o.clk_ml_powerup)
+  );
+
+  // clock gated indication for alert handler: these clocks are never gated.
+  assign cg_en_o.ml_powerup = MuBi4False;
+  prim_clock_buf u_clk_video_powerup_buf (
+    .clk_i(clk_video_i),
+    .clk_o(clocks_o.clk_video_powerup)
+  );
+
+  // clock gated indication for alert handler: these clocks are never gated.
+  assign cg_en_o.video_powerup = MuBi4False;
+  prim_clock_buf u_clk_audio_powerup_buf (
+    .clk_i(clk_audio_i),
+    .clk_o(clocks_o.clk_audio_powerup)
+  );
+
+  // clock gated indication for alert handler: these clocks are never gated.
+  assign cg_en_o.audio_powerup = MuBi4False;
   prim_clock_buf u_clk_aon_secure_buf (
     .clk_i(clk_aon_i),
     .clk_o(clocks_o.clk_aon_secure)
@@ -391,6 +447,18 @@
   // clk_usb family
   logic pwrmgr_usb_en;
   assign pwrmgr_usb_en = pwr_i.usb_ip_clk_en;
+  // clk_smc family
+  logic pwrmgr_smc_en;
+  assign pwrmgr_smc_en = pwr_i.smc_ip_clk_en;
+  // clk_ml family
+  logic pwrmgr_ml_en;
+  assign pwrmgr_ml_en = pwr_i.ml_ip_clk_en;
+  // clk_video family
+  logic pwrmgr_video_en;
+  assign pwrmgr_video_en = pwr_i.video_ip_clk_en;
+  // clk_audio family
+  logic pwrmgr_audio_en;
+  assign pwrmgr_audio_en = pwr_i.audio_ip_clk_en;
 
   ////////////////////////////////////////////////////
   // Root gating
@@ -495,18 +563,122 @@
     .status_o(pwr_o.usb_status)
   );
 
+  // clk_smc family
+  logic [0:0] smc_ens;
+
+  logic clk_smc_en;
+  logic clk_smc_root;
+  clkmgr_root_ctrl u_smc_root_ctrl (
+    .clk_i(clk_smc_i),
+    .rst_ni(rst_root_smc_ni),
+    .scanmode_i,
+    .async_en_i(pwrmgr_smc_en),
+    .en_o(clk_smc_en),
+    .clk_o(clk_smc_root)
+  );
+  assign smc_ens[0] = clk_smc_en;
+
+  // create synchronized status
+  clkmgr_clk_status #(
+    .NumClocks(1)
+  ) u_smc_status (
+    .clk_i,
+    .rst_ni(rst_root_ni),
+    .ens_i(smc_ens),
+    .status_o(pwr_o.smc_status)
+  );
+
+  // clk_ml family
+  logic [0:0] ml_ens;
+
+  logic clk_ml_en;
+  logic clk_ml_root;
+  clkmgr_root_ctrl u_ml_root_ctrl (
+    .clk_i(clk_ml_i),
+    .rst_ni(rst_root_ml_ni),
+    .scanmode_i,
+    .async_en_i(pwrmgr_ml_en),
+    .en_o(clk_ml_en),
+    .clk_o(clk_ml_root)
+  );
+  assign ml_ens[0] = clk_ml_en;
+
+  // create synchronized status
+  clkmgr_clk_status #(
+    .NumClocks(1)
+  ) u_ml_status (
+    .clk_i,
+    .rst_ni(rst_root_ni),
+    .ens_i(ml_ens),
+    .status_o(pwr_o.ml_status)
+  );
+
+  // clk_video family
+  logic [0:0] video_ens;
+
+  logic clk_video_en;
+  logic clk_video_root;
+  clkmgr_root_ctrl u_video_root_ctrl (
+    .clk_i(clk_video_i),
+    .rst_ni(rst_root_video_ni),
+    .scanmode_i,
+    .async_en_i(pwrmgr_video_en),
+    .en_o(clk_video_en),
+    .clk_o(clk_video_root)
+  );
+  assign video_ens[0] = clk_video_en;
+
+  // create synchronized status
+  clkmgr_clk_status #(
+    .NumClocks(1)
+  ) u_video_status (
+    .clk_i,
+    .rst_ni(rst_root_ni),
+    .ens_i(video_ens),
+    .status_o(pwr_o.video_status)
+  );
+
+  // clk_audio family
+  logic [0:0] audio_ens;
+
+  logic clk_audio_en;
+  logic clk_audio_root;
+  clkmgr_root_ctrl u_audio_root_ctrl (
+    .clk_i(clk_audio_i),
+    .rst_ni(rst_root_audio_ni),
+    .scanmode_i,
+    .async_en_i(pwrmgr_audio_en),
+    .en_o(clk_audio_en),
+    .clk_o(clk_audio_root)
+  );
+  assign audio_ens[0] = clk_audio_en;
+
+  // create synchronized status
+  clkmgr_clk_status #(
+    .NumClocks(1)
+  ) u_audio_status (
+    .clk_i,
+    .rst_ni(rst_root_ni),
+    .ens_i(audio_ens),
+    .status_o(pwr_o.audio_status)
+  );
+
   ////////////////////////////////////////////////////
   // Clock Measurement for the roots
   // SEC_CM: TIMEOUT.CLK.BKGN_CHK, MEAS.CLK.BKGN_CHK
   ////////////////////////////////////////////////////
 
-  typedef enum logic [2:0] {
+  typedef enum logic [3:0] {
     BaseIdx,
+    ClkAudioIdx,
     ClkIoIdx,
     ClkIoDiv2Idx,
     ClkIoDiv4Idx,
     ClkMainIdx,
+    ClkMlIdx,
+    ClkSmcIdx,
     ClkUsbIdx,
+    ClkVideoIdx,
     CalibRdyLastIdx
   } clkmgr_calib_idx_e;
 
@@ -532,6 +704,33 @@
       hw2reg.measure_ctrl_regwen.d = 1'b1;
     end
   end
+
+  clkmgr_meas_chk #(
+    .Cnt(122),
+    .RefCnt(1)
+  ) u_audio_meas (
+    .clk_i,
+    .rst_ni,
+    .clk_src_i(clk_audio_i),
+    .rst_src_ni(rst_audio_ni),
+    .clk_ref_i(clk_aon_i),
+    .rst_ref_ni(rst_aon_ni),
+    // signals on source domain
+    .src_en_i(clk_audio_en & mubi4_test_true_loose(mubi4_t'(reg2hw.audio_meas_ctrl_en))),
+    .src_max_cnt_i(reg2hw.audio_meas_ctrl_shadowed.hi.q),
+    .src_min_cnt_i(reg2hw.audio_meas_ctrl_shadowed.lo.q),
+    .src_cfg_meas_en_i(mubi4_t'(reg2hw.audio_meas_ctrl_en.q)),
+    .src_cfg_meas_en_valid_o(hw2reg.audio_meas_ctrl_en.de),
+    .src_cfg_meas_en_o(hw2reg.audio_meas_ctrl_en.d),
+    // signals on local clock domain
+    .calib_rdy_i(calib_rdy[ClkAudioIdx]),
+    .meas_err_o(hw2reg.recov_err_code.audio_measure_err.de),
+    .timeout_err_o(hw2reg.recov_err_code.audio_timeout_err.de)
+  );
+
+  assign hw2reg.recov_err_code.audio_measure_err.d = 1'b1;
+  assign hw2reg.recov_err_code.audio_timeout_err.d = 1'b1;
+
 
   clkmgr_meas_chk #(
     .Cnt(960),
@@ -615,7 +814,7 @@
 
 
   clkmgr_meas_chk #(
-    .Cnt(1000),
+    .Cnt(960),
     .RefCnt(1)
   ) u_main_meas (
     .clk_i,
@@ -639,6 +838,60 @@
 
   assign hw2reg.recov_err_code.main_measure_err.d = 1'b1;
   assign hw2reg.recov_err_code.main_timeout_err.d = 1'b1;
+
+
+  clkmgr_meas_chk #(
+    .Cnt(2500),
+    .RefCnt(1)
+  ) u_ml_meas (
+    .clk_i,
+    .rst_ni,
+    .clk_src_i(clk_ml_i),
+    .rst_src_ni(rst_ml_ni),
+    .clk_ref_i(clk_aon_i),
+    .rst_ref_ni(rst_aon_ni),
+    // signals on source domain
+    .src_en_i(clk_ml_en & mubi4_test_true_loose(mubi4_t'(reg2hw.ml_meas_ctrl_en))),
+    .src_max_cnt_i(reg2hw.ml_meas_ctrl_shadowed.hi.q),
+    .src_min_cnt_i(reg2hw.ml_meas_ctrl_shadowed.lo.q),
+    .src_cfg_meas_en_i(mubi4_t'(reg2hw.ml_meas_ctrl_en.q)),
+    .src_cfg_meas_en_valid_o(hw2reg.ml_meas_ctrl_en.de),
+    .src_cfg_meas_en_o(hw2reg.ml_meas_ctrl_en.d),
+    // signals on local clock domain
+    .calib_rdy_i(calib_rdy[ClkMlIdx]),
+    .meas_err_o(hw2reg.recov_err_code.ml_measure_err.de),
+    .timeout_err_o(hw2reg.recov_err_code.ml_timeout_err.de)
+  );
+
+  assign hw2reg.recov_err_code.ml_measure_err.d = 1'b1;
+  assign hw2reg.recov_err_code.ml_timeout_err.d = 1'b1;
+
+
+  clkmgr_meas_chk #(
+    .Cnt(960),
+    .RefCnt(1)
+  ) u_smc_meas (
+    .clk_i,
+    .rst_ni,
+    .clk_src_i(clk_smc_i),
+    .rst_src_ni(rst_smc_ni),
+    .clk_ref_i(clk_aon_i),
+    .rst_ref_ni(rst_aon_ni),
+    // signals on source domain
+    .src_en_i(clk_smc_en & mubi4_test_true_loose(mubi4_t'(reg2hw.smc_meas_ctrl_en))),
+    .src_max_cnt_i(reg2hw.smc_meas_ctrl_shadowed.hi.q),
+    .src_min_cnt_i(reg2hw.smc_meas_ctrl_shadowed.lo.q),
+    .src_cfg_meas_en_i(mubi4_t'(reg2hw.smc_meas_ctrl_en.q)),
+    .src_cfg_meas_en_valid_o(hw2reg.smc_meas_ctrl_en.de),
+    .src_cfg_meas_en_o(hw2reg.smc_meas_ctrl_en.d),
+    // signals on local clock domain
+    .calib_rdy_i(calib_rdy[ClkSmcIdx]),
+    .meas_err_o(hw2reg.recov_err_code.smc_measure_err.de),
+    .timeout_err_o(hw2reg.recov_err_code.smc_timeout_err.de)
+  );
+
+  assign hw2reg.recov_err_code.smc_measure_err.d = 1'b1;
+  assign hw2reg.recov_err_code.smc_timeout_err.d = 1'b1;
 
 
   clkmgr_meas_chk #(
@@ -668,6 +921,33 @@
   assign hw2reg.recov_err_code.usb_timeout_err.d = 1'b1;
 
 
+  clkmgr_meas_chk #(
+    .Cnt(1920),
+    .RefCnt(1)
+  ) u_video_meas (
+    .clk_i,
+    .rst_ni,
+    .clk_src_i(clk_video_i),
+    .rst_src_ni(rst_video_ni),
+    .clk_ref_i(clk_aon_i),
+    .rst_ref_ni(rst_aon_ni),
+    // signals on source domain
+    .src_en_i(clk_video_en & mubi4_test_true_loose(mubi4_t'(reg2hw.video_meas_ctrl_en))),
+    .src_max_cnt_i(reg2hw.video_meas_ctrl_shadowed.hi.q),
+    .src_min_cnt_i(reg2hw.video_meas_ctrl_shadowed.lo.q),
+    .src_cfg_meas_en_i(mubi4_t'(reg2hw.video_meas_ctrl_en.q)),
+    .src_cfg_meas_en_valid_o(hw2reg.video_meas_ctrl_en.de),
+    .src_cfg_meas_en_o(hw2reg.video_meas_ctrl_en.d),
+    // signals on local clock domain
+    .calib_rdy_i(calib_rdy[ClkVideoIdx]),
+    .meas_err_o(hw2reg.recov_err_code.video_measure_err.de),
+    .timeout_err_o(hw2reg.recov_err_code.video_timeout_err.de)
+  );
+
+  assign hw2reg.recov_err_code.video_measure_err.d = 1'b1;
+  assign hw2reg.recov_err_code.video_timeout_err.d = 1'b1;
+
+
   ////////////////////////////////////////////////////
   // Clocks with only root gate
   ////////////////////////////////////////////////////
@@ -693,6 +973,17 @@
     .mubi_i(((clk_main_en) ? MuBi4False : MuBi4True)),
     .mubi_o(cg_en_o.main_infra)
   );
+  assign clocks_o.clk_smc_infra = clk_smc_root;
+
+  // clock gated indication for alert handler
+  prim_mubi4_sender #(
+    .ResetValue(MuBi4True)
+  ) u_prim_mubi4_sender_clk_smc_infra (
+    .clk_i(clk_smc_i),
+    .rst_ni(rst_smc_ni),
+    .mubi_i(((clk_smc_en) ? MuBi4False : MuBi4True)),
+    .mubi_o(cg_en_o.smc_infra)
+  );
   assign clocks_o.clk_usb_infra = clk_usb_root;
 
   // clock gated indication for alert handler
@@ -714,6 +1005,39 @@
     .rst_ni(rst_io_ni),
     .mubi_i(((clk_io_en) ? MuBi4False : MuBi4True)),
     .mubi_o(cg_en_o.io_infra)
+  );
+  assign clocks_o.clk_ml_infra = clk_ml_root;
+
+  // clock gated indication for alert handler
+  prim_mubi4_sender #(
+    .ResetValue(MuBi4True)
+  ) u_prim_mubi4_sender_clk_ml_infra (
+    .clk_i(clk_ml_i),
+    .rst_ni(rst_ml_ni),
+    .mubi_i(((clk_ml_en) ? MuBi4False : MuBi4True)),
+    .mubi_o(cg_en_o.ml_infra)
+  );
+  assign clocks_o.clk_video_infra = clk_video_root;
+
+  // clock gated indication for alert handler
+  prim_mubi4_sender #(
+    .ResetValue(MuBi4True)
+  ) u_prim_mubi4_sender_clk_video_infra (
+    .clk_i(clk_video_i),
+    .rst_ni(rst_video_ni),
+    .mubi_i(((clk_video_en) ? MuBi4False : MuBi4True)),
+    .mubi_o(cg_en_o.video_infra)
+  );
+  assign clocks_o.clk_audio_infra = clk_audio_root;
+
+  // clock gated indication for alert handler
+  prim_mubi4_sender #(
+    .ResetValue(MuBi4True)
+  ) u_prim_mubi4_sender_clk_audio_infra (
+    .clk_i(clk_audio_i),
+    .rst_ni(rst_audio_ni),
+    .mubi_i(((clk_audio_en) ? MuBi4False : MuBi4True)),
+    .mubi_o(cg_en_o.audio_infra)
   );
   assign clocks_o.clk_io_div4_secure = clk_io_div4_root;
 
@@ -737,6 +1061,17 @@
     .mubi_i(((clk_main_en) ? MuBi4False : MuBi4True)),
     .mubi_o(cg_en_o.main_secure)
   );
+  assign clocks_o.clk_smc_secure = clk_smc_root;
+
+  // clock gated indication for alert handler
+  prim_mubi4_sender #(
+    .ResetValue(MuBi4True)
+  ) u_prim_mubi4_sender_clk_smc_secure (
+    .clk_i(clk_smc_i),
+    .rst_ni(rst_smc_ni),
+    .mubi_i(((clk_smc_en) ? MuBi4False : MuBi4True)),
+    .mubi_o(cg_en_o.smc_secure)
+  );
   assign clocks_o.clk_io_div4_timers = clk_io_div4_root;
 
   // clock gated indication for alert handler
@@ -757,7 +1092,8 @@
   logic clk_io_div2_peri_sw_en;
   logic clk_io_peri_sw_en;
   logic clk_usb_peri_sw_en;
-  logic clk_main_peri_sw_en;
+  logic clk_smc_peri_sw_en;
+  logic clk_ml_peri_sw_en;
 
   prim_flop_2sync #(
     .Width(1)
@@ -929,44 +1265,86 @@
 
   prim_flop_2sync #(
     .Width(1)
-  ) u_clk_main_peri_sw_en_sync (
-    .clk_i(clk_main_i),
-    .rst_ni(rst_main_ni),
-    .d_i(reg2hw.clk_enables.clk_main_peri_en.q),
-    .q_o(clk_main_peri_sw_en)
+  ) u_clk_smc_peri_sw_en_sync (
+    .clk_i(clk_smc_i),
+    .rst_ni(rst_smc_ni),
+    .d_i(reg2hw.clk_enables.clk_smc_peri_en.q),
+    .q_o(clk_smc_peri_sw_en)
   );
 
   // Declared as size 1 packed array to avoid FPV warning.
-  prim_mubi_pkg::mubi4_t [0:0] clk_main_peri_scanmode;
+  prim_mubi_pkg::mubi4_t [0:0] clk_smc_peri_scanmode;
   prim_mubi4_sync #(
     .NumCopies(1),
     .AsyncOn(0)
-  ) u_clk_main_peri_scanmode_sync  (
+  ) u_clk_smc_peri_scanmode_sync  (
     .clk_i,
     .rst_ni,
     .mubi_i(scanmode_i),
-    .mubi_o(clk_main_peri_scanmode)
+    .mubi_o(clk_smc_peri_scanmode)
   );
 
-  logic clk_main_peri_combined_en;
-  assign clk_main_peri_combined_en = clk_main_peri_sw_en & clk_main_en;
+  logic clk_smc_peri_combined_en;
+  assign clk_smc_peri_combined_en = clk_smc_peri_sw_en & clk_smc_en;
   prim_clock_gating #(
     .FpgaBufGlobal(1'b1) // This clock spans across multiple clock regions.
-  ) u_clk_main_peri_cg (
-    .clk_i(clk_main_i),
-    .en_i(clk_main_peri_combined_en),
-    .test_en_i(mubi4_test_true_strict(clk_main_peri_scanmode[0])),
-    .clk_o(clocks_o.clk_main_peri)
+  ) u_clk_smc_peri_cg (
+    .clk_i(clk_smc_i),
+    .en_i(clk_smc_peri_combined_en),
+    .test_en_i(mubi4_test_true_strict(clk_smc_peri_scanmode[0])),
+    .clk_o(clocks_o.clk_smc_peri)
   );
 
   // clock gated indication for alert handler
   prim_mubi4_sender #(
     .ResetValue(MuBi4True)
-  ) u_prim_mubi4_sender_clk_main_peri (
-    .clk_i(clk_main_i),
-    .rst_ni(rst_main_ni),
-    .mubi_i(((clk_main_peri_combined_en) ? MuBi4False : MuBi4True)),
-    .mubi_o(cg_en_o.main_peri)
+  ) u_prim_mubi4_sender_clk_smc_peri (
+    .clk_i(clk_smc_i),
+    .rst_ni(rst_smc_ni),
+    .mubi_i(((clk_smc_peri_combined_en) ? MuBi4False : MuBi4True)),
+    .mubi_o(cg_en_o.smc_peri)
+  );
+
+  prim_flop_2sync #(
+    .Width(1)
+  ) u_clk_ml_peri_sw_en_sync (
+    .clk_i(clk_ml_i),
+    .rst_ni(rst_ml_ni),
+    .d_i(reg2hw.clk_enables.clk_ml_peri_en.q),
+    .q_o(clk_ml_peri_sw_en)
+  );
+
+  // Declared as size 1 packed array to avoid FPV warning.
+  prim_mubi_pkg::mubi4_t [0:0] clk_ml_peri_scanmode;
+  prim_mubi4_sync #(
+    .NumCopies(1),
+    .AsyncOn(0)
+  ) u_clk_ml_peri_scanmode_sync  (
+    .clk_i,
+    .rst_ni,
+    .mubi_i(scanmode_i),
+    .mubi_o(clk_ml_peri_scanmode)
+  );
+
+  logic clk_ml_peri_combined_en;
+  assign clk_ml_peri_combined_en = clk_ml_peri_sw_en & clk_ml_en;
+  prim_clock_gating #(
+    .FpgaBufGlobal(1'b1) // This clock spans across multiple clock regions.
+  ) u_clk_ml_peri_cg (
+    .clk_i(clk_ml_i),
+    .en_i(clk_ml_peri_combined_en),
+    .test_en_i(mubi4_test_true_strict(clk_ml_peri_scanmode[0])),
+    .clk_o(clocks_o.clk_ml_peri)
+  );
+
+  // clock gated indication for alert handler
+  prim_mubi4_sender #(
+    .ResetValue(MuBi4True)
+  ) u_prim_mubi4_sender_clk_ml_peri (
+    .clk_i(clk_ml_i),
+    .rst_ni(rst_ml_ni),
+    .mubi_i(((clk_ml_peri_combined_en) ? MuBi4False : MuBi4True)),
+    .mubi_o(cg_en_o.ml_peri)
   );
 
 

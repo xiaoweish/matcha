@@ -10,7 +10,7 @@ package rstmgr_reg_pkg;
   parameter int RdWidth = 32;
   parameter int IdxWidth = 4;
   parameter int NumHwResets = 5;
-  parameter int NumSwResets = 13;
+  parameter int NumSwResets = 14;
   parameter int NumTotalResets = 8;
   parameter int NumAlerts = 2;
 
@@ -146,12 +146,12 @@ package rstmgr_reg_pkg;
 
   // Register -> HW type
   typedef struct packed {
-    rstmgr_reg2hw_alert_test_reg_t alert_test; // [39:36]
-    rstmgr_reg2hw_reset_req_reg_t reset_req; // [35:32]
-    rstmgr_reg2hw_reset_info_reg_t reset_info; // [31:26]
-    rstmgr_reg2hw_alert_info_ctrl_reg_t alert_info_ctrl; // [25:21]
-    rstmgr_reg2hw_cpu_info_ctrl_reg_t cpu_info_ctrl; // [20:16]
-    rstmgr_reg2hw_sw_rst_ctrl_n_mreg_t [12:0] sw_rst_ctrl_n; // [15:3]
+    rstmgr_reg2hw_alert_test_reg_t alert_test; // [40:37]
+    rstmgr_reg2hw_reset_req_reg_t reset_req; // [36:33]
+    rstmgr_reg2hw_reset_info_reg_t reset_info; // [32:27]
+    rstmgr_reg2hw_alert_info_ctrl_reg_t alert_info_ctrl; // [26:22]
+    rstmgr_reg2hw_cpu_info_ctrl_reg_t cpu_info_ctrl; // [21:17]
+    rstmgr_reg2hw_sw_rst_ctrl_n_mreg_t [13:0] sw_rst_ctrl_n; // [16:3]
     rstmgr_reg2hw_err_code_reg_t err_code; // [2:0]
   } rstmgr_reg2hw_t;
 
@@ -193,20 +193,22 @@ package rstmgr_reg_pkg;
   parameter logic [BlockAw-1:0] RSTMGR_SW_RST_REGWEN_10_OFFSET = 8'h 54;
   parameter logic [BlockAw-1:0] RSTMGR_SW_RST_REGWEN_11_OFFSET = 8'h 58;
   parameter logic [BlockAw-1:0] RSTMGR_SW_RST_REGWEN_12_OFFSET = 8'h 5c;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_0_OFFSET = 8'h 60;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_1_OFFSET = 8'h 64;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_2_OFFSET = 8'h 68;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_3_OFFSET = 8'h 6c;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_4_OFFSET = 8'h 70;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_5_OFFSET = 8'h 74;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_6_OFFSET = 8'h 78;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_7_OFFSET = 8'h 7c;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_8_OFFSET = 8'h 80;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_9_OFFSET = 8'h 84;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_10_OFFSET = 8'h 88;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_11_OFFSET = 8'h 8c;
-  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_12_OFFSET = 8'h 90;
-  parameter logic [BlockAw-1:0] RSTMGR_ERR_CODE_OFFSET = 8'h 94;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_REGWEN_13_OFFSET = 8'h 60;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_0_OFFSET = 8'h 64;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_1_OFFSET = 8'h 68;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_2_OFFSET = 8'h 6c;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_3_OFFSET = 8'h 70;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_4_OFFSET = 8'h 74;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_5_OFFSET = 8'h 78;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_6_OFFSET = 8'h 7c;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_7_OFFSET = 8'h 80;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_8_OFFSET = 8'h 84;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_9_OFFSET = 8'h 88;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_10_OFFSET = 8'h 8c;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_11_OFFSET = 8'h 90;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_12_OFFSET = 8'h 94;
+  parameter logic [BlockAw-1:0] RSTMGR_SW_RST_CTRL_N_13_OFFSET = 8'h 98;
+  parameter logic [BlockAw-1:0] RSTMGR_ERR_CODE_OFFSET = 8'h 9c;
 
   // Reset values for hwext registers and their fields
   parameter logic [1:0] RSTMGR_ALERT_TEST_RESVAL = 2'h 0;
@@ -247,6 +249,7 @@ package rstmgr_reg_pkg;
     RSTMGR_SW_RST_REGWEN_10,
     RSTMGR_SW_RST_REGWEN_11,
     RSTMGR_SW_RST_REGWEN_12,
+    RSTMGR_SW_RST_REGWEN_13,
     RSTMGR_SW_RST_CTRL_N_0,
     RSTMGR_SW_RST_CTRL_N_1,
     RSTMGR_SW_RST_CTRL_N_2,
@@ -260,11 +263,12 @@ package rstmgr_reg_pkg;
     RSTMGR_SW_RST_CTRL_N_10,
     RSTMGR_SW_RST_CTRL_N_11,
     RSTMGR_SW_RST_CTRL_N_12,
+    RSTMGR_SW_RST_CTRL_N_13,
     RSTMGR_ERR_CODE
   } rstmgr_id_e;
 
   // Register width information to check illegal writes
-  parameter logic [3:0] RSTMGR_PERMIT [38] = '{
+  parameter logic [3:0] RSTMGR_PERMIT [40] = '{
     4'b 0001, // index[ 0] RSTMGR_ALERT_TEST
     4'b 0001, // index[ 1] RSTMGR_RESET_REQ
     4'b 0001, // index[ 2] RSTMGR_RESET_INFO
@@ -289,20 +293,22 @@ package rstmgr_reg_pkg;
     4'b 0001, // index[21] RSTMGR_SW_RST_REGWEN_10
     4'b 0001, // index[22] RSTMGR_SW_RST_REGWEN_11
     4'b 0001, // index[23] RSTMGR_SW_RST_REGWEN_12
-    4'b 0001, // index[24] RSTMGR_SW_RST_CTRL_N_0
-    4'b 0001, // index[25] RSTMGR_SW_RST_CTRL_N_1
-    4'b 0001, // index[26] RSTMGR_SW_RST_CTRL_N_2
-    4'b 0001, // index[27] RSTMGR_SW_RST_CTRL_N_3
-    4'b 0001, // index[28] RSTMGR_SW_RST_CTRL_N_4
-    4'b 0001, // index[29] RSTMGR_SW_RST_CTRL_N_5
-    4'b 0001, // index[30] RSTMGR_SW_RST_CTRL_N_6
-    4'b 0001, // index[31] RSTMGR_SW_RST_CTRL_N_7
-    4'b 0001, // index[32] RSTMGR_SW_RST_CTRL_N_8
-    4'b 0001, // index[33] RSTMGR_SW_RST_CTRL_N_9
-    4'b 0001, // index[34] RSTMGR_SW_RST_CTRL_N_10
-    4'b 0001, // index[35] RSTMGR_SW_RST_CTRL_N_11
-    4'b 0001, // index[36] RSTMGR_SW_RST_CTRL_N_12
-    4'b 0001  // index[37] RSTMGR_ERR_CODE
+    4'b 0001, // index[24] RSTMGR_SW_RST_REGWEN_13
+    4'b 0001, // index[25] RSTMGR_SW_RST_CTRL_N_0
+    4'b 0001, // index[26] RSTMGR_SW_RST_CTRL_N_1
+    4'b 0001, // index[27] RSTMGR_SW_RST_CTRL_N_2
+    4'b 0001, // index[28] RSTMGR_SW_RST_CTRL_N_3
+    4'b 0001, // index[29] RSTMGR_SW_RST_CTRL_N_4
+    4'b 0001, // index[30] RSTMGR_SW_RST_CTRL_N_5
+    4'b 0001, // index[31] RSTMGR_SW_RST_CTRL_N_6
+    4'b 0001, // index[32] RSTMGR_SW_RST_CTRL_N_7
+    4'b 0001, // index[33] RSTMGR_SW_RST_CTRL_N_8
+    4'b 0001, // index[34] RSTMGR_SW_RST_CTRL_N_9
+    4'b 0001, // index[35] RSTMGR_SW_RST_CTRL_N_10
+    4'b 0001, // index[36] RSTMGR_SW_RST_CTRL_N_11
+    4'b 0001, // index[37] RSTMGR_SW_RST_CTRL_N_12
+    4'b 0001, // index[38] RSTMGR_SW_RST_CTRL_N_13
+    4'b 0001  // index[39] RSTMGR_ERR_CODE
   };
 
 endpackage

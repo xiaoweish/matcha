@@ -52,7 +52,7 @@ filesets:
       - lowrisc:top_matcha:xbar_smc
       - lowrisc:top_matcha:xbar_dbg
       - lowrisc:ip:rstmgr
-      - lowrisc:ip:pwrmgr
+      - google:systems:pwrmgr
       - lowrisc:ip:aon_timer
       - lowrisc:ip:adc_ctrl
       - lowrisc:ip:sysrst_ctrl

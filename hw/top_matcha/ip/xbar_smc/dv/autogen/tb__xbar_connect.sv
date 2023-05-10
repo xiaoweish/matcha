@@ -9,15 +9,27 @@ xbar_smc dut();
 `DRIVE_CLK(clk_smc_i)
 `DRIVE_CLK(clk_peri_i)
 `DRIVE_CLK(clk_spi_host2_i)
+`DRIVE_CLK(clk_ml_i)
+`DRIVE_CLK(clk_video_i)
+`DRIVE_CLK(clk_audio_i)
+`DRIVE_CLK(clk_main_i)
 
 initial force dut.clk_smc_i = clk_smc_i;
 initial force dut.clk_peri_i = clk_peri_i;
 initial force dut.clk_spi_host2_i = clk_spi_host2_i;
+initial force dut.clk_ml_i = clk_ml_i;
+initial force dut.clk_video_i = clk_video_i;
+initial force dut.clk_audio_i = clk_audio_i;
+initial force dut.clk_main_i = clk_main_i;
 
 // TODO, all resets tie together
 initial force dut.rst_smc_ni = rst_n;
 initial force dut.rst_peri_ni = rst_n;
 initial force dut.rst_spi_host2_ni = rst_n;
+initial force dut.rst_ml_ni = rst_n;
+initial force dut.rst_video_ni = rst_n;
+initial force dut.rst_audio_ni = rst_n;
+initial force dut.rst_main_ni = rst_n;
 
 // Host TileLink interface connections
 `CONNECT_TL_HOST_IF(main, dut, clk_smc_i, rst_n)
@@ -32,15 +44,15 @@ initial force dut.rst_spi_host2_ni = rst_n;
 `CONNECT_TL_DEVICE_IF(ram_smc, dut, clk_smc_i, rst_n)
 `CONNECT_TL_DEVICE_IF(smc_uart, dut, clk_peri_i, rst_n)
 `CONNECT_TL_DEVICE_IF(rv_timer_smc, dut, clk_peri_i, rst_n)
-`CONNECT_TL_DEVICE_IF(tlul_mailbox_smc, dut, clk_smc_i, rst_n)
+`CONNECT_TL_DEVICE_IF(tlul_mailbox_smc, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(smc_ctrl, dut, clk_smc_i, rst_n)
 `CONNECT_TL_DEVICE_IF(cam_i2c, dut, clk_peri_i, rst_n)
 `CONNECT_TL_DEVICE_IF(cam_ctrl, dut, clk_peri_i, rst_n)
-`CONNECT_TL_DEVICE_IF(ml_top__dmem, dut, clk_smc_i, rst_n)
-`CONNECT_TL_DEVICE_IF(ml_top__core, dut, clk_smc_i, rst_n)
+`CONNECT_TL_DEVICE_IF(ml_top__dmem, dut, clk_ml_i, rst_n)
+`CONNECT_TL_DEVICE_IF(ml_top__core, dut, clk_ml_i, rst_n)
 `CONNECT_TL_DEVICE_IF(isp_wrapper, dut, clk_smc_i, rst_n)
 `CONNECT_TL_DEVICE_IF(dma_smc, dut, clk_smc_i, rst_n)
 `CONNECT_TL_DEVICE_IF(spi_host2, dut, clk_spi_host2_i, rst_n)
-`CONNECT_TL_DEVICE_IF(dbg, dut, clk_smc_i, rst_n)
+`CONNECT_TL_DEVICE_IF(dbg, dut, clk_main_i, rst_n)
 `CONNECT_TL_DEVICE_IF(rv_timer_smc2, dut, clk_peri_i, rst_n)
 `CONNECT_TL_DEVICE_IF(i2s0, dut, clk_peri_i, rst_n)

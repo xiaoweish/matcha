@@ -10,9 +10,13 @@
   name: smc
   clock_srcs:
   {
-    clk_smc_i: main
+    clk_smc_i: smc
     clk_peri_i: io_div4
     clk_spi_host2_i: io
+    clk_ml_i: ml
+    clk_video_i: video
+    clk_audio_i: audio
+    clk_main_i: main
   }
   clock_group: infra
   reset: rst_smc_ni
@@ -20,7 +24,7 @@
   {
     rst_smc_ni:
     {
-      name: lc
+      name: smc
       domain: "0"
     }
     rst_peri_ni:
@@ -33,12 +37,36 @@
       name: lc_io
       domain: "0"
     }
+    rst_ml_ni:
+    {
+      name: ml
+      domain: "0"
+    }
+    rst_video_ni:
+    {
+      name: video
+      domain: "0"
+    }
+    rst_audio_ni:
+    {
+      name: audio
+      domain: "0"
+    }
+    rst_main_ni:
+    {
+      name: lc
+      domain: "0"
+    }
   }
   clock_connections:
   {
-    clk_smc_i: clkmgr_aon_clocks.clk_main_infra
+    clk_smc_i: clkmgr_aon_clocks.clk_smc_infra
     clk_peri_i: clkmgr_aon_clocks.clk_io_div4_infra
     clk_spi_host2_i: clkmgr_aon_clocks.clk_io_infra
+    clk_ml_i: clkmgr_aon_clocks.clk_ml_infra
+    clk_video_i: clkmgr_aon_clocks.clk_video_infra
+    clk_audio_i: clkmgr_aon_clocks.clk_audio_infra
+    clk_main_i: clkmgr_aon_clocks.clk_main_infra
   }
   domain:
   [
@@ -256,8 +284,8 @@
     {
       name: tlul_mailbox_smc
       type: device
-      clock: clk_smc_i
-      reset: rst_smc_ni
+      clock: clk_main_i
+      reset: rst_main_ni
       req_fifo_pass: false
       rsp_fifo_pass: false
       inst_type: tlul_mailbox
@@ -332,8 +360,8 @@
     {
       name: ml_top.dmem
       type: device
-      clock: clk_smc_i
-      reset: rst_smc_ni
+      clock: clk_ml_i
+      reset: rst_ml_ni
       pipeline: "false"
       inst_type: ml_top
       addr_range:
@@ -350,8 +378,8 @@
     {
       name: ml_top.core
       type: device
-      clock: clk_smc_i
-      reset: rst_smc_ni
+      clock: clk_ml_i
+      reset: rst_ml_ni
       pipeline: "false"
       inst_type: ml_top
       addr_range:
@@ -423,8 +451,8 @@
     {
       name: dbg
       type: device
-      clock: clk_smc_i
-      reset: rst_smc_ni
+      clock: clk_main_i
+      reset: rst_main_ni
       xbar: true
       pipeline: "false"
       stub: false

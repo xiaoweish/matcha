@@ -4,9 +4,9 @@
 { name: "smc",
   type: "xbar",
   clock_primary: "clk_smc_i", // Main clock, used in sockets
-  other_clock_list: [ "clk_peri_i", "clk_spi_host2_i" ], // Secondary clocks used by specific nodes
+  other_clock_list: [ "clk_peri_i", "clk_spi_host2_i" , "clk_ml_i", "clk_video_i", "clk_audio_i", "clk_main_i"],
   reset_primary: "rst_smc_ni", // Main reset, used in sockets
-  other_reset_list: [ "rst_peri_ni", "rst_spi_host2_ni" ], // Secondary clocks used by specific nodes
+  other_reset_list: [ "rst_peri_ni", "rst_spi_host2_ni" , "rst_ml_ni" , "rst_video_ni", "rst_audio_ni", "rst_main_ni"],
 
   nodes: [
     { name:     "main",
@@ -75,8 +75,8 @@
     },
     { name:      "tlul_mailbox_smc",
       type:      "device",
-      clock:     "clk_smc_i",
-      reset:     "rst_smc_ni",
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
       req_fifo_pass: false,
       rsp_fifo_pass: false,
     },
@@ -103,14 +103,14 @@
     },
     { name:      "ml_top.dmem",
       type:      "device",
-      clock:     "clk_smc_i",
-      reset:     "rst_smc_ni",
+      clock:     "clk_ml_i",
+      reset:     "rst_ml_ni",
       pipeline:  "false"
     },
     { name:      "ml_top.core",
       type:      "device",
-      clock:     "clk_smc_i",
-      reset:     "rst_smc_ni",
+      clock:     "clk_ml_i",
+      reset:     "rst_ml_ni",
       pipeline:  "false"
     },
     { name:      "isp_wrapper",
@@ -134,8 +134,8 @@
     },
     { name:      "dbg",
       type:      "device",
-      clock:     "clk_smc_i",
-      reset:     "rst_smc_ni",
+      clock:     "clk_main_i",
+      reset:     "rst_main_ni",
       xbar:      "true",
       pipeline:  "false"
     },

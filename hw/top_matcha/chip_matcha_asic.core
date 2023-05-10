@@ -12,7 +12,7 @@ filesets:
       - lowrisc:systems:padring
       - "fileset_partner ? (partner:systems:ast)"
       - "fileset_partner ? (partner:systems:scan_role_pkg)"
-      - "!fileset_partner ? (lowrisc:systems:ast)"
+      - "!fileset_partner ? (google:systems:ast)"
       - "!fileset_partner ? (lowrisc:systems:scan_role_pkg)"
     files:
       - rtl/autogen/chip_matcha_asic.sv
