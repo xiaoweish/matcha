@@ -130,11 +130,17 @@ package chip_common_pkg;
     top_matcha_pkg::DioPadIspDvpHsync, /* DioIspWrapperSHsync */
     top_matcha_pkg::DioPadIspDvpVsync, /* DioIspWrapperSVsync */
     top_matcha_pkg::DioPadCamInt,     /* DioCamCtrlCamInt */
+    top_matcha_pkg::DioPadI2s0RxSd,   /* DioI2s0RxSd */
     top_matcha_pkg::DioPadSpiHostClk, /* DioSpiHost0Sck */
     top_matcha_pkg::DioPadSpiHostCsL, /* DioSpiHost0Csb */
     top_matcha_pkg::DioPadSpiHost2Clk, /* DioSpiHost2Sck */
     top_matcha_pkg::DioPadSpiHost2CsL, /* DioSpiHost2Csb */
-    top_matcha_pkg::DioPadCamTrig     /* DioCamCtrlCamTrig */
+    top_matcha_pkg::DioPadCamTrig,    /* DioCamCtrlCamTrig */
+    top_matcha_pkg::DioPadI2s0RxSclk, /* DioI2s0RxSclk */
+    top_matcha_pkg::DioPadI2s0RxWs,   /* DioI2s0RxWs */
+    top_matcha_pkg::DioPadI2s0TxSclk, /* DioI2s0TxSclk */
+    top_matcha_pkg::DioPadI2s0TxWs,   /* DioI2s0TxWs */
+    top_matcha_pkg::DioPadI2s0TxSd    /* DioI2s0TxSd */
   };
 
   typedef struct packed {
