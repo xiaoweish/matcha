@@ -621,17 +621,17 @@
       storage_err_alert: "fatal_fault",
       fields: [
         {
-          bits: "6:0",
+          bits: "8:0",
           name: "HI",
           desc: "Max threshold for audio measurement",
-          resval: "71"
+          resval: "250"
         },
 
         {
-          bits: "13:7",
+          bits: "17:9",
           name: "LO",
           desc: "Min threshold for audio measurement",
-          resval: "51"
+          resval: "230"
         },
       ]
     },
@@ -840,14 +840,14 @@
           bits: "9:0",
           name: "HI",
           desc: "Max threshold for main measurement",
-          resval: "490"
+          resval: "510"
         },
 
         {
           bits: "19:10",
           name: "LO",
           desc: "Min threshold for main measurement",
-          resval: "470"
+          resval: "490"
         },
       ]
     },
@@ -891,17 +891,17 @@
       storage_err_alert: "fatal_fault",
       fields: [
         {
-          bits: "11:0",
+          bits: "9:0",
           name: "HI",
           desc: "Max threshold for ml measurement",
-          resval: "1260"
+          resval: "510"
         },
 
         {
-          bits: "23:12",
+          bits: "19:10",
           name: "LO",
           desc: "Min threshold for ml measurement",
-          resval: "1240"
+          resval: "490"
         },
       ]
     },
@@ -948,14 +948,14 @@
           bits: "9:0",
           name: "HI",
           desc: "Max threshold for smc measurement",
-          resval: "490"
+          resval: "510"
         },
 
         {
           bits: "19:10",
           name: "LO",
           desc: "Min threshold for smc measurement",
-          resval: "470"
+          resval: "490"
         },
       ]
     },
@@ -1053,17 +1053,17 @@
       storage_err_alert: "fatal_fault",
       fields: [
         {
-          bits: "10:0",
+          bits: "9:0",
           name: "HI",
           desc: "Max threshold for video measurement",
-          resval: "970"
+          resval: "510"
         },
 
         {
-          bits: "21:11",
+          bits: "19:10",
           name: "LO",
           desc: "Min threshold for video measurement",
-          resval: "950"
+          resval: "490"
         },
       ]
     },

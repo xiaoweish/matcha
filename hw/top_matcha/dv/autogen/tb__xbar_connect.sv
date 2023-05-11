@@ -134,19 +134,19 @@ initial begin
     $asserton(0, tb.dut.top_matcha.u_xbar_dbg);
 
     clk_rst_if_main.set_active(.drive_rst_n_val(0));
-    clk_rst_if_main.set_freq_khz(96000000 / 1000);
+    clk_rst_if_main.set_freq_khz(100000000 / 1000);
     clk_rst_if_io.set_active(.drive_rst_n_val(0));
     clk_rst_if_io.set_freq_khz(96000000 / 1000);
     clk_rst_if_usb.set_active(.drive_rst_n_val(0));
     clk_rst_if_usb.set_freq_khz(48000000 / 1000);
     clk_rst_if_smc.set_active(.drive_rst_n_val(0));
-    clk_rst_if_smc.set_freq_khz(96000000 / 1000);
+    clk_rst_if_smc.set_freq_khz(100000000 / 1000);
     clk_rst_if_ml.set_active(.drive_rst_n_val(0));
-    clk_rst_if_ml.set_freq_khz(250000000 / 1000);
+    clk_rst_if_ml.set_freq_khz(100000000 / 1000);
     clk_rst_if_video.set_active(.drive_rst_n_val(0));
-    clk_rst_if_video.set_freq_khz(192000000 / 1000);
+    clk_rst_if_video.set_freq_khz(100000000 / 1000);
     clk_rst_if_audio.set_active(.drive_rst_n_val(0));
-    clk_rst_if_audio.set_freq_khz(12288000 / 1000);
+    clk_rst_if_audio.set_freq_khz(48000000 / 1000);
     clk_rst_if_io_div4.set_active(.drive_rst_n_val(0));
     clk_rst_if_io_div4.set_freq_khz(24000000 / 1000);
 

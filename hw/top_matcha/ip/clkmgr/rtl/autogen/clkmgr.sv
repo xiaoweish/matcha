@@ -706,7 +706,7 @@
   end
 
   clkmgr_meas_chk #(
-    .Cnt(122),
+    .Cnt(480),
     .RefCnt(1)
   ) u_audio_meas (
     .clk_i,
@@ -814,7 +814,7 @@
 
 
   clkmgr_meas_chk #(
-    .Cnt(960),
+    .Cnt(1000),
     .RefCnt(1)
   ) u_main_meas (
     .clk_i,
@@ -841,7 +841,7 @@
 
 
   clkmgr_meas_chk #(
-    .Cnt(2500),
+    .Cnt(1000),
     .RefCnt(1)
   ) u_ml_meas (
     .clk_i,
@@ -868,7 +868,7 @@
 
 
   clkmgr_meas_chk #(
-    .Cnt(960),
+    .Cnt(1000),
     .RefCnt(1)
   ) u_smc_meas (
     .clk_i,
@@ -922,7 +922,7 @@
 
 
   clkmgr_meas_chk #(
-    .Cnt(1920),
+    .Cnt(1000),
     .RefCnt(1)
   ) u_video_meas (
     .clk_i,
