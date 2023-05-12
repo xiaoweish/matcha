@@ -174,6 +174,21 @@ smc_flash_binary(
 )
 
 smc_flash_binary(
+    name = "smc_lsu_page_boundary_test",
+    srcs = [
+        "smc_lsu_page_boundary_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/lib:virtual_memory",
+        "//sw/device/tests:test_lib_smc",
+    ],
+)
+
+smc_flash_binary(
     name = "smc_rv_timer_test",
     srcs = [
         "smc_rv_timer_test.c",

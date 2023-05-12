@@ -219,6 +219,26 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
+    name = "lsu_page_boundary_test",
+    srcs = [
+        "simple_sec.c",
+        "smc_lsu_page_boundary_test_bin.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    defines = [
+        "HAS_SMC_BIN",
+        "LSU_PAGE_BOUNDARY_TEST",
+    ],
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:smc_ctrl",
+    ],
+)
+
+sec_flash_binary(
     name = "interrupt_boundary_test",
     srcs = [
         "simple_sec.c",
@@ -421,6 +441,14 @@ bin_to_c_file(
 )
 
 bin_to_c_file(
+    name = "smc_lsu_page_boundary_test_bin",
+    srcs = [
+        "//sw/device/tests/smc:smc_lsu_page_boundary_test_fpga_nexus_bin",
+    ],
+    var_name = "smc_bin",
+)
+
+bin_to_c_file(
     name = "smc_interrupt_boundary_test_bin",
     srcs = [
         "//sw/device/tests/smc:smc_interrupt_boundary_test_fpga_nexus_bin",
@@ -562,6 +590,13 @@ matcha_verilator_test(
 )
 
 matcha_verilator_test(
+    name = "verilator_lsu_page_boundary_test",
+    timeout = "eternal",
+    sec_flash_binary = ":simple_sec",
+    smc_flash_binary = "//sw/device/tests/smc:smc_lsu_page_boundary_test",
+)
+
+matcha_verilator_test(
     name = "verilator_dma_main_test",
     sec_flash_binary = ":dma_main_test",
 )
@@ -610,6 +645,7 @@ test_suite(
         "verilator_i2s_tx_test",
         "verilator_interrupt_boundary_test",
         "verilator_lsu_interrupt_boundary_test",
+        "verilator_lsu_page_boundary_test",
         "verilator_mem_test",
         "verilator_ml_dmem_test",
         "verilator_page_boundary_test",
