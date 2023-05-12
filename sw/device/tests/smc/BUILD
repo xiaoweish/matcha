@@ -143,6 +143,22 @@ smc_flash_binary(
 )
 
 smc_flash_binary(
+    name = "smc_lsu_interrupt_boundary_test",
+    srcs = [
+        "smc_lsu_interrupt_boundary_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        "//sw/device/lib:virtual_memory",
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
+    ],
+)
+
+smc_flash_binary(
     name = "smc_page_boundary_test",
     srcs = [
         "smc_page_boundary_test.c",

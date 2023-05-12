@@ -16,6 +16,8 @@
 #include "sw/device/tests/smc_page_boundary_test_bin.h"
 #elif defined(INTERRUPT_BOUNDARY_TEST)
 #include "sw/device/tests/smc_interrupt_boundary_test_bin.h"
+#elif defined(LSU_INTERRUPT_BOUNDARY_TEST)
+#include "sw/device/tests/smc_lsu_interrupt_boundary_test_bin.h"
 #endif
 
 OTTF_DEFINE_TEST_CONFIG();
