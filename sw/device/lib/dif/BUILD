@@ -212,7 +212,7 @@ cc_library(
     srcs = [
         "autogen/dif_i2s_autogen.c",
         "autogen/dif_i2s_autogen.h",
-#        "dif_i2s.c",
+        "dif_i2s.c",
     ],
     hdrs = [
         "dif_i2s.h",

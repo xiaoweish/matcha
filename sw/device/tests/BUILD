@@ -39,19 +39,38 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
-    name = "i2s_test",
+    name = "i2s_rx_test",
     srcs = [
-        "i2s_test.c",
-        "smc_i2s_test_bin.h",
+        "i2s_rx_test.c",
+        "smc_i2s_rx_test_bin.h",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
     ],
     deps = [
-        "//sw/device/lib/dif:smc_ctrl",
-        "//sw/device/lib/dif:i2s",
         ":test_lib",
+        "//sw/device/lib/dif:i2s",
+        "//sw/device/lib/dif:smc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+sec_flash_binary(
+    name = "i2s_tx_test",
+    srcs = [
+        "i2s_tx_test.c",
+        "smc_i2s_tx_test_bin.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:i2s",
+        "//sw/device/lib/dif:smc_ctrl",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
@@ -306,9 +325,17 @@ bin_to_c_file(
 )
 
 bin_to_c_file(
-    name = "smc_i2s_test_bin",
+    name = "smc_i2s_rx_test_bin",
     srcs = [
-        "//sw/device/tests/smc:smc_i2s_test_fpga_nexus_bin",
+        "//sw/device/tests/smc:smc_i2s_rx_test_fpga_nexus_bin",
+    ],
+    var_name = "smc_bin",
+)
+
+bin_to_c_file(
+    name = "smc_i2s_tx_test_bin",
+    srcs = [
+        "//sw/device/tests/smc:smc_i2s_tx_test_fpga_nexus_bin",
     ],
     var_name = "smc_bin",
 )
@@ -418,10 +445,17 @@ matcha_verilator_test(
 )
 
 matcha_verilator_test(
-    name = "verilator_i2s_test",
+    name = "verilator_i2s_rx_test",
     timeout = "eternal",
-    sec_flash_binary = ":i2s_test",
-    smc_flash_binary = "//sw/device/tests/smc:smc_i2s_test",
+    sec_flash_binary = ":i2s_rx_test",
+    smc_flash_binary = "//sw/device/tests/smc:smc_i2s_rx_test",
+)
+
+matcha_verilator_test(
+    name = "verilator_i2s_tx_test",
+    timeout = "eternal",
+    sec_flash_binary = ":i2s_tx_test",
+    smc_flash_binary = "//sw/device/tests/smc:smc_i2s_tx_test",
 )
 
 # All the verilator tests should be added to this test suite
@@ -437,7 +471,8 @@ test_suite(
         "verilator_cam_irq_test",
         "verilator_crt_test",
         "verilator_dma_main_test",
-        "verilator_i2s_test",
+        "verilator_i2s_rx_test",
+        "verilator_i2s_tx_test",
         "verilator_mem_test",
         "verilator_ml_dmem_test",
         "verilator_rv_timer_test",

@@ -113,6 +113,26 @@ dif_result_t dif_i2s_is_locked(
   const dif_i2s_t *i2s,
   bool *is_locked);
 
+/**
+ * Checks whether the I2S RX FIFO is empty.
+ *
+ * @param i2s An I2S Audio handle.
+ * @param[out] empty Out-param for the empty state.
+ * @return The result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+dif_result_t dif_i2s_rxfifo_empty(const dif_i2s_t *i2s, bool *empty);
+
+/**
+ * Checks whether the I2S RX FIFO is empty.
+ *
+ * @param i2s An I2S Audio handle.
+ * @param[out] full Out-param for the full state.
+ * @return The result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+dif_result_t dif_i2s_txfifo_full(const dif_i2s_t *i2s, bool *full);
+
 #ifdef __cplusplus
 }  // extern "C"
 #endif  // __cplusplus
