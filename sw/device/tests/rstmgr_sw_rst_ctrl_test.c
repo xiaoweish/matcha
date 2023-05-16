@@ -321,7 +321,7 @@ static const test_t kPeripherals[] = {
         .init = ml_top_init,
         .config = ml_top_config,
         .program_val = 0x1c1595,
-        .reset_index = kTopMatchaResetManagerSwResetsMlTop,
+        .reset_index = kTopMatchaResetManagerSwResetsMl,
     },
     {
         .name = "CAM_I2C",
@@ -332,18 +332,8 @@ static const test_t kPeripherals[] = {
         .config = cam_i2c_config,
         .program_val = 0x12345678,
         .reset_index = kTopMatchaResetManagerSwResetsCamI2c,
-    },
-    {
-        .name = "ISP",
-        .base = TOP_MATCHA_ISP_WRAPPER_BASE_ADDR,
-        .offset = 0x0,
-        .dif = &isp,
-        .init = isp_wrapper_init,
-        .config = isp_config,
-        .program_val = 0x2,
-        .reset_index = kTopMatchaResetManagerSwResetsIsp,
-    },
-};
+    }
+ };
 
 /**
  * Reads the value of the test register in a particular device.

@@ -25,6 +25,7 @@ ifneq (${pre_build_cmds},)
         # identical across all build modes.
 	${LOCK_ROOT_DIR} "cd ${build_dir} && ${pre_build_cmds}"
 endif
+	bazel clean --expunge
 
 gen_sv_flist: pre_build
 	@echo "[make]: gen_sv_flist"
@@ -130,7 +131,7 @@ ifneq (${sw_images},)
 				--ui_event_filters=-info \
 				--noshow_progress \
 				--output=starlark); do \
-				if [[ $$dep != //hw* ]] && [[ $$dep != //util* ]] && [[ $$dep != //sw/host* ]]; then \
+				if [[ $$dep != //hw* ]] && [[ $$dep != //util* ]] && [[ $$dep != //sw/host* ]] && [[ $$dep != *lowrisc_opentitan* ]]; then \
 					for artifact in $$($${bazel_cmd} cquery $${dep} \
 						--ui_event_filters=-info \
 						--noshow_progress \

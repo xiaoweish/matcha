@@ -473,13 +473,19 @@ module tb;
   assign rst_n = xbar_mode ? 1'bz : dut.chip_if.dios[top_matcha_pkg::DioPadPorN];
 
   // Force dma and smc/dbg/peri xbar in reset
+  bit stub_cpu;
+  bit stub_smc_core;
   initial begin
-    force `CHIP_HIER.u_dma0.rst_ni = 1'b0;
-    force `CHIP_HIER.u_xbar_smc.rst_smc_ni = 1'b0;
-    force `CHIP_HIER.u_xbar_dbg.rst_main_ni = 1'b0;
-    // force `CHIP_HIER.u_xbar_peri.rst_peri_ni = 1'b0;
+    // force smc_core in reset
+    void'($value$plusargs("stub_cpu=%0b", stub_cpu));
+    void'($value$plusargs("stub_smc_core=%0b", stub_smc_core));
+    if (stub_smc_core || stub_cpu) begin
+      force `SMC_CPU_CORE_HIER.clk_i = 1'b0;
+      force `SMC_CPU_HIER.u_ibus_trans.rst_ni = 1'b0;
+      force `SMC_CPU_HIER.u_dbus_trans.rst_ni = 1'b0;
+    end
 
-    // Force the inputs to gpio to be 0
+    // force the inputs to gpio to be 0
     force `CHIP_HIER.u_gpio.cio_gpio_i = 32'h00000000;
   end
 
