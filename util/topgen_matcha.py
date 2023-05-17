@@ -684,11 +684,15 @@ def generate_top_only(top_only_dict, out_path, topname, alt_hjson_path):
 
         genrtl_dir = out_path / "ip/{}/rtl".format(ip)
         genrtl_dir.mkdir(parents=True, exist_ok=True)
+
+        orig_rtl_path = Path(__file__).resolve(
+        ).parent / f"../hw/top_{topname}/ip/{ip}/rtl"
+
         log.info("Generating top modules {}, hjson: {}, output: {}".format(
             ip, hjson_path, genrtl_dir))
 
         # Generate reg files
-        generate_regfile_from_path(hjson_path, genrtl_dir)
+        generate_regfile_from_path(hjson_path, genrtl_dir, orig_rtl_path)
 
 
 def generate_top_ral(top: Dict[str, object], name_to_block: Dict[str, IpBlock],
