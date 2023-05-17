@@ -7,12 +7,34 @@ description: "RV_CORE_IBEX assertion modules and bind file."
 filesets:
   files_dv:
     depend:
+      - lowrisc:fpv:csr_assert_gen
+      - google:ip:rv_core_smc
       - lowrisc:tlul:headers
+      - lowrisc:prim:assert
     files:
       - rv_core_smc_bind.sv
     file_type: systemVerilogSource
 
+  files_formal:
+    depend:
+      - google:ip:rv_core_smc
+
+generate:
+  csr_assert_gen:
+    generator: csr_assert_gen
+    parameters:
+      spec: ../../data/rv_core_smc.hjson
+
 targets:
-  default:
+  default: &default_target
     filesets:
       - files_dv
+    generate:
+      - csr_assert_gen
+
+  formal:
+    <<: *default_target
+    filesets:
+      - files_formal
+      - files_dv
+    toplevel: rv_core_smc

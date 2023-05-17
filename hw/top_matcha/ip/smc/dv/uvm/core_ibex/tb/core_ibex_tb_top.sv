@@ -332,7 +332,7 @@ module core_ibex_tb_top;
 
   // Disable the assertion for onhot check in case WrenCheck (set by SecureSmc) is enabled.
   if (SecureSmc) begin : gen_disable_onehot_check
-    assign dut.u_ibex_top.gen_regfile_ff.register_file_i.gen_wren_check.u_prim_onehot_check.
+    assign dut.u_smc_top.gen_regfile_ff.register_file_i.gen_wren_check.u_prim_onehot_check.
           unused_assert_connected = 1;
   end
 endmodule

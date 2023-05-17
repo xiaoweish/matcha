@@ -4,9 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 { name: "rv_core_smc",
   clocking: [{clock: "clk_i", reset: "rst_ni", primary: true},
-             //{clock: "clk_edn_i", reset: "rst_edn_ni"}
              {clock: "clk_esc_i", reset: "rst_esc_ni"},
-             //{clock: "clk_otp_i", reset: "rst_otp_ni"},
             ],
   bus_interfaces: [
     { protocol: "tlul", direction: "host",   name: "corei" }
@@ -416,66 +414,65 @@
     },
   ],
 
-#  TODO(hoangm): Reintegrate with upcoming OT upstream merge that parses these params.
-#  countermeasures: [
-#    { name: "BUS.INTEGRITY",
-#      desc: "End-to-end bus integrity scheme."
-#    }
-#    { name: "SCRAMBLE.KEY.SIDELOAD",
-#      desc: "The scrambling key for the icache is sideloaded from OTP and thus unreadable by SW."
-#    }
-#    { name: "CORE.DATA_REG_SW.SCA",
-#      desc: "Data independent timing."
-#    }
-#    { name: "PC.CTRL_FLOW.CONSISTENCY"
-#      desc: "Correct PC increment check."
-#    }
-#    { name: "CTRL_FLOW.UNPREDICTABLE"
-#      desc: "Randomized dummy instruction insertion."
-#    }
-#    { name: "DATA_REG_SW.INTEGRITY"
-#      desc: '''
-#        Register file integrity checking. Note that whilst the core itself is
-#        duplicated (see LOGIC.SHADOW) the register file is not. Protection is
-#        provided by an ECC.
-#      '''
-#    }
-#    { name: "DATA_REG_SW.GLITCH_DETECT"
-#      desc: '''
-#        This countermeasure augments DATA_REG_SW.INTEGRITY and checks for spurious
-#        write-enable signals on the register file by monitoring the one-hot0 property
-#        of the individual write-enable strobes.
-#      '''
-#    }
-#    { name: "LOGIC.SHADOW"
-#      desc: '''
-#        Shadow core run in lockstep to crosscheck CPU behaviour. This provides
-#        broad protection for all assets with the the Ibex core.
-#      '''
-#    }
-#    { name: "FETCH.CTRL.LC_GATED"
-#      desc: "Fetch enable so core execution can be halted."
-#    }
-#    { name: "EXCEPTION.CTRL_FLOW.LOCAL_ESC"
-#      desc: '''
-#        A mechanism to detect and act on double faults. Local escalation shuts
-#        down the core when a double fault is seen.
-#      '''
-#    }
-#    { name: "EXCEPTION.CTRL_FLOW.GLOBAL_ESC"
-#      desc:  '''
-#        A mechanism to detect and act on double faults. Global escalation
-#        sends a fatal alert when a double fault is seen.
-#      '''
-#    }
-#    { name: "ICACHE.MEM.SCRAMBLE"
-#      desc: "ICache memory scrambling."
-#    }
-#    { name: "ICACHE.MEM.INTEGRITY"
-#      desc: "ICache memory integrity checking."
-#    }
-#  ]
-#
+  countermeasures: [
+    { name: "BUS.INTEGRITY",
+      desc: "End-to-end bus integrity scheme."
+    }
+    { name: "SCRAMBLE.KEY.SIDELOAD",
+      desc: "The scrambling key for the icache is sideloaded from OTP and thus unreadable by SW."
+    }
+    { name: "CORE.DATA_REG_SW.SCA",
+      desc: "Data independent timing."
+    }
+    { name: "PC.CTRL_FLOW.CONSISTENCY"
+      desc: "Correct PC increment check."
+    }
+    { name: "CTRL_FLOW.UNPREDICTABLE"
+      desc: "Randomized dummy instruction insertion."
+    }
+    { name: "DATA_REG_SW.INTEGRITY"
+      desc: '''
+        Register file integrity checking. Note that whilst the core itself is
+        duplicated (see LOGIC.SHADOW) the register file is not. Protection is
+        provided by an ECC.
+      '''
+    }
+    { name: "DATA_REG_SW.GLITCH_DETECT"
+      desc: '''
+        This countermeasure augments DATA_REG_SW.INTEGRITY and checks for spurious
+        write-enable signals on the register file by monitoring the one-hot0 property
+        of the individual write-enable strobes.
+      '''
+    }
+    { name: "LOGIC.SHADOW"
+      desc: '''
+        Shadow core run in lockstep to crosscheck CPU behaviour. This provides
+        broad protection for all assets with the the Ibex core.
+      '''
+    }
+    { name: "FETCH.CTRL.LC_GATED"
+      desc: "Fetch enable so core execution can be halted."
+    }
+    { name: "EXCEPTION.CTRL_FLOW.LOCAL_ESC"
+      desc: '''
+        A mechanism to detect and act on double faults. Local escalation shuts
+        down the core when a double fault is seen.
+      '''
+    }
+    { name: "EXCEPTION.CTRL_FLOW.GLOBAL_ESC"
+      desc:  '''
+        A mechanism to detect and act on double faults. Global escalation
+        sends a fatal alert when a double fault is seen.
+      '''
+    }
+    { name: "ICACHE.MEM.SCRAMBLE"
+      desc: "ICache memory scrambling."
+    }
+    { name: "ICACHE.MEM.INTEGRITY"
+      desc: "ICache memory integrity checking."
+    }
+  ]
+
   regwidth: "32",
   registers: {
     cfg: [
@@ -808,14 +805,14 @@
             name: "FATAL_INTG_ERR",
             resval: "0x0"
             desc: '''
-              rv_core_ibex detected a response integrity error
+              rv_core_smc detected a response integrity error
             '''
           },
           { bits: "9",
             name: "FATAL_CORE_ERR",
             resval: "0x0"
             desc: '''
-              rv_core_ibex detected a fatal internal error
+              rv_core_smc detected a fatal internal error
               (``alert_major_internal_o`` from Ibex seen)
             '''
           },
@@ -823,7 +820,7 @@
             name: "RECOV_CORE_ERR",
             resval: "0x0"
             desc: '''
-              rv_core_ibex detected a recoverable internal error
+              rv_core_smc detected a recoverable internal error
               (``alert_minor`` from Ibex seen)
             '''
           },

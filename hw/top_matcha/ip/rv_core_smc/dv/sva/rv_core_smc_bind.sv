@@ -1,11 +1,11 @@
 // Copyright lowRISC contributors.
-// Copyright 2022 Google LLC.
+// Copyright 2023 Google LLC.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
 module rv_core_smc_bind;
 
-  bind rv_core_ibex tlul_assert #(
+  bind rv_core_smc tlul_assert #(
     .EndpointType("Host")
   ) tlul_assert_host_instr (
     .clk_i,
@@ -14,7 +14,8 @@ module rv_core_smc_bind;
     .d2h  (tl_i_i)
   );
 
-  bind rv_core_ibex tlul_assert #(
+  // Note: This is actually a TLUH bus.
+  bind rv_core_smc tlul_assert #(
     .EndpointType("Host")
   ) tlul_assert_host_data (
     .clk_i,

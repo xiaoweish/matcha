@@ -2,7 +2,7 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
-// RV core ibex peripheral
+// RV core smc peripheral
 //
 
 `include "prim_assert.sv"
@@ -20,12 +20,12 @@ module rv_core_smc_peri
   input  tlul_pkg::tl_h2d_t tl_i,
   output tlul_pkg::tl_d2h_t tl_o,
 
-  // alert events from rv_core_ibex
+  // alert events from rv_core_smc
   input alert_event_t fatal_intg_event_i,
   input alert_event_t fatal_core_event_i,
   input alert_event_t recov_core_event_i,
 
-  // region configuration to ibex
+  // region configuration to smc
   output region_cfg_t [NumRegions-1:0] ibus_region_cfg_o,
   output region_cfg_t [NumRegions-1:0] dbus_region_cfg_o,
 
@@ -123,8 +123,6 @@ module rv_core_smc_peri
     );
   end
 
-
-
-
-
+  // Alert assertions for reg_we onehot check
+  `ASSERT_PRIM_REG_WE_ONEHOT_ERROR_TRIGGER_ALERT(RegWeOnehotCheck_A, u_reg, alert_tx_o[2])
 endmodule // rv_core_smc_peri

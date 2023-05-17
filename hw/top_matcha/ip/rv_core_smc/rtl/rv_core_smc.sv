@@ -35,7 +35,7 @@ module rv_core_smc
   parameter bit                   BranchPredictor  = 1'b0,
   parameter bit                   DbgTriggerEn     = 1'b1,
   parameter int unsigned          DbgHwBreakNum    = 4,
-  parameter bit                   SecureSmc       = 1'b1,
+  parameter bit                   SecureSmc       = 1'b0,
   parameter smc_pkg::lfsr_seed_t RndCnstLfsrSeed  = smc_pkg::RndCnstLfsrSeedDefault,
   parameter smc_pkg::lfsr_perm_t RndCnstLfsrPerm  = smc_pkg::RndCnstLfsrPermDefault,
   parameter int unsigned          DmHaltAddr       = 32'h1A110800,
@@ -52,6 +52,7 @@ module rv_core_smc
   // Clock and Reset
   input  logic        clk_i,
   input  logic        rst_ni,
+  // NOTE: edn and esc clock unused in forked IP.
   // Clock domain for edn
   input  logic        clk_edn_i,
   input  logic        rst_edn_ni,
@@ -195,6 +196,20 @@ module rv_core_smc
   // core sleeping
   logic core_sleep;
 
+  // The following intermediate signals are created to aid in simulations.
+  //
+  // If a parent port is connected directly to a port of sub-modules, the implicit wire connection
+  // can have only one procedural driver (assign, force etc). What that means is, it prevents us
+  // from forcing the sub-module port without impacting the same port on other sub-modules. The
+  // reason for this is, regardless of which hierarchy the port signal is forced, it is a singular
+  // wire-connected entity - the effect of the force ends up getting reflected on the same port of
+  // sub-modules, as well as the parent port. To achieve the behavior of a force on a sub-module
+  // port not impacting (i.e. back-propagating to) the same port on parent / peer sub-modules, we
+  // need to add an extra `logic` type variables between the port-port connections.
+  logic smc_top_clk_i;
+  logic addr_trans_rst_ni;
+  assign smc_top_clk_i = clk_i;
+  assign addr_trans_rst_ni = rst_ni;
 
   // errors and core alert events
   logic ibus_intg_err, dbus_intg_err;
@@ -206,7 +221,7 @@ module rv_core_smc
   logic fatal_intg_event;
   logic fatal_core_event;
   logic recov_core_event;
-  // SddEC_CddM: BUS.INTEGRITY
+  // SEC_CM: BUS.INTEGRITY
   assign fatal_intg_event = ibus_intg_err | dbus_intg_err | alert_major_bus;
   assign fatal_core_event = alert_major_internal | double_fault;
   assign recov_core_event = alert_minor;
@@ -280,7 +295,7 @@ module rv_core_smc
   // TODO: This is a hoaky fix, we really should converge everthing
   // through rv_plic.
   // timer interrupts do not come from
-  // rv_plic and may not be synchronous to the ibex core
+  // rv_plic and may not be synchronous to the smc core
   logic irq_timer_sync;
   prim_flop_2sync #(
     .Width(1)
@@ -378,33 +393,33 @@ module rv_core_smc
     // Our automatic SEC_CM label check doesn't look at vendored code so the SEC_CM labels need
     // to be mentioned here. The real locations can be found by grepping the vendored code.
     // TODO(#10071): this should be fixed.
-    // SEddC_CddM: ICACHE.MEM.INTEGRITY
+    // SEC_CM: ICACHE.MEM.INTEGRITY
     .ICacheECC                ( ICacheECC                ),
-    // SddEC_CddM: ICACHE.MEM.SCRAMBLE, SCRAMBLE.KEY.SIDELOAD
+    // SEC_CM: ICACHE.MEM.SCRAMBLE, SCRAMBLE.KEY.SIDELOAD
     .ICacheScramble           ( ICacheScramble           ),
     .BranchPredictor          ( BranchPredictor          ),
     .DbgTriggerEn             ( DbgTriggerEn             ),
     .DbgHwBreakNum            ( DbgHwBreakNum            ),
-    // SddEC_CddM: LOGIC.SHADOW
-    // SddEC_CddM: PC.CTRL_FLOW.CONSISTENCY, CTRL_FLOW.UNPREDICTABLE, CORE.DATA_REG_SW.SCA
-    // SddEC_CddM: EXCEPTION.CTRL_FLOW.GLOBAL_ESC, EXCEPTION.CTRL_FLOW.LOCAL_ESC
-    // SddEC_CddM: DATA_REG_SW.INTEGRITY, DATA_REG_SW.GLITCH_DETECT
-    .SecureSmc               ( SecureSmc               ),
+    // SEC_CM: LOGIC.SHADOW
+    // SEC_CM: PC.CTRL_FLOW.CONSISTENCY, CTRL_FLOW.UNPREDICTABLE, CORE.DATA_REG_SW.SCA
+    // SEC_CM: EXCEPTION.CTRL_FLOW.GLOBAL_ESC, EXCEPTION.CTRL_FLOW.LOCAL_ESC
+    // SEC_CM: DATA_REG_SW.INTEGRITY, DATA_REG_SW.GLITCH_DETECT
+    .SecureSmc                ( SecureSmc                ),
     .RndCnstLfsrSeed          ( RndCnstLfsrSeed          ),
     .RndCnstLfsrPerm          ( RndCnstLfsrPerm          ),
-    .RndCnstSmcKey           ( RndCnstSmcKeyDefault    ),
-    .RndCnstSmcNonce         ( RndCnstSmcNonceDefault  ),
+    .RndCnstSmcKey            ( RndCnstSmcKeyDefault     ),
+    .RndCnstSmcNonce          ( RndCnstSmcNonceDefault   ),
     .DmHaltAddr               ( DmHaltAddr               ),
     .DmExceptionAddr          ( DmExceptionAddr          ),
     .ITLBEntries              ( ITLBEntries              ),
     .DTLBEntries              ( DTLBEntries              ),
     .ASIDWidth                ( ASIDWidth                )
   ) u_core (
-    .clk_i,
+    .clk_i             (smc_top_clk_i),
     .rst_ni,
 
 
-    .test_en_i      (prim_mubi_pkg::mubi4_test_true_strict(scanmode_i)),
+    .test_en_i          (prim_mubi_pkg::mubi4_test_true_strict(scanmode_i)),
     .scan_rst_ni,
 
     .ram_cfg_i,
@@ -475,7 +490,7 @@ module rv_core_smc
     .rvfi_mem_rdata,
     .rvfi_mem_wdata,
 `endif
-    // SddEC_CddM: FETCH.CTRL.LC_GATED
+    // SEC_CM: FETCH.CTRL.LC_GATED
     .fetch_enable_i         (fetch_enable),
     .alert_minor_o          (alert_minor),
     .alert_major_internal_o (alert_major_internal),
@@ -483,10 +498,19 @@ module rv_core_smc
     .core_sleep_o           (core_sleep)
   );
 
+  logic core_sleep_q;
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      core_sleep_q <= '0;
+    end else begin
+      core_sleep_q <= core_sleep;
+    end
+  end
+
   prim_buf #(
     .Width(1)
   ) u_core_sleeping_buf (
-    .in_i(core_sleep),
+    .in_i(core_sleep_q),
     .out_o(pwrmgr_o.core_sleeping)
   );
 
@@ -515,7 +539,7 @@ module rv_core_smc
 
 
   //
-  // Convert ibex data/instruction bus to TL-UL
+  // Convert smc data/instruction bus to TL-UH/TL-UL
   //
   logic [31:0] instr_addr_trans;
   rv_core_smc_addr_trans #(
@@ -523,7 +547,7 @@ module rv_core_smc
     .NumRegions(NumRegions)
   ) u_ibus_trans (
     .clk_i,
-    .rst_ni,
+    .rst_ni(addr_trans_rst_ni),
     .region_cfg_i(ibus_region_cfg),
     .addr_i(instr_addr),
     .addr_o(instr_addr_trans)
@@ -533,7 +557,7 @@ module rv_core_smc
   logic [top_pkg::TL_DW-1:0] unused_data;
   // tl_adapter_host_i_ibex only reads instruction. a_data is always 0
   assign {instr_wdata_intg, unused_data} = prim_secded_pkg::prim_secded_inv_39_32_enc('0);
-  // SddEC_CddM: BUS.INTEGRITY
+  // SEC_CM: BUS.INTEGRITY
   tlul_adapter_host #(
     .MAX_REQS(NumOutstandingReqs),
     // if secure ibex is not set, data integrity is not generated
@@ -880,4 +904,100 @@ module rv_core_smc
     .tl_h_i(tl_h2d_t'(tl_win_h2d_int)),
     .tl_h_o(tl_win_d2h_err_rsp)
   );
+
+  // Assertions for CPU enable
+  `ASSERT(FpvSecCmSmcFetchEnable0_A,
+      fatal_core_err
+      |=>
+      lc_ctrl_pkg::lc_tx_test_false_loose(fetch_enable))
+  `ASSERT(FpvSecCmSmcFetchEnable1_A,
+      lc_ctrl_pkg::lc_tx_test_false_loose(lc_cpu_en_i)
+      |->
+      ##2 lc_ctrl_pkg::lc_tx_test_false_loose(fetch_enable))
+  `ASSERT(FpvSecCmSmcFetchEnable2_A,
+      lc_ctrl_pkg::lc_tx_test_false_loose(pwrmgr_cpu_en_i)
+      |->
+      ##2 lc_ctrl_pkg::lc_tx_test_false_loose(fetch_enable))
+  `ASSERT(FpvSecCmSmcFetchEnable3_A,
+      lc_ctrl_pkg::lc_tx_test_true_strict(lc_cpu_en_i) &&
+      lc_ctrl_pkg::lc_tx_test_true_strict(pwrmgr_cpu_en_i) ##1
+      lc_ctrl_pkg::lc_tx_test_true_strict(local_fetch_enable_q) &&
+      !fatal_core_err
+      |=>
+      lc_ctrl_pkg::lc_tx_test_true_strict(fetch_enable))
+  `ASSERT(FpvSecCmSmcFetchEnable3Rev_A,
+      ##2 lc_ctrl_pkg::lc_tx_test_true_strict(fetch_enable)
+      |->
+      $past(lc_ctrl_pkg::lc_tx_test_true_strict(lc_cpu_en_i), 2) &&
+      $past(lc_ctrl_pkg::lc_tx_test_true_strict(pwrmgr_cpu_en_i), 2) &&
+      $past(!fatal_core_err))
+
+  // Alert assertions for reg_we onehot check
+  `ASSERT_PRIM_REG_WE_ONEHOT_ERROR_TRIGGER_ALERT(RegWeOnehotCheck_A, u_reg_cfg, alert_tx_o[2])
+
+  if (SecureSmc) begin
+    `ASSERT_PRIM_ONEHOT_ERROR_TRIGGER_ALERT(RvCoreRegWeOnehotCheck_A,
+        u_core.gen_regfile_ff.register_file_i.gen_wren_check.u_prim_onehot_check, alert_tx_o[2])
+  end
+
+`ifdef INC_ASSERT
+  if (ICache && ICacheScramble) begin : gen_icache_scramble_asserts
+
+    // Sample icache scramble key for use in assertions below.
+    // pragma coverage off
+    //VCS coverage off
+    logic [otp_ctrl_pkg::FlashKeyWidth-1:0] icache_otp_key_q;
+    always_ff @(posedge clk_i, negedge rst_ni) begin
+      if (!rst_ni) begin
+        icache_otp_key_q <= '0;
+      end else if (icache_otp_key_i.ack) begin
+        icache_otp_key_q <= icache_otp_key_i.key;
+      end
+    end
+    //VCS coverage on
+    // pragma coverage on
+
+    // Ensure that when a scramble key is received, it is correctly forwarded to the core.  The core
+    // will then internally ensure that the key is correctly applied to the icache scrambled
+    // memory primitives.
+    `ASSERT(SmcIcacheScrambleKeyForwardedToCore_A,
+            icache_otp_key_i.ack
+            |-> ##[0:10] // upper bound is not exact, but it should not take more than 10 cycles
+            u_core.scramble_key_valid_i && (u_core.scramble_key_i == icache_otp_key_q)
+    )
+
+    // Ensure that when a FENCE.I is executed, a new icache scramble key is requested.
+    `ASSERT(SmcIcacheScrambleKeyRequestAfterFenceI_A,
+        u_core.u_smc_core.id_stage_i.instr_valid_i
+        && u_core.u_smc_core.id_stage_i.decoder_i.opcode == ibex_pkg::OPCODE_MISC_MEM
+        && u_core.u_smc_core.id_stage_i.decoder_i.instr[14:12] == 3'b001 // FENCE.I
+        |-> ##[0:10] // upper bound is not exact, but it should not take more than a few cycles
+        icache_otp_key_o.req
+    )
+
+  end
+
+  `define ASSERT_IBEX_CORE_ERROR_TRIGGER_ALERT(__assert_name, __alert_name, _hier, __error_name)   \
+    if (1) begin : g_``__error_name``_assert_signals                                               \
+      logic __error_name;                                                                          \
+      assign __error_name = u_core._hier``.__error_name;                                           \
+                                                                                                   \
+      logic unused_assert_connected;                                                               \
+      `ASSERT_INIT_NET(AssertConnected_A, unused_assert_connected === 1'b1)                        \
+    end                                                                                            \
+    `ASSERT_ERROR_TRIGGER_ALERT(__assert_name, g_``__error_name``_assert_signals, __alert_name, 0, \
+        30, // MAX_CYCLES_, use a large value as ibex clock is 4x faster than clk in alert_handler \
+        __error_name)
+
+  `ASSERT_IBEX_CORE_ERROR_TRIGGER_ALERT(SmcPcMismatchCheck_A, alert_tx_o[2],
+      u_smc_core.if_stage_i, pc_mismatch_alert_o)
+  `ASSERT_IBEX_CORE_ERROR_TRIGGER_ALERT(SmcRfEccErrCheck_A, alert_tx_o[2], u_smc_core,
+      rf_ecc_err_comb)
+  `ASSERT_IBEX_CORE_ERROR_TRIGGER_ALERT(SmcLoadRespIntgErrCheck_A, alert_tx_o[2], u_smc_core,
+      lsu_load_resp_intg_err)
+  `ASSERT_IBEX_CORE_ERROR_TRIGGER_ALERT(SmcStoreRespIntgErrCheck_A, alert_tx_o[2], u_smc_core,
+      lsu_store_resp_intg_err)
+  `ASSERT_IBEX_CORE_ERROR_TRIGGER_ALERT(SmcInstrIntgErrCheck_A, alert_tx_o[2], u_smc_core,
+      instr_intg_err)
+`endif // ifdef INC_ASSERT
 endmodule
