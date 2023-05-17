@@ -1,7 +1,7 @@
 #include "hw/top_matcha/ip/ml_top/data/ml_top_regs.h"  // Generated.
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
-#include "sw/device/examples/testdata/hps_images/hps_images.h"
-#include "sw/device/examples/testdata/kelvin_checksum_ml_bin.h"
+#include "sw/device/examples/demo_hps_from_test_images/kelvin_checksum_bin.h"  // Generated.
+#include "sw/device/examples/testdata/hps_images/hps_images.h"  //Generated.
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/runtime/print.h"
