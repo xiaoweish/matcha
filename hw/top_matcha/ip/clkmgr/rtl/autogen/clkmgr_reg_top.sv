@@ -199,7 +199,7 @@ module clkmgr_reg_top (
   logic audio_meas_ctrl_en_busy;
   logic audio_meas_ctrl_shadowed_re;
   logic audio_meas_ctrl_shadowed_we;
-  logic [13:0] audio_meas_ctrl_shadowed_qs;
+  logic [17:0] audio_meas_ctrl_shadowed_qs;
   logic audio_meas_ctrl_shadowed_busy;
   logic audio_meas_ctrl_shadowed_hi_storage_err;
   logic audio_meas_ctrl_shadowed_hi_update_err;
@@ -254,7 +254,7 @@ module clkmgr_reg_top (
   logic ml_meas_ctrl_en_busy;
   logic ml_meas_ctrl_shadowed_re;
   logic ml_meas_ctrl_shadowed_we;
-  logic [23:0] ml_meas_ctrl_shadowed_qs;
+  logic [19:0] ml_meas_ctrl_shadowed_qs;
   logic ml_meas_ctrl_shadowed_busy;
   logic ml_meas_ctrl_shadowed_hi_storage_err;
   logic ml_meas_ctrl_shadowed_hi_update_err;
@@ -287,7 +287,7 @@ module clkmgr_reg_top (
   logic video_meas_ctrl_en_busy;
   logic video_meas_ctrl_shadowed_re;
   logic video_meas_ctrl_shadowed_we;
-  logic [21:0] video_meas_ctrl_shadowed_qs;
+  logic [19:0] video_meas_ctrl_shadowed_qs;
   logic video_meas_ctrl_shadowed_busy;
   logic video_meas_ctrl_shadowed_hi_storage_err;
   logic video_meas_ctrl_shadowed_hi_update_err;
@@ -382,25 +382,25 @@ module clkmgr_reg_top (
   assign unused_audio_audio_meas_ctrl_en_wdata =
       ^audio_audio_meas_ctrl_en_wdata;
 
-  logic [6:0]  audio_audio_meas_ctrl_shadowed_hi_qs_int;
-  logic [6:0]  audio_audio_meas_ctrl_shadowed_lo_qs_int;
-  logic [13:0] audio_audio_meas_ctrl_shadowed_qs;
-  logic [13:0] audio_audio_meas_ctrl_shadowed_wdata;
+  logic [8:0]  audio_audio_meas_ctrl_shadowed_hi_qs_int;
+  logic [8:0]  audio_audio_meas_ctrl_shadowed_lo_qs_int;
+  logic [17:0] audio_audio_meas_ctrl_shadowed_qs;
+  logic [17:0] audio_audio_meas_ctrl_shadowed_wdata;
   logic audio_audio_meas_ctrl_shadowed_we;
   logic unused_audio_audio_meas_ctrl_shadowed_wdata;
   logic audio_audio_meas_ctrl_shadowed_re;
   logic audio_audio_meas_ctrl_shadowed_regwen;
 
   always_comb begin
-    audio_audio_meas_ctrl_shadowed_qs = 14'h19c7;
-    audio_audio_meas_ctrl_shadowed_qs[6:0] = audio_audio_meas_ctrl_shadowed_hi_qs_int;
-    audio_audio_meas_ctrl_shadowed_qs[13:7] = audio_audio_meas_ctrl_shadowed_lo_qs_int;
+    audio_audio_meas_ctrl_shadowed_qs = 18'h1ccfa;
+    audio_audio_meas_ctrl_shadowed_qs[8:0] = audio_audio_meas_ctrl_shadowed_hi_qs_int;
+    audio_audio_meas_ctrl_shadowed_qs[17:9] = audio_audio_meas_ctrl_shadowed_lo_qs_int;
   end
 
   prim_reg_cdc #(
-    .DataWidth(14),
-    .ResetVal(14'h19c7),
-    .BitMask(14'h3fff),
+    .DataWidth(18),
+    .ResetVal(18'h1ccfa),
+    .BitMask(18'h3ffff),
     .DstWrReq(0)
   ) u_audio_meas_ctrl_shadowed_cdc (
     .clk_src_i    (clk_i),
@@ -410,7 +410,7 @@ module clkmgr_reg_top (
     .src_regwen_i (measure_ctrl_regwen_qs),
     .src_we_i     (audio_meas_ctrl_shadowed_we),
     .src_re_i     (audio_meas_ctrl_shadowed_re),
-    .src_wd_i     (reg_wdata[13:0]),
+    .src_wd_i     (reg_wdata[17:0]),
     .src_busy_o   (audio_meas_ctrl_shadowed_busy),
     .src_qs_o     (audio_meas_ctrl_shadowed_qs), // for software read back
     .dst_update_i ('0),
@@ -736,14 +736,14 @@ module clkmgr_reg_top (
   logic main_main_meas_ctrl_shadowed_regwen;
 
   always_comb begin
-    main_main_meas_ctrl_shadowed_qs = 20'h759ea;
+    main_main_meas_ctrl_shadowed_qs = 20'h7a9fe;
     main_main_meas_ctrl_shadowed_qs[9:0] = main_main_meas_ctrl_shadowed_hi_qs_int;
     main_main_meas_ctrl_shadowed_qs[19:10] = main_main_meas_ctrl_shadowed_lo_qs_int;
   end
 
   prim_reg_cdc #(
     .DataWidth(20),
-    .ResetVal(20'h759ea),
+    .ResetVal(20'h7a9fe),
     .BitMask(20'hfffff),
     .DstWrReq(0)
   ) u_main_meas_ctrl_shadowed_cdc (
@@ -812,25 +812,25 @@ module clkmgr_reg_top (
   assign unused_ml_ml_meas_ctrl_en_wdata =
       ^ml_ml_meas_ctrl_en_wdata;
 
-  logic [11:0]  ml_ml_meas_ctrl_shadowed_hi_qs_int;
-  logic [11:0]  ml_ml_meas_ctrl_shadowed_lo_qs_int;
-  logic [23:0] ml_ml_meas_ctrl_shadowed_qs;
-  logic [23:0] ml_ml_meas_ctrl_shadowed_wdata;
+  logic [9:0]  ml_ml_meas_ctrl_shadowed_hi_qs_int;
+  logic [9:0]  ml_ml_meas_ctrl_shadowed_lo_qs_int;
+  logic [19:0] ml_ml_meas_ctrl_shadowed_qs;
+  logic [19:0] ml_ml_meas_ctrl_shadowed_wdata;
   logic ml_ml_meas_ctrl_shadowed_we;
   logic unused_ml_ml_meas_ctrl_shadowed_wdata;
   logic ml_ml_meas_ctrl_shadowed_re;
   logic ml_ml_meas_ctrl_shadowed_regwen;
 
   always_comb begin
-    ml_ml_meas_ctrl_shadowed_qs = 24'h4d84ec;
-    ml_ml_meas_ctrl_shadowed_qs[11:0] = ml_ml_meas_ctrl_shadowed_hi_qs_int;
-    ml_ml_meas_ctrl_shadowed_qs[23:12] = ml_ml_meas_ctrl_shadowed_lo_qs_int;
+    ml_ml_meas_ctrl_shadowed_qs = 20'h7a9fe;
+    ml_ml_meas_ctrl_shadowed_qs[9:0] = ml_ml_meas_ctrl_shadowed_hi_qs_int;
+    ml_ml_meas_ctrl_shadowed_qs[19:10] = ml_ml_meas_ctrl_shadowed_lo_qs_int;
   end
 
   prim_reg_cdc #(
-    .DataWidth(24),
-    .ResetVal(24'h4d84ec),
-    .BitMask(24'hffffff),
+    .DataWidth(20),
+    .ResetVal(20'h7a9fe),
+    .BitMask(20'hfffff),
     .DstWrReq(0)
   ) u_ml_meas_ctrl_shadowed_cdc (
     .clk_src_i    (clk_i),
@@ -840,7 +840,7 @@ module clkmgr_reg_top (
     .src_regwen_i (measure_ctrl_regwen_qs),
     .src_we_i     (ml_meas_ctrl_shadowed_we),
     .src_re_i     (ml_meas_ctrl_shadowed_re),
-    .src_wd_i     (reg_wdata[23:0]),
+    .src_wd_i     (reg_wdata[19:0]),
     .src_busy_o   (ml_meas_ctrl_shadowed_busy),
     .src_qs_o     (ml_meas_ctrl_shadowed_qs), // for software read back
     .dst_update_i ('0),
@@ -908,14 +908,14 @@ module clkmgr_reg_top (
   logic smc_smc_meas_ctrl_shadowed_regwen;
 
   always_comb begin
-    smc_smc_meas_ctrl_shadowed_qs = 20'h759ea;
+    smc_smc_meas_ctrl_shadowed_qs = 20'h7a9fe;
     smc_smc_meas_ctrl_shadowed_qs[9:0] = smc_smc_meas_ctrl_shadowed_hi_qs_int;
     smc_smc_meas_ctrl_shadowed_qs[19:10] = smc_smc_meas_ctrl_shadowed_lo_qs_int;
   end
 
   prim_reg_cdc #(
     .DataWidth(20),
-    .ResetVal(20'h759ea),
+    .ResetVal(20'h7a9fe),
     .BitMask(20'hfffff),
     .DstWrReq(0)
   ) u_smc_meas_ctrl_shadowed_cdc (
@@ -1070,25 +1070,25 @@ module clkmgr_reg_top (
   assign unused_video_video_meas_ctrl_en_wdata =
       ^video_video_meas_ctrl_en_wdata;
 
-  logic [10:0]  video_video_meas_ctrl_shadowed_hi_qs_int;
-  logic [10:0]  video_video_meas_ctrl_shadowed_lo_qs_int;
-  logic [21:0] video_video_meas_ctrl_shadowed_qs;
-  logic [21:0] video_video_meas_ctrl_shadowed_wdata;
+  logic [9:0]  video_video_meas_ctrl_shadowed_hi_qs_int;
+  logic [9:0]  video_video_meas_ctrl_shadowed_lo_qs_int;
+  logic [19:0] video_video_meas_ctrl_shadowed_qs;
+  logic [19:0] video_video_meas_ctrl_shadowed_wdata;
   logic video_video_meas_ctrl_shadowed_we;
   logic unused_video_video_meas_ctrl_shadowed_wdata;
   logic video_video_meas_ctrl_shadowed_re;
   logic video_video_meas_ctrl_shadowed_regwen;
 
   always_comb begin
-    video_video_meas_ctrl_shadowed_qs = 22'h1db3ca;
-    video_video_meas_ctrl_shadowed_qs[10:0] = video_video_meas_ctrl_shadowed_hi_qs_int;
-    video_video_meas_ctrl_shadowed_qs[21:11] = video_video_meas_ctrl_shadowed_lo_qs_int;
+    video_video_meas_ctrl_shadowed_qs = 20'h7a9fe;
+    video_video_meas_ctrl_shadowed_qs[9:0] = video_video_meas_ctrl_shadowed_hi_qs_int;
+    video_video_meas_ctrl_shadowed_qs[19:10] = video_video_meas_ctrl_shadowed_lo_qs_int;
   end
 
   prim_reg_cdc #(
-    .DataWidth(22),
-    .ResetVal(22'h1db3ca),
-    .BitMask(22'h3fffff),
+    .DataWidth(20),
+    .ResetVal(20'h7a9fe),
+    .BitMask(20'hfffff),
     .DstWrReq(0)
   ) u_video_meas_ctrl_shadowed_cdc (
     .clk_src_i    (clk_i),
@@ -1098,7 +1098,7 @@ module clkmgr_reg_top (
     .src_regwen_i (measure_ctrl_regwen_qs),
     .src_we_i     (video_meas_ctrl_shadowed_we),
     .src_re_i     (video_meas_ctrl_shadowed_re),
-    .src_wd_i     (reg_wdata[21:0]),
+    .src_wd_i     (reg_wdata[19:0]),
     .src_busy_o   (video_meas_ctrl_shadowed_busy),
     .src_qs_o     (video_meas_ctrl_shadowed_qs), // for software read back
     .dst_update_i ('0),
@@ -1739,7 +1739,7 @@ module clkmgr_reg_top (
   logic audio_audio_meas_ctrl_shadowed_gated_we;
   assign audio_audio_meas_ctrl_shadowed_gated_we =
     audio_audio_meas_ctrl_shadowed_we & audio_audio_meas_ctrl_shadowed_regwen;
-  //   F[hi]: 6:0
+  //   F[hi]: 8:0
   logic async_audio_meas_ctrl_shadowed_hi_err_update;
   logic async_audio_meas_ctrl_shadowed_hi_err_storage;
 
@@ -1764,9 +1764,9 @@ module clkmgr_reg_top (
     .dst_pulse_o(audio_meas_ctrl_shadowed_hi_update_err)
   );
   prim_subreg_shadow #(
-    .DW      (7),
+    .DW      (9),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (7'h47)
+    .RESVAL  (9'hfa)
   ) u_audio_meas_ctrl_shadowed_hi (
     .clk_i   (clk_audio_i),
     .rst_ni  (rst_audio_ni),
@@ -1775,7 +1775,7 @@ module clkmgr_reg_top (
     // from register interface
     .re     (audio_audio_meas_ctrl_shadowed_re),
     .we     (audio_audio_meas_ctrl_shadowed_gated_we),
-    .wd     (audio_audio_meas_ctrl_shadowed_wdata[6:0]),
+    .wd     (audio_audio_meas_ctrl_shadowed_wdata[8:0]),
 
     // from internal hardware
     .de     (1'b0),
@@ -1797,7 +1797,7 @@ module clkmgr_reg_top (
     .err_storage (async_audio_meas_ctrl_shadowed_hi_err_storage)
   );
 
-  //   F[lo]: 13:7
+  //   F[lo]: 17:9
   logic async_audio_meas_ctrl_shadowed_lo_err_update;
   logic async_audio_meas_ctrl_shadowed_lo_err_storage;
 
@@ -1822,9 +1822,9 @@ module clkmgr_reg_top (
     .dst_pulse_o(audio_meas_ctrl_shadowed_lo_update_err)
   );
   prim_subreg_shadow #(
-    .DW      (7),
+    .DW      (9),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (7'h33)
+    .RESVAL  (9'he6)
   ) u_audio_meas_ctrl_shadowed_lo (
     .clk_i   (clk_audio_i),
     .rst_ni  (rst_audio_ni),
@@ -1833,7 +1833,7 @@ module clkmgr_reg_top (
     // from register interface
     .re     (audio_audio_meas_ctrl_shadowed_re),
     .we     (audio_audio_meas_ctrl_shadowed_gated_we),
-    .wd     (audio_audio_meas_ctrl_shadowed_wdata[13:7]),
+    .wd     (audio_audio_meas_ctrl_shadowed_wdata[17:9]),
 
     // from internal hardware
     .de     (1'b0),
@@ -2385,7 +2385,7 @@ module clkmgr_reg_top (
   prim_subreg_shadow #(
     .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (10'h1ea)
+    .RESVAL  (10'h1fe)
   ) u_main_meas_ctrl_shadowed_hi (
     .clk_i   (clk_main_i),
     .rst_ni  (rst_main_ni),
@@ -2443,7 +2443,7 @@ module clkmgr_reg_top (
   prim_subreg_shadow #(
     .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (10'h1d6)
+    .RESVAL  (10'h1ea)
   ) u_main_meas_ctrl_shadowed_lo (
     .clk_i   (clk_main_i),
     .rst_ni  (rst_main_ni),
@@ -2512,7 +2512,7 @@ module clkmgr_reg_top (
   logic ml_ml_meas_ctrl_shadowed_gated_we;
   assign ml_ml_meas_ctrl_shadowed_gated_we =
     ml_ml_meas_ctrl_shadowed_we & ml_ml_meas_ctrl_shadowed_regwen;
-  //   F[hi]: 11:0
+  //   F[hi]: 9:0
   logic async_ml_meas_ctrl_shadowed_hi_err_update;
   logic async_ml_meas_ctrl_shadowed_hi_err_storage;
 
@@ -2537,9 +2537,9 @@ module clkmgr_reg_top (
     .dst_pulse_o(ml_meas_ctrl_shadowed_hi_update_err)
   );
   prim_subreg_shadow #(
-    .DW      (12),
+    .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (12'h4ec)
+    .RESVAL  (10'h1fe)
   ) u_ml_meas_ctrl_shadowed_hi (
     .clk_i   (clk_ml_i),
     .rst_ni  (rst_ml_ni),
@@ -2548,7 +2548,7 @@ module clkmgr_reg_top (
     // from register interface
     .re     (ml_ml_meas_ctrl_shadowed_re),
     .we     (ml_ml_meas_ctrl_shadowed_gated_we),
-    .wd     (ml_ml_meas_ctrl_shadowed_wdata[11:0]),
+    .wd     (ml_ml_meas_ctrl_shadowed_wdata[9:0]),
 
     // from internal hardware
     .de     (1'b0),
@@ -2570,7 +2570,7 @@ module clkmgr_reg_top (
     .err_storage (async_ml_meas_ctrl_shadowed_hi_err_storage)
   );
 
-  //   F[lo]: 23:12
+  //   F[lo]: 19:10
   logic async_ml_meas_ctrl_shadowed_lo_err_update;
   logic async_ml_meas_ctrl_shadowed_lo_err_storage;
 
@@ -2595,9 +2595,9 @@ module clkmgr_reg_top (
     .dst_pulse_o(ml_meas_ctrl_shadowed_lo_update_err)
   );
   prim_subreg_shadow #(
-    .DW      (12),
+    .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (12'h4d8)
+    .RESVAL  (10'h1ea)
   ) u_ml_meas_ctrl_shadowed_lo (
     .clk_i   (clk_ml_i),
     .rst_ni  (rst_ml_ni),
@@ -2606,7 +2606,7 @@ module clkmgr_reg_top (
     // from register interface
     .re     (ml_ml_meas_ctrl_shadowed_re),
     .we     (ml_ml_meas_ctrl_shadowed_gated_we),
-    .wd     (ml_ml_meas_ctrl_shadowed_wdata[23:12]),
+    .wd     (ml_ml_meas_ctrl_shadowed_wdata[19:10]),
 
     // from internal hardware
     .de     (1'b0),
@@ -2693,7 +2693,7 @@ module clkmgr_reg_top (
   prim_subreg_shadow #(
     .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (10'h1ea)
+    .RESVAL  (10'h1fe)
   ) u_smc_meas_ctrl_shadowed_hi (
     .clk_i   (clk_smc_i),
     .rst_ni  (rst_smc_ni),
@@ -2751,7 +2751,7 @@ module clkmgr_reg_top (
   prim_subreg_shadow #(
     .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (10'h1d6)
+    .RESVAL  (10'h1ea)
   ) u_smc_meas_ctrl_shadowed_lo (
     .clk_i   (clk_smc_i),
     .rst_ni  (rst_smc_ni),
@@ -2975,7 +2975,7 @@ module clkmgr_reg_top (
   logic video_video_meas_ctrl_shadowed_gated_we;
   assign video_video_meas_ctrl_shadowed_gated_we =
     video_video_meas_ctrl_shadowed_we & video_video_meas_ctrl_shadowed_regwen;
-  //   F[hi]: 10:0
+  //   F[hi]: 9:0
   logic async_video_meas_ctrl_shadowed_hi_err_update;
   logic async_video_meas_ctrl_shadowed_hi_err_storage;
 
@@ -3000,9 +3000,9 @@ module clkmgr_reg_top (
     .dst_pulse_o(video_meas_ctrl_shadowed_hi_update_err)
   );
   prim_subreg_shadow #(
-    .DW      (11),
+    .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (11'h3ca)
+    .RESVAL  (10'h1fe)
   ) u_video_meas_ctrl_shadowed_hi (
     .clk_i   (clk_video_i),
     .rst_ni  (rst_video_ni),
@@ -3011,7 +3011,7 @@ module clkmgr_reg_top (
     // from register interface
     .re     (video_video_meas_ctrl_shadowed_re),
     .we     (video_video_meas_ctrl_shadowed_gated_we),
-    .wd     (video_video_meas_ctrl_shadowed_wdata[10:0]),
+    .wd     (video_video_meas_ctrl_shadowed_wdata[9:0]),
 
     // from internal hardware
     .de     (1'b0),
@@ -3033,7 +3033,7 @@ module clkmgr_reg_top (
     .err_storage (async_video_meas_ctrl_shadowed_hi_err_storage)
   );
 
-  //   F[lo]: 21:11
+  //   F[lo]: 19:10
   logic async_video_meas_ctrl_shadowed_lo_err_update;
   logic async_video_meas_ctrl_shadowed_lo_err_storage;
 
@@ -3058,9 +3058,9 @@ module clkmgr_reg_top (
     .dst_pulse_o(video_meas_ctrl_shadowed_lo_update_err)
   );
   prim_subreg_shadow #(
-    .DW      (11),
+    .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (11'h3b6)
+    .RESVAL  (10'h1ea)
   ) u_video_meas_ctrl_shadowed_lo (
     .clk_i   (clk_video_i),
     .rst_ni  (rst_video_ni),
@@ -3069,7 +3069,7 @@ module clkmgr_reg_top (
     // from register interface
     .re     (video_video_meas_ctrl_shadowed_re),
     .we     (video_video_meas_ctrl_shadowed_gated_we),
-    .wd     (video_video_meas_ctrl_shadowed_wdata[21:11]),
+    .wd     (video_video_meas_ctrl_shadowed_wdata[19:10]),
 
     // from internal hardware
     .de     (1'b0),

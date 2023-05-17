@@ -89,10 +89,10 @@ package clkmgr_reg_pkg;
 
   typedef struct packed {
     struct packed {
-      logic [6:0]  q;
+      logic [8:0]  q;
     } hi;
     struct packed {
-      logic [6:0]  q;
+      logic [8:0]  q;
     } lo;
   } clkmgr_reg2hw_audio_meas_ctrl_shadowed_reg_t;
 
@@ -154,10 +154,10 @@ package clkmgr_reg_pkg;
 
   typedef struct packed {
     struct packed {
-      logic [11:0] q;
+      logic [9:0] q;
     } hi;
     struct packed {
-      logic [11:0] q;
+      logic [9:0] q;
     } lo;
   } clkmgr_reg2hw_ml_meas_ctrl_shadowed_reg_t;
 
@@ -193,10 +193,10 @@ package clkmgr_reg_pkg;
 
   typedef struct packed {
     struct packed {
-      logic [10:0] q;
+      logic [9:0] q;
     } hi;
     struct packed {
-      logic [10:0] q;
+      logic [9:0] q;
     } lo;
   } clkmgr_reg2hw_video_meas_ctrl_shadowed_reg_t;
 
@@ -381,30 +381,30 @@ package clkmgr_reg_pkg;
 
   // Register -> HW type
   typedef struct packed {
-    clkmgr_reg2hw_alert_test_reg_t alert_test; // [237:234]
-    clkmgr_reg2hw_extclk_ctrl_reg_t extclk_ctrl; // [233:226]
-    clkmgr_reg2hw_jitter_enable_reg_t jitter_enable; // [225:222]
-    clkmgr_reg2hw_clk_enables_reg_t clk_enables; // [221:216]
-    clkmgr_reg2hw_clk_hints_reg_t clk_hints; // [215:212]
-    clkmgr_reg2hw_measure_ctrl_regwen_reg_t measure_ctrl_regwen; // [211:211]
-    clkmgr_reg2hw_audio_meas_ctrl_en_reg_t audio_meas_ctrl_en; // [210:207]
-    clkmgr_reg2hw_audio_meas_ctrl_shadowed_reg_t audio_meas_ctrl_shadowed; // [206:193]
-    clkmgr_reg2hw_io_meas_ctrl_en_reg_t io_meas_ctrl_en; // [192:189]
-    clkmgr_reg2hw_io_meas_ctrl_shadowed_reg_t io_meas_ctrl_shadowed; // [188:169]
-    clkmgr_reg2hw_io_div2_meas_ctrl_en_reg_t io_div2_meas_ctrl_en; // [168:165]
-    clkmgr_reg2hw_io_div2_meas_ctrl_shadowed_reg_t io_div2_meas_ctrl_shadowed; // [164:147]
-    clkmgr_reg2hw_io_div4_meas_ctrl_en_reg_t io_div4_meas_ctrl_en; // [146:143]
-    clkmgr_reg2hw_io_div4_meas_ctrl_shadowed_reg_t io_div4_meas_ctrl_shadowed; // [142:127]
-    clkmgr_reg2hw_main_meas_ctrl_en_reg_t main_meas_ctrl_en; // [126:123]
-    clkmgr_reg2hw_main_meas_ctrl_shadowed_reg_t main_meas_ctrl_shadowed; // [122:103]
-    clkmgr_reg2hw_ml_meas_ctrl_en_reg_t ml_meas_ctrl_en; // [102:99]
-    clkmgr_reg2hw_ml_meas_ctrl_shadowed_reg_t ml_meas_ctrl_shadowed; // [98:75]
-    clkmgr_reg2hw_smc_meas_ctrl_en_reg_t smc_meas_ctrl_en; // [74:71]
-    clkmgr_reg2hw_smc_meas_ctrl_shadowed_reg_t smc_meas_ctrl_shadowed; // [70:51]
-    clkmgr_reg2hw_usb_meas_ctrl_en_reg_t usb_meas_ctrl_en; // [50:47]
-    clkmgr_reg2hw_usb_meas_ctrl_shadowed_reg_t usb_meas_ctrl_shadowed; // [46:29]
-    clkmgr_reg2hw_video_meas_ctrl_en_reg_t video_meas_ctrl_en; // [28:25]
-    clkmgr_reg2hw_video_meas_ctrl_shadowed_reg_t video_meas_ctrl_shadowed; // [24:3]
+    clkmgr_reg2hw_alert_test_reg_t alert_test; // [235:232]
+    clkmgr_reg2hw_extclk_ctrl_reg_t extclk_ctrl; // [231:224]
+    clkmgr_reg2hw_jitter_enable_reg_t jitter_enable; // [223:220]
+    clkmgr_reg2hw_clk_enables_reg_t clk_enables; // [219:214]
+    clkmgr_reg2hw_clk_hints_reg_t clk_hints; // [213:210]
+    clkmgr_reg2hw_measure_ctrl_regwen_reg_t measure_ctrl_regwen; // [209:209]
+    clkmgr_reg2hw_audio_meas_ctrl_en_reg_t audio_meas_ctrl_en; // [208:205]
+    clkmgr_reg2hw_audio_meas_ctrl_shadowed_reg_t audio_meas_ctrl_shadowed; // [204:187]
+    clkmgr_reg2hw_io_meas_ctrl_en_reg_t io_meas_ctrl_en; // [186:183]
+    clkmgr_reg2hw_io_meas_ctrl_shadowed_reg_t io_meas_ctrl_shadowed; // [182:163]
+    clkmgr_reg2hw_io_div2_meas_ctrl_en_reg_t io_div2_meas_ctrl_en; // [162:159]
+    clkmgr_reg2hw_io_div2_meas_ctrl_shadowed_reg_t io_div2_meas_ctrl_shadowed; // [158:141]
+    clkmgr_reg2hw_io_div4_meas_ctrl_en_reg_t io_div4_meas_ctrl_en; // [140:137]
+    clkmgr_reg2hw_io_div4_meas_ctrl_shadowed_reg_t io_div4_meas_ctrl_shadowed; // [136:121]
+    clkmgr_reg2hw_main_meas_ctrl_en_reg_t main_meas_ctrl_en; // [120:117]
+    clkmgr_reg2hw_main_meas_ctrl_shadowed_reg_t main_meas_ctrl_shadowed; // [116:97]
+    clkmgr_reg2hw_ml_meas_ctrl_en_reg_t ml_meas_ctrl_en; // [96:93]
+    clkmgr_reg2hw_ml_meas_ctrl_shadowed_reg_t ml_meas_ctrl_shadowed; // [92:73]
+    clkmgr_reg2hw_smc_meas_ctrl_en_reg_t smc_meas_ctrl_en; // [72:69]
+    clkmgr_reg2hw_smc_meas_ctrl_shadowed_reg_t smc_meas_ctrl_shadowed; // [68:49]
+    clkmgr_reg2hw_usb_meas_ctrl_en_reg_t usb_meas_ctrl_en; // [48:45]
+    clkmgr_reg2hw_usb_meas_ctrl_shadowed_reg_t usb_meas_ctrl_shadowed; // [44:27]
+    clkmgr_reg2hw_video_meas_ctrl_en_reg_t video_meas_ctrl_en; // [26:23]
+    clkmgr_reg2hw_video_meas_ctrl_shadowed_reg_t video_meas_ctrl_shadowed; // [22:3]
     clkmgr_reg2hw_fatal_err_code_reg_t fatal_err_code; // [2:0]
   } clkmgr_reg2hw_t;
 
@@ -512,7 +512,7 @@ package clkmgr_reg_pkg;
     4'b 0001, // index[ 8] CLKMGR_CLK_HINTS_STATUS
     4'b 0001, // index[ 9] CLKMGR_MEASURE_CTRL_REGWEN
     4'b 0001, // index[10] CLKMGR_AUDIO_MEAS_CTRL_EN
-    4'b 0011, // index[11] CLKMGR_AUDIO_MEAS_CTRL_SHADOWED
+    4'b 0111, // index[11] CLKMGR_AUDIO_MEAS_CTRL_SHADOWED
     4'b 0001, // index[12] CLKMGR_IO_MEAS_CTRL_EN
     4'b 0111, // index[13] CLKMGR_IO_MEAS_CTRL_SHADOWED
     4'b 0001, // index[14] CLKMGR_IO_DIV2_MEAS_CTRL_EN
