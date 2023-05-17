@@ -157,8 +157,8 @@ module top_matcha #(
   parameter int unsigned RvCoreIbexSmcDmExceptionAddr =
       tl_main_pkg::ADDR_SPACE_DBG + dm::ExceptionAddress[31:0],
   parameter bit RvCoreIbexSmcPipeLine = 0,
-  parameter int RvCoreIbexSmcITLBEntries = 4,
-  parameter int RvCoreIbexSmcDTLBEntries = 4,
+  parameter int RvCoreIbexSmcITLBEntries = 64,
+  parameter int RvCoreIbexSmcDTLBEntries = 64,
   parameter int RvCoreIbexSmcASIDWidth = 9
 ) (
   // Multiplexed I/O
