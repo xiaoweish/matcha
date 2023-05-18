@@ -91,7 +91,7 @@ def dv_params(
         args = ["$(location {dvsim_config})"],
         data = [],
         local = True,
-        otp = "@lowrisc_opentitan//hw/ip/otp_ctrl/data:img_rma",
+        otp = "//hw/top_matcha/data:otp_img_rma",
         rom = "//sw/device/lib/testing/test_rom:test_rom_sim_dv_scr_vmem",
         tags = [],
         timeout = "moderate",
@@ -106,16 +106,19 @@ def dv_params(
     simulation specific test rule.
 
     Args:
-        @param args: Extra arguments to pass to the test runner (`dvsim.py`).
-        @param data: Data dependencies of the test.
-        @param local: Whether the test should be run locally without sandboxing.
-        @param otp: The OTP image to use.
-        @param rom: The ROM image to use.
-        @param tags: The test tags to apply to the test rule.
-        @param timeout: The timeout to apply to the test rule.
-        @param test_runner: sh script to invoke the test.
-        @param bootstrap_sw: Whether to load test image with bootstrap.
-        @param dvsim_config: The dvsim.py Hjson config file for the toplevel.
+        args: Extra arguments to pass to the test runner (`dvsim.py`).
+        data: Data dependencies of the test.
+        local: Whether the test should be run locally without sandboxing.
+        otp: The OTP image to use.
+        rom: The ROM image to use.
+        tags: The test tags to apply to the test rule.
+        timeout: The timeout to apply to the test rule.
+        test_runner: sh script to invoke the test.
+        bootstrap_sw: Whether to load test image with bootstrap.
+        dvsim_config: The dvsim.py Hjson config file for the toplevel.
+        **kwargs: return.
+    Returns:
+        **kwargs: build parameters for DV targets.
     """
     required_args = [
         "-i",
@@ -164,7 +167,6 @@ def matcha_dv_test(
         data = [],
         test_in_rom = False,
         signed = False,
-        key = "test_key_0",
         dv = None,
         test_binary = None,
         **kwargs):
@@ -175,20 +177,19 @@ def matcha_dv_test(
     artifacts are then given to an `sh_test` rule which dispatches the test to
     the corresponding hardware target via //util/dvsim_matcha_test_runner.sh.
     Args:
-      @param name: The name of this rule.
-      @param targets: A list of hardware targets on which to dispatch tests.
-      @param args: Extra arguments (in addition to those defined in the target-
+      name: The name of this rule.
+      targets: A list of hardware targets on which to dispatch tests.
+      args: Extra arguments (in addition to those defined in the target-
                    specific parameter dictionary) to pass to the test runner.
-      @param data: Extra data dependencies (in addition to those defined in the
+      data: Extra data dependencies (in addition to those defined in the
                    target-specific parameter dictionary) needed while executing
                    the test.
-      @param test_in_rom: Whether to run the test from ROM, runs from flash by
+      test_in_rom: Whether to run the test from ROM, runs from flash by
                           default.
-      @param signed: Whether to sign the test image. Unsigned by default.
-      @param key: Which signed test image (by key) to use.
-      @param dv: DV test parameters.
-      @param test_binary: Use the named binary as the test program rather than building one from srcs/deps.
-      @param **kwargs: Arguments to forward to `flash_binary`.
+      signed: Whether to sign the test image. Unsigned by default.
+      dv: DV test parameters.
+      test_binary: Use the named binary as the test program rather than building one from srcs/deps.
+      **kwargs: Arguments to forward to `flash_binary`.
 
     This macro emits the following rules:
         flash_binary named: {name}_prog (and all emitted rules).

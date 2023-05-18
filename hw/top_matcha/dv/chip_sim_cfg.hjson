@@ -1801,6 +1801,13 @@
   // List of regressions.
   regressions: [
     {
+      name: edacloud
+      tests: [
+        "chip_rv_dm_ndm_reset_req",
+        "chip_sw_rstmgr_sw_rst",
+      ]
+    }
+    {
       name: scrap
       tests: ["chip_sw_lc_ctrl_raw_to_scrap",
               "chip_sw_lc_ctrl_rma_to_scrap",
