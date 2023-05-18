@@ -292,6 +292,42 @@ cc_library(
     ],
 )
 
+cc_library(
+    name = "test_dv_lib_base",
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        "//sw/device/lib/testing/test_framework:ottf_main",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/runtime:hart",
+        "@lowrisc_opentitan//sw/device/lib/runtime:ibex",
+        "@lowrisc_opentitan//sw/device/lib/runtime:irq",
+        "@lowrisc_opentitan//sw/device/lib/runtime:log",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+    ],
+)
+
+cc_library(
+    name = "test_dv_lib",
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        ":test_dv_lib_base",
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/arch:device",
+    ],
+)
+
+# Common library to allow opentitan DV tests buildable with
+# matcha_dv_test.
+cc_library(
+    name = "test_dv_lib_opentitan",
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        ":test_dv_lib_base",
+        "@lowrisc_opentitan//hw/top_earlgrey/sw/autogen:top_earlgrey",
+    ],
+)
+
 bin_to_c_file(
     name = "smc_cam_i2c_test_bin",
     srcs = [
@@ -344,24 +380,18 @@ matcha_dv_test(
     name = "rstmgr_sw_rst_ctrl_test",
     srcs = ["rstmgr_sw_rst_ctrl_test.c"],
     deps = [
-        "//hw/top_matcha/sw/autogen:top_matcha",
-        "//sw/device/lib/arch:device",
+        ":test_dv_lib",
         "//sw/device/lib/dif:isp_wrapper",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rstmgr",
-        "//sw/device/lib/testing/test_framework:ottf_main",
         "@lowrisc_opentitan//hw/ip/i2c/data:i2c_regs",
         "@lowrisc_opentitan//hw/ip/spi_device/data:spi_device_regs",
         "@lowrisc_opentitan//hw/ip/spi_host/data:spi_host_regs",
         "@lowrisc_opentitan//hw/ip/usbdev/data:usbdev_regs",
-        "@lowrisc_opentitan//sw/device/lib/base:memory",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib/dif:i2c",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
         "@lowrisc_opentitan//sw/device/lib/dif:usbdev",
-        "@lowrisc_opentitan//sw/device/lib/runtime:hart",
-        "@lowrisc_opentitan//sw/device/lib/runtime:log",
     ],
 )
 
@@ -486,5 +516,28 @@ test_suite(
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_irq_test",
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_test",
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_tpg_64_64_test",
+    ],
+)
+
+################################################################################
+#  Place the Opentitan-sourced DV test below.                                  #
+#  Opentitan DV binary build flow does not support centOS7, so we pull the     #
+#  source code and build them here using `matcha_dv_test` rule.                #
+################################################################################
+matcha_dv_test(
+    name = "example_test_from_flash",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:example_test_from_flash.c"],
+    deps = [
+        "//sw/device/lib/testing/test_framework:ottf_main",
+        "@lowrisc_opentitan//sw/device/lib/testing:rand_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "rv_timer_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:rv_timer_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
     ],
 )
