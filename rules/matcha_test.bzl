@@ -49,11 +49,9 @@ def matcha_verilator_test(
 
     verilator_suffix = "_sim_verilator_vmem"
 
-    verilator_elf_suffix = "_sim_verilator.elf"
-
     sec_verilator_binary = sec_flash_binary + verilator_suffix
     smc_verilator_binary = smc_flash_binary + verilator_suffix
-    ml_verilator_binary = ml_flash_binary + verilator_elf_suffix if ml_flash_binary else None
+    ml_verilator_binary = ml_flash_binary if ml_flash_binary else None
 
     sh_test_tags = ["verilator"] + tags
     sh_test_runner = "@//util:run_chip_verilator_sim.sh"
@@ -66,6 +64,7 @@ def matcha_verilator_test(
     ]
     if ml_verilator_binary:
         sh_test_args.append("$(location %s)" % (ml_verilator_binary))
+
     sh_test_data = [
         verilator_testbench,
         rom_img,

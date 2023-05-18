@@ -464,3 +464,58 @@ def bin_to_c_file(
         testonly = testonly,
         **kwargs
     )
+
+def kelvin_binary(
+        name,
+        srcs,
+        **kwargs):
+    """A helper macro for generating binary artifacts for the kelvin core.
+
+    This macro use riscv toolchain, kelvin-specific starting asm, and kelvin
+    linker script to build kelvin binaries.
+
+    Args:
+      name: The name of this rule.
+      srcs: The c source files.
+      **kwargs: Additional arguments forward to genrule.
+    Emits rules:
+      bin_objcopy  named: <name>_bin_objcopy
+    """
+
+    srcs.append("//sw/device/lib/testing/test_framework:kelvin_start.S")
+    srcs_args = ["$(location %s) " % f for f in srcs]
+    output_elf = "{}.elf".format(name)
+
+    native.genrule(
+        name = name,
+        srcs = srcs + [
+            "//hw/top_matcha/sw/autogen:top_matcha_memory.ld",
+            "//sw/device/lib/testing/test_framework:kelvin.ld",
+        ],
+        outs = [output_elf],
+        cmd = """
+        $(location @lowrisc_rv32imcb_files//:bin/riscv32-unknown-elf-gcc) \
+        -g -O3 -march=rv32im -mabi=ilp32 -nostartfiles\
+        {} \
+        -T $(location //sw/device/lib/testing/test_framework:kelvin.ld) -o $@
+        """.format(" ".join(srcs_args)),
+        tools = [
+            "@lowrisc_rv32imcb_files//:bin/riscv32-unknown-elf-gcc",
+        ],
+        **kwargs
+    )
+
+    output_bin_target = "{}_bin_objcopy".format(name)
+    output_bin = "{}.bin".format(name)
+    native.genrule(
+        name = output_bin_target,
+        srcs = [output_elf],
+        outs = [output_bin],
+        cmd = """
+        $(location @lowrisc_rv32imcb_files//:bin/riscv32-unknown-elf-objcopy) \
+        -O binary -g $< $@
+        """,
+        tools = [
+            "@lowrisc_rv32imcb_files//:bin/riscv32-unknown-elf-objcopy",
+        ],
+    )

@@ -33,7 +33,7 @@ sec_flash_binary(
         "hello_world_multicore_sc.c",
         "hello_world_multicore_sc_loaders_embedded.c",
         "hello_world_multicore_smc_bin.h",
-        "//sw/device/tests/testdata:kelvin_sim_verilator_bin.h",
+        "//sw/device/tests/smc:kelvin_hello_world_bin.h",
     ],
     copts = [
         "-nostdlib",
@@ -95,7 +95,7 @@ bin_to_c_file(
 
 matcha_extflash_tar(
     name = "hello_world_multicore_extflash",
-    kelvin_binary = "//sw/device/tests/testdata:kelvin_sim_verilator.bin",
+    kelvin_binary = "//sw/device/tests/smc:kelvin_hello_world.bin",
     sc_binary = ":hello_world_multicore_sc_embedded_fpga_nexus_bin",
     smc_binary = "//sw/device/examples/hello_world_multicore:hello_world_multicore_smc_fpga_nexus_bin",
 )

@@ -7,7 +7,7 @@
 #include "sw/device/examples/hello_world_multicore/hello_world_multicore_sc_loaders.h"
 #include "sw/device/examples/hello_world_multicore/hello_world_multicore_smc_bin.h"  // Generated.
 #include "sw/device/lib/base/mmio.h"
-#include "sw/device/tests/testdata/kelvin_sim_verilator_bin.h"  // Generated.
+#include "sw/device/tests/smc/kelvin_hello_world_bin.h"  // Generated.
 
 void load_smc(void) {
   memcpy((void *)TOP_MATCHA_RAM_SMC_BASE_ADDR,
@@ -18,11 +18,10 @@ void load_smc(void) {
 void load_kelvin(void) {
   mmio_region_t ml_dmem =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
-  uint32_t *kelvin_sim_verilator_bin_uint32 =
-      (uint32_t *)kelvin_sim_verilator_bin;
-  for (int i = 0; i < kelvin_sim_verilator_bin_len / sizeof(uint32_t); ++i) {
+  uint32_t *kelvin_hello_world_bin_uint32 = (uint32_t *)kelvin_hello_world_bin;
+  for (int i = 0; i < kelvin_hello_world_bin_len / sizeof(uint32_t); ++i) {
     mmio_region_write32(ml_dmem, i * sizeof(uint32_t),
-                        kelvin_sim_verilator_bin_uint32[i]);
+                        kelvin_hello_world_bin_uint32[i]);
   }
 }
 

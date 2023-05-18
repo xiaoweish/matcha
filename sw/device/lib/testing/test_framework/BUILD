@@ -152,3 +152,9 @@ cc_library(
     # found during linking.
     alwayslink = True,
 )
+
+# Exports the kelvin files to be used by the kelvin_binary()
+exports_files([
+    "kelvin_start.S",
+    "kelvin.ld",
+])

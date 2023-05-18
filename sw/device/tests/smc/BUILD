@@ -3,8 +3,14 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load(
+    "//rules:matcha.bzl",
+    "NEXUS_CORE_TARGETS",
+    "bin_to_c_file",
+    "kelvin_binary",
+    "smc_flash_binary",
+)
 load("//rules:matcha_test.bzl", "matcha_verilator_test")
-load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "smc_flash_binary")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -239,8 +245,8 @@ smc_flash_binary(
     deps = [
         "//sw/device/lib/dif:i2s",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/lib/runtime:irq",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
+        "@lowrisc_opentitan//sw/device/lib/runtime:irq",
     ],
 )
 
@@ -257,15 +263,27 @@ smc_flash_binary(
     deps = [
         "//sw/device/lib/dif:i2s",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/lib/runtime:irq",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
+        "@lowrisc_opentitan//sw/device/lib/runtime:irq",
     ],
+)
+
+kelvin_binary(
+    name = "kelvin_hello_world",
+    srcs = [
+        "kelvin_hello_world.c",
+    ],
+)
+
+bin_to_c_file(
+    name = "kelvin_hello_world_bin",
+    srcs = [":kelvin_hello_world.bin"],
+    var_name = "kelvin_hello_world_bin",
 )
 
 matcha_verilator_test(
     name = "verilator_kelvin_hello_test",
-    #TODO(b/259327675): support building kelvin binaries in matcha repo
-    ml_flash_binary = "//sw/device/tests/testdata:kelvin",
+    ml_flash_binary = ":kelvin_hello_world.elf",
     sec_flash_binary = "//sw/device/tests:simple_sec",
     smc_flash_binary = ":smc_kelvin_hello_test",
 )
