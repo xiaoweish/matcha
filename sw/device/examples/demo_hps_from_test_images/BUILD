@@ -7,6 +7,7 @@ load(
     "//rules:matcha.bzl",
     "NEXUS_CORE_TARGETS",
     "bin_to_c_file",
+    "kelvin_binary",
     "sec_flash_binary",
     "smc_flash_binary",
 )
@@ -108,7 +109,7 @@ smc_flash_binary(
     name = "kelvin_checksum_smc",
     srcs = [
         "kelvin_checksum_smc.c",
-        "//sw/device/examples/testdata:kelvin_checksum_ml_bin.h",
+        ":kelvin_checksum_bin.h",
         "//sw/device/examples/testdata/hps_images:hps_images.h",
     ],
     copts = [
@@ -147,6 +148,17 @@ smc_flash_binary(
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
+)
+
+kelvin_binary(
+    name = "checksum",
+    srcs = ["checksum.c"],
+)
+
+bin_to_c_file(
+    name = "kelvin_checksum_bin",
+    srcs = ["checksum.bin"],
+    var_name = "kelvin_bin",
 )
 
 bin_to_c_file(
