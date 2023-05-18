@@ -112,7 +112,8 @@ module ml_top #(
     .clk_freeze   (ctrl.freeze),    // Default 0, writing 1 will freeze the kelvin's clock. (Clock gate inside)
     .ml_reset     (ctrl.ml_reset),  // default 1, writing 1 will reset the ml core.
                                     //            Writing 0 to will take it out of reset.
-    .pc_start     (ctrl.pc_start),  // Starting address (17bits) for the PC when ML core is taken out of reset
+    // Kelvin core execution start address {PC[21:0]}, 4MB address space. See register definition for bitfield lsb.
+    .pc_start     (ctrl.pc_start),
 
     // SRAM Interface
     .cvalid       (core0_cvalid),

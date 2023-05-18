@@ -116,10 +116,10 @@
             resval: 0x1
             desc: "Writing a 1 will reset the vector core. Writing a 0 will take it out of reset"
           }
-          { bits: "18:2",
+          { bits: "23:2",
             name: "pc_start",
             resval: 0x0
-            desc: "Starting address for the PC when RV32IV is taken out of reset"
+            desc: "Starting address (22 bits for 4MB) for the PC when RV32IV is taken out of reset"
           }
         ]
       },
