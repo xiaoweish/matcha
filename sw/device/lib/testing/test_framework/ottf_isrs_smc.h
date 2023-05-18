@@ -126,6 +126,17 @@ void ottf_supervisor_ecall_handler(void);
 void ottf_user_ecall_handler(void);
 
 /**
+ * OTTF store page fault handler.
+ *
+ * Called by default implementation of `ottf_exception_handler`. If that
+ * function is overriden, this function may not be called.
+ *
+ * `ottf_isrs_smc.c` provides a weak definition of this symbol, which can be
+ * overriden at link-time by providing an additional non-weak definition.
+ */
+void ottf_store_page_fault_handler(void);
+
+/**
  * OTTF software IRQ handler.
  *
  * `ottf_isrs_smc.c` provides a weak definition of this symbol, which can be

@@ -307,6 +307,26 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
+    name = "atomics_test",
+    srcs = [
+        "simple_sec.c",
+        "//sw/device/tests/smc:smc_atomics_test_fpga_nexus_bin_c.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    defines = [
+        "HAS_SMC_BIN",
+        "ATOMICS_TEST",
+    ],
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:smc_ctrl",
+    ],
+)
+
+sec_flash_binary(
     name = "rv_timer_test",
     srcs = [
         "rv_timer_test.c",
@@ -546,6 +566,13 @@ matcha_verilator_test(
     timeout = "eternal",
     sec_flash_binary = ":simple_sec",
     smc_flash_binary = "//sw/device/tests/smc:smc_lsu_page_boundary_test",
+)
+
+matcha_verilator_test(
+    name = "verilator_atomics_test",
+    timeout = "eternal",
+    sec_flash_binary = ":simple_sec",
+    smc_flash_binary = "//sw/device/tests/smc:smc_atomics_test",
 )
 
 matcha_verilator_test(

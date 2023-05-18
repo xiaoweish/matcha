@@ -189,6 +189,22 @@ smc_flash_binary(
 )
 
 smc_flash_binary(
+    name = "smc_atomics_test",
+    srcs = [
+        "smc_atomics_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+        "-march=rv32imac",
+    ],
+    deps = [
+        "//sw/device/lib:virtual_memory",
+        "//sw/device/tests:test_lib_smc",
+    ],
+)
+
+smc_flash_binary(
     name = "smc_rv_timer_test",
     srcs = [
         "smc_rv_timer_test.c",

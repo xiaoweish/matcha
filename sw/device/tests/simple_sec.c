@@ -32,6 +32,8 @@
 #include "sw/device/tests/smc/smc_supervisor_mode_test_fpga_nexus_bin_c.h"
 #elif defined(VIRTUAL_MEMORY_TEST)
 #include "sw/device/tests/smc/smc_virtual_memory_test_fpga_nexus_bin_c.h"
+#elif defined(ATOMICS_TEST)
+#include "sw/device/tests/smc/smc_atomics_test_fpga_nexus_bin_c.h"
 #endif
 
 OTTF_DEFINE_TEST_CONFIG();
