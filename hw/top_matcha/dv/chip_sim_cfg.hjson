@@ -483,7 +483,7 @@
     {
       name: chip_sw_uart_tx_rx
       uvm_test_seq: chip_sw_uart_tx_rx_vseq
-      sw_images: ["//sw/device/tests/sim_dv:uart_tx_rx_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:uart_tx_rx_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       run_opts: ["+uart_idx=0", "+calibrate_usb_clk=1"]
       reseed: 5
@@ -1805,7 +1805,8 @@
       tests: [
         "chip_rv_dm_ndm_reset_req",
         "chip_sw_rstmgr_sw_rst",
-      ]
+        "chip_sw_uart_tx_rx",
+        ]
     }
     {
       name: scrap

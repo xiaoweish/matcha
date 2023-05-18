@@ -6,6 +6,28 @@
 load("//rules:matcha_test.bzl", "matcha_dv_test")
 
 matcha_dv_test(
+    name = "uart_tx_rx_test",
+    srcs = ["uart_tx_rx_test.c"],
+    targets = ["dv"],
+    deps = [
+        "//hw/top_matcha/ip/clkmgr/data/autogen:clkmgr_regs",
+        "//hw/top_matcha/ip/pinmux/data/autogen:pinmux_regs",
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/dif:clkmgr",
+        "//sw/device/lib/dif:rv_plic_sec",
+        "//sw/device/lib/testing:clkmgr_testutils",
+        "//sw/device/lib/testing/test_framework:ottf_main",
+        "@lowrisc_opentitan//hw/ip/lc_ctrl/data:lc_ctrl_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/dif:lc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/dif:uart",
+        "@lowrisc_opentitan//sw/device/lib/runtime:hart",
+        "@lowrisc_opentitan//sw/device/lib/runtime:irq",
+        "@lowrisc_opentitan//sw/device/lib/runtime:log",
+    ],
+)
+
+matcha_dv_test(
     name = "rv_dm_ndm_reset_req",
     srcs = ["rv_dm_ndm_reset_req.c"],
     targets = ["dv"],

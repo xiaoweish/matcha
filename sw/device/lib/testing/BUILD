@@ -21,3 +21,15 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
     ],
 )
+
+cc_library(
+    name = "clkmgr_testutils",
+    srcs = ["clkmgr_testutils.c"],
+    hdrs = ["@lowrisc_opentitan//sw/device/lib/testing:clkmgr_testutils.h"],
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        "//sw/device/lib/dif:clkmgr",
+        "@lowrisc_opentitan//sw/device/lib/runtime:ibex",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+    ],
+)
