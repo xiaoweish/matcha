@@ -126,27 +126,10 @@ ifneq (${sw_images},)
 			fi; \
 			echo "Building with command: $${bazel_cmd} build $${bazel_opts} $${bazel_label}"; \
 			$${bazel_cmd} build $${bazel_opts} $${bazel_label}; \
-			for dep in $$($${bazel_cmd} cquery \
-				$${bazel_cquery} \
-				--ui_event_filters=-info \
-				--noshow_progress \
-				--output=starlark); do \
-				if [[ $$dep != //hw* ]] && [[ $$dep != //util* ]] && [[ $$dep != //sw/host* ]] && [[ $$dep != *lowrisc_opentitan* ]]; then \
-					for artifact in $$($${bazel_cmd} cquery $${dep} \
-						--ui_event_filters=-info \
-						--noshow_progress \
-						--output=starlark \
-						--starlark:expr="\"\\n\".join([f.path for f in target.files.to_list()])"); do \
-						cp -f $${artifact} $${run_dir}/$$(basename $${artifact}); \
-						if [[ $$artifact == *.bin && \
-							-f "$$(echo $${artifact} | cut -d. -f 1).elf" ]]; then \
-							cp -f "$$(echo $${artifact} | cut -d. -f 1).elf" \
-								$${run_dir}/$$(basename -s .bin $${artifact}).elf; \
-						fi; \
-					done; \
-				fi; \
-			done; \
-		fi; \
+			find -L $$($${bazel_cmd} info output_path)/ \
+				-type f -name "$${bazel_target}*" | grep -v runfiles | \
+				xargs -I % cp -f % $${run_dir}; \
+	    fi; \
 	done;
 endif
 
