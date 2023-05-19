@@ -401,7 +401,7 @@
     {
       name: chip_sw_example_flash
       uvm_test_seq: chip_sw_base_vseq
-      sw_images: ["//sw/device/tests:example_test_from_flash:1"]
+      sw_images: ["//sw/device/tests:example_test_from_flash:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
@@ -566,7 +566,7 @@
     {
       name: chip_sw_i2c_host_tx_rx
       uvm_test_seq: chip_sw_i2c_host_tx_rx_vseq
-      sw_images: ["//sw/device/tests/sim_dv:i2c_host_tx_rx_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:i2c_host_tx_rx_test:1:matcha"]
       run_opts: ["+i2c_idx=0"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
@@ -941,7 +941,7 @@
     {
       name: chip_sw_rv_timer_irq
       uvm_test_seq: chip_sw_base_vseq
-      sw_images: ["//sw/device/tests:rv_timer_smoketest:1"]
+      sw_images: ["//sw/device/tests:rv_timer_smoketest:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
@@ -1803,7 +1803,10 @@
     {
       name: edacloud
       tests: [
+        "chip_sw_example_flash",
         "chip_rv_dm_ndm_reset_req",
+        "chip_sw_rv_timer_irq",
+        "chip_sw_i2c_host_tx_rx",
         "chip_sw_rstmgr_sw_rst",
       ]
     }

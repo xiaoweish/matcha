@@ -11,24 +11,37 @@ matcha_dv_test(
     targets = ["dv"],
     deps = [
         "//hw/top_matcha/ip/pinmux/data/autogen:pinmux_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/dif:pinmux",
         "//sw/device/lib/dif:rstmgr",
-        "//sw/device/lib/testing/test_framework:ottf_main",
+        "//sw/device/tests:test_dv_lib",
         "@lowrisc_opentitan//hw/ip/adc_ctrl/data:adc_ctrl_regs",
         "@lowrisc_opentitan//hw/ip/flash_ctrl/data:flash_ctrl_regs",
         "@lowrisc_opentitan//hw/ip/keymgr/data:keymgr_regs",
         "@lowrisc_opentitan//hw/ip/otp_ctrl/data:otp_ctrl_regs",
         "@lowrisc_opentitan//hw/ip/sysrst_ctrl/data:sysrst_ctrl_regs",
-        "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib/dif:adc_ctrl",
         "@lowrisc_opentitan//sw/device/lib/dif:flash_ctrl",
         "@lowrisc_opentitan//sw/device/lib/dif:keymgr",
         "@lowrisc_opentitan//sw/device/lib/dif:otp_ctrl",
         "@lowrisc_opentitan//sw/device/lib/dif:sysrst_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/runtime:hart",
-        "@lowrisc_opentitan//sw/device/lib/runtime:log",
         "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+    ],
+)
+
+################################################################################
+#  Place the Opentitan-sourced DV test below.                                  #
+#  Opentitan DV binary build flow does not support centOS7, so we pull the     #
+#  source code and build them here using `matcha_dv_test` rule.                #
+################################################################################
+matcha_dv_test(
+    name = "i2c_host_tx_rx_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:i2c_host_tx_rx_test.c"],
+    targets = ["dv"],
+    deps = [
+        "//sw/device/tests:test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:i2c",
+        "@lowrisc_opentitan//sw/device/lib/testing:i2c_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:isr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rand_testutils",
     ],
 )
