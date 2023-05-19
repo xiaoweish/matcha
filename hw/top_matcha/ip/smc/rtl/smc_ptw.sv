@@ -48,16 +48,12 @@ module smc_ptw import smc_pkg::*; #(
 );
 
 
-  // verilator lint_off UNOPTFLAT
-  // verilator lint_off IMPERFECTSCH
   enum logic[1:0] {
     IDLE,
     WAIT_GRANT,
     PTE_LOOKUP,
     ERROR
   } state_q, state_d;
-  // verilator lint_on UNOPTFLAT
-  // verilator lint_on IMPERFECTSCH
 
   logic [33:0] ptw_pptr_q, ptw_pptr_d;  // PTW physical address pointer
   enum logic {LVL1, LVL2} ptw_lvl_q, ptw_lvl_d;

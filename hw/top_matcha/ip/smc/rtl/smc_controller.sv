@@ -46,7 +46,9 @@ module smc_controller #(
   output logic                  id_in_ready_o,           // ID stage is ready for new instr
   output logic                  controller_run_o,        // Controller is in standard instruction
                                                          // run mode
-
+  input  logic                  instr_exec_i,            // Execution control, when clear ID/EX
+                                                         // stage stops accepting instructions from
+                                                         // IF
   // to prefetcher
   output logic                  instr_req_o,             // start fetching instructions
   output logic                  pc_set_o,                // jump to address set by pc_mux
@@ -60,8 +62,8 @@ module smc_controller #(
   // LSU
   input  logic [31:0]           lsu_addr_last_i,         // for mtval
   input  logic                  load_err_i,
-  input  logic                  load_intg_err_i,
   input  logic                  store_err_i,
+  input  logic                  mem_resp_intg_err_i,
   output logic                  wb_exception_o,          // Instruction in WB taking an exception
   output logic                  id_exception_o,          // Instruction in ID taking an exception
 
@@ -76,7 +78,7 @@ module smc_controller #(
   input  logic                  csr_mstatus_sie_i,       // S-mode interrupt enable bit
   input  logic                  irq_pending_i,           // interrupt request pending
   input  logic                  irq_s_pending_i,         // S-mode interrupt request pending
-  input  smc_pkg::irqs_t        irqs_i,                  // interrupt requests qualified with
+  input  smc_pkg::irqs_t       irqs_i,                  // interrupt requests qualified with
                                                          // mie CSR
   input  logic                  irq_nm_ext_i,            // non-maskeable interrupt
   output logic                  nmi_mode_o,              // core executing NMI handler
@@ -86,6 +88,7 @@ module smc_controller #(
   output smc_pkg::dbg_cause_e   debug_cause_o,
   output logic                  debug_csr_save_o,
   output logic                  debug_mode_o,
+  output logic                  debug_mode_entering_o,
   input  logic                  debug_single_step_i,
   input  logic                  debug_ebreakm_i,
   input  logic                  debug_ebreaks_i,
@@ -132,6 +135,7 @@ module smc_controller #(
 
   logic nmi_mode_q, nmi_mode_d;
   logic debug_mode_q, debug_mode_d;
+  dbg_cause_e debug_cause_d, debug_cause_q;
   logic load_err_q, load_err_d;
   logic store_err_q, store_err_d;
   logic exc_req_q, exc_req_d;
@@ -176,13 +180,11 @@ module smc_controller #(
   logic                     irq_nm;
   logic                     irq_nm_int;
   logic [31:0]              irq_nm_int_mtval;
-  smc_pkg::nmi_int_cause_e  irq_nm_int_cause;
+  smc_pkg::nmi_int_cause_e irq_nm_int_cause;
 
 
   logic [3:0] mfip_id;
   logic       unused_irq_timer;
-  logic [14:0] unused_irq_sfast;
-  logic        unused_irq_stimer;
 
   logic ecall_insn;
   logic sret_insn;
@@ -262,7 +264,7 @@ module smc_controller #(
   // LSU exception requests
   assign exc_req_lsu = store_err_i | load_err_i;
 
-  assign id_exception_o = exc_req_d;
+  assign id_exception_o = exc_req_d & ~wb_exception_o;
 
   // special requests: special instructions, pipeline flushes, exceptions...
   // All terms in these expressions are qualified by instr_valid_i except exc_req_lsu which can come
@@ -281,7 +283,7 @@ module smc_controller #(
   // Is there an instruction in ID or WB that has yet to complete?
   assign id_wb_pending = instr_valid_i | ~ready_wb_i;
 
-  // Exception/fault prioritisation is taken from Table 3.7 of Privileged Spec v1.11
+  // Logic to determine which exception takes priority where multiple are possible.
   if (WritebackStage) begin : g_wb_exceptions
     always_comb begin
       instr_fetch_err_prio = 0;
@@ -367,55 +369,55 @@ module smc_controller #(
   // irq_nm_int_cause.
 
   if (MemECC) begin : g_intg_irq_int
-    logic        load_intg_err_irq_pending_q, load_intg_err_irq_pending_d;
-    logic [31:0] load_intg_err_addr_q, load_intg_err_addr_d;
-    logic        load_intg_err_irq_set, load_intg_err_irq_clear;
+    logic        mem_resp_intg_err_irq_pending_q, mem_resp_intg_err_irq_pending_d;
+    logic [31:0] mem_resp_intg_err_addr_q, mem_resp_intg_err_addr_d;
+    logic        mem_resp_intg_err_irq_set, mem_resp_intg_err_irq_clear;
     logic        entering_nmi;
 
     assign entering_nmi = nmi_mode_d & ~nmi_mode_q;
 
     // Load integerity error internal interrupt
     always_comb begin
-      load_intg_err_addr_d        = load_intg_err_addr_q;
-      load_intg_err_irq_set       = 1'b0;
-      load_intg_err_irq_clear     = 1'b0;
+      mem_resp_intg_err_addr_d        = mem_resp_intg_err_addr_q;
+      mem_resp_intg_err_irq_set       = 1'b0;
+      mem_resp_intg_err_irq_clear     = 1'b0;
 
-      if (load_intg_err_irq_pending_q) begin
+      if (mem_resp_intg_err_irq_pending_q) begin
         // Clear ECC error interrupt when it is handled. External NMI takes a higher priority so
         // don't clear the ECC error interrupt if an external NMI is present.
         if (entering_nmi & !irq_nm_ext_i) begin
-          load_intg_err_irq_clear = 1'b1;
+          mem_resp_intg_err_irq_clear = 1'b1;
         end
-      end else if (load_intg_err_i) begin
+      end else if (mem_resp_intg_err_i) begin
         // When an ECC error is seen set the ECC error interrupt and capture the address that saw
         // the error. If there is already an ecc error IRQ pending ignore any ECC errors coming in.
-        load_intg_err_addr_d        = lsu_addr_last_i;
-        load_intg_err_irq_set       = 1'b1;
+        mem_resp_intg_err_addr_d        = lsu_addr_last_i;
+        mem_resp_intg_err_irq_set       = 1'b1;
       end
     end
 
-    assign load_intg_err_irq_pending_d =
-      (load_intg_err_irq_pending_q & ~load_intg_err_irq_clear) | load_intg_err_irq_set;
+    assign mem_resp_intg_err_irq_pending_d =
+      (mem_resp_intg_err_irq_pending_q & ~mem_resp_intg_err_irq_clear) | mem_resp_intg_err_irq_set;
 
     always_ff @(posedge clk_i or negedge rst_ni) begin
       if (!rst_ni) begin
-        load_intg_err_irq_pending_q <= 1'b0;
-        load_intg_err_addr_q        <= '0;
+        mem_resp_intg_err_irq_pending_q <= 1'b0;
+        mem_resp_intg_err_addr_q        <= '0;
       end else begin
-        load_intg_err_irq_pending_q <= load_intg_err_irq_pending_d;
-        load_intg_err_addr_q        <= load_intg_err_addr_d;
+        mem_resp_intg_err_irq_pending_q <= mem_resp_intg_err_irq_pending_d;
+        mem_resp_intg_err_addr_q        <= mem_resp_intg_err_addr_d;
       end
     end
 
     // As integrity error is the only internal interrupt implement, set irq_nm_* signals directly
     // within this generate block.
-    assign irq_nm_int = load_intg_err_irq_set | load_intg_err_irq_pending_q;
+    assign irq_nm_int       = mem_resp_intg_err_irq_set | mem_resp_intg_err_irq_pending_q;
     assign irq_nm_int_cause = NMI_INT_CAUSE_ECC;
-    assign irq_nm_int_mtval = load_intg_err_addr_q;
+    assign irq_nm_int_mtval = mem_resp_intg_err_addr_q;
   end else begin : g_no_intg_irq_int
-    logic unused_load_intg_err_i;
+    logic unused_mem_resp_intg_err_i;
 
-    assign unused_load_intg_err_i = load_intg_err_i;
+    assign unused_mem_resp_intg_err_i = mem_resp_intg_err_i;
 
     // No integrity checking on incoming load data so no internal interrupts
     assign irq_nm_int       = 1'b0;
@@ -460,17 +462,18 @@ module smc_controller #(
   // smc_core) source. For internal sources the cause is specified via irq_nm_int_cause.
   assign irq_nm = irq_nm_ext_i | irq_nm_int;
 
-    // MIE and SIE bits only apply when in M mode and S mode, respectively.
+  // MIE and SIE bits only apply when in M mode and S mode, respectively.
   assign irq_enabled = (csr_mstatus_mie_i & (priv_mode_i == PRIV_LVL_M)) |
                         (priv_mode_i == PRIV_LVL_S) | (priv_mode_i == PRIV_LVL_U);
   assign irq_s_enabled = (csr_mstatus_sie_i & (priv_mode_i == PRIV_LVL_S)) |
                           (priv_mode_i == PRIV_LVL_U);
 
   // Interrupts including NMI are ignored,
-  // - while in debug mode [Debug Spec v0.13.2, p.39],
+  // - while in debug mode,
   // - while in NMI mode (nested NMIs are not supported, NMI has highest priority and
-  //   cannot be interrupted by regular interrupts).
-  assign handle_irq = ~debug_mode_q & ~nmi_mode_q &
+  //   cannot be interrupted by regular interrupts),
+  // - while single stepping.
+  assign handle_irq = ~debug_mode_q & ~debug_single_step_i & ~nmi_mode_q &
       (irq_nm | (irq_pending_i & irq_enabled) | (irq_s_pending_i & irq_s_enabled));
 
   // generate ID of fast interrupts, highest priority to lowest ID
@@ -494,6 +497,25 @@ module smc_controller #(
   // during a page boundary fetch
   assign pc_mod_instr_o = special_req_pc_change | sfence_insn_i;
 
+  // Record the debug cause outside of the FSM
+  // The decision to enter debug_mode and the write of the cause to DCSR happen
+  // in seperate steps within the FSM. Hence, there are a small number of cycles
+  // where a change in external stimulus can cause the cause to be recorded incorrectly.
+  assign debug_cause_d = trigger_match_i                    ? DBG_CAUSE_TRIGGER :
+                         ebrk_insn_prio & ebreak_into_debug ? DBG_CAUSE_EBREAK  :
+                         debug_req_i                        ? DBG_CAUSE_HALTREQ :
+                         do_single_step_d                   ? DBG_CAUSE_STEP    :
+                                                              DBG_CAUSE_NONE ;
+
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      debug_cause_q <= DBG_CAUSE_NONE;
+    end else begin
+      debug_cause_q <= debug_cause_d;
+    end
+  end
+
+  assign debug_cause_o = debug_cause_q;
 
   /////////////////////
   // Core controller //
@@ -532,8 +554,8 @@ module smc_controller #(
     flush_id               = 1'b0;
 
     debug_csr_save_o       = 1'b0;
-    debug_cause_o          = DBG_CAUSE_EBREAK;
     debug_mode_d           = debug_mode_q;
+    debug_mode_entering_o  = 1'b0;
     nmi_mode_d             = nmi_mode_q;
 
     perf_tbranch_o         = 1'b0;
@@ -709,7 +731,7 @@ module smc_controller #(
           csr_save_if_o    = 1'b1;
           csr_save_cause_o = 1'b1;
 
-          // interrupt priorities according to Privileged Spec v1.11 p.31
+          // Prioritise interrupts as required by the architecture
           if (irq_nm && !nmi_mode_q) begin
             exc_cause_o =
               irq_nm_ext_i ? ExcCauseIrqNm :
@@ -765,16 +787,10 @@ module smc_controller #(
         debug_csr_save_o = 1'b1;
 
         csr_save_cause_o = 1'b1;
-        if (trigger_match_i) begin
-          debug_cause_o = DBG_CAUSE_TRIGGER;
-        end else if (debug_single_step_i) begin
-          debug_cause_o = DBG_CAUSE_STEP;
-        end else begin
-          debug_cause_o = DBG_CAUSE_HALTREQ;
-        end
 
         // enter debug mode
-        debug_mode_d = 1'b1;
+        debug_mode_d          = 1'b1;
+        debug_mode_entering_o = 1'b1;
 
         ctrl_fsm_ns  = DECODE;
       end
@@ -785,7 +801,7 @@ module smc_controller #(
         // 2. EBREAK with forced entry into debug mode (ebreakm or ebreaku set).
         // regular ebreak's go through FLUSH.
         //
-        // for 1. do not update dcsr and dpc, for 2. do so [Debug Spec v0.13.2, p.39]
+        // for 1. do not update dcsr and dpc, for 2. do so
         // jump to debug exception handler in debug memory
         flush_id      = 1'b1;
         pc_mux_o      = PC_EXC;
@@ -801,11 +817,11 @@ module smc_controller #(
 
           // dcsr
           debug_csr_save_o = 1'b1;
-          debug_cause_o    = DBG_CAUSE_EBREAK;
         end
 
         // enter debug mode
-        debug_mode_d = 1'b1;
+        debug_mode_d          = 1'b1;
+        debug_mode_entering_o = 1'b1;
 
         ctrl_fsm_ns  = DECODE;
       end
@@ -817,14 +833,10 @@ module smc_controller #(
       // physical addresses to Sv32, but not vice versa. If a fault occurs, we
       // need to flush instead.
       PAGING_IF: begin
-        flush_id         = ~ptw_finish_lsu_req_i;  // Don't flush an outstanding req
+        flush_id         = ~ptw_finish_lsu_req_i;  // Don't flush an oustanding req
         pc_set_o         = mmu_legal_boundary_i ? 1'b0 : 1'b1;
         controller_run_o = 1'b1;
-        // TODO(hoangm): Need more generalization similar to pc changes
-        // for next state (SLEEP, IRQ, etc). One possible alternative is
-        // moving PAGING_IF to beginning of PTW, in which case we'd need
-        // ptw_finished_i to set the next state while keeping pc_mux.
-        ctrl_fsm_ns  = DECODE;
+        ctrl_fsm_ns      = DECODE;
 
         if (~ptw_pc_change_instr_q) begin
           pc_mux_o = PC_MMU;
@@ -893,33 +905,17 @@ module smc_controller #(
             end
             ebrk_insn_prio: begin
               if (debug_mode_q | ebreak_into_debug) begin
-                /*
-                 * EBREAK in debug mode re-enters debug mode
-                 *
-                 * "The only exception is EBREAK. When that is executed in Debug
-                 * Mode, it halts the hart again but without updating dpc or
-                 * dcsr." [Debug Spec v0.13.2, p.39]
-                 */
+                // EBREAK enters debug mode when dcsr.ebreakm or dcsr.ebreaku is set and we're in
+                // M or U mode respectively. If we're already in debug mode we re-enter debug mode.
 
-                /*
-                 * dcsr.ebreakm == 1:
-                 * "EBREAK instructions in M-mode enter Debug Mode."
-                 * [Debug Spec v0.13.2, p.42]
-                 */
                 pc_set_o         = 1'b0;
                 csr_save_id_o    = 1'b0;
                 csr_save_cause_o = 1'b0;
                 ctrl_fsm_ns      = DBG_TAKEN_ID;
                 flush_id         = 1'b0;
               end else begin
-                /*
-                 * "The EBREAK instruction is used by debuggers to cause control
-                 * to be transferred back to a debugging environment. It
-                 * generates a breakpoint exception and performs no other
-                 * operation. [...] ECALL and EBREAK cause the receiving
-                 * ECALL or EBREAK instruction itself, not the address of the
-                 * following instruction." [Privileged Spec v1.11, p.40]
-                 */
+                // If EBREAK won't enter debug mode (dcsr.ebreakm/s/u not set) then raise a breakpoint
+                // exception.
                 exc_cause_o      = ExcCauseBreakpoint;
               end
             end
@@ -961,9 +957,6 @@ module smc_controller #(
             csr_restore_dret_id_o = 1'b1;
           end else if (wfi_insn) begin
             ctrl_fsm_ns           = WAIT_SLEEP;
-          end else if (csr_pipe_flush && handle_irq) begin
-            // start handling IRQs when doing CSR-related pipeline flushes
-            ctrl_fsm_ns           = IRQ_TAKEN;
           end else if (sfence_insn) begin
             tlb_flush_o           = 1'b1;
           end
@@ -971,13 +964,18 @@ module smc_controller #(
 
         // Entering debug mode due to either single step or debug_req. Ensure
         // registers are set for exception but then enter debug handler rather
-        // than exception handler [Debug Spec v0.13.2, p.44]
+        // than exception handler
         // Leave all other signals as is to ensure CSRs and PC get set as if
         // core was entering exception handler, entry to debug mode will then
         // see the appropriate state and setup dpc correctly.
+
         // If an EBREAK instruction is causing us to enter debug mode on the
         // same cycle as a debug_req or single step, honor the EBREAK and
-        // proceed to DBG_TAKEN_ID.
+        // proceed to DBG_TAKEN_ID, as it has the highest priority.
+        //
+        // cause==EBREAK    -> prio 3 (highest)
+        // cause==debug_req -> prio 2
+        // cause==step      -> prio 1 (lowest)
         if (enter_debug_mode_prio_q && !(ebrk_insn_prio && ebreak_into_debug)) begin
           ctrl_fsm_ns = DBG_TAKEN_IF;
         end
@@ -996,6 +994,11 @@ module smc_controller #(
       ptw_exc_cause_d = exc_cause_o;
       ptw_exc_pc_mux_d = exc_pc_mux_o;
       ptw_pc_change_instr_d = 1'b1;
+    end
+
+    if (~instr_exec_i) begin
+      // Hold halt_if high when instr_exec_i is low to stop accepting instructions from the IF stage
+      halt_if = 1'b1;
     end
   end
 
@@ -1065,10 +1068,14 @@ module smc_controller #(
     end
   end
 
+  `ASSERT(PipeEmptyOnIrq, ctrl_fsm_cs != IRQ_TAKEN & ctrl_fsm_ns == IRQ_TAKEN |->
+    ~instr_valid_i & ready_wb_i)
+
   //////////
   // FCOV //
   //////////
 
+  `DV_FCOV_SIGNAL(logic, all_debug_req, debug_req_i || debug_mode_q || debug_single_step_i)
   `DV_FCOV_SIGNAL(logic, debug_wakeup, (ctrl_fsm_cs == SLEEP) & (ctrl_fsm_ns == FIRST_FETCH) &
                                         (debug_req_i || debug_mode_q || debug_single_step_i))
   `DV_FCOV_SIGNAL(logic, interrupt_taken, (ctrl_fsm_cs != IRQ_TAKEN) & (ctrl_fsm_ns == IRQ_TAKEN))
@@ -1078,6 +1085,7 @@ module smc_controller #(
       (ctrl_fsm_cs != DBG_TAKEN_ID) & (ctrl_fsm_ns == DBG_TAKEN_ID))
   `DV_FCOV_SIGNAL(logic, pipe_flush, (ctrl_fsm_cs != FLUSH) & (ctrl_fsm_ns == FLUSH))
   `DV_FCOV_SIGNAL(logic, debug_req, debug_req_i & ~debug_mode_q)
+  `DV_FCOV_SIGNAL(logic, debug_single_step_taken, do_single_step_d & ~do_single_step_q)
 
   ////////////////
   // Assertions //

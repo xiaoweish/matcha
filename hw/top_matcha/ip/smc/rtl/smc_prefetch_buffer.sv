@@ -211,25 +211,25 @@ module smc_prefetch_buffer #(
     if (i == 0) begin : g_req0
       // A request becomes outstanding once granted, and is cleared once the rvalid is received.
       // Outstanding requests shift down the queue towards entry 0.
-      assign rdata_outstanding_n[i] = ((valid_req & instr_gnt_i) |
-                                      rdata_outstanding_q[i]);
+      assign rdata_outstanding_n[i] = (valid_req & instr_gnt_i) |
+                                      rdata_outstanding_q[i];
       // If a branch is received at any point while a request is outstanding, it must be tracked
       // to ensure we discard the data once received
-      assign branch_discard_n[i]    = ((valid_req & instr_gnt_i & discard_req_d) |
+      assign branch_discard_n[i]    = (valid_req & instr_gnt_i & discard_req_d) |
                                       (fifo_clear & rdata_outstanding_q[i]) |
-                                      branch_discard_q[i]);
+                                      branch_discard_q[i];
 
     end else begin : g_reqtop
     // Entries > 0 consider the FIFO fill state to calculate their next state (by checking
     // whether the previous entry is valid)
 
-      assign rdata_outstanding_n[i] = ((valid_req & instr_gnt_i &
+      assign rdata_outstanding_n[i] = (valid_req & instr_gnt_i &
                                        rdata_outstanding_q[i-1]) |
-                                      rdata_outstanding_q[i]);
-      assign branch_discard_n[i]    = ((valid_req & instr_gnt_i & discard_req_d &
+                                      rdata_outstanding_q[i];
+      assign branch_discard_n[i]    = (valid_req & instr_gnt_i & discard_req_d &
                                        rdata_outstanding_q[i-1]) |
                                       (fifo_clear & rdata_outstanding_q[i]) |
-                                      branch_discard_q[i]);
+                                      branch_discard_q[i];
     end
   end
 

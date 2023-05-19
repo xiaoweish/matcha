@@ -56,16 +56,13 @@ module smc_pmp #(
                                               smc_pkg::pmp_req_e  pmp_req_type,
                                               smc_pkg::priv_lvl_e priv_mode,
                                               logic                permission_check);
-    if (csr_pmp_mseccfg_mml) begin
-      return mml_perm_check(csr_pmp_cfg,
-                            pmp_req_type,
-                            priv_mode,
-                            permission_check);
-    end else begin
-      return orig_perm_check(csr_pmp_cfg.lock,
-                             priv_mode,
-                             permission_check);
-    end
+    return csr_pmp_mseccfg_mml ? mml_perm_check(csr_pmp_cfg,
+                                                pmp_req_type,
+                                                priv_mode,
+                                                permission_check) :
+                                 orig_perm_check(csr_pmp_cfg.lock,
+                                                 priv_mode,
+                                                 permission_check);
   endfunction
 
   // Compute permissions checks that apply when MSECCFG.MML is set. Added for Smepmp support.
@@ -123,21 +120,25 @@ module smc_pmp #(
 
   // Access fault determination / prioritization
   function automatic logic access_fault_check (logic                     csr_pmp_mseccfg_mmwp,
+                                               logic                     csr_pmp_mseccfg_mml,
+                                               smc_pkg::pmp_req_e       pmp_req_type,
                                                logic [PMPNumRegions-1:0] match_all,
                                                smc_pkg::priv_lvl_e      priv_mode,
                                                logic [PMPNumRegions-1:0] final_perm_check);
 
 
     // When MSECCFG.MMWP is set default deny always, otherwise allow for M-mode, deny for other
-    // modes
-    logic access_fail = csr_pmp_mseccfg_mmwp | (priv_mode != PRIV_LVL_M);
+    // modes. Also deny unmatched for M-mode whe MSECCFG.MML is set and request type is EXEC.
+    logic access_fail = csr_pmp_mseccfg_mmwp | (priv_mode != PRIV_LVL_M) |
+                        (csr_pmp_mseccfg_mml && (pmp_req_type == PMP_ACC_EXEC));
+    logic matched = 1'b0;
 
     // PMP entries are statically prioritized, from 0 to N-1
     // The lowest-numbered PMP entry which matches an address determines accessibility
     for (int r = 0; r < PMPNumRegions; r++) begin
-      if (match_all[r]) begin
+      if (!matched && match_all[r]) begin
         access_fail = ~final_perm_check[r];
-        break;
+        matched = 1'b1;
       end
     end
     return access_fail;
@@ -217,11 +218,18 @@ module smc_pmp #(
                                                           pmp_req_type_i[c],
                                                           priv_mode_i[c],
                                                           region_basic_perm_check[c][r]);
+
+      // Address bits below PMP granularity (which starts at 4 byte) are deliberately unused.
+      logic unused_sigs;
+      assign unused_sigs = ^{region_start_addr[r][PMPGranularity+2-1:0],
+                             pmp_req_addr_i[c][PMPGranularity+2-1:0]};
     end
 
     // Once the permission checks of the regions are done, decide if the access is
     // denied by figuring out the matching region and its permission check.
     assign pmp_req_err_o[c] = access_fault_check(csr_pmp_mseccfg_i.mmwp,
+                                                 csr_pmp_mseccfg_i.mml,
+                                                 pmp_req_type_i[c],
                                                  region_match_all[c],
                                                  priv_mode_i[c],
                                                  region_perm_check[c]);
