@@ -346,7 +346,7 @@ module smc_controller #(
     assign wb_exception_o = 1'b0;
   end
 
-  `ASSERT_IF(IbexExceptionPrioOnehot,
+  `ASSERT_IF(SmcExceptionPrioOnehot,
              $onehot({instr_page_fault_prio,
                       instr_fetch_err_prio,
                       illegal_insn_prio,
@@ -457,7 +457,7 @@ module smc_controller #(
                                                          1'b0;
 
   // NMI can be produced from an external (irq_nm_i top level input) or an internal (within
-  // ibex_core) source. For internal sources the cause is specified via irq_nm_int_cause.
+  // smc_core) source. For internal sources the cause is specified via irq_nm_int_cause.
   assign irq_nm = irq_nm_ext_i | irq_nm_int;
 
     // MIE and SIE bits only apply when in M mode and S mode, respectively.
@@ -1086,7 +1086,7 @@ module smc_controller #(
   `ASSERT(AlwaysInstrClearOnMispredict, nt_branch_mispredict_o |-> instr_valid_clear_o)
 
   // Selectors must be known/valid.
-  `ASSERT(IbexCtrlStateValid, ctrl_fsm_cs inside {
+  `ASSERT(SmcCtrlStateValid, ctrl_fsm_cs inside {
       RESET, BOOT_SET, WAIT_SLEEP, SLEEP, FIRST_FETCH, DECODE, FLUSH,
       IRQ_TAKEN, DBG_TAKEN_IF, DBG_TAKEN_ID, PAGING_IF})
 
@@ -1138,16 +1138,16 @@ module smc_controller #(
 
     // Once an exception request has been accepted it must be handled before controller goes back to
     // DECODE
-    `ASSERT(IbexNoDoubleExceptionReq, exception_req_accepted |-> ctrl_fsm_cs != DECODE)
+    `ASSERT(SmcNoDoubleExceptionReq, exception_req_accepted |-> ctrl_fsm_cs != DECODE)
 
     // Only signal ready, allowing a new instruction into ID, if there is no exception request
     // pending or it is done this cycle.
-    `ASSERT(IbexDontSkipExceptionReq,
+    `ASSERT(SmcDontSkipExceptionReq,
       id_in_ready_o |-> !exception_req_pending || exception_req_done)
 
     // Once a PC set has been performed for an exception request there must not be any other
     // excepting those to move into debug mode.
-    `ASSERT(IbexNoDoubleSpecialReqPCSet,
+    `ASSERT(SmcNoDoubleSpecialReqPCSet,
       seen_exception_pc_set &&
         !((ctrl_fsm_cs inside {DBG_TAKEN_IF, DBG_TAKEN_ID}) &&
           (pc_mux_o == PC_EXC) && (exc_pc_mux_o == EXC_PC_DBD))
@@ -1155,18 +1155,18 @@ module smc_controller #(
 
     // When an exception request is done there must have been an appropriate PC set (either this
     // cycle or a previous one).
-    `ASSERT(IbexSetExceptionPCOnSpecialReqIfExpected,
+    `ASSERT(SmcSetExceptionPCOnSpecialReqIfExpected,
       exception_req_pending && expect_exception_pc_set && exception_req_done |->
       seen_exception_pc_set || exception_pc_set)
 
     // If there's a pending exception req that doesn't need a PC set we must not see one
-    `ASSERT(IbexNoPCSetOnSpecialReqIfNotExpected,
+    `ASSERT(SmcNoPCSetOnSpecialReqIfNotExpected,
       exception_req_pending && !expect_exception_pc_set |-> ~pc_set_o)
   `endif
 
   `ifdef RVFI
     // Workaround for internal verilator error when using hierarchical refers to calcuate this
-    // directly in ibex_core
+    // directly in smc_core
     logic rvfi_flush_next;
 
     assign rvfi_flush_next = ctrl_fsm_ns == FLUSH;

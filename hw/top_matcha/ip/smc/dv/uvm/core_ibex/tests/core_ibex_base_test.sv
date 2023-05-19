@@ -132,7 +132,7 @@ class core_ibex_base_test extends uvm_test;
       mhpm_counter_num = '0;
     end
 
-    if (!uvm_config_db#(bit)::get(null, "", "SecureIbex", secure_ibex)) begin
+    if (!uvm_config_db#(bit)::get(null, "", "SecureSmc", secure_ibex)) begin
       secure_ibex = '0;
     end
 

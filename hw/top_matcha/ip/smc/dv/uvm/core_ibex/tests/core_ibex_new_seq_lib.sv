@@ -278,10 +278,10 @@ class fetch_enable_seq extends core_base_new_seq#(irq_seq_item);
   bit all_off_values = 0;
 
   virtual task body();
-    // SecureIbex configurations use a MUBI value for fetch enable so there are multiple off values,
+    // SecureSmc configurations use a MUBI value for fetch enable so there are multiple off values,
     // all should be tested. For other configurations only the bottom bit of the signal is used so
     // there is a single off value
-    if (!uvm_config_db#(bit)::get(null, "", "SecureIbex", all_off_values)) begin
+    if (!uvm_config_db#(bit)::get(null, "", "SecureSmc", all_off_values)) begin
       all_off_values = 0;
     end
 

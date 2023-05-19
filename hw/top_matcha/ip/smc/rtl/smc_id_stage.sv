@@ -393,7 +393,7 @@ module smc_id_stage #(
         default:         imm_b = 32'h4;
       endcase
     end
-    `ASSERT(IbexImmBMuxSelValid, instr_valid_i |-> imm_b_mux_sel inside {
+    `ASSERT(SmcImmBMuxSelValid, instr_valid_i |-> imm_b_mux_sel inside {
         IMM_B_I,
         IMM_B_S,
         IMM_B_U,
@@ -422,7 +422,7 @@ module smc_id_stage #(
         default:         imm_b = 32'h4;
       endcase
     end
-    `ASSERT(IbexImmBMuxSelValid, instr_valid_i |-> imm_b_mux_sel inside {
+    `ASSERT(SmcImmBMuxSelValid, instr_valid_i |-> imm_b_mux_sel inside {
         IMM_B_I,
         IMM_B_S,
         IMM_B_B,
@@ -1117,12 +1117,12 @@ module smc_id_stage #(
                              ~stall_ld_hz               &
                              ~outstanding_memory_access;
 
-    `ASSERT(IbexExecutingSpecIfExecuting, instr_executing |-> instr_executing_spec)
+    `ASSERT(SmcExecutingSpecIfExecuting, instr_executing |-> instr_executing_spec)
 
-    `ASSERT(IbexStallIfValidInstrNotExecuting,
+    `ASSERT(SmcStallIfValidInstrNotExecuting,
       instr_valid_i & ~instr_kill & ~instr_executing |-> stall_id)
 
-    `ASSERT(IbexCannotRetireWithPendingExceptions,
+    `ASSERT(SmcCannotRetireWithPendingExceptions,
       instr_done |-> ~(wb_exception | outstanding_memory_access))
 
     // Stall for reasons related to memory:
@@ -1135,7 +1135,7 @@ module smc_id_stage #(
 
     // If we stall a load in ID for any reason, it must not make an LSU request
     // (otherwide we might issue two requests for the same instruction)
-    `ASSERT(IbexStallMemNoRequest,
+    `ASSERT(SmcStallMemNoRequest,
       instr_valid_i & lsu_req_dec & ~instr_done |-> ~lsu_req_done_i)
 
     assign rf_rd_a_wb_match = (rf_waddr_wb_i == rf_raddr_a_o) & |rf_raddr_a_o;
@@ -1186,7 +1186,7 @@ module smc_id_stage #(
     assign instr_executing_spec = instr_valid_i & ~instr_fetch_err_i & controller_run;
     assign instr_executing = instr_executing_spec;
 
-    `ASSERT(IbexStallIfValidInstrNotExecuting,
+    `ASSERT(SmcStallIfValidInstrNotExecuting,
       instr_valid_i & ~instr_fetch_err_i & ~instr_executing & controller_run |-> stall_id)
 
     // No data forwarding without writeback stage so always take source register data direct from
@@ -1254,50 +1254,50 @@ module smc_id_stage #(
   ////////////////
 
   // Selectors must be known/valid.
-  `ASSERT_KNOWN_IF(IbexAluOpMuxSelKnown, alu_op_a_mux_sel, instr_valid_i)
-  `ASSERT(IbexAluAOpMuxSelValid, instr_valid_i |-> alu_op_a_mux_sel inside {
+  `ASSERT_KNOWN_IF(SmcAluOpMuxSelKnown, alu_op_a_mux_sel, instr_valid_i)
+  `ASSERT(SmcAluAOpMuxSelValid, instr_valid_i |-> alu_op_a_mux_sel inside {
       OP_A_REG_A,
       OP_A_FWD,
       OP_A_CURRPC,
       OP_A_IMM})
-  `ASSERT_KNOWN_IF(IbexBTAluAOpMuxSelKnown, bt_a_mux_sel, instr_valid_i)
-  `ASSERT(IbexBTAluAOpMuxSelValid, instr_valid_i |-> bt_a_mux_sel inside {
+  `ASSERT_KNOWN_IF(SmcBTAluAOpMuxSelKnown, bt_a_mux_sel, instr_valid_i)
+  `ASSERT(SmcBTAluAOpMuxSelValid, instr_valid_i |-> bt_a_mux_sel inside {
       OP_A_REG_A,
       OP_A_CURRPC})
-  `ASSERT_KNOWN_IF(IbexBTAluBOpMuxSelKnown, bt_b_mux_sel, instr_valid_i)
-  `ASSERT(IbexBTAluBOpMuxSelValid, instr_valid_i |-> bt_b_mux_sel inside {
+  `ASSERT_KNOWN_IF(SmcBTAluBOpMuxSelKnown, bt_b_mux_sel, instr_valid_i)
+  `ASSERT(SmcBTAluBOpMuxSelValid, instr_valid_i |-> bt_b_mux_sel inside {
       IMM_B_I,
       IMM_B_B,
       IMM_B_J,
       IMM_B_INCR_PC})
-  `ASSERT(IbexRegfileWdataSelValid, instr_valid_i |-> rf_wdata_sel inside {
+  `ASSERT(SmcRegfileWdataSelValid, instr_valid_i |-> rf_wdata_sel inside {
       RF_WD_EX,
       RF_WD_CSR})
-  `ASSERT_KNOWN(IbexWbStateKnown, id_fsm_q)
+  `ASSERT_KNOWN(SmcWbStateKnown, id_fsm_q)
 
   // Branch decision must be valid when jumping.
-  `ASSERT_KNOWN_IF(IbexBranchDecisionValid, branch_decision_i,
+  `ASSERT_KNOWN_IF(SmcBranchDecisionValid, branch_decision_i,
       instr_valid_i && !(illegal_csr_insn_i || instr_fetch_err_i))
 
   // Instruction delivered to ID stage can not contain X.
-  `ASSERT_KNOWN_IF(IbexIdInstrKnown, instr_rdata_i,
+  `ASSERT_KNOWN_IF(SmcIdInstrKnown, instr_rdata_i,
       instr_valid_i && !(illegal_c_insn_i || instr_fetch_err_i))
 
   // Instruction delivered to ID stage can not contain X.
-  `ASSERT_KNOWN_IF(IbexIdInstrALUKnown, instr_rdata_alu_i,
+  `ASSERT_KNOWN_IF(SmcIdInstrALUKnown, instr_rdata_alu_i,
       instr_valid_i && !(illegal_c_insn_i || instr_fetch_err_i))
 
   // Multicycle enable signals must be unique.
-  `ASSERT(IbexMulticycleEnableUnique,
+  `ASSERT(SmcMulticycleEnableUnique,
       $onehot0({lsu_req_dec, multdiv_en_dec, branch_in_dec, jump_in_dec}))
 
   // Duplicated instruction flops must match
   // === as DV environment can produce instructions with Xs in, so must use precise match that
   // includes Xs
-  `ASSERT(IbexDuplicateInstrMatch, instr_valid_i |-> instr_rdata_i === instr_rdata_alu_i)
+  `ASSERT(SmcDuplicateInstrMatch, instr_valid_i |-> instr_rdata_i === instr_rdata_alu_i)
 
   `ifdef CHECK_MISALIGNED
-  `ASSERT(IbexMisalignedMemoryAccess, !lsu_addr_incr_req_i)
+  `ASSERT(SmcMisalignedMemoryAccess, !lsu_addr_incr_req_i)
   `endif
 
 endmodule

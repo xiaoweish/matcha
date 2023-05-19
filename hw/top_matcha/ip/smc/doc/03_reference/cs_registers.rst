@@ -545,7 +545,7 @@ Other bit fields read as zero.
 |       |      | ``fence.i`` instruction is guaranteed to fetch a new key. If     |
 |       |      | the instruction cache has not been configured or the core has    |
 |       |      | not been configured with security features  (ICache parameter    |
-|       |      | == 0 or SecureIbex parameter == 0), this field will always read  |
+|       |      | == 0 or SecureSmc parameter == 0), this field will always read  |
 |       |      | as zero. (see :ref:`icache-scramble-key`)                        |
 +-------+------+------------------------------------------------------------------+
 | 7     | RW   | **double_fault_seen:** A synchronous exception was observed when |
@@ -558,17 +558,17 @@ Other bit fields read as zero.
 +-------+------+------------------------------------------------------------------+
 | 5:3   | WARL | **dummy_instr_mask:** Mask to control frequency of dummy         |
 |       |      | instruction insertion. If the core has not been configured with  |
-|       |      | security features (SecureIbex parameter == 0), this field will   |
+|       |      | security features (SecureSmc parameter == 0), this field will   |
 |       |      | always read as zero (see :ref:`security`).                       |
 +-------+------+------------------------------------------------------------------+
 | 2     | WARL | **dummy_instr_en:** Enable (1) or disable (0) dummy instruction  |
 |       |      | insertion features. If the core has not been configured with     |
-|       |      | security features (SecureIbex parameter == 0), this field will   |
+|       |      | security features (SecureSmc parameter == 0), this field will   |
 |       |      | always read as zero (see :ref:`security`).                       |
 +-------+------+------------------------------------------------------------------+
 | 1     | WARL | **data_ind_timing:** Enable (1) or disable (0) data-independent  |
 |       |      | timing features. If the core has not been configured with        |
-|       |      | security features (SecureIbex parameter == 0), this field will   |
+|       |      | security features (SecureSmc parameter == 0), this field will   |
 |       |      | always read as zero.                                             |
 +-------+------+------------------------------------------------------------------+
 | 0     | WARL | **icache_enable:** Enable (1) or disable (0) the instruction     |

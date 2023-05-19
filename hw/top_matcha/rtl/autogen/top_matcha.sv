@@ -151,7 +151,7 @@ module top_matcha #(
   parameter bit RvCoreIbexSmcBranchPredictor = 0,
   parameter bit RvCoreIbexSmcDbgTriggerEn = 1,
   parameter int RvCoreIbexSmcDbgHwBreakNum = 1,
-  parameter bit RvCoreIbexSmcSecureIbex = 0,
+  parameter bit RvCoreIbexSmcSecureSmc = 0,
   parameter int unsigned RvCoreIbexSmcDmHaltAddr =
       tl_main_pkg::ADDR_SPACE_DBG + dm::HaltAddress[31:0],
   parameter int unsigned RvCoreIbexSmcDmExceptionAddr =
@@ -3350,8 +3350,8 @@ module top_matcha #(
     .AlertAsyncOn(alert_handler_reg_pkg::AsyncOn[74:71]),
     .RndCnstLfsrSeed(RndCnstRvCoreIbexSmcLfsrSeed),
     .RndCnstLfsrPerm(RndCnstRvCoreIbexSmcLfsrPerm),
-    .RndCnstIbexKeyDefault(RndCnstRvCoreIbexSmcIbexKeyDefault),
-    .RndCnstIbexNonceDefault(RndCnstRvCoreIbexSmcIbexNonceDefault),
+    .RndCnstSmcKeyDefault(RndCnstRvCoreIbexSmcSmcKeyDefault),
+    .RndCnstSmcNonceDefault(RndCnstRvCoreIbexSmcSmcNonceDefault),
     .PMPEnable(RvCoreIbexSmcPMPEnable),
     .PMPGranularity(RvCoreIbexSmcPMPGranularity),
     .PMPNumRegions(RvCoreIbexSmcPMPNumRegions),
@@ -3370,7 +3370,7 @@ module top_matcha #(
     .BranchPredictor(RvCoreIbexSmcBranchPredictor),
     .DbgTriggerEn(RvCoreIbexSmcDbgTriggerEn),
     .DbgHwBreakNum(RvCoreIbexSmcDbgHwBreakNum),
-    .SecureIbex(RvCoreIbexSmcSecureIbex),
+    .SecureSmc(RvCoreIbexSmcSecureSmc),
     .DmHaltAddr(RvCoreIbexSmcDmHaltAddr),
     .DmExceptionAddr(RvCoreIbexSmcDmExceptionAddr),
     .PipeLine(RvCoreIbexSmcPipeLine),

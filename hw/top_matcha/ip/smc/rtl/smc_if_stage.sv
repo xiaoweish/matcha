@@ -712,10 +712,10 @@ module smc_if_stage import smc_pkg::*; #(
   ////////////////
 
   // Selectors must be known/valid.
-  `ASSERT_KNOWN(IbexExcPcMuxKnown, exc_pc_mux_i)
+  `ASSERT_KNOWN(SmcExcPcMuxKnown, exc_pc_mux_i)
 
   if (BranchPredictor) begin : g_branch_predictor_asserts
-    `ASSERT_IF(IbexPcMuxValid, pc_mux_internal inside {
+    `ASSERT_IF(SmcPcMuxValid, pc_mux_internal inside {
         PC_BOOT,
         PC_JUMP,
         PC_EXC,
@@ -806,7 +806,7 @@ module smc_if_stage import smc_pkg::*; #(
 `endif
 
   end else begin : g_no_branch_predictor_asserts
-    `ASSERT_IF(IbexPcMuxValid, pc_mux_internal inside {
+    `ASSERT_IF(SmcPcMuxValid, pc_mux_internal inside {
         PC_BOOT,
         PC_JUMP,
         PC_EXC,
@@ -817,12 +817,12 @@ module smc_if_stage import smc_pkg::*; #(
   end
 
   // Boot address must be aligned to 256 bytes.
-  `ASSERT(IbexBootAddrUnaligned, boot_addr_i[7:0] == 8'h00)
+  `ASSERT(SmcBootAddrUnaligned, boot_addr_i[7:0] == 8'h00)
 
   // Address must not contain X when request is sent.
-  `ASSERT(IbexInstrAddrUnknown, instr_req_o |-> !$isunknown(instr_addr_o))
+  `ASSERT(SmcInstrAddrUnknown, instr_req_o |-> !$isunknown(instr_addr_o))
 
   // Address must be word aligned when request is sent.
-  `ASSERT(IbexInstrAddrUnaligned, instr_req_o |-> (instr_addr_o[1:0] == 2'b00))
+  `ASSERT(SmcInstrAddrUnaligned, instr_req_o |-> (instr_addr_o[1:0] == 2'b00))
 
 endmodule

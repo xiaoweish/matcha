@@ -28,7 +28,7 @@ Instantiation Template
       .ICacheECC        ( 0                                ),
       .ICacheScramble   ( 0                                ),
       .BranchPrediction ( 0                                ),
-      .SecureIbex       ( 0                                ),
+      .SecureSmc       ( 0                                ),
       .RndCnstLfsrSeed  ( ibex_pkg::RndCnstLfsrSeedDefault ),
       .RndCnstLfsrPerm  ( ibex_pkg::RndCnstLfsrPermDefault ),
       .DbgTriggerEn     ( 0                                ),
@@ -139,15 +139,15 @@ Parameters
 +------------------------------+---------------------+------------+-----------------------------------------------------------------------+
 | ``BranchPrediction``         | bit                 | 0          | *EXPERIMENTAL* Enable Static branch prediction                        |
 +------------------------------+---------------------+------------+-----------------------------------------------------------------------+
-| ``SecureIbex``               | bit                 | 0          | *EXPERIMENTAL* Enable various additional features targeting           |
-|                              |                     |            | secure code execution. Note: SecureIbex == 1'b1 and                   |
+| ``SecureSmc``               | bit                 | 0          | *EXPERIMENTAL* Enable various additional features targeting           |
+|                              |                     |            | secure code execution. Note: SecureSmc == 1'b1 and                   |
 |                              |                     |            | RV32M == ibex_pkg::RV32MNone is an illegal combination.               |
 +------------------------------+---------------------+------------+-----------------------------------------------------------------------+
 | ``RndCnstLfsrSeed``          | lfsr_seed_t         | see above  | Set the starting seed of the LFSR used to generate dummy instructions |
-|                              |                     |            | (only relevant when SecureIbex == 1'b1)                               |
+|                              |                     |            | (only relevant when SecureSmc == 1'b1)                               |
 +------------------------------+---------------------+------------+-----------------------------------------------------------------------+
 | ``RndCnstLfsrPerm``          | lfsr_perm_t         | see above  | Set the permutation applied to the output of the LFSR used to         |
-|                              |                     |            | generate dummy instructions (only relevant when SecureIbex == 1'b1)   |
+|                              |                     |            | generate dummy instructions (only relevant when SecureSmc == 1'b1)   |
 +------------------------------+---------------------+------------+-----------------------------------------------------------------------+
 | ``DbgTriggerEn``             | bit                 | 0          | Enable debug trigger support (one trigger only)                       |
 +------------------------------+---------------------+------------+-----------------------------------------------------------------------+

@@ -1147,7 +1147,7 @@ module chip_matcha_nexus #(
     .RvCoreIbexSecSecureIbex(0),
     .RvCoreIbexSmcRegFile(ibex_pkg::RegFileFPGA),
     .RvCoreIbexSmcPipeLine(1),
-    .RvCoreIbexSmcSecureIbex(0),
+    .RvCoreIbexSmcSecureSmc(0),
     .SramCtrlRetAonInstrExec(0),
     .SramCtrlMainInstrExec(1),
     .PinmuxAonTargetCfg(PinmuxTargetCfg)

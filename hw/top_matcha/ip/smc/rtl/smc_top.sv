@@ -10,7 +10,7 @@
 `include "prim_assert.sv"
 
 /**
- * Top level module of the ibex RISC-V core
+ * Top level module of the smc RISC-V core
  */
 module smc_top import smc_pkg::*; #(
   parameter bit          PMPEnable        = 1'b0,
@@ -30,7 +30,7 @@ module smc_top import smc_pkg::*; #(
   parameter bit          BranchPredictor  = 1'b0,
   parameter bit          DbgTriggerEn     = 1'b0,
   parameter int unsigned DbgHwBreakNum    = 1,
-  parameter bit          SecureIbex       = 1'b0,
+  parameter bit          SecureSmc       = 1'b0,
   parameter bit          ICacheScramble   = 1'b0,
   parameter lfsr_seed_t  RndCnstLfsrSeed  = RndCnstLfsrSeedDefault,
   parameter lfsr_perm_t  RndCnstLfsrPerm  = RndCnstLfsrPermDefault,
@@ -40,8 +40,8 @@ module smc_top import smc_pkg::*; #(
   parameter int unsigned DTLBEntries      = 4,
   parameter int unsigned ASIDWidth        = 1,
   // Default seed and nonce for scrambling
-  parameter logic [SCRAMBLE_KEY_W-1:0]   RndCnstIbexKey   = RndCnstIbexKeyDefault,
-  parameter logic [SCRAMBLE_NONCE_W-1:0] RndCnstIbexNonce = RndCnstIbexNonceDefault
+  parameter logic [SCRAMBLE_KEY_W-1:0]   RndCnstSmcKey   = RndCnstSmcKeyDefault,
+  parameter logic [SCRAMBLE_NONCE_W-1:0] RndCnstSmcNonce = RndCnstSmcNonceDefault
 ) (
   // Clock and Reset
   input  logic                         clk_i,
@@ -137,13 +137,13 @@ module smc_top import smc_pkg::*; #(
   input logic                          scan_rst_ni
 );
 
-  localparam bit          Lockstep          = SecureIbex;
+  localparam bit          Lockstep          = SecureSmc;
   localparam bit          ResetAll          = Lockstep;
-  localparam bit          DummyInstructions = SecureIbex;
-  localparam bit          RegFileECC        = SecureIbex;
-  localparam bit          RegFileWrenCheck  = SecureIbex;
+  localparam bit          DummyInstructions = SecureSmc;
+  localparam bit          RegFileECC        = SecureSmc;
+  localparam bit          RegFileWrenCheck  = SecureSmc;
   localparam int unsigned RegFileDataWidth  = RegFileECC ? 32 + 7 : 32;
-  localparam bit          MemECC            = SecureIbex;
+  localparam bit          MemECC            = SecureSmc;
   localparam int unsigned MemDataWidth      = MemECC ? 32 + 7 : 32;
   // Icache parameters
   localparam int unsigned BusSizeECC        = ICacheECC ? (BUS_SIZE + 7) : BUS_SIZE;
@@ -241,7 +241,7 @@ module smc_top import smc_pkg::*; #(
   );
 
 
-  // ibex_core takes integrity and data bits together. Combine the separate integrity and data
+  // smc_core takes integrity and data bits together. Combine the separate integrity and data
   // inputs here.
   assign data_rdata_core[31:0] = data_rdata_i;
   assign instr_rdata_core[31:0] = instr_rdata_i;
@@ -278,7 +278,7 @@ module smc_top import smc_pkg::*; #(
     .ResetAll         (ResetAll),
     .RndCnstLfsrSeed  (RndCnstLfsrSeed),
     .RndCnstLfsrPerm  (RndCnstLfsrPerm),
-    .SecureIbex       (SecureIbex),
+    .SecureSmc       (SecureSmc),
     .DummyInstructions(DummyInstructions),
     .RegFileECC       (RegFileECC),
     .RegFileDataWidth (RegFileDataWidth),
@@ -478,8 +478,8 @@ module smc_top import smc_pkg::*; #(
 
     always_ff @(posedge clk_i or negedge rst_ni) begin
       if (!rst_ni) begin
-        scramble_key_q       <= RndCnstIbexKey;
-        scramble_nonce_q     <= RndCnstIbexNonce;
+        scramble_key_q       <= RndCnstSmcKey;
+        scramble_nonce_q     <= RndCnstSmcNonce;
       end else if (scramble_key_valid_i) begin
         scramble_key_q       <= scramble_key_i;
         scramble_nonce_q     <= scramble_nonce_i;
@@ -503,8 +503,8 @@ module smc_top import smc_pkg::*; #(
 
   end else begin : gen_noscramble
 
-    logic unused_scramble_inputs = scramble_key_valid_i & (|scramble_key_i) & (|RndCnstIbexKey) &
-                                   (|scramble_nonce_i) & (|RndCnstIbexNonce) & scramble_req_q &
+    logic unused_scramble_inputs = scramble_key_valid_i & (|scramble_key_i) & (|RndCnstSmcKey) &
+                                   (|scramble_nonce_i) & (|RndCnstSmcNonce) & scramble_req_q &
                                    icache_inval & scramble_key_valid_d & scramble_req_d;
 
     assign scramble_req_d       = 1'b0;
@@ -669,7 +669,7 @@ module smc_top import smc_pkg::*; #(
   if (Lockstep) begin : gen_lockstep
     // SEC_CM: LOGIC.SHADOW
     // Note: certain synthesis tools like DC are very smart at optimizing away redundant logic.
-    // Hence, we have to insert an optimization barrier at the IOs of the lockstep Ibex.
+    // Hence, we have to insert an optimization barrier at the IOs of the lockstep Smc.
     // This is achieved by manually buffering each bit using prim_buf.
     // Our Xilinx and DC synthesis flows make sure that these buffers cannot be optimized away
     // using keep attributes (Vivado) and size_only constraints (DC).
@@ -924,7 +924,7 @@ module smc_top import smc_pkg::*; #(
       .ResetAll         (ResetAll),
       .RndCnstLfsrSeed  (RndCnstLfsrSeed),
       .RndCnstLfsrPerm  (RndCnstLfsrPerm),
-      .SecureIbex       (SecureIbex),
+      .SecureSmc       (SecureSmc),
       .DummyInstructions(DummyInstructions),
       .RegFileECC       (RegFileECC),
       .RegFileDataWidth (RegFileDataWidth),
@@ -1028,40 +1028,40 @@ module smc_top import smc_pkg::*; #(
   assign alert_minor_o          = core_alert_minor | lockstep_alert_minor;
 
   // X checks for top-level outputs
-  `ASSERT_KNOWN(IbexInstrReqX, instr_req_o)
-  `ASSERT_KNOWN_IF(IbexInstrReqPayloadX, instr_addr_o, instr_req_o)
+  `ASSERT_KNOWN(SmcInstrReqX, instr_req_o)
+  `ASSERT_KNOWN_IF(SmcInstrReqPayloadX, instr_addr_o, instr_req_o)
 
-  `ASSERT_KNOWN(IbexDataReqX, data_req_o)
-  `ASSERT_KNOWN_IF(IbexDataReqPayloadX,
+  `ASSERT_KNOWN(SmcDataReqX, data_req_o)
+  `ASSERT_KNOWN_IF(SmcDataReqPayloadX,
     {data_we_o, data_be_o, data_addr_o, data_wdata_o, data_wdata_intg_o}, data_req_o)
 
-  `ASSERT_KNOWN(IbexScrambleReqX, scramble_req_o)
-  `ASSERT_KNOWN(IbexDoubleFaultSeenX, double_fault_seen_o)
-  `ASSERT_KNOWN(IbexAlertMinorX, alert_minor_o)
-  `ASSERT_KNOWN(IbexAlertMajorInternalX, alert_major_internal_o)
-  `ASSERT_KNOWN(IbexAlertMajorBusX, alert_major_bus_o)
-  `ASSERT_KNOWN(IbexCoreSleepX, core_sleep_o)
+  `ASSERT_KNOWN(SmcScrambleReqX, scramble_req_o)
+  `ASSERT_KNOWN(SmcDoubleFaultSeenX, double_fault_seen_o)
+  `ASSERT_KNOWN(SmcAlertMinorX, alert_minor_o)
+  `ASSERT_KNOWN(SmcAlertMajorInternalX, alert_major_internal_o)
+  `ASSERT_KNOWN(SmcAlertMajorBusX, alert_major_bus_o)
+  `ASSERT_KNOWN(SmcCoreSleepX, core_sleep_o)
 
   // X check for top-level inputs
-  `ASSERT_KNOWN(IbexTestEnX, test_en_i)
-  `ASSERT_KNOWN(IbexRamCfgX, ram_cfg_i)
-  `ASSERT_KNOWN(IbexHartIdX, hart_id_i)
-  `ASSERT_KNOWN(IbexBootAddrX, boot_addr_i)
+  `ASSERT_KNOWN(SmcTestEnX, test_en_i)
+  `ASSERT_KNOWN(SmcRamCfgX, ram_cfg_i)
+  `ASSERT_KNOWN(SmcHartIdX, hart_id_i)
+  `ASSERT_KNOWN(SmcBootAddrX, boot_addr_i)
 
-  `ASSERT_KNOWN(IbexInstrGntX, instr_gnt_i)
-  `ASSERT_KNOWN(IbexInstrRValidX, instr_rvalid_i)
-  `ASSERT_KNOWN_IF(IbexInstrRPayloadX,
+  `ASSERT_KNOWN(SmcInstrGntX, instr_gnt_i)
+  `ASSERT_KNOWN(SmcInstrRValidX, instr_rvalid_i)
+  `ASSERT_KNOWN_IF(SmcInstrRPayloadX,
     {instr_rdata_i, instr_rdata_intg_i, instr_err_i}, instr_rvalid_i)
 
-  `ASSERT_KNOWN(IbexDataGntX, data_gnt_i)
-  `ASSERT_KNOWN(IbexDataRValidX, data_rvalid_i)
-  `ASSERT_KNOWN_IF(IbexDataRPayloadX, {data_rdata_i, data_rdata_intg_i, data_err_i}, data_rvalid_i)
+  `ASSERT_KNOWN(SmcDataGntX, data_gnt_i)
+  `ASSERT_KNOWN(SmcDataRValidX, data_rvalid_i)
+  `ASSERT_KNOWN_IF(SmcDataRPayloadX, {data_rdata_i, data_rdata_intg_i, data_err_i}, data_rvalid_i)
 
-  `ASSERT_KNOWN(IbexIrqX, {irq_software_i, irq_timer_i, irq_external_i, irq_fast_i, irq_nm_i})
+  `ASSERT_KNOWN(SmcIrqX, {irq_software_i, irq_timer_i, irq_external_i, irq_fast_i, irq_nm_i})
 
-  `ASSERT_KNOWN(IbexScrambleKeyValidX, scramble_key_valid_i)
-  `ASSERT_KNOWN_IF(IbexScramblePayloadX, {scramble_key_i, scramble_nonce_i}, scramble_key_valid_i)
+  `ASSERT_KNOWN(SmcScrambleKeyValidX, scramble_key_valid_i)
+  `ASSERT_KNOWN_IF(SmcScramblePayloadX, {scramble_key_i, scramble_nonce_i}, scramble_key_valid_i)
 
-  `ASSERT_KNOWN(IbexDebugReqX, debug_req_i)
-  `ASSERT_KNOWN(IbexFetchEnableX, fetch_enable_i)
+  `ASSERT_KNOWN(SmcDebugReqX, debug_req_i)
+  `ASSERT_KNOWN(SmcFetchEnableX, fetch_enable_i)
 endmodule

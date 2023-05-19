@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 module ibex_simple_system_cosim_checker #(
-  parameter bit                 SecureIbex     = 1'b0,
+  parameter bit                 SecureSmc     = 1'b0,
   parameter bit                 ICache         = 1'b0,
   parameter bit                 PMPEnable      = 1'b0,
   parameter int unsigned        PMPGranularity = 0,
@@ -36,7 +36,7 @@ module ibex_simple_system_cosim_checker #(
     localparam int unsigned LocalPMPGranularity = PMPEnable ? PMPGranularity : 0;
     localparam int unsigned LocalPMPNumRegions  = PMPEnable ? PMPNumRegions  : 0;
 
-    create_cosim(SecureIbex, ICache, LocalPMPNumRegions, LocalPMPGranularity, MHPMCounterNum);
+    create_cosim(SecureSmc, ICache, LocalPMPNumRegions, LocalPMPGranularity, MHPMCounterNum);
     cosim_handle = get_spike_cosim();
   end
 

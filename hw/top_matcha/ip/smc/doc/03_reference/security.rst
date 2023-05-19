@@ -3,7 +3,7 @@
 Security Features
 =================
 
-Ibex implements a set of extra features (when the SecureIbex parameter is set) to support security-critical applications.
+Ibex implements a set of extra features (when the SecureSmc parameter is set) to support security-critical applications.
 All features are runtime configurable via bits in the **cpuctrl** custom CSR.
 
 Outputs
@@ -71,7 +71,7 @@ Bus integrity checking
 ----------------------
 
 Extra signals are available alongside the instruction and data side memory channels to support bus integrity checking.
-When the SecureIbex parameter is set, incoming data will be checked against the supplied checkbits.
+When the SecureSmc parameter is set, incoming data will be checked against the supplied checkbits.
 An :ref:`internal interrupt<internal-interrupts>` will be generated and a bus major alert signalled if there is a mismatch.
 Where load data has bad checkbits the write to the load's destination register will be suppressed.
 Write data can be checked against the supplied checkbits at its destination to confirm integrity.
@@ -79,14 +79,14 @@ Write data can be checked against the supplied checkbits at its destination to c
 Register file ECC
 -----------------
 
-When Ibex is configured with the SecureIbex parameter, ECC checking is added to all reads of the register file.
+When Ibex is configured with the SecureSmc parameter, ECC checking is added to all reads of the register file.
 This can be useful to detect fault injection attacks since the register file covers a reasonably large area.
 No attempt is made to correct detected errors, but an internal major alert is signaled for the system to take action.
 
 Register file write enable glitch detection
 -------------------------------------------
 
-When Ibex is configured with the SecureIbex parameter, the write enable signal into the register file is checked to be one-hot.
+When Ibex is configured with the SecureSmc parameter, the write enable signal into the register file is checked to be one-hot.
 This can be useful to detect fault injection attacks.
 No attempt is made to correct detected errors, but an internal major alert is signaled for the system to take action.
 
@@ -111,7 +111,7 @@ Shadow CSRs
 Certain critical CSRs (`mstatus`, `mtvec`, `cpuctrl`, `pmpcfg` and `pmpaddr`) have extra glitch detection enabled.
 This creates a second copy of the register which stores a complemented version of the main CSR data.
 A constant check is made that the two copies are consistent, and an internal major alert is signalled if not.
-Note that this feature is not currently used when the SecureIbex parameter is set due to overlap with dual core lockstep.
+Note that this feature is not currently used when the SecureSmc parameter is set due to overlap with dual core lockstep.
 
 Dual core lockstep
 ------------------

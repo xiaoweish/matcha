@@ -4,7 +4,7 @@
 
 module ibex_simple_system_cosim_checker_bind;
   bind ibex_simple_system ibex_simple_system_cosim_checker#(
-      .SecureIbex,
+      .SecureSmc,
       .ICache,
       .PMPEnable,
       .PMPGranularity,

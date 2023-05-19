@@ -82,7 +82,7 @@ The possible ``mcause`` values for an internal interrupt are listed below:
 | ``mcause``  | Description                                                                                                 |
 +-------------+-------------------------------------------------------------------------------------------------------------+
 | 0xFFFFFFE0  | Load integrity error internal interrupt.                                                                    |
-|             | Only generated when SecureIbex == 1.                                                                        |
+|             | Only generated when SecureSmc == 1.                                                                        |
 |             | ``mtval`` gives the faulting address.                                                                       |
 |             | The interrupt will be taken at most one instruction after the faulting load.                                |
 |             | In particular a load or store immediately after a faulting load may execute before the interrupt is taken.  |

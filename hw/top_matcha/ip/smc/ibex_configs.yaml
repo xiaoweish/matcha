@@ -19,7 +19,7 @@ small:
   ICacheScramble           : 0
   BranchPredictor          : 0
   DbgTriggerEn             : 0
-  SecureIbex               : 0
+  SecureSmc               : 0
   PMPEnable                : 0
   PMPGranularity           : 0
   PMPNumRegions            : 4
@@ -39,7 +39,7 @@ opentitan:
   ICacheScramble           : 1
   BranchPredictor          : 0
   DbgTriggerEn             : 1
-  SecureIbex               : 1
+  SecureSmc               : 1
   PMPEnable                : 1
   PMPGranularity           : 0
   PMPNumRegions            : 16
@@ -65,7 +65,7 @@ experimental-maxperf:
   ICacheScramble           : 0
   BranchPredictor          : 0
   DbgTriggerEn             : 0
-  SecureIbex               : 0
+  SecureSmc               : 0
   PMPEnable                : 0
   PMPGranularity           : 0
   PMPNumRegions            : 4
@@ -85,7 +85,7 @@ experimental-maxperf-pmp:
   ICacheScramble           : 0
   BranchPredictor          : 0
   DbgTriggerEn             : 0
-  SecureIbex               : 0
+  SecureSmc               : 0
   PMPEnable                : 1
   PMPGranularity           : 0
   PMPNumRegions            : 16
@@ -105,7 +105,7 @@ experimental-maxperf-pmp-bmbalanced:
   ICacheScramble           : 0
   BranchPredictor          : 0
   DbgTriggerEn             : 0
-  SecureIbex               : 0
+  SecureSmc               : 0
   PMPEnable                : 1
   PMPGranularity           : 0
   PMPNumRegions            : 16
@@ -125,7 +125,7 @@ experimental-maxperf-pmp-bmfull:
   ICacheScramble           : 0
   BranchPredictor          : 0
   DbgTriggerEn             : 0
-  SecureIbex               : 0
+  SecureSmc               : 0
   PMPEnable                : 1
   PMPGranularity           : 0
   PMPNumRegions            : 16
@@ -145,7 +145,7 @@ experimental-maxperf-pmp-bmfull-icache:
   ICacheScramble           : 0
   BranchPredictor          : 0
   DbgTriggerEn             : 0
-  SecureIbex               : 0
+  SecureSmc               : 0
   PMPEnable                : 1
   PMPGranularity           : 0
   PMPNumRegions            : 16
@@ -168,7 +168,7 @@ experimental-branch-predictor:
   ICacheScramble           : 0
   BranchPredictor          : 1
   DbgTriggerEn             : 0
-  SecureIbex               : 0
+  SecureSmc               : 0
   PMPEnable                : 0
   PMPGranularity           : 0
   PMPNumRegions            : 4

@@ -447,9 +447,9 @@ module smc_mmu #(
 
   // TODO(hoangm): Determine if we need to move below assertion elsewhere
   // LSU request (regardless of Sv32) always takes more than one cycle
-  `ASSERT(IbexDataAddressStable, lsu_req_i |=> $stable(data_addr_o));
+  `ASSERT(SmcDataAddressStable, lsu_req_i |=> $stable(data_addr_o));
 
-  `ASSERT(IbexDataCmdValid, data_we_o inside {LOAD, STORE, AMO_RMW_SWAP,
+  `ASSERT(SmcDataCmdValid, data_we_o inside {LOAD, STORE, AMO_RMW_SWAP,
           AMO_RMW_ADD, AMO_RMW_XOR, AMO_RMW_AND, AMO_RMW_OR, AMO_RMW_MIN,
           AMO_RMW_MAX, AMO_RMW_MINU, AMO_RMW_MAXU})
 endmodule

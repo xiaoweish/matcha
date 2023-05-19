@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Package with constants used by Ibex
+ * Package with constants used by Smc
  */
 package smc_pkg;
 
@@ -763,12 +763,12 @@ package smc_pkg;
 
   // Architecture ID
   // Top bit is unset to indicate an open source project. The lower bits are an ID allocated by the
-  // RISC-V Foundation. Note this is allocated specifically to Ibex, should significant changes be
+  // RISC-V Foundation. Note this is allocated specifically to Smc, should significant changes be
   // made a different architecture ID should be supplied.
   localparam logic [31:0] CSR_MARCHID_VALUE = {1'b0, 31'd22};
 
   // Implementation ID
-  // 0 indicates this field is not implemeted. Ibex implementors may wish to indicate an RTL/netlist
+  // 0 indicates this field is not implemeted. Smc implementors may wish to indicate an RTL/netlist
   // version here using their own unique encoding (e.g. 32 bits of the git hash of the implemented
   // commit).
   localparam logic [31:0] CSR_MIMPID_VALUE = 32'b0;
@@ -782,9 +782,9 @@ package smc_pkg;
   parameter lfsr_perm_t RndCnstLfsrPermDefault = {
     160'h1e35ecba467fd1b12e958152c04fa43878a8daed
   };
-  parameter logic [SCRAMBLE_KEY_W-1:0]   RndCnstIbexKeyDefault =
+  parameter logic [SCRAMBLE_KEY_W-1:0]   RndCnstSmcKeyDefault =
       128'h14e8cecae3040d5e12286bb3cc113298;
-  parameter logic [SCRAMBLE_NONCE_W-1:0] RndCnstIbexNonceDefault =
+  parameter logic [SCRAMBLE_NONCE_W-1:0] RndCnstSmcNonceDefault =
       64'hf79780bc735f3843;
 
   // Fetch enable. Mult-bit signal used for security hardening. For non-secure implementation all
@@ -793,8 +793,8 @@ package smc_pkg;
 
   // Note that if adjusting these parameters it is assumed the bottom bit is set for On and unset
   // for Off. This allows the use of FetchEnableOn/FetchEnableOff to work for both secure and
-  // non-secure Ibex. If this assumption is broken the RTL that uses the fetch_enable signal within
-  // `ibex_core` may need adjusting.
+  // non-secure Smc. If this assumption is broken the RTL that uses the fetch_enable signal within
+  // `smc_core` may need adjusting.
   parameter fetch_enable_t FetchEnableOn  = 4'b0101;
   parameter fetch_enable_t FetchEnableOff = 4'b1010;
 endpackage

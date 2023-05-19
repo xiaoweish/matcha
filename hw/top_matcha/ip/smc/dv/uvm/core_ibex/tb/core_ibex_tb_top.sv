@@ -64,7 +64,7 @@ module core_ibex_tb_top;
   parameter bit ICache                    = 1'b0;
   parameter bit ICacheECC                 = 1'b0;
   parameter bit BranchPredictor           = 1'b0;
-  parameter bit SecureIbex                = 1'b0;
+  parameter bit SecureSmc                = 1'b0;
   parameter bit ICacheScramble            = 1'b0;
   parameter bit DbgTriggerEn              = 1'b0;
 
@@ -99,7 +99,7 @@ module core_ibex_tb_top;
     .WritebackStage   (WritebackStage   ),
     .ICache           (ICache           ),
     .ICacheECC        (ICacheECC        ),
-    .SecureIbex       (SecureIbex       ),
+    .SecureSmc       (SecureSmc       ),
     .ICacheScramble   (ICacheScramble   ),
     .BranchPredictor  (BranchPredictor  ),
     .DbgTriggerEn     (DbgTriggerEn     )
@@ -324,14 +324,14 @@ module core_ibex_tb_top;
     end
 
     uvm_config_db#(bit [31:0])::set(null, "*", "MHPMCounterNum", MHPMCounterNum);
-    uvm_config_db#(bit)::set(null, "*", "SecureIbex", SecureIbex);
+    uvm_config_db#(bit)::set(null, "*", "SecureSmc", SecureSmc);
     uvm_config_db#(bit)::set(null, "*", "ICache", ICache);
 
     run_test();
   end
 
-  // Disable the assertion for onhot check in case WrenCheck (set by SecureIbex) is enabled.
-  if (SecureIbex) begin : gen_disable_onehot_check
+  // Disable the assertion for onhot check in case WrenCheck (set by SecureSmc) is enabled.
+  if (SecureSmc) begin : gen_disable_onehot_check
     assign dut.u_ibex_top.gen_regfile_ff.register_file_i.gen_wren_check.u_prim_onehot_check.
           unused_assert_connected = 1;
   end

@@ -70,7 +70,7 @@ parameters:
     default: 0
     description: "Enables third pipeline stage (EXPERIMENTAL)"
 
-  SecureIbex:
+  SecureSmc:
     datatype: int
     default: 0
     paramtype: vlogparam
@@ -138,7 +138,7 @@ targets:
       - ICacheECC
       - BranchTargetALU
       - WritebackStage
-      - SecureIbex
+      - SecureSmc
       - BranchPredictor
       - DbgTriggerEn
       - PMPEnable

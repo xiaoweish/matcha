@@ -750,7 +750,7 @@ module smc_cs_registers #(
           mie_d.irq_s_software = csr_wdata_int[CSR_SSIX_BIT] & mideleg_q[CSR_SSIX_BIT];
           mie_d.irq_s_timer    = csr_wdata_int[CSR_STIX_BIT] & mideleg_q[CSR_STIX_BIT];
           mie_d.irq_s_external = csr_wdata_int[CSR_SEIX_BIT] & mideleg_q[CSR_SEIX_BIT];
-          // TODO(hoangm): Determine ibex-specific local interrupts in s-mode
+          // TODO(hoangm): Determine smc-specific local interrupts in s-mode
           mie_d.irq_fast       = csr_wdata_int[CSR_MFIX_BIT_HIGH:CSR_MFIX_BIT_LOW];
         end
 
@@ -1771,7 +1771,7 @@ module smc_cs_registers #(
     end
 
     // When adding or altering performance counter meanings and default
-    // mappings please update dv/verilator/pcount/cpp/ibex_pcounts.cc
+    // mappings please update dv/verilator/pcount/cpp/smc_pcounts.cc
     // appropriately.
     //
     // active counters
@@ -2135,7 +2135,7 @@ module smc_cs_registers #(
   // Assertions //
   ////////////////
 
-  `ASSERT(IbexCsrOpEnRequiresAccess, csr_op_en_i |-> csr_access_i)
+  `ASSERT(SmcCsrOpEnRequiresAccess, csr_op_en_i |-> csr_access_i)
 
 
 endmodule

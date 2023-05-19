@@ -182,13 +182,13 @@
       randcount: "32",
       randtype:  "perm"
     },
-    { name:    "RndCnstIbexKeyDefault",
+    { name:    "RndCnstSmcKeyDefault",
       type:    "logic [smc_pkg::SCRAMBLE_KEY_W-1:0]",
       desc:    "Default icache scrambling key"
       randcount: "128",
       randtype:  "data"
     },
-    { name:    "RndCnstIbexNonceDefault",
+    { name:    "RndCnstSmcNonceDefault",
       type:    "logic [smc_pkg::SCRAMBLE_NONCE_W-1:0]",
       desc:    "Default icache scrambling nonce"
       randcount: "64",
@@ -339,7 +339,7 @@
       expose:  "true"
     },
 
-    { name:    "SecureIbex"
+    { name:    "SecureSmc"
       type:    "bit"
       default: "0"
       desc:    "Width of the MHPM Counter "

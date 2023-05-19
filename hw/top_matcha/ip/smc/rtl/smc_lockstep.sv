@@ -2,7 +2,7 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-// Ibex lockstep module
+// Smc lockstep module
 // This module instantiates a second copy of the core logic, and compares it's outputs against
 // those from the main core. The second core runs synchronously with the main core, delayed by
 // LockstepOffset cycles.
@@ -31,7 +31,7 @@ module smc_lockstep import smc_pkg::*; #(
   parameter bit          ResetAll          = 1'b0,
   parameter lfsr_seed_t  RndCnstLfsrSeed   = RndCnstLfsrSeedDefault,
   parameter lfsr_perm_t  RndCnstLfsrPerm   = RndCnstLfsrPermDefault,
-  parameter bit          SecureIbex        = 1'b0,
+  parameter bit          SecureSmc        = 1'b0,
   parameter bit          DummyInstructions = 1'b0,
   parameter bit          RegFileECC        = 1'b0,
   parameter int unsigned RegFileDataWidth  = 32,
@@ -337,7 +337,7 @@ module smc_lockstep import smc_pkg::*; #(
     .ResetAll          ( ResetAll          ),
     .RndCnstLfsrSeed   ( RndCnstLfsrSeed   ),
     .RndCnstLfsrPerm   ( RndCnstLfsrPerm   ),
-    .SecureIbex        ( SecureIbex        ),
+    .SecureSmc        ( SecureSmc        ),
     .DummyInstructions ( DummyInstructions ),
     .RegFileECC        ( RegFileECC        ),
     .RegFileDataWidth  ( RegFileDataWidth  ),

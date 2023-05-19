@@ -11,7 +11,7 @@
 `include "dv_fcov_macros.svh"
 
 /**
- * Top level module of the ibex RISC-V core
+ * Top level module of the smc RISC-V core
  */
 module smc_core import smc_pkg::*; #(
   parameter bit          PMPEnable         = 1'b0,
@@ -36,7 +36,7 @@ module smc_core import smc_pkg::*; #(
   parameter bit          ResetAll          = 1'b0,
   parameter lfsr_seed_t  RndCnstLfsrSeed   = RndCnstLfsrSeedDefault,
   parameter lfsr_perm_t  RndCnstLfsrPerm   = RndCnstLfsrPermDefault,
-  parameter bit          SecureIbex        = 1'b0,
+  parameter bit          SecureSmc        = 1'b0,
   parameter bit          DummyInstructions = 1'b0,
   parameter bit          RegFileECC        = 1'b0,
   parameter int unsigned RegFileDataWidth  = 32,
@@ -158,8 +158,8 @@ module smc_core import smc_pkg::*; #(
 
   localparam int unsigned PMPNumChan      = 3;
   // SEC_CM: CORE.DATA_REG_SW.SCA
-  localparam bit          DataIndTiming     = SecureIbex;
-  localparam bit          PCIncrCheck       = SecureIbex;
+  localparam bit          DataIndTiming     = SecureSmc;
+  localparam bit          PCIncrCheck       = SecureSmc;
   localparam bit          ShadowCSR         = 1'b0;
 
   // IF/ID signals
@@ -528,21 +528,21 @@ module smc_core import smc_pkg::*; #(
   // available
   assign perf_iside_wait = id_in_ready & ~instr_valid_id;
 
-  // Multi-bit fetch enable used when SecureIbex == 1. When SecureIbex == 0 only use the bottom-bit
+  // Multi-bit fetch enable used when SecureSmc == 1. When SecureSmc == 0 only use the bottom-bit
   // of fetch_enable_i. Ensure the multi-bit encoding has the bottom bit set for on and unset for
   // off so FetchEnableOn/FetchEnableOff can be used without needing to know the value of
-  // SecureIbex.
+  // SecureSmc.
   `ASSERT_INIT(FetchEnableSecureOnBottomBitSet,    FetchEnableOn[0] == 1'b1)
   `ASSERT_INIT(FetchEnableSecureOffBottomBitClear, FetchEnableOff[0] == 1'b0)
 
   // fetch_enable_i can be used to stop the core fetching new instructions
-  if (SecureIbex) begin : g_instr_req_gated_secure
-    // For secure Ibex fetch_enable_i must be a specific multi-bit pattern to enable instruction
+  if (SecureSmc) begin : g_instr_req_gated_secure
+    // For secure Smc fetch_enable_i must be a specific multi-bit pattern to enable instruction
     // fetch
     // SEC_CM: FETCH.CTRL.LC_GATED
     assign instr_req_gated = instr_req_int & (fetch_enable_i == FetchEnableOn);
   end else begin : g_instr_req_gated_non_secure
-    // For non secure Ibex only the bottom bit of fetch enable is considered
+    // For non secure Smc only the bottom bit of fetch enable is considered
     logic unused_fetch_enable;
     assign unused_fetch_enable = ^fetch_enable_i[$bits(fetch_enable_t)-1:1];
 
@@ -1244,13 +1244,13 @@ module smc_core import smc_pkg::*; #(
   );
 
   // These assertions are in top-level as instr_valid_id required as the enable term
-  `ASSERT(IbexCsrOpValid, instr_valid_id |-> csr_op inside {
+  `ASSERT(SmcCsrOpValid, instr_valid_id |-> csr_op inside {
       CSR_OP_READ,
       CSR_OP_WRITE,
       CSR_OP_SET,
       CSR_OP_CLEAR
       })
-  `ASSERT_KNOWN_IF(IbexCsrWdataIntKnown, cs_registers_i.csr_wdata_int, csr_op_en)
+  `ASSERT_KNOWN_IF(SmcCsrWdataIntKnown, cs_registers_i.csr_wdata_int, csr_op_en)
 
   if (PMPEnable) begin : g_pmp
     logic [33:0] pmp_req_addr [PMPNumChan];
@@ -1487,7 +1487,7 @@ module smc_core import smc_pkg::*; #(
 
   assign rvfi_stage_order_d = dummy_instr_id ? rvfi_stage_order[0] : rvfi_stage_order[0] + 64'd1;
 
-  // For interrupts and debug Ibex will take the relevant trap as soon as whatever instruction in ID
+  // For interrupts and debug Smc will take the relevant trap as soon as whatever instruction in ID
   // finishes or immediately if the ID stage is empty. The rvfi_ext interface provides the DV
   // environment with information about the irq/debug_req/nmi state that applies to a particular
   // instruction.
@@ -1813,7 +1813,7 @@ module smc_core import smc_pkg::*; #(
 `endif
 
   // Certain parameter combinations are not supported
-  `ASSERT_INIT(IllegalParamSecure, !(SecureIbex && (RV32M == RV32MNone)))
+  `ASSERT_INIT(IllegalParamSecure, !(SecureSmc && (RV32M == RV32MNone)))
 
 
   //////////

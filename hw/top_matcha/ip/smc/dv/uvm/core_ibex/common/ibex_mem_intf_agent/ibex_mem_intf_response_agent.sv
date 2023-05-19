@@ -32,7 +32,7 @@ class ibex_mem_intf_response_agent extends uvm_agent;
     if(!uvm_config_db#(virtual ibex_mem_intf)::get(this, "", "vif", cfg.vif))
       `uvm_fatal("NOVIF",{"virtual interface must be set for: ",get_full_name(),".vif"});
 
-    if (!uvm_config_db#(bit)::get(null, "", "SecureIbex", secure_ibex)) begin
+    if (!uvm_config_db#(bit)::get(null, "", "SecureSmc", secure_ibex)) begin
       secure_ibex = 1'b0;
     end
 

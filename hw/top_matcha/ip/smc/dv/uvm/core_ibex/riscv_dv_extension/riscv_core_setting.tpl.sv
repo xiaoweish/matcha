@@ -182,7 +182,7 @@ const privileged_reg_t implemented_csr[] = {
 
 // TODO: Co-simulation fix required so cpuctrl behaves correctly in co-sim for all ibex configs. For
 // now we only test it when all fields are available.
-% if ibex_config['SecureIbex'] and ibex_config['ICache']:
+% if ibex_config['SecureSmc'] and ibex_config['ICache']:
 // Implementation-specific custom CSRs
 const bit [11:0] custom_csr[] = {
   12'h7C0,    // cpuctrl    - CPU control register

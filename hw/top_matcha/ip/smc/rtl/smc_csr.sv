@@ -52,6 +52,6 @@ module smc_csr #(
     assign rd_error_o = 1'b0;
   end
 
-  `ASSERT_KNOWN(IbexCSREnValid, wr_en_i)
+  `ASSERT_KNOWN(SmcCSREnValid, wr_en_i)
 
 endmodule

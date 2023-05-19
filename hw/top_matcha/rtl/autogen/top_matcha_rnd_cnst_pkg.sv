@@ -393,12 +393,12 @@ package top_matcha_rnd_cnst_pkg;
   };
 
   // Default icache scrambling key
-  parameter logic [smc_pkg::SCRAMBLE_KEY_W-1:0] RndCnstRvCoreIbexSmcIbexKeyDefault = {
+  parameter logic [smc_pkg::SCRAMBLE_KEY_W-1:0] RndCnstRvCoreIbexSmcSmcKeyDefault = {
     128'hE24FC1D6_CFA034F6_E43EB3D9_A0C8E9A6
   };
 
   // Default icache scrambling nonce
-  parameter logic [smc_pkg::SCRAMBLE_NONCE_W-1:0] RndCnstRvCoreIbexSmcIbexNonceDefault = {
+  parameter logic [smc_pkg::SCRAMBLE_NONCE_W-1:0] RndCnstRvCoreIbexSmcSmcNonceDefault = {
     64'h805472C5_BAC69C84
   };
 

@@ -33,7 +33,7 @@ Signals that are used by the LSU:
 +----------------------------+-----------+-----------------------------------------------+
 | ``data_wdata_intg_o[6:0]`` | output    | Integrity bits to be written to memory, sent  |
 |                            |           | together with ``data_req_o`` (not used unless |
-|                            |           | the SecureIbex parameter is set)              |
+|                            |           | the SecureSmc parameter is set)              |
 +----------------------------+-----------+-----------------------------------------------+
 | ``data_gnt_i``             | input     | The other side accepted the request.          |
 |                            |           | Outputs may change in the next cycle.         |
@@ -50,7 +50,7 @@ Signals that are used by the LSU:
 | ``data_rdata_i[31:0]``     | input     | Data read from memory                         |
 +----------------------------+-----------+-----------------------------------------------+
 | ``data_rdata_intg_i[6:0]`` | input     | Integrity bits read from memory (ignored      |
-|                            |           | unless the SecureIbex parameter is set)       |
+|                            |           | unless the SecureSmc parameter is set)       |
 +----------------------------+-----------+-----------------------------------------------+
 
 
@@ -65,7 +65,7 @@ Ibex checks the integrity against the response data for both loads and stores.
 For stores the response data is otherwise ignored so the data can be any value provided the integrity is valid (``data_rdata_intg_i`` must match with ``data_rdata_i``).
 It is recommended for write responses some fixed value is placed on ``data_rdata_i`` and ``data_rdata_intg_i`` by the memory system Ibex is connected to in configurations where integrity is used.
 
-This feature is only used if the core is configured with the SecureIbex parameter set.
+This feature is only used if the core is configured with the SecureSmc parameter set.
 For all other configurations, the integrity signals can be ignored.
 
 Misaligned Accesses

@@ -132,7 +132,7 @@ parameters:
     paramtype: vlogparam
     description: "Enable support for debug triggers. "
 
-  SecureIbex:
+  SecureSmc:
     datatype: int
     default: 0
     paramtype: vlogparam

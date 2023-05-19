@@ -29,7 +29,7 @@ module ibex_riscv_compliance (
   parameter bit ICache                    = 1'b0;
   parameter bit ICacheECC                 = 1'b0;
   parameter bit BranchPredictor           = 1'b0;
-  parameter bit SecureIbex                = 1'b0;
+  parameter bit SecureSmc                = 1'b0;
   parameter bit ICacheScramble            = 1'b0;
   parameter bit DbgTriggerEn              = 1'b0;
 
@@ -119,7 +119,7 @@ module ibex_riscv_compliance (
     .cfg_device_addr_mask
   );
 
-  if (SecureIbex) begin : g_mem_rdata_ecc
+  if (SecureSmc) begin : g_mem_rdata_ecc
     logic [31:0] unused_data_rdata;
     logic [31:0] unused_instr_rdata;
 
@@ -153,7 +153,7 @@ module ibex_riscv_compliance (
       .ICacheECC        (ICacheECC         ),
       .BranchPredictor  (BranchPredictor   ),
       .DbgTriggerEn     (DbgTriggerEn      ),
-      .SecureIbex       (SecureIbex        ),
+      .SecureSmc       (SecureSmc        ),
       .ICacheScramble   (ICacheScramble    ),
       .DmHaltAddr       (32'h00000000      ),
       .DmExceptionAddr  (32'h00000000      )

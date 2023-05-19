@@ -35,7 +35,7 @@ module rv_core_smc
   parameter bit                   BranchPredictor  = 1'b0,
   parameter bit                   DbgTriggerEn     = 1'b1,
   parameter int unsigned          DbgHwBreakNum    = 4,
-  parameter bit                   SecureIbex       = 1'b1,
+  parameter bit                   SecureSmc       = 1'b1,
   parameter smc_pkg::lfsr_seed_t RndCnstLfsrSeed  = smc_pkg::RndCnstLfsrSeedDefault,
   parameter smc_pkg::lfsr_perm_t RndCnstLfsrPerm  = smc_pkg::RndCnstLfsrPermDefault,
   parameter int unsigned          DmHaltAddr       = 32'h1A110800,
@@ -44,10 +44,10 @@ module rv_core_smc
   parameter int                   ITLBEntries      = 4,
   parameter int                   DTLBEntries      = 4,
   parameter int                   ASIDWidth        = 9,
-  parameter logic [smc_pkg::SCRAMBLE_KEY_W-1:0] RndCnstIbexKeyDefault =
-      smc_pkg::RndCnstIbexKeyDefault,
-  parameter logic [smc_pkg::SCRAMBLE_NONCE_W-1:0] RndCnstIbexNonceDefault =
-      smc_pkg::RndCnstIbexNonceDefault
+  parameter logic [smc_pkg::SCRAMBLE_KEY_W-1:0] RndCnstSmcKeyDefault =
+      smc_pkg::RndCnstSmcKeyDefault,
+  parameter logic [smc_pkg::SCRAMBLE_NONCE_W-1:0] RndCnstSmcNonceDefault =
+      smc_pkg::RndCnstSmcNonceDefault
 ) (
   // Clock and Reset
   input  logic        clk_i,
@@ -232,7 +232,7 @@ module rv_core_smc
     .esc_tx_i
   );
 
-  // Synchronize to fast Ibex clock domain.
+  // Synchronize to fast Smc clock domain.
   logic alert_irq_nm;
   prim_flop_2sync #(
     .Width(1)
@@ -389,11 +389,11 @@ module rv_core_smc
     // SddEC_CddM: PC.CTRL_FLOW.CONSISTENCY, CTRL_FLOW.UNPREDICTABLE, CORE.DATA_REG_SW.SCA
     // SddEC_CddM: EXCEPTION.CTRL_FLOW.GLOBAL_ESC, EXCEPTION.CTRL_FLOW.LOCAL_ESC
     // SddEC_CddM: DATA_REG_SW.INTEGRITY, DATA_REG_SW.GLITCH_DETECT
-    .SecureIbex               ( SecureIbex               ),
+    .SecureSmc               ( SecureSmc               ),
     .RndCnstLfsrSeed          ( RndCnstLfsrSeed          ),
     .RndCnstLfsrPerm          ( RndCnstLfsrPerm          ),
-    .RndCnstIbexKey           ( RndCnstIbexKeyDefault    ),
-    .RndCnstIbexNonce         ( RndCnstIbexNonceDefault  ),
+    .RndCnstSmcKey           ( RndCnstSmcKeyDefault    ),
+    .RndCnstSmcNonce         ( RndCnstSmcNonceDefault  ),
     .DmHaltAddr               ( DmHaltAddr               ),
     .DmExceptionAddr          ( DmExceptionAddr          ),
     .ITLBEntries              ( ITLBEntries              ),
@@ -538,7 +538,7 @@ module rv_core_smc
     .MAX_REQS(NumOutstandingReqs),
     // if secure ibex is not set, data integrity is not generated
     // from ibex, therefore generate it in the gasket instead.
-    .EnableDataIntgGen(~SecureIbex)
+    .EnableDataIntgGen(~SecureSmc)
   ) tl_adapter_host_i_ibex (
     .clk_i,
     .rst_ni,
@@ -590,7 +590,7 @@ module rv_core_smc
 
   tluh_adapter_host #(
     .MAX_REQS(2),
-    .EnableDataIntgGen(~SecureIbex)
+    .EnableDataIntgGen(~SecureSmc)
   ) tl_adapter_host_d_ibex (
     .clk_i,
     .rst_ni,
