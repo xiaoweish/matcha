@@ -915,7 +915,7 @@
       name: chip_sw_smc_plic_sw_irq
       desc: '''Verify the SW interrupt to the SMC_CPU.
 
-            Enable all SMC_peripheral interrupts at SMC_PLIC. Enable all types of interrupt at 
+            Enable all SMC_peripheral interrupts at SMC_PLIC. Enable all types of interrupt at
             the CPU core.
             Write to the MSIP CSR to generate a SW interrupt to the CPU. Verify that the only
             interrupt that is seen is the SW interrupt.
@@ -2095,7 +2095,24 @@
               core receive the interrupt.
             - Security core  read out the data from tlul_mailbox, and make sure the interrupt un-asserted.
             -
-            - TO-DO: test to be aadded.
+            - TO-DO: test to be added.
+            '''
+      stage: V2
+      tests: []
+    }
+
+    // Mailbox (pre-verified IP) integration tests:
+    {
+      name: chip_sw_smc_tlul_mailbox_test
+      desc: '''Verify that the tlul_mailbox can send info between security core and SMC core.
+            - Security core SW write data into tlul_mailbox till it exceed threshould, and verify if SMC
+              core receive the interrupt.
+            - SMC core side read out the data from tlul_mailbox, and make sure the interrupt un-asserted.
+            - SMC core SW write data into tlul_mailbox till it exceed threshould, and verify if Security
+              core receive the interrupt.
+            - Security core  read out the data from tlul_mailbox, and make sure the interrupt un-asserted.
+            -
+            - TO-DO: test to be added.
             '''
       stage: V2
       tests: []
@@ -3465,8 +3482,6 @@
               "chip_sw_sram_ctrl_smoketest",
               "chip_sw_uart_smoketest",
               "chip_sw_dma_main_smoketest",
-              "chip_sw_i2c_device_smoketest",
-              "chip_sw_i2c_host_smoketest",
               "chip_sw_ml_sram_smoketest",
               "chip_sw_smc_i2c_device_smoketest",
               "chip_sw_smc_sram_smoketest",
@@ -3480,8 +3495,6 @@
               "chip_sw_smc_tlul_mailbox_smoketest",
               "chip_sw_smc_gpio_smoketest",
               "chip_sw_smc_ml_sram_smoketest",
-              "chip_sw_spi_host_smoketest",
-              "chip_sw_spi_device_smoketest",
               "chip_sw_tlul_mailbox_smoketest",
             ]
     }
@@ -3810,7 +3823,7 @@
             - SW configure ISP to generate known test pattern.
             - SW configure ISP interal blocks to send raw data.
             - SW configure write DMA to send one frame of data to ML_DMEM location.
-            - SW check back data and compare with the golden pattern. 
+            - SW check back data and compare with the golden pattern.
              '''
       stage: V2
       tests: ["chip_sw_smc_isp_simple_test_data"]
