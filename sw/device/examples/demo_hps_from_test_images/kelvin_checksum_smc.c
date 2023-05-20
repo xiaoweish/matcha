@@ -7,6 +7,7 @@
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
+#include "sw/device/lib/testing/test_framework/status.h"
 
 #define TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR  0x00300000
 #define TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR  0x00380000
@@ -28,7 +29,9 @@ void _ottf_main(void) {
                                         .rx_enable = kDifToggleDisabled,
                                     }));
   base_uart_stdout(&smc_uart);
-  LOG_INFO("[SMC] Demo app start from SMC!");
+
+  test_status_set(kTestStatusInTest);
+  LOG_INFO("[SMC] Start from SMC!");
 
   // Create an array with the pointers to the image frame
   // Cast the type from unsigned char into uint32_t
@@ -91,7 +94,6 @@ void _ottf_main(void) {
 
     // Start up Kelvin.
     mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET, 0x0);
-    LOG_INFO("[SMC] Kelvin starts computing checksum.");
     uint32_t intr_state =
         mmio_region_read32(ml_core, ML_TOP_INTR_STATE_REG_OFFSET);
     while (intr_state == 0x0) {
@@ -101,7 +103,6 @@ void _ottf_main(void) {
     mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET,
                         ML_TOP_CTRL_REG_RESVAL);
     mmio_region_write32(ml_core, ML_TOP_INTR_STATE_REG_OFFSET, intr_state);
-    LOG_INFO("[SMC] Kelvin finished computing checksum.");
 
     // Verify checksum
     mmio_region_t ml_checksum_base =
@@ -113,9 +114,8 @@ void _ottf_main(void) {
     CHECK(checksum_val == golden_checksum[frame_idx],
           "[Frame %d] Checksum is wrong - Expected: 0x%08x | Actual: 0x%08x",
           frame_idx, golden_checksum[frame_idx], checksum_val);
-    LOG_INFO("[SMC] Frame [%d] passed checksum!", frame_idx);
   }
 
-  LOG_INFO("[SMC] Demo 1.2 is done.");
+  test_status_set(kTestStatusPassed);
   asm volatile("wfi");
 }

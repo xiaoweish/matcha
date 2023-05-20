@@ -8,6 +8,7 @@
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
+#include "sw/device/lib/testing/test_framework/status.h"
 
 #define TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR 0x00300000
 #define TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR 0x00380000
@@ -31,12 +32,11 @@ void _ottf_main(void) {
                                         .rx_enable = kDifToggleDisabled,
                                     }));
   base_uart_stdout(&smc_uart);
-  LOG_INFO("-------------------------------------------------");
-  LOG_INFO("[SMC] Demo app start from SMC!");
+  test_status_set(kTestStatusInTest);
+  LOG_INFO("[SMC] Start from SMC!");
   CHECK_DIF_OK(dif_ml_top_init(
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR), &ml_top));
   dif_ml_top_reset_ctrl_en(&ml_top);
-  LOG_INFO("[SMC] ML_TOP INIT.");
 
   // Create an array with the pointers to the image frame
   // Cast the type from unsigned char into uint32_t
@@ -47,7 +47,12 @@ void _ottf_main(void) {
   const unsigned int hps_image_frame_byte_len[] = {
       hps_0_len, hps_1_len, hps_2_len, hps_3_len,
       hps_4_len, hps_5_len, hps_6_len};
-  const int num_of_frames = 7;
+  const int kNumOfFrames = 7;
+
+  const int expected_output[][2] = {
+      {-118, 128}, {127, -128}, {127, 127},  {-115, -128},
+      {-97, -128}, {127, -128}, {127, -115},
+  };
 
   // Fill the memory with zeroes.
   mmio_region_t ml_dmem =
@@ -69,14 +74,13 @@ void _ottf_main(void) {
   mmio_region_write32(ml_dmem,
                       TOP_MATCHA_RAM_ML_DMEM_CMD_OFFSET_ADDR + sizeof(uint32_t),
                       TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR);
-  LOG_INFO("[SMC] Finished setting Kelvin input/output addresses");
 
   mmio_region_t ml_hps_base =
       mmio_region_from_addr(TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR +
                             TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR);
   mmio_region_t ml_core =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR);
-  for (int frame_idx = 0; frame_idx < num_of_frames; ++frame_idx) {
+  for (int frame_idx = 0; frame_idx < kNumOfFrames; ++frame_idx) {
     // Load HPS images 0-6 into ML DMEM.
     LOG_INFO("[SMC] Start frame [%d]", frame_idx);
     CHECK(hps_image_frame_byte_len[frame_idx] % sizeof(uint32_t) == 0,
@@ -91,7 +95,6 @@ void _ottf_main(void) {
 
     // Start up Kelvin.
     mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET, 0x0);
-    LOG_INFO("[SMC] Kelvin starts running model.");
     uint32_t intr_state =
         mmio_region_read32(ml_core, ML_TOP_INTR_STATE_REG_OFFSET);
     while (intr_state == 0x0) {
@@ -101,7 +104,6 @@ void _ottf_main(void) {
     mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET,
                         ML_TOP_CTRL_REG_RESVAL);
     mmio_region_write32(ml_core, ML_TOP_INTR_STATE_REG_OFFSET, intr_state);
-    LOG_INFO("[SMC] Kelvin finished running model.");
 
     // Verify model output
     mmio_region_t ml_model_out_base =
@@ -109,10 +111,13 @@ void _ottf_main(void) {
                               TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR);
     const int8_t model_out_val0 = mmio_region_read8(ml_model_out_base, 0);
     const int8_t model_out_val1 = mmio_region_read8(ml_model_out_base, 1);
-    LOG_INFO("[SMC] Frame [%d] out[0] = %d, out[1] = %d", frame_idx,
-             model_out_val0, model_out_val1);
+    CHECK(model_out_val0 == expected_output[frame_idx][0] &&
+              model_out_val1 == expected_output[frame_idx][1],
+          "Frame %d failed - Expected: {%d, %d} | Actual: {%d, %d}", frame_idx,
+          expected_output[frame_idx][0], expected_output[frame_idx][1],
+          model_out_val0, model_out_val1);
   }
 
-  LOG_INFO("[SMC] Demo 1.3 is done.");
+  test_status_set(kTestStatusPassed);
   asm volatile("wfi");
 }
