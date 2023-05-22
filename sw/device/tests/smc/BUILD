@@ -121,6 +121,7 @@ smc_flash_binary(
         "-ffreestanding",
     ],
     deps = [
+        "//sw/device/lib:virtual_memory",
         "//sw/device/tests:test_lib_smc",
     ],
 )
