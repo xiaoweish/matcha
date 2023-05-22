@@ -90,8 +90,8 @@ cc_library(
 cc_library(
     name = "rv_plic_smc",
     srcs = [
-        "autogen/dif_rv_plic_smc_autogen.c",
         "autogen/dif_rv_plic_autogen.h",
+        "autogen/dif_rv_plic_smc_autogen.c",
         "dif_rv_plic_smc.c",
     ],
     hdrs = [
@@ -204,6 +204,25 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/base:multibits",
         "@lowrisc_opentitan//sw/device/lib/dif:base",
         "@lowrisc_opentitan//sw/device/lib/dif:rstmgr_intf",
+    ],
+)
+
+cc_library(
+    name = "clkmgr",
+    srcs = [
+        "dif_clkmgr.c",
+        "@lowrisc_opentitan//sw/device/lib/dif:autogen/dif_clkmgr_autogen.c",
+        "@lowrisc_opentitan//sw/device/lib/dif:autogen/dif_clkmgr_autogen.h",
+    ],
+    hdrs = ["dif_clkmgr.h"],
+    deps = [
+        "//hw/top_matcha/ip/clkmgr/data/autogen:clkmgr_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:bitfield",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
     ],
 )
 
