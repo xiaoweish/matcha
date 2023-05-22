@@ -6,8 +6,7 @@
 load(
     "//rules:matcha.bzl",
     "NEXUS_CORE_TARGETS",
-    "bin_to_c_file",
-    "kelvin_binary",
+    "VERILATOR_CORE_TARGETS",
     "smc_flash_binary",
 )
 load("//rules:matcha_test.bzl", "matcha_verilator_test")
@@ -194,6 +193,31 @@ smc_flash_binary(
         "-nostdlib",
         "-ffreestanding",
     ],
+    per_device_deps = {
+        "sim_verilator": [VERILATOR_CORE_TARGETS.get("smc")],
+        "sim_dv": ["@lowrisc_opentitan//sw/device/lib/arch:sim_dv"],
+    },
+    deps = [
+        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+    ],
+)
+
+smc_flash_binary(
+    name = "smc_kelvin_checksum_test",
+    srcs = [
+        "smc_kelvin_checksum_test.c",
+        "//sw/device/tests/testdata:test_image.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    per_device_deps = {
+        "sim_verilator": [VERILATOR_CORE_TARGETS.get("smc")],
+        "sim_dv": ["@lowrisc_opentitan//sw/device/lib/arch:sim_dv"],
+    },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//sw/device/tests:test_lib_smc",
@@ -268,22 +292,9 @@ smc_flash_binary(
     ],
 )
 
-kelvin_binary(
-    name = "kelvin_hello_world",
-    srcs = [
-        "kelvin_hello_world.c",
-    ],
-)
-
-bin_to_c_file(
-    name = "kelvin_hello_world_bin",
-    srcs = [":kelvin_hello_world.bin"],
-    var_name = "kelvin_hello_world_bin",
-)
-
 matcha_verilator_test(
     name = "verilator_kelvin_hello_test",
-    ml_flash_binary = ":kelvin_hello_world.elf",
+    ml_flash_binary = "//sw/device/tests/kelvin:kelvin_hello_world.elf",
     sec_flash_binary = "//sw/device/tests:simple_sec",
     smc_flash_binary = ":smc_kelvin_hello_test",
 )
@@ -312,4 +323,12 @@ matcha_verilator_test(
     timeout = "long",
     sec_flash_binary = "//sw/device/tests:simple_sec",
     smc_flash_binary = ":smc_isp_wrapper_tpg_64_64_test",
+)
+
+matcha_verilator_test(
+    name = "verilator_kelvin_checksum_test",
+    timeout = "long",
+    ml_flash_binary = "//sw/device/tests/kelvin:kelvin_checksum.elf",
+    sec_flash_binary = "//sw/device/tests:simple_sec",
+    smc_flash_binary = ":smc_kelvin_checksum_test",
 )

@@ -1,6 +1,5 @@
 #include "hw/top_matcha/ip/ml_top/data/ml_top_regs.h"  // Generated.
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
-#include "sw/device/examples/demo_hps_from_test_images/kelvin_checksum_bin.h"  // Generated.
 #include "sw/device/examples/testdata/hps_images/hps_images.h"  //Generated.
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_uart.h"
@@ -8,6 +7,7 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
+#include "sw/device/tests/kelvin/kelvin_checksum_bin.h"  // Generated.
 
 #define TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR  0x00300000
 #define TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR  0x00380000
