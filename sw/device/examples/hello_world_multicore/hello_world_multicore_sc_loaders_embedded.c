@@ -7,7 +7,7 @@
 #include "sw/device/examples/hello_world_multicore/hello_world_multicore_sc_loaders.h"
 #include "sw/device/examples/hello_world_multicore/hello_world_multicore_smc_bin.h"  // Generated.
 #include "sw/device/lib/base/mmio.h"
-#include "sw/device/tests/smc/kelvin_hello_world_bin.h"  // Generated.
+#include "sw/device/tests/kelvin/kelvin_hello_world_bin.h"  // Generated.
 
 void load_smc(void) {
   memcpy((void *)TOP_MATCHA_RAM_SMC_BASE_ADDR,
