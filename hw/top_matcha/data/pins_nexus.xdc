@@ -216,20 +216,24 @@ set_property -dict { PACKAGE_PIN AU19 IOSTANDARD LVCMOS18 } [get_ports { IOC1 }]
 set_property -dict { PACKAGE_PIN AR20 IOSTANDARD LVCMOS18 } [get_ports { IOC2 }]; # Bootstrap2
 set_property -dict { PACKAGE_PIN AR19 IOSTANDARD LVCMOS18 } [get_ports { POR_N }];
 
-set_property -dict { PACKAGE_PIN W31 IOSTANDARD LVCMOS12 } [get_ports { POR_BUTTON_N }]; #pushbutton PBA1
+# Pushbuttons and LEDs on 1.2V Bank 68
+set_property -dict { PACKAGE_PIN U32  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { POR_BUTTON_N }]; #PBC3 BUTTON
+
+set_property -dict { PACKAGE_PIN W31  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOR5 }];  #PBA1  BUTTON
+set_property -dict { PACKAGE_PIN U33  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOR6 }];  #PBA2  BUTTON
+set_property -dict { PACKAGE_PIN T35  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOR7 }];  #PBA3  BUTTON
+# IOR8, IOR9 are direct connect pins
+set_property -dict { PACKAGE_PIN W32  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOR10 }]; #PBB1  BUTTON
+set_property -dict { PACKAGE_PIN V30  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOR11 }]; #PBB2  BUTTON
+set_property -dict { PACKAGE_PIN T36  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOR12 }]; #PBB3  BUTTON
+
 
 # Placeholder 1.8V BANK63 GPIO  J2611
-set_property -dict { PACKAGE_PIN AL36  IOSTANDARD LVCMOS18 } [get_ports { IOB10 }]; #FPGA_EXP6X1_1_P2
-set_property -dict { PACKAGE_PIN AM34  IOSTANDARD LVCMOS18 } [get_ports { IOB11 }]; #FPGA_EXP6X1_1_P3
-set_property -dict { PACKAGE_PIN AM36  IOSTANDARD LVCMOS18 } [get_ports { IOB12 }]; #FPGA_EXP6X1_1_P4
-set_property -dict { PACKAGE_PIN AN35  IOSTANDARD LVCMOS18 } [get_ports { IOR5 }]; #FPGA_EXP6X1_1_P5
+set_property -dict { PACKAGE_PIN AL36 IOSTANDARD LVCMOS18 } [get_ports { IOB10 }]; #FPGA_EXP6X1_1_P2
+set_property -dict { PACKAGE_PIN AM34 IOSTANDARD LVCMOS18 } [get_ports { IOB11 }]; #FPGA_EXP6X1_1_P3
+set_property -dict { PACKAGE_PIN AM36 IOSTANDARD LVCMOS18 } [get_ports { IOB12 }]; #FPGA_EXP6X1_1_P4
 # Placeholder 1.8V BANK63 GPIO  J2612
-set_property -dict { PACKAGE_PIN AH35  IOSTANDARD LVCMOS18 } [get_ports { IOR6 }]; #FPGA_EXP6X1_2_P2
-set_property -dict { PACKAGE_PIN AH34  IOSTANDARD LVCMOS18 } [get_ports { IOR7 }]; #FPGA_EXP6X1_2_P3
-set_property -dict { PACKAGE_PIN AJ33  IOSTANDARD LVCMOS18 } [get_ports { IOR8 }]; #FPGA_EXP6X1_2_P4
-set_property -dict { PACKAGE_PIN AJ32  IOSTANDARD LVCMOS18 } [get_ports { IOR9 }]; #FPGA_EXP6X1_2_P5
+set_property -dict { PACKAGE_PIN AJ33 IOSTANDARD LVCMOS18 } [get_ports { IOR8 }]; #FPGA_EXP6X1_2_P4
+set_property -dict { PACKAGE_PIN AJ32 IOSTANDARD LVCMOS18 } [get_ports { IOR9 }]; #FPGA_EXP6X1_2_P5
 # Placeholder 1.8V BANK63 GPIO  J2613
-set_property -dict { PACKAGE_PIN AN36  IOSTANDARD LVCMOS18 } [get_ports { IOR10 }]; #FPGA_EXP6X1_3_P2
-set_property -dict { PACKAGE_PIN AP36  IOSTANDARD LVCMOS18 } [get_ports { IOR11 }]; #FPGA_EXP6X1_3_P3
-set_property -dict { PACKAGE_PIN AP37  IOSTANDARD LVCMOS18 } [get_ports { IOR12 }]; #FPGA_EXP6X1_3_P4
-set_property -dict { PACKAGE_PIN AP38  IOSTANDARD LVCMOS18 } [get_ports { IOR13 }]; #FPGA_EXP6X1_3_P5
+set_property -dict { PACKAGE_PIN AP38 IOSTANDARD LVCMOS18 } [get_ports { IOR13 }]; #FPGA_EXP6X1_3_P5
