@@ -152,8 +152,8 @@ module ml_top_core_reg_top (
   logic ctrl_freeze_wd;
   logic ctrl_ml_reset_qs;
   logic ctrl_ml_reset_wd;
-  logic [16:0] ctrl_pc_start_qs;
-  logic [16:0] ctrl_pc_start_wd;
+  logic [21:0] ctrl_pc_start_qs;
+  logic [21:0] ctrl_pc_start_wd;
   logic [7:0] memory_bank_ctrl_d_mem_enable_qs;
   logic [23:0] memory_bank_ctrl_reserv_qs;
   logic error_status_re;
@@ -510,11 +510,11 @@ module ml_top_core_reg_top (
     .qs     (ctrl_ml_reset_qs)
   );
 
-  //   F[pc_start]: 18:2
+  //   F[pc_start]: 23:2
   prim_subreg #(
-    .DW      (17),
+    .DW      (22),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (17'h0)
+    .RESVAL  (22'h0)
   ) u_ctrl_pc_start (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -845,7 +845,7 @@ module ml_top_core_reg_top (
 
   assign ctrl_ml_reset_wd = reg_wdata[1];
 
-  assign ctrl_pc_start_wd = reg_wdata[18:2];
+  assign ctrl_pc_start_wd = reg_wdata[23:2];
   assign error_status_re = addr_hit[5] & reg_re & !reg_error;
 
   assign error_status_d_mem_out_of_range_wd = '1;
@@ -907,7 +907,7 @@ module ml_top_core_reg_top (
       addr_hit[3]: begin
         reg_rdata_next[0] = ctrl_freeze_qs;
         reg_rdata_next[1] = ctrl_ml_reset_qs;
-        reg_rdata_next[18:2] = ctrl_pc_start_qs;
+        reg_rdata_next[23:2] = ctrl_pc_start_qs;
       end
 
       addr_hit[4]: begin

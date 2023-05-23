@@ -71,7 +71,7 @@ package ml_top_reg_pkg;
       logic        q;
     } ml_reset;
     struct packed {
-      logic [16:0] q;
+      logic [21:0] q;
     } pc_start;
   } ml_top_reg2hw_ctrl_reg_t;
 
@@ -169,10 +169,10 @@ package ml_top_reg_pkg;
 
   // Register -> HW type for core interface
   typedef struct packed {
-    ml_top_reg2hw_intr_state_reg_t intr_state; // [122:119]
-    ml_top_reg2hw_intr_enable_reg_t intr_enable; // [118:115]
-    ml_top_reg2hw_intr_test_reg_t intr_test; // [114:107]
-    ml_top_reg2hw_ctrl_reg_t ctrl; // [106:88]
+    ml_top_reg2hw_intr_state_reg_t intr_state; // [127:124]
+    ml_top_reg2hw_intr_enable_reg_t intr_enable; // [123:120]
+    ml_top_reg2hw_intr_test_reg_t intr_test; // [119:112]
+    ml_top_reg2hw_ctrl_reg_t ctrl; // [111:88]
     ml_top_reg2hw_memory_bank_ctrl_reg_t memory_bank_ctrl; // [87:56]
     ml_top_reg2hw_error_status_reg_t error_status; // [55:47]
     ml_top_reg2hw_init_start_reg_t init_start; // [46:25]
