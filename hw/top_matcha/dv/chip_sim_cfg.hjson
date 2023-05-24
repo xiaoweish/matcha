@@ -1804,8 +1804,9 @@
     {
       name: edacloud
       tests: [
-        "chip_sw_example_flash",
         "chip_rv_dm_ndm_reset_req",
+        "chip_sw_aes_smoketest",
+        "chip_sw_example_flash",
         "chip_sw_rv_timer_irq",
         "chip_sw_i2c_host_tx_rx",
         "chip_sw_rstmgr_sw_rst",
