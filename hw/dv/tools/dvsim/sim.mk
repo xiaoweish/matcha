@@ -25,7 +25,6 @@ ifneq (${pre_build_cmds},)
         # identical across all build modes.
 	${LOCK_ROOT_DIR} "cd ${build_dir} && ${pre_build_cmds}"
 endif
-	bazel clean --expunge
 
 gen_sv_flist: pre_build
 	@echo "[make]: gen_sv_flist"
