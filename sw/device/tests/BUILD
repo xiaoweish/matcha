@@ -686,3 +686,14 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
     ],
 )
+
+matcha_dv_test(
+    name = "aes_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:aes_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//hw/ip/aes:model",
+        "@lowrisc_opentitan//sw/device/lib/dif:aes",
+        "@lowrisc_opentitan//sw/device/lib/testing:aes_testutils",
+    ],
+)
