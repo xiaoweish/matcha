@@ -136,7 +136,7 @@ module i2s_core
     .rdata_o (tx_fifo_data),
 
     .wdepth_o(tx_fifo_depth),
-    .rdepth_o(tx_fifo_depth_transmit)
+    .rdepth_o()
   );
 
   i2s_tx #(
