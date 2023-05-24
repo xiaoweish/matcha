@@ -23,6 +23,20 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
 )
 
+cc_library(
+    name = "virtual_memory",
+    srcs = [
+        "virtual_memory.c",
+    ],
+    hdrs = [
+        "virtual_memory.h",
+    ],
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+    ],
+)
+
 # TODO(atv): Merge SPI codes under @lowrisc_opentitan//sw/device/lib/testing:spi_device_testutils
 # and @lowrisc_opentitan//sw/device/lib/testing:spi_flash_testutils with the SPI codes in matcha.
 cc_library(
