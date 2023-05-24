@@ -1,5 +1,5 @@
+#include "hw/top_matcha/ip/ml_top/data/ml_top_regs.h"  // Generated.
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
-#include "sw/device/examples/demo_isp/isp_live_cam_test_smc_bin.h"  // Generated.
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_smc_ctrl.h"
 #include "sw/device/lib/dif/dif_uart.h"
@@ -8,11 +8,19 @@
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/test_util.h"
 
+#if defined(SRAM_READINESS)
+#include "sw/device/examples/demo_hps_from_test_images/ml_sram_readiness_smc_fpga_nexus_bin_c.h"
+#elif defined(KELVIN_CHECKSUM)
+#include "sw/device/examples/demo_hps_from_test_images/kelvin_checksum_smc_fpga_nexus_bin_c.h"
+#elif defined(KELVIN_MODEL)
+#include "sw/device/examples/demo_hps_from_test_images/kelvin_model_smc_fpga_nexus_bin_c.h"
+#endif
+
 /*
  * Sample program to run some code on all cores in the system.
  * SC - Orchestrate the other cores, print status to UART.
- * SMC - Start ISP. Receive frame-end interrupt from ISP.
- * ISP - Continuously send interrupts into SMC.
+ * SMC - Print to UART.
+ * Kelvin - Add 1 to all words in a fixed block of memory.
  */
 
 OTTF_DEFINE_TEST_CONFIG();

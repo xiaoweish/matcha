@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("//rules:matcha_test.bzl", "matcha_dv_test", "matcha_verilator_test")
-load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "bin_to_c_file", "sec_flash_binary")
+load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "sec_flash_binary")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -42,7 +42,7 @@ sec_flash_binary(
     name = "i2s_rx_test",
     srcs = [
         "i2s_rx_test.c",
-        "smc_i2s_rx_test_bin.h",
+        "//sw/device/tests/smc:smc_i2s_rx_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -61,7 +61,7 @@ sec_flash_binary(
     name = "i2s_tx_test",
     srcs = [
         "i2s_tx_test.c",
-        "smc_i2s_tx_test_bin.h",
+        "//sw/device/tests/smc:smc_i2s_tx_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -169,8 +169,8 @@ sec_flash_binary(
 sec_flash_binary(
     name = "supervisor_mode_test",
     srcs = [
-        "smc_supervisor_mode_test_bin.h",
         "supervisor_mode_test.c",
+        "//sw/device/tests/smc:smc_supervisor_mode_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -185,8 +185,8 @@ sec_flash_binary(
 sec_flash_binary(
     name = "virtual_memory_test",
     srcs = [
-        "smc_virtual_memory_test_bin.h",
         "virtual_memory_test.c",
+        "//sw/device/tests/smc:smc_virtual_memory_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -202,7 +202,7 @@ sec_flash_binary(
     name = "page_boundary_test",
     srcs = [
         "simple_sec.c",
-        "smc_page_boundary_test_bin.h",
+        "//sw/device/tests/smc:smc_page_boundary_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -222,7 +222,7 @@ sec_flash_binary(
     name = "lsu_page_boundary_test",
     srcs = [
         "simple_sec.c",
-        "smc_lsu_page_boundary_test_bin.h",
+        "//sw/device/tests/smc:smc_lsu_page_boundary_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -242,7 +242,7 @@ sec_flash_binary(
     name = "interrupt_boundary_test",
     srcs = [
         "simple_sec.c",
-        "smc_interrupt_boundary_test_bin.h",
+        "//sw/device/tests/smc:smc_interrupt_boundary_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -262,7 +262,7 @@ sec_flash_binary(
     name = "lsu_interrupt_boundary_test",
     srcs = [
         "simple_sec.c",
-        "smc_lsu_interrupt_boundary_test_bin.h",
+        "//sw/device/tests/smc:smc_lsu_interrupt_boundary_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -282,7 +282,7 @@ sec_flash_binary(
     name = "rv_timer_test",
     srcs = [
         "rv_timer_test.c",
-        "smc_rv_timer_test_bin.h",
+        "//sw/device/tests/smc:smc_rv_timer_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -299,7 +299,7 @@ sec_flash_binary(
     name = "cam_i2c_test",
     srcs = [
         "cam_i2c_test.c",
-        "smc_cam_i2c_test_bin.h",
+        "//sw/device/tests/smc:smc_cam_i2c_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -407,86 +407,6 @@ cc_library(
         ":test_dv_lib_base",
         "@lowrisc_opentitan//hw/top_earlgrey/sw/autogen:top_earlgrey",
     ],
-)
-
-bin_to_c_file(
-    name = "smc_cam_i2c_test_bin",
-    srcs = [
-        "//sw/device/tests/smc:smc_cam_i2c_test_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "smc_supervisor_mode_test_bin",
-    srcs = [
-        "//sw/device/tests/smc:smc_supervisor_mode_test_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "smc_virtual_memory_test_bin",
-    srcs = [
-        "//sw/device/tests/smc:smc_virtual_memory_test_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "smc_page_boundary_test_bin",
-    srcs = [
-        "//sw/device/tests/smc:smc_page_boundary_test_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "smc_lsu_page_boundary_test_bin",
-    srcs = [
-        "//sw/device/tests/smc:smc_lsu_page_boundary_test_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "smc_interrupt_boundary_test_bin",
-    srcs = [
-        "//sw/device/tests/smc:smc_interrupt_boundary_test_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "smc_lsu_interrupt_boundary_test_bin",
-    srcs = [
-        "//sw/device/tests/smc:smc_lsu_interrupt_boundary_test_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "smc_rv_timer_test_bin",
-    srcs = [
-        "//sw/device/tests/smc:smc_rv_timer_test_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "smc_i2s_rx_test_bin",
-    srcs = [
-        "//sw/device/tests/smc:smc_i2s_rx_test_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "smc_i2s_tx_test_bin",
-    srcs = [
-        "//sw/device/tests/smc:smc_i2s_tx_test_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
 )
 
 matcha_dv_test(

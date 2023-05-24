@@ -6,7 +6,6 @@
 load(
     "//rules:matcha.bzl",
     "NEXUS_CORE_TARGETS",
-    "bin_to_c_file",
     "sec_flash_binary",
     "smc_flash_binary",
 )
@@ -16,7 +15,7 @@ sec_flash_binary(
     name = "hps_demo",
     srcs = [
         "hps_demo_sc.c",
-        "hps_demo_smc_bin.h",
+        "hps_demo_smc_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -58,12 +57,4 @@ smc_flash_binary(
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
     ],
-)
-
-bin_to_c_file(
-    name = "hps_demo_smc_bin",
-    srcs = [
-        ":hps_demo_smc_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
 )

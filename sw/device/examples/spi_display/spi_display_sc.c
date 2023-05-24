@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
-#include "sw/device/examples/spi_display/spi_display_smc_bin.h"
+#include "sw/device/examples/spi_display/spi_display_smc_fpga_nexus_bin_c.h"
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_gpio.h"
 #include "sw/device/lib/dif/dif_pinmux.h"

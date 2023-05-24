@@ -13,7 +13,7 @@
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
 #include "sw/device/lib/testing/test_framework/test_util.h"
-#include "sw/device/tests/smc_i2s_rx_test_bin.h"
+#include "sw/device/tests/smc/smc_i2s_rx_test_fpga_nexus_bin_c.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -30,7 +30,7 @@ void _ottf_main(void) {
   test_status_set(kTestStatusInTest);
 
   // Copy embedded binary to SMC RAM.
-  if (kDeviceType != kDeviceSimVerilator) {
+  if (kDeviceType == kDeviceFpgaNexus) {
     memcpy((void *)TOP_MATCHA_RAM_SMC_BASE_ADDR, smc_bin, smc_bin_len);
   }
 

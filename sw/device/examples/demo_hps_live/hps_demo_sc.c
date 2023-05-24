@@ -1,5 +1,5 @@
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
-#include "sw/device/examples/demo_hps_live/hps_demo_smc_bin.h"  // Generated.
+#include "sw/device/examples/demo_hps_live/hps_demo_smc_fpga_nexus_bin_c.h"  // Generated.
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_gpio.h"
 #include "sw/device/lib/dif/dif_pinmux.h"
