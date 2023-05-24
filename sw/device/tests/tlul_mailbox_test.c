@@ -5,9 +5,9 @@
 
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
-#include "sw/device/lib/dif/dif_tlul_mailbox.h"
 #include "sw/device/lib/dif/dif_rv_plic.h"
 #include "sw/device/lib/dif/dif_smc_ctrl.h"
+#include "sw/device/lib/dif/dif_tlul_mailbox.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/runtime/hart.h"
 #include "sw/device/lib/runtime/log.h"
@@ -15,6 +15,7 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
+#include "sw/device/lib/testing/test_framework/test_util.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -30,7 +31,8 @@ void ottf_external_isr(void) {
   LOG_INFO("Woken!");
 
   // Clear IRQ from the tlul_mailbox and claim it IRQ from the PLIC.
-  CHECK_DIF_OK(dif_tlul_mailbox_irq_acknowledge(&tlul_mailbox, kDifTlulMailboxIrqRtirq));
+  CHECK_DIF_OK(
+      dif_tlul_mailbox_irq_acknowledge(&tlul_mailbox, kDifTlulMailboxIrqRtirq));
   CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_sec, kTopMatchaPlicTargetIbex0,
                                      &plic_irq_id));
 
@@ -47,18 +49,10 @@ void ottf_external_isr(void) {
 }
 
 void _ottf_main(void) {
-  CHECK_DIF_OK(
-      dif_uart_init(mmio_region_from_addr(TOP_MATCHA_UART0_BASE_ADDR), &uart));
-  CHECK_DIF_OK(
-      dif_uart_configure(&uart, (dif_uart_config_t){
-                                    .baudrate = kUartBaudrate,
-                                    .clk_freq_hz = kClockFreqPeripheralHz,
-                                    .parity_enable = kDifToggleDisabled,
-                                    .parity = kDifUartParityEven,
-                                    .tx_enable = kDifToggleEnabled,
-                                    .rx_enable = kDifToggleDisabled,
-                                }));
-  base_uart_stdout(&uart);
+  // Initialize the UART to enable logging for non-DV simulation platforms.
+  if (kDeviceType != kDeviceSimDV) {
+    init_uart(TOP_MATCHA_UART0_BASE_ADDR, &uart);
+  }
 
   LOG_INFO("Hello Shodan!");
 
@@ -68,13 +62,14 @@ void _ottf_main(void) {
   uint32_t buf2 = 0xDEADBEEF;
 
   CHECK_DIF_OK(dif_tlul_mailbox_init(
-      mmio_region_from_addr(TOP_MATCHA_TLUL_MAILBOX_SEC_BASE_ADDR), &tlul_mailbox));
-  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(&tlul_mailbox, kDifTlulMailboxIrqRtirq,
-                                           kDifToggleEnabled));
-  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(&tlul_mailbox, kDifTlulMailboxIrqWtirq,
-                                           kDifToggleEnabled));
-  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(&tlul_mailbox, kDifTlulMailboxIrqEirq,
-                                           kDifToggleEnabled));
+      mmio_region_from_addr(TOP_MATCHA_TLUL_MAILBOX_SEC_BASE_ADDR),
+      &tlul_mailbox));
+  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(
+      &tlul_mailbox, kDifTlulMailboxIrqRtirq, kDifToggleEnabled));
+  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(
+      &tlul_mailbox, kDifTlulMailboxIrqWtirq, kDifToggleEnabled));
+  CHECK_DIF_OK(dif_tlul_mailbox_irq_set_enabled(
+      &tlul_mailbox, kDifTlulMailboxIrqEirq, kDifToggleEnabled));
 
   CHECK_DIF_OK(dif_smc_ctrl_init(
       mmio_region_from_addr(TOP_MATCHA_SMC_CTRL_BASE_ADDR), &smc_ctrl));
@@ -85,8 +80,8 @@ void _ottf_main(void) {
   CHECK_DIF_OK(dif_rv_plic_init(
       mmio_region_from_addr(TOP_MATCHA_RV_PLIC_BASE_ADDR), &plic_sec));
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
-      &plic_sec, kTopMatchaPlicIrqIdTlulMailboxSecRtirq, kTopMatchaPlicTargetIbex0,
-      kDifToggleEnabled));
+      &plic_sec, kTopMatchaPlicIrqIdTlulMailboxSecRtirq,
+      kTopMatchaPlicTargetIbex0, kDifToggleEnabled));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
       &plic_sec, kTopMatchaPlicIrqIdTlulMailboxSecRtirq, 1));
 

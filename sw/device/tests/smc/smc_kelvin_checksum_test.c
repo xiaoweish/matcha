@@ -15,6 +15,7 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
+#include "sw/device/lib/testing/test_framework/test_util.h"
 #include "sw/device/tests/testdata/test_image.h"
 
 #define ML_DMEM_INPUT_OFFSET_ADDR 0x00300000
@@ -29,20 +30,9 @@ void _ottf_main(void) {
   uint32_t intr_state;
 
   test_status_set(kTestStatusInTest);
-  // Initialize the UART to enable logging for non-DV simulation platforms.
+  // Initialize the SMC UART to enable logging for non-DV simulation platforms.
   if (kDeviceType != kDeviceSimDV) {
-    CHECK_DIF_OK(dif_uart_init(
-        mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR), &smc_uart));
-    CHECK_DIF_OK(
-        dif_uart_configure(&smc_uart, (dif_uart_config_t){
-                                          .baudrate = kUartBaudrate,
-                                          .clk_freq_hz = kClockFreqPeripheralHz,
-                                          .parity_enable = kDifToggleDisabled,
-                                          .parity = kDifUartParityEven,
-                                          .tx_enable = kDifToggleEnabled,
-                                          .rx_enable = kDifToggleDisabled,
-                                      }));
-    base_uart_stdout(&smc_uart);
+    init_uart(TOP_MATCHA_SMC_UART_BASE_ADDR, &smc_uart);
   }
 
   // Write DMEM with initial values

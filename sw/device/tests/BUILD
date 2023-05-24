@@ -356,8 +356,9 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/arch:device",
         "//sw/device/lib/testing:pinmux_testutils",
-        "@lowrisc_opentitan//sw/device/lib/arch:device",
+        "//sw/device/lib/testing/test_framework:test_util",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib/crt",
         "@lowrisc_opentitan//sw/device/lib/dif:pinmux",

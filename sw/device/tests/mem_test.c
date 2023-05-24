@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/runtime/hart.h"
@@ -10,8 +11,7 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
-
-#include "hw/top_matcha/sw/autogen/top_matcha.h"
+#include "sw/device/lib/testing/test_framework/test_util.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -20,19 +20,10 @@ static dif_uart_t uart;
 void _ottf_main(void) {
   uint32_t mem_val;
 
-  CHECK_DIF_OK(dif_uart_init(
-      mmio_region_from_addr(TOP_MATCHA_UART0_BASE_ADDR), &uart));
-  CHECK_DIF_OK(
-      dif_uart_configure(&uart, (dif_uart_config_t){
-                                    .baudrate = kUartBaudrate,
-                                    .clk_freq_hz = kClockFreqPeripheralHz,
-                                    .parity_enable = kDifToggleDisabled,
-                                    .parity = kDifUartParityEven,
-                                    .tx_enable = kDifToggleEnabled,
-                                    .rx_enable = kDifToggleDisabled,
-                                }));
-  base_uart_stdout(&uart);
-
+  // Initialize the UART to enable logging for non-DV simulation platforms.
+  if (kDeviceType != kDeviceSimDV) {
+    init_uart(TOP_MATCHA_UART0_BASE_ADDR, &uart);
+  }
   LOG_INFO("Hello Shodan! Let's do memory test!");
 
   // Start testing SMC SRAM
@@ -52,7 +43,8 @@ void _ottf_main(void) {
   CHECK(mem_val == 0x12345678,
         "ram_smc read out: expected : 0x12345678 | actual: %x", mem_val);
 
-  mmio_region_write32(base_addr, (TOP_MATCHA_RAM_SMC_SIZE_BYTES -4), 0xaa55aa55);
+  mmio_region_write32(base_addr, (TOP_MATCHA_RAM_SMC_SIZE_BYTES - 4),
+                      0xaa55aa55);
   mem_val = mmio_region_read32(base_addr, (TOP_MATCHA_RAM_SMC_SIZE_BYTES - 4));
   CHECK(mem_val == 0xaa55aa55,
         "ram_smc read out: expected : 0xaa55aa55 | actual: %x", mem_val);
@@ -114,13 +106,15 @@ void _ottf_main(void) {
   CHECK(mem_val == 0x12345678,
         "ml_dmem read out: expected : 0x12345678 | actual: %x", mem_val);
 
-  mmio_region_write32(ml_dmem_base_addr, (TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES - 32), 0xaa55aa55);
+  mmio_region_write32(ml_dmem_base_addr,
+                      (TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES - 32), 0xaa55aa55);
   mem_val = mmio_region_read32(ml_dmem_base_addr,
                                (TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES - 32));
   CHECK(mem_val == 0xaa55aa55,
         "ml_dmem read out: expected : 0xaa55aa55 | actual: %x", mem_val);
 
-  mmio_region_write32(ml_dmem_base_addr, (TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES - 4), 0x12345678);
+  mmio_region_write32(ml_dmem_base_addr,
+                      (TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES - 4), 0x12345678);
   mem_val = mmio_region_read32(ml_dmem_base_addr,
                                (TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES - 4));
   CHECK(mem_val == 0x12345678,

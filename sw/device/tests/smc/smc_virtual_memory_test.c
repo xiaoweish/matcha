@@ -8,6 +8,7 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
+#include "sw/device/lib/testing/test_framework/test_util.h"
 #include "sw/device/lib/virtual_memory.h"
 
 #define CAUSE_USER_ECALL (0x8)
@@ -65,18 +66,10 @@ stvec(void) {
 void _ottf_main(void) {
   test_status_set(kTestStatusInTest);
 
-  CHECK_DIF_OK(dif_uart_init(
-      mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR), &smc_uart));
-  CHECK_DIF_OK(
-      dif_uart_configure(&smc_uart, (dif_uart_config_t){
-                                        .baudrate = kUartBaudrate,
-                                        .clk_freq_hz = kClockFreqPeripheralHz,
-                                        .parity_enable = kDifToggleDisabled,
-                                        .parity = kDifUartParityEven,
-                                        .tx_enable = kDifToggleEnabled,
-                                        .rx_enable = kDifToggleDisabled,
-                                    }));
-  base_uart_stdout(&smc_uart);
+  // Initialize the SMC UART to enable logging for non-DV simulation platforms.
+  if (kDeviceType != kDeviceSimDV) {
+    init_uart(TOP_MATCHA_SMC_UART_BASE_ADDR, &smc_uart);
+  }
 
   // Map our code space and UART peripheral.
   // Both are mapped such that the virtual addresses

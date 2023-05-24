@@ -13,6 +13,7 @@
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
+#include "sw/device/lib/testing/test_framework/test_util.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -88,9 +89,8 @@ void ottf_external_isr(void) {
  * Configures all the relevant interrupts in CAM_CTRL.
  */
 static void cam_ctrl_configure_irqs(dif_cam_ctrl_t *cam_ctrl) {
-  CHECK_DIF_OK(
-    dif_cam_ctrl_irq_set_enabled(cam_ctrl, kDifCamCtrlIrqCamMotionDetect,
-                                 kDifToggleEnabled));
+  CHECK_DIF_OK(dif_cam_ctrl_irq_set_enabled(
+      cam_ctrl, kDifCamCtrlIrqCamMotionDetect, kDifToggleEnabled));
 }
 
 /**
@@ -99,8 +99,7 @@ static void cam_ctrl_configure_irqs(dif_cam_ctrl_t *cam_ctrl) {
 static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
   // Set IRQ priorities to MAX
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
-      plic, kTopMatchaPlicIrqIdCamCtrlCamMotionDetect,
-      kDifRvPlicMaxPriority));
+      plic, kTopMatchaPlicIrqIdCamCtrlCamMotionDetect, kDifRvPlicMaxPriority));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
       plic, kTopMatchaPlicIrqIdIspWrapperIsp, kDifRvPlicMaxPriority));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
@@ -136,19 +135,10 @@ static void execute_test() {
 }
 
 void _ottf_main(void) {
-  CHECK_DIF_OK(dif_uart_init(
-      mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR), &uart));
-  CHECK_DIF_OK(
-      dif_uart_configure(&uart, (dif_uart_config_t){
-                                    .baudrate = kUartBaudrate,
-                                    .clk_freq_hz = kClockFreqPeripheralHz,
-                                    .parity_enable = kDifToggleDisabled,
-                                    .parity = kDifUartParityEven,
-                                    .tx_enable = kDifToggleEnabled,
-                                    .rx_enable = kDifToggleDisabled,
-                                }));
-  base_uart_stdout(&uart);
-
+  // Initialize the SMC UART to enable logging for non-DV simulation platforms.
+  if (kDeviceType != kDeviceSimDV) {
+    init_uart(TOP_MATCHA_SMC_UART_BASE_ADDR, &uart);
+  }
   test_status_set(kTestStatusInTest);
   irq_global_ctrl(true);
   irq_external_ctrl(true);

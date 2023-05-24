@@ -9,6 +9,7 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
+#include "sw/device/lib/testing/test_framework/test_util.h"
 
 #define TOP_MATCHA_RAM_ML_DMEM_IMG_OFFSET_ADDR 0x00300000
 #define TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR 0x00380000
@@ -20,19 +21,8 @@ static dif_uart_t smc_uart;
 static dif_ml_top_t ml_top;
 
 void _ottf_main(void) {
-  CHECK_DIF_OK(dif_uart_init(
-      mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR), &smc_uart));
-  CHECK_DIF_OK(
-      dif_uart_configure(&smc_uart, (dif_uart_config_t){
-                                        .baudrate = kUartBaudrate,
-                                        .clk_freq_hz = kClockFreqPeripheralHz,
-                                        .parity_enable = kDifToggleDisabled,
-                                        .parity = kDifUartParityEven,
-                                        .tx_enable = kDifToggleEnabled,
-                                        .rx_enable = kDifToggleDisabled,
-                                    }));
-  base_uart_stdout(&smc_uart);
   test_status_set(kTestStatusInTest);
+  init_uart(TOP_MATCHA_SMC_UART_BASE_ADDR, &smc_uart);
   LOG_INFO("[SMC] Start from SMC!");
   CHECK_DIF_OK(dif_ml_top_init(
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR), &ml_top));

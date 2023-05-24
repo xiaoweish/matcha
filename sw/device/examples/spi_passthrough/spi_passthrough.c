@@ -20,6 +20,7 @@
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
+#include "sw/device/lib/testing/test_framework/test_util.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -707,18 +708,7 @@ void init_spi_device(bool upload_write_commands) {
 }
 
 void _ottf_main(void) {
-  CHECK_DIF_OK(
-      dif_uart_init(mmio_region_from_addr(TOP_MATCHA_UART0_BASE_ADDR), &uart));
-  CHECK_DIF_OK(
-      dif_uart_configure(&uart, (dif_uart_config_t){
-                                    .baudrate = kUartBaudrate,
-                                    .clk_freq_hz = kClockFreqPeripheralHz,
-                                    .parity_enable = kDifToggleDisabled,
-                                    .parity = kDifUartParityEven,
-                                    .tx_enable = kDifToggleEnabled,
-                                    .rx_enable = kDifToggleDisabled,
-                                }));
-  base_uart_stdout(&uart);
+  init_uart(TOP_MATCHA_UART0_BASE_ADDR, &uart);
   CHECK_DIF_OK(dif_rv_plic_init(
       mmio_region_from_addr(TOP_MATCHA_RV_PLIC_BASE_ADDR), &rv_plic));
 
