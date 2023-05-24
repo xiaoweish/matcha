@@ -11,6 +11,9 @@ set workroot [pwd]
 # Pre synthesize design hook
 set_property STEPS.SYNTH_DESIGN.TCL.PRE "${workroot}/vivado_hook_synth_design_pre.tcl" [get_runs synth_1]
 
+# add placer directive for SLL balance due to congestion detected on SLR crossing.
+set_property STEPS.PLACE_DESIGN.ARGS.DIRECTIVE SSI_BalanceSLLs [get_runs impl_1]
+
 # Post opt design hook
 # Following directive ExploreWithAggressiveHoldFix" will increase compile time a lot,
 # comment out for now just for future hold time debug reference.
