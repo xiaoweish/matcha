@@ -12,7 +12,6 @@
 #include "sw/device/lib/dif/dif_spi_host.h"
 #include "sw/device/lib/dif/dif_usbdev.h"
 #include "sw/device/lib/dif/dif_ml_top.h"
-#include "sw/device/lib/dif/dif_isp_wrapper.h"
 #include "sw/device/lib/runtime/hart.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/testing/test_framework/check.h"
@@ -45,10 +44,11 @@ OTTF_DEFINE_TEST_CONFIG();
  * // 6     | I2C0       |  TIMING0       |  0x0         |  0x8b00cfe
  * // 7     | I2C1       |  TIMING1       |  0x0         |  0x114010d8
  * // 8     | I2C2       |  TIMING2       |  0x0         |  0x19ec1595
- * // 9     | ML_TOP     |  INIT_START    |  0x0         |  0x1c1595
- * // 10    | CAM_I2C    |  TIMING3       |  0x0         |  0x12345678
- * // 11    | ISP        |  VI_CCL        |  0x0         |  0x2
- * // 12    | ZSP        |  Not used
+ * // 9     | SMC        |  TODO(kunb)
+ * // 10    | ML_TOP     |  INIT_START    |  0x0         |  0x1c1595
+ * // 11    | CAM_I2C    |  TIMING3       |  0x0         |  0x12345678
+ * // 12    | VIDEO      |  TODO(kunb)
+ * // 13    | AUDIO      |  TODO(kunb)
  *
  * 'test register' is a rw type register under each peripheral device.
  * During the test, these registers are programmed with arbitrary values. ('prgm
@@ -67,7 +67,6 @@ MAKE_INIT_FUNC(spi_host);
 MAKE_INIT_FUNC(usbdev);
 MAKE_INIT_FUNC(i2c);
 MAKE_INIT_FUNC(ml_top);
-MAKE_INIT_FUNC(isp_wrapper);
 
 static void spi_device_config(void *dif) {
   uintptr_t handle_address =
@@ -178,9 +177,6 @@ static void cam_i2c_config(void *dif) {
   CHECK_DIF_OK(dif_i2c_configure(dif, cfg));
 }
 
-static void isp_config(void *dif) {
-}
-
 static dif_spi_device_handle_t spi_dev;
 static dif_spi_host_t spi_host0;
 static dif_spi_host_t spi_host1;
@@ -191,7 +187,6 @@ static dif_i2c_t i2c1;
 static dif_i2c_t i2c2;
 static dif_ml_top_t ml_top;
 static dif_i2c_t cam_i2c;
-static dif_isp_wrapper_t isp;
 
 typedef struct test {
   /**
