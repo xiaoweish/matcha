@@ -366,7 +366,7 @@ module top_${top["name"]} #(
     .wmask_o    (${m["name"]}_wmask),
     .rdata_i    (${m["name"]}_rdata),
     .rvalid_i   (${m["name"]}_rvalid),
-    .err_i      (${m["name"]}_rerror)
+    .err_i      (${m["name"]}_rerror[0])
   );
 
   prim_ram_1p_adv #(

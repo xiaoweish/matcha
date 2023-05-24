@@ -129,12 +129,12 @@
         swaccess: "ro"
         hwaccess: "hro"
         fields: [
-          { bits: "7:0",
+          { bits: "15:0",
             name: "d_mem_enable",
             resval: 0xf
             desc: "A value of 1 enables the specified dmem bank"
           }
-          { bits: "31:8",
+          { bits: "31:16",
             name: "reserv",
             resval: 0x0
             desc: "Reserved bits"
@@ -192,9 +192,9 @@
       }
 
       { name: "INIT_STATUS",
-        desc: "Memory Initialization End Address",
+        desc: "Memory Initialization Status",
         swaccess: "rc",
-        hwaccess: "hrw",
+        hwaccess: "hwo",
         fields: [
           { bits: "0",
             name: "init_pending",

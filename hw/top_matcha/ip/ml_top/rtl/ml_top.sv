@@ -52,7 +52,7 @@ module ml_top #(
   logic              core0_cvalid;
   logic              core0_cready;
   logic              core0_cwrite;
-  logic   [21:0]     core0_caddr;
+  logic   [31:0]     core0_caddr;
   logic   [7:0]      core0_cid;
   logic   [255:0]    core0_wdata;
   logic   [31:0]     core0_wmask;
@@ -120,11 +120,11 @@ module ml_top #(
     .cready       (core0_cready),
     .cwrite       (core0_cwrite),
     .caddr        (core0_caddr),
-    .cid          (core0_cid),
+    .cid          (core0_cid[6:0]),
     .wdata        (core0_wdata),
     .wmask        (core0_wmask),
     .rvalid       (core0_rvalid),
-    .rid          (core0_rid),
+    .rid          (core0_rid[6:0]),
     .rdata        (core0_rdata),
 
     .slog_valid   (),
@@ -167,7 +167,7 @@ module ml_top #(
     .core0_cvalid_i   (core0_cvalid),
     .core0_cready_o   (core0_cready),
     .core0_cwrite_i   (core0_cwrite),
-    .core0_caddr_i    (core0_caddr),
+    .core0_caddr_i    (core0_caddr[21:0]),
     .core0_cid_i      (core0_cid),
     .core0_wdata_i    (core0_wdata),
     .core0_wmask_i    (core0_wmask),
