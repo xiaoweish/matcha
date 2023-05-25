@@ -121,6 +121,8 @@ module tluh_adapter_host
   assign tl_be = (data_cmd == LOAD) ? {top_pkg::TL_DBW{1'b1}} : be_i;
 
   always_comb begin
+    a_opcode_int = Get;
+    a_param_int  = 3'h0;
 
     // We currently don't use Intent opcode
     unique case (data_cmd)
