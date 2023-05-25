@@ -13,7 +13,6 @@ module smc_ctrl_reg_top (
   output tlul_pkg::tl_d2h_t tl_o,
   // To HW
   output smc_ctrl_reg_pkg::smc_ctrl_reg2hw_t reg2hw, // Write
-  input  smc_ctrl_reg_pkg::smc_ctrl_hw2reg_t hw2reg, // Read
 
   // Integrity check errors
   output logic intg_err_o,
@@ -176,8 +175,8 @@ module smc_ctrl_reg_top (
     .wd     (smc_boot_en_ctrl_wd),
 
     // from internal hardware
-    .de     (hw2reg.smc_boot_en_ctrl.de),
-    .d      (hw2reg.smc_boot_en_ctrl.d),
+    .de     (1'b0),
+    .d      ('0),
 
     // to internal hardware
     .qe     (),
