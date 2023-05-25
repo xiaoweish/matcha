@@ -1,10 +1,10 @@
-load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "bin_to_c_file", "sec_flash_binary", "smc_flash_binary")
+load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "sec_flash_binary", "smc_flash_binary")
 
 sec_flash_binary(
     name = "spi_to_host_sc",
     srcs = [
         "spi_to_host_sc.c",
-        "spi_to_host_smc_bin.h",
+        "spi_to_host_smc_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -40,12 +40,4 @@ smc_flash_binary(
         "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/tests:test_lib_smc",
     ],
-)
-
-bin_to_c_file(
-    name = "spi_to_host_smc_bin",
-    srcs = [
-        ":spi_to_host_smc_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
 )

@@ -6,7 +6,6 @@
 load(
     "//rules:matcha.bzl",
     "NEXUS_CORE_TARGETS",
-    "bin_to_c_file",
     "sec_flash_binary",
     "smc_flash_binary",
 )
@@ -15,12 +14,15 @@ load(
 sec_flash_binary(
     name = "isp_simple_irq_test",
     srcs = [
-        "isp_simple_irq_test_sc.c",
-        "isp_simple_irq_test_smc_bin.h",
+        "simple_sc.c",
+        "//sw/device/tests/smc:smc_isp_wrapper_irq_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
+    ],
+    defines = [
+        "ISP_WRAPPER_IRQ",
     ],
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
@@ -39,12 +41,15 @@ sec_flash_binary(
 sec_flash_binary(
     name = "isp_tpg_64_64_test",
     srcs = [
-        "isp_tpg_64_64_test_sc.c",
-        "isp_tpg_64_64_test_smc_bin.h",
+        "simple_sc.c",
+        "//sw/device/tests/smc:smc_isp_wrapper_tpg_64_64_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
+    ],
+    defines = [
+        "ISP_WRAPPER_TPG_64_64",
     ],
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
@@ -63,12 +68,15 @@ sec_flash_binary(
 sec_flash_binary(
     name = "isp_live_cam_test",
     srcs = [
-        "isp_live_cam_test_sc.c",
-        "isp_live_cam_test_smc_bin.h",
+        "isp_live_cam_test_smc_fpga_nexus_bin_c.h",
+        "simple_sc.c",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
+    ],
+    defines = [
+        "ISP_LIVE_CAM",
     ],
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
@@ -107,28 +115,4 @@ smc_flash_binary(
         "@lowrisc_opentitan//sw/device/lib/runtime:irq",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
-)
-
-bin_to_c_file(
-    name = "isp_simple_irq_test_smc_bin",
-    srcs = [
-        "//sw/device/tests/smc:smc_isp_wrapper_irq_test_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "isp_tpg_64_64_test_smc_bin",
-    srcs = [
-        "//sw/device/tests/smc:smc_isp_wrapper_tpg_64_64_test_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "isp_live_cam_test_smc_bin",
-    srcs = [
-        ":isp_live_cam_test_smc_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
 )

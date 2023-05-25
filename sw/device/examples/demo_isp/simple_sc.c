@@ -1,5 +1,4 @@
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
-#include "sw/device/examples/demo_hps_from_test_images/kelvin_model_smc_bin.h"  // Generated.
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_smc_ctrl.h"
 #include "sw/device/lib/dif/dif_uart.h"
@@ -8,11 +7,19 @@
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/test_util.h"
 
+#if defined(ISP_WRAPPER_IRQ)
+#include "sw/device/tests/smc/smc_isp_wrapper_irq_test_fpga_nexus_bin_c.h"
+#elif defined(ISP_WRAPPER_TPG_64_64)
+#include "sw/device/tests/smc/smc_isp_wrapper_tpg_64_64_test_fpga_nexus_bin_c.h"
+#elif defined(ISP_LIVE_CAM)
+#include "sw/device/examples/demo_isp/isp_live_cam_test_smc_fpga_nexus_bin_c.h"
+#endif
+
 /*
- * Run codes on all cores in the system.
- * SC - Orchestrate the other cores and load Kelvin from SPI.
- * SMC - Write HPS images onto ML DMEM and start Kelvin.
- * Kelvin - Read HPS images and run ML model.
+ * Sample program to run some code on all cores in the system.
+ * SC - Orchestrate the other cores, print status to UART.
+ * SMC - Start ISP. Force 2 ISP interrupts.
+ * ISP - Send 2 interrupts into SMC.
  */
 
 OTTF_DEFINE_TEST_CONFIG();
@@ -22,12 +29,11 @@ static dif_uart_t uart;
 
 void _ottf_main(void) {
   init_uart(TOP_MATCHA_UART0_BASE_ADDR, &uart);
-  LOG_INFO("-------------------------------------------------");
+
   LOG_INFO("[SC] Demo app start from SC!");
 
   // Copy embedded binary to SMC RAM.
   memcpy((void *)TOP_MATCHA_RAM_SMC_BASE_ADDR, smc_bin, smc_bin_len);
-  LOG_INFO("[SC] Finished loading SMC binary");
 
   // Enable SMC.
   CHECK_DIF_OK(dif_smc_ctrl_init(

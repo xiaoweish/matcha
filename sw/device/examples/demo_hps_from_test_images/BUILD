@@ -6,7 +6,6 @@
 load(
     "//rules:matcha.bzl",
     "NEXUS_CORE_TARGETS",
-    "bin_to_c_file",
     "sec_flash_binary",
     "smc_flash_binary",
 )
@@ -15,12 +14,15 @@ load(
 sec_flash_binary(
     name = "ml_sram_readiness",
     srcs = [
-        "ml_sram_readiness_sc.c",
-        "ml_sram_readiness_smc_bin.h",
+        "ml_sram_readiness_smc_fpga_nexus_bin_c.h",
+        "simple_sc.c",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
+    ],
+    defines = [
+        "SRAM_READINESS",
     ],
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
@@ -40,12 +42,15 @@ sec_flash_binary(
 sec_flash_binary(
     name = "kelvin_checksum",
     srcs = [
-        "kelvin_checksum_sc.c",
-        "kelvin_checksum_smc_bin.h",
+        "kelvin_checksum_smc_fpga_nexus_bin_c.h",
+        "simple_sc.c",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
+    ],
+    defines = [
+        "KELVIN_CHECKSUM",
     ],
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
@@ -65,12 +70,15 @@ sec_flash_binary(
 sec_flash_binary(
     name = "kelvin_model",
     srcs = [
-        "kelvin_model_sc.c",
-        "kelvin_model_smc_bin.h",
+        "kelvin_model_smc_fpga_nexus_bin_c.h",
+        "simple_sc.c",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
+    ],
+    defines = [
+        "KELVIN_MODEL",
     ],
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
@@ -150,28 +158,4 @@ smc_flash_binary(
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
-)
-
-bin_to_c_file(
-    name = "ml_sram_readiness_smc_bin",
-    srcs = [
-        ":ml_sram_readiness_smc_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "kelvin_checksum_smc_bin",
-    srcs = [
-        ":kelvin_checksum_smc_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
-)
-
-bin_to_c_file(
-    name = "kelvin_model_smc_bin",
-    srcs = [
-        ":kelvin_model_smc_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
 )

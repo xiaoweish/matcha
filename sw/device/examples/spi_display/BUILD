@@ -1,10 +1,10 @@
-load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "bin_to_c_file", "sec_flash_binary", "smc_flash_binary")
+load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "sec_flash_binary", "smc_flash_binary")
 
 sec_flash_binary(
     name = "spi_display_sc",
     srcs = [
         "spi_display_sc.c",
-        "spi_display_smc_bin.h",
+        "spi_display_smc_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -42,12 +42,4 @@ smc_flash_binary(
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
     ],
-)
-
-bin_to_c_file(
-    name = "spi_display_smc_bin",
-    srcs = [
-        ":spi_display_smc_fpga_nexus_bin",
-    ],
-    var_name = "smc_bin",
 )

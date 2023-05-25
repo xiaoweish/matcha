@@ -3,7 +3,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "bin_to_c_file", "matcha_extflash_tar", "sec_flash_binary", "smc_flash_binary")
+load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "matcha_extflash_tar", "sec_flash_binary", "smc_flash_binary")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -33,7 +33,7 @@ sec_flash_binary(
     srcs = [
         "hello_world_multicore_sc.c",
         "hello_world_multicore_sc_loaders_embedded.c",
-        "hello_world_multicore_smc_bin.h",
+        "hello_world_multicore_smc_fpga_nexus_bin_c.h",
         "//sw/device/tests/kelvin:kelvin_hello_world_bin.h",
     ],
     copts = [
@@ -79,20 +79,13 @@ smc_flash_binary(
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("smc")],
     },
+    var_name = "hello_world_multicore_smc_fpga_nexus_bin",
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/testing/test_framework:ottf_start_smc",
         "//sw/device/lib/testing/test_framework:test_util",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
     ],
-)
-
-bin_to_c_file(
-    name = "hello_world_multicore_smc_bin",
-    srcs = [
-        ":hello_world_multicore_smc_fpga_nexus_bin",
-    ],
-    var_name = "hello_world_multicore_smc_fpga_nexus_bin",
 )
 
 matcha_extflash_tar(

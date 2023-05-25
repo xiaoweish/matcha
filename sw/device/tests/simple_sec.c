@@ -13,13 +13,13 @@
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 
 #if defined(PAGE_BOUNDARY_TEST)
-#include "sw/device/tests/smc_page_boundary_test_bin.h"
+#include "sw/device/tests/smc/smc_page_boundary_test_fpga_nexus_bin_c.h"
 #elif defined(INTERRUPT_BOUNDARY_TEST)
-#include "sw/device/tests/smc_interrupt_boundary_test_bin.h"
+#include "sw/device/tests/smc/smc_interrupt_boundary_test_fpga_nexus_bin_c.h"
 #elif defined(LSU_INTERRUPT_BOUNDARY_TEST)
-#include "sw/device/tests/smc_lsu_interrupt_boundary_test_bin.h"
+#include "sw/device/tests/smc/smc_lsu_interrupt_boundary_test_fpga_nexus_bin_c.h"
 #elif defined(LSU_PAGE_BOUNDARY_TEST)
-#include "sw/device/tests/smc_lsu_page_boundary_test_bin.h"
+#include "sw/device/tests/smc/smc_lsu_page_boundary_test_fpga_nexus_bin_c.h"
 #endif
 
 OTTF_DEFINE_TEST_CONFIG();

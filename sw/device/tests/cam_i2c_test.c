@@ -11,7 +11,7 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/test_util.h"
-#include "sw/device/tests/smc_cam_i2c_test_bin.h"
+#include "sw/device/tests/smc/smc_cam_i2c_test_fpga_nexus_bin_c.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
