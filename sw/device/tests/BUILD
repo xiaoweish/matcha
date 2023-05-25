@@ -697,3 +697,25 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/testing:aes_testutils",
     ],
 )
+
+matcha_dv_test(
+    name = "hmac_enc_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:hmac_enc_test.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:hmac",
+        "@lowrisc_opentitan//sw/device/lib/testing:hmac_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:isr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rv_plic_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "kmac_idle_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:kmac_idle_test.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "//sw/device/lib/dif:clkmgr",
+        "@lowrisc_opentitan//sw/device/lib/dif:kmac",
+    ],
+)
