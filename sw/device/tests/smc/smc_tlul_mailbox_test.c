@@ -13,6 +13,7 @@
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
+#include "sw/device/lib/testing/test_framework/test_util.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -53,18 +54,10 @@ void ottf_external_isr(void) {
 }
 
 void _ottf_main(void) {
-  CHECK_DIF_OK(dif_uart_init(
-      mmio_region_from_addr(TOP_MATCHA_SMC_UART_BASE_ADDR), &smc_uart));
-  CHECK_DIF_OK(
-      dif_uart_configure(&smc_uart, (dif_uart_config_t){
-                                        .baudrate = kUartBaudrate,
-                                        .clk_freq_hz = kClockFreqPeripheralHz,
-                                        .parity_enable = kDifToggleDisabled,
-                                        .parity = kDifUartParityEven,
-                                        .tx_enable = kDifToggleEnabled,
-                                        .rx_enable = kDifToggleDisabled,
-                                    }));
-  base_uart_stdout(&smc_uart);
+  // Initialize the SMC UART to enable logging for non-DV simulation platforms.
+  if (kDeviceType != kDeviceSimDV) {
+    init_uart(TOP_MATCHA_SMC_UART_BASE_ADDR, &smc_uart);
+  }
 
   LOG_INFO("Hello from the SMC!");
   CHECK_DIF_OK(dif_tlul_mailbox_init(

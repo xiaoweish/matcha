@@ -93,6 +93,19 @@ cc_library(
 )
 
 cc_library(
+    name = "test_util",
+    srcs = ["test_util.c"],
+    hdrs = ["test_util.h"],
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        "//sw/device/lib/arch:device",
+        "@lowrisc_opentitan//sw/device/lib/dif:uart",
+        "@lowrisc_opentitan//sw/device/lib/runtime:print",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+    ],
+)
+
+cc_library(
     name = "ottf_main",
     srcs = [
         "ottf_main.c",

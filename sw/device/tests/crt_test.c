@@ -16,6 +16,7 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
+#include "sw/device/lib/testing/test_framework/test_util.h"
 #include "sw/device/silicon_creator/lib/manifest_def.h"
 
 OTTF_DEFINE_TEST_CONFIG();
@@ -41,20 +42,6 @@ volatile char ensure_data_exists = 42;
 volatile char ensure_bss_exists;
 
 static dif_uart_t uart0;
-static void init_uart(void) {
-  CHECK_DIF_OK(
-      dif_uart_init(mmio_region_from_addr(TOP_MATCHA_UART0_BASE_ADDR), &uart0));
-  CHECK_DIF_OK(
-      dif_uart_configure(&uart0, (dif_uart_config_t){
-                                     .baudrate = kUartBaudrate,
-                                     .clk_freq_hz = kClockFreqPeripheralHz,
-                                     .parity_enable = kDifToggleDisabled,
-                                     .parity = kDifUartParityEven,
-                                     .tx_enable = kDifToggleEnabled,
-                                     .rx_enable = kDifToggleDisabled,
-                                 }));
-  base_uart_stdout(&uart0);
-}
 
 /**
  * Test that crt_section_clear correctly zeros word aligned sections.
@@ -214,7 +201,7 @@ void _ottf_main(void) {
   test_status_set(kTestStatusInTest);
   // Initialize the UART to enable logging for non-DV simulation platforms.
   if (kDeviceType != kDeviceSimDV) {
-    init_uart();
+    init_uart(TOP_MATCHA_UART0_BASE_ADDR, &uart0);
   }
 
   CHECK(bss_start_addr % sizeof(uint32_t) == 0,
