@@ -46,7 +46,7 @@
         When a particular bit value is 1, the corresponding core boot is enabled.
       ''',
       swaccess: "rw",
-      hwaccess: "hrw",
+      hwaccess: "hro",
       regwen: "SMC_BOOT_EN_REGWEN"
       fields: [
         {

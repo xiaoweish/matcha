@@ -21,21 +21,11 @@ package smc_ctrl_reg_pkg;
     logic        q;
   } smc_ctrl_reg2hw_smc_boot_en_ctrl_reg_t;
 
-  typedef struct packed {
-    logic        d;
-    logic        de;
-  } smc_ctrl_hw2reg_smc_boot_en_ctrl_reg_t;
-
   // Register -> HW type
   typedef struct packed {
     smc_ctrl_reg2hw_smc_boot_en_regwen_reg_t smc_boot_en_regwen; // [1:1]
     smc_ctrl_reg2hw_smc_boot_en_ctrl_reg_t smc_boot_en_ctrl; // [0:0]
   } smc_ctrl_reg2hw_t;
-
-  // HW -> register type
-  typedef struct packed {
-    smc_ctrl_hw2reg_smc_boot_en_ctrl_reg_t smc_boot_en_ctrl; // [1:0]
-  } smc_ctrl_hw2reg_t;
 
   // Register offsets
   parameter logic [BlockAw-1:0] SMC_CTRL_SMC_BOOT_EN_REGWEN_OFFSET = 3'h 0;
