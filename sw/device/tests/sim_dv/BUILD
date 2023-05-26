@@ -67,3 +67,16 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/testing:rand_testutils",
     ],
 )
+
+matcha_dv_test(
+    name = "spi_tx_rx_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:spi_tx_rx_test.c"],
+    targets = ["dv"],
+    deps = [
+        "//sw/device/lib/arch:device",
+        "//sw/device/lib/dif:rv_plic_sec",
+        "//sw/device/tests:test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+        "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
+    ],
+)

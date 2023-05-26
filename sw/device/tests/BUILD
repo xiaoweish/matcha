@@ -385,6 +385,7 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/runtime:irq",
         "@lowrisc_opentitan//sw/device/lib/runtime:log",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:status",
     ],
 )
 
@@ -638,5 +639,26 @@ matcha_dv_test(
         ":test_dv_lib_opentitan",
         "//sw/device/lib/dif:clkmgr",
         "@lowrisc_opentitan//sw/device/lib/dif:kmac",
+    ],
+)
+
+matcha_dv_test(
+    name = "flash_ctrl_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:flash_ctrl_test.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/dif:flash_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/testing:flash_ctrl_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "rstmgr_sw_req_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:rstmgr_sw_req_test.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:rstmgr",
+        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
     ],
 )
