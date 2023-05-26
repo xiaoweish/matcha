@@ -662,3 +662,27 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
     ],
 )
+
+matcha_dv_test(
+    name = "keymgr_key_derivation_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:keymgr_key_derivation_test.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//hw/ip/keymgr/data:keymgr_regs",
+        "@lowrisc_opentitan//hw/ip/kmac/data:kmac_regs",
+        "@lowrisc_opentitan//sw/device/lib/dif:keymgr",
+        "@lowrisc_opentitan//sw/device/lib/dif:kmac",
+        "@lowrisc_opentitan//sw/device/lib/testing:keymgr_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "lc_ctrl_otp_hw_cfg_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:lc_ctrl_otp_hw_cfg_test.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:lc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/dif:otp_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/testing:otp_ctrl_testutils",
+    ],
+)

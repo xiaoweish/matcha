@@ -80,3 +80,15 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/dif:spi_device",
     ],
 )
+
+matcha_dv_test(
+    name = "rom_ctrl_integrity_check_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:rom_ctrl_integrity_check_test.c"],
+    targets = ["dv"],
+    deps = [
+        "//sw/device/tests:test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:lc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/dif:rom_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:status",
+    ],
+)

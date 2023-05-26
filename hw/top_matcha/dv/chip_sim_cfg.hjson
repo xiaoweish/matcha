@@ -697,7 +697,7 @@
     {
       name: chip_sw_lc_ctrl_otp_hw_cfg
       uvm_test_seq: chip_sw_base_vseq
-      sw_images: ["//sw/device/tests:lc_ctrl_otp_hw_cfg_test:1"]
+      sw_images: ["//sw/device/tests:lc_ctrl_otp_hw_cfg_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
@@ -1287,7 +1287,7 @@
     {
       name: chip_sw_keymgr_key_derivation
       uvm_test_seq: chip_sw_keymgr_key_derivation_vseq
-      sw_images: ["//sw/device/tests:keymgr_key_derivation_test:1"]
+      sw_images: ["//sw/device/tests:keymgr_key_derivation_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       run_opts: ["+sw_test_timeout_ns=20_000_000"]
     }
@@ -1361,7 +1361,7 @@
     {
       name: chip_sw_rom_ctrl_integrity_check
       uvm_test_seq: chip_sw_rom_ctrl_integrity_check_vseq
-      sw_images: ["//sw/device/tests/sim_dv:rom_ctrl_integrity_check_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:rom_ctrl_integrity_check_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
@@ -1812,7 +1812,10 @@
         "chip_sw_flash_ctrl_access_jitter_en_reduced_freq",
         "chip_sw_hmac_enc",
         "chip_sw_i2c_host_tx_rx",
+        "chip_sw_keymgr_key_derivation",
         "chip_sw_kmac_idle",
+        "chip_sw_lc_ctrl_otp_hw_cfg",
+        "chip_sw_rom_ctrl_integrity_check",
         "chip_sw_rstmgr_sw_req",
         "chip_sw_rstmgr_sw_rst",
         "chip_sw_rv_timer_irq",
