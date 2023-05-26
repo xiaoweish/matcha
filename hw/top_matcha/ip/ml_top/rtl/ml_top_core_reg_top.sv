@@ -154,8 +154,8 @@ module ml_top_core_reg_top (
   logic ctrl_ml_reset_wd;
   logic [21:0] ctrl_pc_start_qs;
   logic [21:0] ctrl_pc_start_wd;
-  logic [7:0] memory_bank_ctrl_d_mem_enable_qs;
-  logic [23:0] memory_bank_ctrl_reserv_qs;
+  logic [15:0] memory_bank_ctrl_d_mem_enable_qs;
+  logic [15:0] memory_bank_ctrl_reserv_qs;
   logic error_status_re;
   logic error_status_d_mem_out_of_range_qs;
   logic error_status_d_mem_out_of_range_wd;
@@ -538,11 +538,11 @@ module ml_top_core_reg_top (
 
 
   // R[memory_bank_ctrl]: V(False)
-  //   F[d_mem_enable]: 7:0
+  //   F[d_mem_enable]: 15:0
   prim_subreg #(
-    .DW      (8),
+    .DW      (16),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
-    .RESVAL  (8'hf)
+    .RESVAL  (16'hf)
   ) u_memory_bank_ctrl_d_mem_enable (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -564,11 +564,11 @@ module ml_top_core_reg_top (
     .qs     (memory_bank_ctrl_d_mem_enable_qs)
   );
 
-  //   F[reserv]: 31:8
+  //   F[reserv]: 31:16
   prim_subreg #(
-    .DW      (24),
+    .DW      (16),
     .SwAccess(prim_subreg_pkg::SwAccessRO),
-    .RESVAL  (24'h0)
+    .RESVAL  (16'h0)
   ) u_memory_bank_ctrl_reserv (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
@@ -746,7 +746,7 @@ module ml_top_core_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.init_status.init_pending.q),
+    .q      (),
     .ds     (),
 
     // to register interface (read)
@@ -772,7 +772,7 @@ module ml_top_core_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.init_status.init_done.q),
+    .q      (),
     .ds     (),
 
     // to register interface (read)
@@ -911,8 +911,8 @@ module ml_top_core_reg_top (
       end
 
       addr_hit[4]: begin
-        reg_rdata_next[7:0] = memory_bank_ctrl_d_mem_enable_qs;
-        reg_rdata_next[31:8] = memory_bank_ctrl_reserv_qs;
+        reg_rdata_next[15:0] = memory_bank_ctrl_d_mem_enable_qs;
+        reg_rdata_next[31:16] = memory_bank_ctrl_reserv_qs;
       end
 
       addr_hit[5]: begin

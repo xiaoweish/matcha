@@ -77,10 +77,10 @@ package ml_top_reg_pkg;
 
   typedef struct packed {
     struct packed {
-      logic [7:0]  q;
+      logic [15:0] q;
     } d_mem_enable;
     struct packed {
-      logic [23:0] q;
+      logic [15:0] q;
     } reserv;
   } ml_top_reg2hw_memory_bank_ctrl_reg_t;
 
@@ -105,15 +105,6 @@ package ml_top_reg_pkg;
       logic        q;
     } valid;
   } ml_top_reg2hw_init_end_reg_t;
-
-  typedef struct packed {
-    struct packed {
-      logic        q;
-    } init_pending;
-    struct packed {
-      logic        q;
-    } init_done;
-  } ml_top_reg2hw_init_status_reg_t;
 
   typedef struct packed {
     struct packed {
@@ -169,15 +160,14 @@ package ml_top_reg_pkg;
 
   // Register -> HW type for core interface
   typedef struct packed {
-    ml_top_reg2hw_intr_state_reg_t intr_state; // [127:124]
-    ml_top_reg2hw_intr_enable_reg_t intr_enable; // [123:120]
-    ml_top_reg2hw_intr_test_reg_t intr_test; // [119:112]
-    ml_top_reg2hw_ctrl_reg_t ctrl; // [111:88]
-    ml_top_reg2hw_memory_bank_ctrl_reg_t memory_bank_ctrl; // [87:56]
-    ml_top_reg2hw_error_status_reg_t error_status; // [55:47]
-    ml_top_reg2hw_init_start_reg_t init_start; // [46:25]
-    ml_top_reg2hw_init_end_reg_t init_end; // [24:2]
-    ml_top_reg2hw_init_status_reg_t init_status; // [1:0]
+    ml_top_reg2hw_intr_state_reg_t intr_state; // [125:122]
+    ml_top_reg2hw_intr_enable_reg_t intr_enable; // [121:118]
+    ml_top_reg2hw_intr_test_reg_t intr_test; // [117:110]
+    ml_top_reg2hw_ctrl_reg_t ctrl; // [109:86]
+    ml_top_reg2hw_memory_bank_ctrl_reg_t memory_bank_ctrl; // [85:54]
+    ml_top_reg2hw_error_status_reg_t error_status; // [53:45]
+    ml_top_reg2hw_init_start_reg_t init_start; // [44:23]
+    ml_top_reg2hw_init_end_reg_t init_end; // [22:0]
   } ml_top_core_reg2hw_t;
 
   // HW -> register type for core interface

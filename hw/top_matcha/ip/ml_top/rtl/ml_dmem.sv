@@ -18,7 +18,7 @@ module ml_dmem
     // CSR Interface to initialize the memory -- placeholder
     input ml_top_reg2hw_init_start_reg_t   start_reg,
     input ml_top_reg2hw_init_end_reg_t     end_reg,
-    output ml_top_reg2hw_init_status_reg_t status_reg,
+    output ml_top_hw2reg_init_status_reg_t status_reg,
 
     // TLUL Interfaces
     input  tlul_pkg::tl_h2d_t     tl_mem_i,
@@ -68,7 +68,7 @@ module ml_dmem
 
   // TO-DO (pbf): Placeholder for now, add logic late
   assign access_error = 1'b0;
-  assign status_reg = 2'b0;
+  assign status_reg = 4'b0;
 
   // outgoing integrity generation
   tlul_pkg::tl_d2h_t tl_o_pre;

@@ -1071,7 +1071,7 @@ module top_matcha #(
     .wmask_o    (ram_smc_wmask),
     .rdata_i    (ram_smc_rdata),
     .rvalid_i   (ram_smc_rvalid),
-    .err_i      (ram_smc_rerror)
+    .err_i      (ram_smc_rerror[0])
   );
 
   prim_ram_1p_adv #(
