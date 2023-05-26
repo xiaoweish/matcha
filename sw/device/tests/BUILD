@@ -601,26 +601,6 @@ matcha_dv_test(
 )
 
 matcha_dv_test(
-    name = "rv_timer_smoketest",
-    srcs = ["@lowrisc_opentitan//sw/device/tests:rv_timer_smoketest.c"],
-    deps = [
-        ":test_dv_lib_opentitan",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
-    ],
-)
-
-matcha_dv_test(
-    name = "aes_smoketest",
-    srcs = ["@lowrisc_opentitan//sw/device/tests:aes_smoketest.c"],
-    deps = [
-        ":test_dv_lib_opentitan",
-        "@lowrisc_opentitan//hw/ip/aes:model",
-        "@lowrisc_opentitan//sw/device/lib/dif:aes",
-        "@lowrisc_opentitan//sw/device/lib/testing:aes_testutils",
-    ],
-)
-
-matcha_dv_test(
     name = "hmac_enc_test",
     srcs = ["@lowrisc_opentitan//sw/device/tests:hmac_enc_test.c"],
     deps = [
@@ -658,7 +638,7 @@ matcha_dv_test(
     srcs = ["@lowrisc_opentitan//sw/device/tests:rstmgr_sw_req_test.c"],
     deps = [
         ":test_dv_lib_opentitan",
-        "@lowrisc_opentitan//sw/device/lib/dif:rstmgr",
+        "//sw/device/lib/dif:rstmgr",
         "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
     ],
 )
@@ -726,5 +706,155 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/dif:uart",
         "@lowrisc_opentitan//sw/device/lib/dif:usbdev",
         "@lowrisc_opentitan//sw/device/lib/testing:alert_handler_testutils",
+    ],
+)
+
+# Smoke tests
+matcha_dv_test(
+    name = "aes_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:aes_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//hw/ip/aes:model",
+        "@lowrisc_opentitan//sw/device/lib/dif:aes",
+        "@lowrisc_opentitan//sw/device/lib/testing:aes_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "aon_timer_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:aon_timer_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:aon_timer",
+        "@lowrisc_opentitan//sw/device/lib/testing:aon_timer_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "clkmgr_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:clkmgr_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+        "@lowrisc_opentitan//sw/device/lib/dif:clkmgr",
+    ],
+)
+
+matcha_dv_test(
+    name = "csrng_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:csrng_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/dif:csrng",
+        "@lowrisc_opentitan//sw/device/lib/testing:csrng_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "entropy_src_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:entropy_src_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+        "@lowrisc_opentitan//sw/device/lib/dif:entropy_src",
+        "@lowrisc_opentitan//sw/device/lib/testing:entropy_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "hmac_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:hmac_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/arch:device",
+        "@lowrisc_opentitan//sw/device/lib/dif:hmac",
+        "@lowrisc_opentitan//sw/device/lib/testing:hmac_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "kmac_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:kmac_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/arch:device",
+        "@lowrisc_opentitan//sw/device/lib/dif:kmac",
+    ],
+)
+
+matcha_dv_test(
+    name = "otbn_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:otbn_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:otbn",
+        "@lowrisc_opentitan//sw/device/lib/testing:entropy_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:otbn_testutils",
+        "@lowrisc_opentitan//sw/otbn/code-snippets:barrett384",
+        "@lowrisc_opentitan//sw/otbn/code-snippets:err_test",
+    ],
+)
+
+matcha_dv_test(
+    name = "otp_ctrl_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:otp_ctrl_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/base:bitfield",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/dif:otp_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/testing:otp_ctrl_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "rstmgr_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:rstmgr_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "//sw/device/lib/dif:rstmgr",
+        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "rv_plic_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:rv_plic_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
+        "@lowrisc_opentitan//sw/device/lib/dif:uart",
+    ],
+)
+
+matcha_dv_test(
+    name = "rv_timer_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:rv_timer_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
+    ],
+)
+
+matcha_dv_test(
+    name = "sram_ctrl_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:sram_ctrl_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/arch:device",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/dif:sram_ctrl",
+    ],
+)
+
+matcha_dv_test(
+    name = "uart_smoketest",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:uart_smoketest.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/arch:device",
+        "@lowrisc_opentitan//sw/device/lib/dif:uart",
     ],
 )

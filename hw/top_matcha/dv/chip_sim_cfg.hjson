@@ -1807,6 +1807,9 @@
         "chip_rv_dm_ndm_reset_req",
         "chip_sw_aes_smoketest",
         "chip_sw_alert_test",
+        "chip_sw_aon_timer_smoketest",
+        "chip_sw_clkmgr_smoketest",
+        "chip_sw_csrng_smoketest",
         "chip_sw_example_flash",
         "chip_sw_flash_ctrl_access",
         "chip_sw_flash_ctrl_access_jitter_en",
@@ -1817,12 +1820,26 @@
         "chip_sw_kmac_idle",
         "chip_sw_lc_ctrl_otp_hw_cfg",
         "chip_sw_rom_ctrl_integrity_check",
+        "chip_sw_rstmgr_smoketest",
         "chip_sw_rstmgr_sw_req",
         "chip_sw_rstmgr_sw_rst",
+        "chip_sw_rv_plic_smoketest",
         "chip_sw_rv_timer_irq",
         "chip_sw_spi_device_tx_rx",
+        "chip_sw_sram_ctrl_smoketest",
+        "chip_sw_uart_smoketest",
         "chip_sw_uart_tx_rx",
-        ]
+      ]
+    }
+    {
+      name: edacloud_nightly
+      tests: [
+        "chip_sw_entropy_src_smoketest",
+        "chip_sw_hmac_smoketest",
+        "chip_sw_kmac_smoketest",
+        "chip_sw_otbn_smoketest",
+        "chip_sw_otp_ctrl_smoketest",
+      ]
     }
     {
       name: scrap
