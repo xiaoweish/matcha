@@ -168,6 +168,7 @@ cc_library(
 
 # Exports the kelvin files to be used by the kelvin_binary()
 exports_files([
-    "kelvin_start.S",
     "kelvin.ld",
+    "kelvin_gloss.c",
+    "kelvin_start.S",
 ])

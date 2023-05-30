@@ -20,12 +20,14 @@ load(
     "scramble_flash_vmem",
     "sign_bin",
 )
+load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain")
 
 # Re-exports of names from transition.bzl; many files in the repo use opentitan.bzl
 # to get to them.
 OPENTITAN_CPU = _OPENTITAN_CPU
 OPENTITAN_PLATFORM = _OPENTITAN_PLATFORM
 opentitan_transition = _opentitan_transition
+KELVIN_PLATFORM = "//platforms/riscv32:kelvin"
 
 # Currently set to secure core's IMC extensions.
 SMC_PLATFORM = OPENTITAN_PLATFORM
@@ -482,57 +484,175 @@ def bin_to_c_file(
         **kwargs
     )
 
-def kelvin_binary(
-        name,
-        srcs,
-        **kwargs):
+def _kelvin_transition_impl(settings, attr):
+    return {"//command_line_option:platforms": KELVIN_PLATFORM}
+
+kelvin_transition = transition(
+    implementation = _kelvin_transition_impl,
+    inputs = [],
+    outputs = ["//command_line_option:platforms"],
+)
+
+def kelvin_rule(**kwargs):
+    """
+    A wrapper over rule() for creating rules that trigger
+    the transition to the kelvin platform config.
+    """
+    attrs = kwargs.pop("attrs", {})
+    if "platform" not in attrs:
+        attrs["platform"] = attr.string(default = KELVIN_PLATFORM)
+    attrs["_allowlist_function_transition"] = attr.label(
+        default = "@bazel_tools//tools/allowlists/function_transition_allowlist",
+    )
+
+    return rule(
+        cfg = kelvin_transition,
+        attrs = attrs,
+        **kwargs
+    )
+
+def _kelvin_binary_impl(ctx):
+    """Implements compilation for kelvin executables.
+
+    This rule compiles and links provided input into an executable
+    suitable for use on the Kelvin core. Generates both an ELF
+    and a BIN.
+
+    Args:
+        srcs: Input source files.
+        deps: Target libraries that the binary depends upon.
+        hdrs: Header files that are local to the binary.
+        copts: Flags to pass along to the compiler.
+        defines: Preprocessor definitions.
+        linkopts: Flags to pass along to the linker.
+
+    Output:
+        OutputGroupsInfo to allow definition of filegroups
+        containing the output ELF and BIN.
+    """
+    cc_toolchain = find_cc_toolchain(ctx).cc
+    feature_configuration = cc_common.configure_features(
+        ctx = ctx,
+        cc_toolchain = cc_toolchain,
+        requested_features = ctx.features,
+        unsupported_features = ctx.disabled_features,
+    )
+    compilation_contexts = []
+    linking_contexts = []
+    for dep in ctx.attr.deps:
+        if CcInfo in dep:
+            compilation_contexts.append(dep[CcInfo].compilation_context)
+            linking_contexts.append(dep[CcInfo].linking_context)
+    (_compilation_context, compilation_outputs) = cc_common.compile(
+        actions = ctx.actions,
+        cc_toolchain = cc_toolchain,
+        feature_configuration = feature_configuration,
+        name = ctx.label.name,
+        srcs = ctx.files.srcs,
+        compilation_contexts = compilation_contexts,
+        private_hdrs = ctx.files.hdrs,
+        user_compile_flags = ctx.attr.copts,
+        defines = ctx.attr.defines,
+    )
+    linking_outputs = cc_common.link(
+        name = "{}.elf".format(ctx.label.name),
+        actions = ctx.actions,
+        feature_configuration = feature_configuration,
+        cc_toolchain = cc_toolchain,
+        compilation_outputs = compilation_outputs,
+        linking_contexts = linking_contexts,
+        user_link_flags = ctx.attr.linkopts + [
+            "-Wl,-T,{}".format(ctx.file.linker_script.path),
+        ],
+        additional_inputs = depset([ctx.file.linker_script] + ctx.files.linker_script_includes),
+        output_type = "executable",
+    )
+
+    binary = ctx.actions.declare_file(
+        "{}.bin".format(
+            ctx.attr.name,
+        ),
+    )
+    ctx.actions.run(
+        outputs = [binary],
+        inputs = [linking_outputs.executable] + cc_toolchain.all_files.to_list(),
+        arguments = [
+            "-g",
+            "-O",
+            "binary",
+            linking_outputs.executable.path,
+            binary.path,
+        ],
+        executable = cc_toolchain.objcopy_executable,
+    )
+
+    return [
+        DefaultInfo(
+            files = depset([linking_outputs.executable, binary]),
+        ),
+        OutputGroupInfo(
+            all_files = depset([linking_outputs.executable, binary]),
+            elf_file = depset([linking_outputs.executable]),
+            bin_file = depset([binary]),
+        ),
+    ]
+
+kelvin_binary_impl = kelvin_rule(
+    implementation = _kelvin_binary_impl,
+    attrs = {
+        "srcs": attr.label_list(allow_files = True),
+        "deps": attr.label_list(allow_empty = True, providers = [CcInfo]),
+        "hdrs": attr.label_list(allow_files = [".h"], allow_empty = True),
+        "copts": attr.string_list(),
+        "defines": attr.string_list(),
+        "linkopts": attr.string_list(),
+        "linker_script": attr.label(allow_single_file = True),
+        "linker_script_includes": attr.label_list(default = [], allow_files = True),
+        "_cc_toolchain": attr.label(default = Label("@bazel_tools//tools/cpp:current_cc_toolchain")),
+    },
+    fragments = ["cpp"],
+    toolchains = ["@rules_cc//cc:toolchain_type"],
+)
+
+def kelvin_binary(name, srcs, **kwargs):
     """A helper macro for generating binary artifacts for the kelvin core.
 
-    This macro use riscv toolchain, kelvin-specific starting asm, and kelvin
-    linker script to build kelvin binaries.
+    This macro uses the kelvin toolchain, kelvin-specific starting asm,
+    and kelvin linker script to build kelvin binaries.
 
     Args:
       name: The name of this rule.
       srcs: The c source files.
-      **kwargs: Additional arguments forward to genrule.
+      **kwargs: Additional arguments forward to cc_binary.
     Emits rules:
-      bin_objcopy  named: <name>_bin_objcopy
+      filegroup              named: <name>.bin
+        Containing the binary output for the target.
+      filegroup              named: <name>.elf
+        Containing all elf output for the target.
     """
-
-    srcs.append("//sw/device/lib/testing/test_framework:kelvin_start.S")
-    srcs_args = ["$(location %s) " % f for f in srcs]
-    output_elf = "{}.elf".format(name)
-
-    native.genrule(
+    srcs = srcs + [
+        "//sw/device/lib/testing/test_framework:kelvin_gloss.c",
+        "//sw/device/lib/testing/test_framework:kelvin_start.S",
+        "@lowrisc_opentitan//sw/device/lib/crt:crt.S",
+    ]
+    kelvin_binary_impl(
         name = name,
-        srcs = srcs + [
+        srcs = srcs,
+        linker_script = "//sw/device/lib/testing/test_framework:kelvin.ld",
+        linker_script_includes = [
             "//hw/top_matcha/sw/autogen:top_matcha_memory.ld",
-            "//sw/device/lib/testing/test_framework:kelvin.ld",
-        ],
-        outs = [output_elf],
-        cmd = """
-        $(location @lowrisc_rv32imcb_files//:bin/riscv32-unknown-elf-gcc) \
-        -g -O3 -march=rv32im -mabi=ilp32 -nostartfiles\
-        {} \
-        -T $(location //sw/device/lib/testing/test_framework:kelvin.ld) -o $@
-        """.format(" ".join(srcs_args)),
-        tools = [
-            "@lowrisc_rv32imcb_files//:bin/riscv32-unknown-elf-gcc",
         ],
         **kwargs
     )
 
-    output_bin_target = "{}_bin_objcopy".format(name)
-    output_bin = "{}.bin".format(name)
-    native.genrule(
-        name = output_bin_target,
-        srcs = [output_elf],
-        outs = [output_bin],
-        cmd = """
-        $(location @lowrisc_rv32imcb_files//:bin/riscv32-unknown-elf-objcopy) \
-        -O binary -g $< $@
-        """,
-        tools = [
-            "@lowrisc_rv32imcb_files//:bin/riscv32-unknown-elf-objcopy",
-        ],
+    # Need to create the following filegroups to make the output discoverable.
+    native.filegroup(
+        name = "{}.bin".format(name),
+        srcs = [name],
+        output_group = "bin_file",
+    )
+    native.filegroup(
+        name = "{}.elf".format(name),
+        srcs = [name],
+        output_group = "elf_file",
     )
