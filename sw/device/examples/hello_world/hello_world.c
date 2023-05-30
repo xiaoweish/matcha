@@ -25,17 +25,17 @@ static dif_spi_device_handle_t spi;
 static dif_uart_t uart;
 
 static dif_pinmux_index_t leds[] = {
-    kTopMatchaPinmuxMioOutIor10,
-    kTopMatchaPinmuxMioOutIor11,
-    kTopMatchaPinmuxMioOutIor12,
-    kTopMatchaPinmuxMioOutIor13,
+    kTopMatchaPinmuxMioOutIoa8, kTopMatchaPinmuxMioOutIob0,
+    kTopMatchaPinmuxMioOutIob1, kTopMatchaPinmuxMioOutIob2,
+    kTopMatchaPinmuxMioOutIob3, kTopMatchaPinmuxMioOutIob4,
+    kTopMatchaPinmuxMioOutIob5, kTopMatchaPinmuxMioOutIob6,
 };
 
 static dif_pinmux_index_t switches[] = {
-    kTopMatchaPinmuxInselIob6,
-    kTopMatchaPinmuxInselIob7,
-    kTopMatchaPinmuxInselIob8,
-    kTopMatchaPinmuxInselIob9,
+    kTopMatchaPinmuxInselIoc8,
+    kTopMatchaPinmuxInselIoc5,
+    kTopMatchaPinmuxInselIoa2,
+    kTopMatchaPinmuxInselIoa3,
 };
 
 void configure_pinmux(void) {
@@ -73,8 +73,6 @@ void _ottf_main(void) {
              }));
   base_uart_stdout(&uart);
 
-  pinmux_testutils_init(&pinmux);
-
   CHECK_DIF_OK(dif_spi_device_init_handle(
       mmio_region_from_addr(TOP_MATCHA_SPI_DEVICE_BASE_ADDR), &spi));
   dif_spi_device_config_t spi_config = {
@@ -97,8 +95,8 @@ void _ottf_main(void) {
 
   CHECK_DIF_OK(
       dif_gpio_init(mmio_region_from_addr(TOP_MATCHA_GPIO_BASE_ADDR), &gpio));
-  // Enable GPIO: 0-3 is output; 8-11 is input.
-  CHECK_DIF_OK(dif_gpio_output_set_enabled_all(&gpio, 0xF));
+  // Enable GPIO: 0-7 is output; 8-11 is input.
+  CHECK_DIF_OK(dif_gpio_output_set_enabled_all(&gpio, 0xFF));
 
   // Add DATE and TIME because I keep fooling myself with old versions
   LOG_INFO("Hello World!");
@@ -112,7 +110,7 @@ void _ottf_main(void) {
   LOG_INFO("Try out the switches on the board");
   LOG_INFO("or type anything into the console window.");
   LOG_INFO(
-      "The LEDs show the lower nibble of the ASCII code of the last "
+      "The LEDs show the bits of the ASCII code of the last "
       "character.");
 
   CHECK_DIF_OK(dif_spi_device_send(&spi, "SPI!", 4,
