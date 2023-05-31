@@ -32,7 +32,7 @@ util/dvsim_match/dvsim.py \
 
 ### Generate Waveform
 
-To dump waveforms from the simulation, use the `-v` or `--waves` option to pass the argument to dvsim.py. For example:
+To dump waveforms from the simulation, use the `-w` or `--waves` option to pass the argument to dvsim.py. For example:
 ```
 util/dvsim_match/dvsim.py \
     hw/top_matcha/dv/chip_sim_cfg.hjson \
@@ -48,7 +48,7 @@ To debug with Verdi:
   1. Generate kdb of the current design with `-kdb[=only]` option in VCS runs
   2. Invoke Verdi with the following command:
   ```
-  	verdi -dbdir=<path to simv.daidir>
+  	verdi -dbdir <path to simv.daidir>
   ```
   3. Load the waveform (fsdb, vcd, etc)
   4. Trace the signals with Verdi
@@ -77,19 +77,8 @@ bazel run //util/dvsim_matcha:dvsim.py \
     $assertoff(0, tb.dut);
   end
   ```
-2. Add the following lines:
-  ```
-  `define STOP_COND 0
-  `define PRINTF_COND 0
-  ```
-  at the top of the files:
-  ```
-  hw/top_matcha/ip/ml_top/rtl/kelvin.v
-  hw/top_matcha/ip/ml_top/rtl/xbar_sram.v
-  ```
-  to turn off the $fatal statements and the unwanted debug messages
 
-3. Comment out lines 204-207 in
+2. Comment out lines 204-207 in
   ```
   hw/top_matcha/ip/smc/rtl/smc_controller.sv
   ```
