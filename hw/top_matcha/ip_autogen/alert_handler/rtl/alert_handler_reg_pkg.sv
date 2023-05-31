@@ -11,10 +11,10 @@ package alert_handler_reg_pkg;
   parameter int NLpg = 32;
   parameter int NLpgWidth = 6;
   parameter logic [NAlerts-1:0][NLpgWidth-1:0] LpgMap = {
-  6'd27,
-  6'd27,
-  6'd27,
-  6'd27,
+  6'd26,
+  6'd26,
+  6'd26,
+  6'd26,
   6'd30,
   6'd29,
   6'd27,

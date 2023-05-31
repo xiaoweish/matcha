@@ -174,10 +174,14 @@ module clkmgr_reg_top (
   logic clk_enables_clk_io_peri_en_wd;
   logic clk_enables_clk_usb_peri_en_qs;
   logic clk_enables_clk_usb_peri_en_wd;
-  logic clk_enables_clk_smc_peri_en_qs;
-  logic clk_enables_clk_smc_peri_en_wd;
+  logic clk_enables_clk_video_peri_en_qs;
+  logic clk_enables_clk_video_peri_en_wd;
   logic clk_enables_clk_ml_peri_en_qs;
   logic clk_enables_clk_ml_peri_en_wd;
+  logic clk_enables_clk_audio_peri_en_qs;
+  logic clk_enables_clk_audio_peri_en_wd;
+  logic clk_enables_clk_smc_peri_en_qs;
+  logic clk_enables_clk_smc_peri_en_wd;
   logic clk_hints_we;
   logic clk_hints_clk_main_aes_hint_qs;
   logic clk_hints_clk_main_aes_hint_wd;
@@ -1409,18 +1413,18 @@ module clkmgr_reg_top (
     .qs     (clk_enables_clk_usb_peri_en_qs)
   );
 
-  //   F[clk_smc_peri_en]: 4:4
+  //   F[clk_video_peri_en]: 4:4
   prim_subreg #(
     .DW      (1),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
     .RESVAL  (1'h1)
-  ) u_clk_enables_clk_smc_peri_en (
+  ) u_clk_enables_clk_video_peri_en (
     .clk_i   (clk_i),
     .rst_ni  (rst_ni),
 
     // from register interface
     .we     (clk_enables_we),
-    .wd     (clk_enables_clk_smc_peri_en_wd),
+    .wd     (clk_enables_clk_video_peri_en_wd),
 
     // from internal hardware
     .de     (1'b0),
@@ -1428,11 +1432,11 @@ module clkmgr_reg_top (
 
     // to internal hardware
     .qe     (),
-    .q      (reg2hw.clk_enables.clk_smc_peri_en.q),
+    .q      (reg2hw.clk_enables.clk_video_peri_en.q),
     .ds     (),
 
     // to register interface (read)
-    .qs     (clk_enables_clk_smc_peri_en_qs)
+    .qs     (clk_enables_clk_video_peri_en_qs)
   );
 
   //   F[clk_ml_peri_en]: 5:5
@@ -1459,6 +1463,58 @@ module clkmgr_reg_top (
 
     // to register interface (read)
     .qs     (clk_enables_clk_ml_peri_en_qs)
+  );
+
+  //   F[clk_audio_peri_en]: 6:6
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_clk_enables_clk_audio_peri_en (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (clk_enables_we),
+    .wd     (clk_enables_clk_audio_peri_en_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.clk_enables.clk_audio_peri_en.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (clk_enables_clk_audio_peri_en_qs)
+  );
+
+  //   F[clk_smc_peri_en]: 7:7
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h1)
+  ) u_clk_enables_clk_smc_peri_en (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (clk_enables_we),
+    .wd     (clk_enables_clk_smc_peri_en_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.clk_enables.clk_smc_peri_en.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (clk_enables_clk_smc_peri_en_qs)
   );
 
 
@@ -3772,9 +3828,13 @@ module clkmgr_reg_top (
 
   assign clk_enables_clk_usb_peri_en_wd = reg_wdata[3];
 
-  assign clk_enables_clk_smc_peri_en_wd = reg_wdata[4];
+  assign clk_enables_clk_video_peri_en_wd = reg_wdata[4];
 
   assign clk_enables_clk_ml_peri_en_wd = reg_wdata[5];
+
+  assign clk_enables_clk_audio_peri_en_wd = reg_wdata[6];
+
+  assign clk_enables_clk_smc_peri_en_wd = reg_wdata[7];
   assign clk_hints_we = addr_hit[7] & reg_we & !reg_error;
 
   assign clk_hints_clk_main_aes_hint_wd = reg_wdata[0];
@@ -3951,8 +4011,10 @@ module clkmgr_reg_top (
         reg_rdata_next[1] = clk_enables_clk_io_div2_peri_en_qs;
         reg_rdata_next[2] = clk_enables_clk_io_peri_en_qs;
         reg_rdata_next[3] = clk_enables_clk_usb_peri_en_qs;
-        reg_rdata_next[4] = clk_enables_clk_smc_peri_en_qs;
+        reg_rdata_next[4] = clk_enables_clk_video_peri_en_qs;
         reg_rdata_next[5] = clk_enables_clk_ml_peri_en_qs;
+        reg_rdata_next[6] = clk_enables_clk_audio_peri_en_qs;
+        reg_rdata_next[7] = clk_enables_clk_smc_peri_en_qs;
       end
 
       addr_hit[7]: begin
