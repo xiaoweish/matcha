@@ -49,11 +49,47 @@ module tluh_mem_bridge #(
     logic [DataWidth-1:0]    datain;
   } outstanding_access_t;
 
+  localparam MaskWidth = DataWidth / 8;
+  typedef logic [IDWidth-1:0] id_t1;
+  typedef logic [BusAddrWidth-1:0] address_t1;
+  typedef logic [DataWidth-1:0] data_t1;
+  typedef logic [MaskWidth-1:0] mask_t1;
+
+  typedef struct packed {
+    a_opcode_e opcode;
+    param_t    param;
+    size_t     size;
+    id_t1       source;
+    address_t1  address;
+  }  r_inputac_t;
+  typedef struct packed {
+    mask_t1 mask;
+    data_t1 data;
+    logic  corrupt;
+  } r_inputad_t;
+  typedef struct packed {
+    d_opcode_e opcode;
+    /* param_t    param; */  // Unused in TL-UH
+    size_t     size;
+    id_t1       source;
+    /* id_t       sink; */  // Unused in TL-UH
+    logic      denied;
+  } n_outputdc_t;
+  typedef struct packed {
+    data_t1 data;
+    logic  corrupt;
+  } n_outputdd_t;
+
+  r_inputad_t r_inputad;
+  r_inputac_t r_inputac;
+  n_outputdc_t n_outputdc;
+  n_outputdd_t n_outputdd;
+
   logic                                     r_inputav;
   logic                                     c_inputar;
-  type (tlu_port.ac)                        r_inputac;
+  //type (tlu_port.ac)                        r_inputac;
   /* verilator lint_off UNUSED */
-  type (tlu_port.ad)                        r_inputad;
+  //type (tlu_port.ad)                        r_inputad;
   /* verilator lint_on UNUSED */
 
   logic                [MemAddrWidth-1 : 0] c_beataddress;
@@ -68,8 +104,8 @@ module tluh_mem_bridge #(
 
   logic                                     c_outputdv;
   logic                                     r_outputdr;
-  type (tlu_port.dc)                        n_outputdc;
-  type (tlu_port.dd)                        n_outputdd;
+  //type (tlu_port.dc)                        n_outputdc;
+  //type (tlu_port.dd)                        n_outputdd;
 
   // Input registration queue
   fifo_ar #(
