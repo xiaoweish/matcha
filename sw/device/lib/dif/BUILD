@@ -246,4 +246,25 @@ cc_library(
     ],
 )
 
+cc_library(
+    name = "alert_handler",
+    srcs = [
+        "@lowrisc_opentitan//sw/device/lib/dif:autogen/dif_alert_handler_autogen.c",
+        "@lowrisc_opentitan//sw/device/lib/dif:dif_alert_handler.c",
+    ],
+    hdrs = [
+        "@lowrisc_opentitan//sw/device/lib/dif:autogen/dif_alert_handler_autogen.h",
+        "@lowrisc_opentitan//sw/device/lib/dif:dif_alert_handler.h",
+    ],
+    deps = [
+        "//hw/top_matcha:alert_handler_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:bitfield",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+    ],
+)
+
 #TODO(b/249392661): Add unit test for each dif component.

@@ -60,7 +60,7 @@ genhdr = """// Copyright 2022 Google Inc.
 
 GENCMD = ("// util/topgen_matcha.py "
           "-t hw/top_{topname}/data/top_{topname}.hjson\n"
-          "// -o {out_path}}")
+          "// -o {out_path}")
 
 SRCTREE_TOP = Path(__file__).parent.parent.resolve()
 
@@ -1451,16 +1451,17 @@ def main():
         # generate documentation for toplevel
         gen_top_docs(completecfg, c_helper, out_path)
 
-        # Skip generating the sw/device/tests since there is no good SW
-        # out-of-tree build mechanism
         # Auto-generate tests in "sw/device/tests/autogen" area.
-        # gencmd = warnhdr + GENCMD.format(topname=topname)
-        # for fname in ["plic_all_irqs_test.c",  "alert_test.c", "BUILD"]:
-        #     outfile = SRCTREE_TOP / "sw/device/tests/autogen" / fname
-        #     render_template(TOPGEN_TEMPLATE_MATCHA_PATH / f"{fname}.tpl",
-        #                     outfile,
-        #                     helper=c_helper,
-        #                     gencmd=gencmd)
+        out_path = SRCTREE_TOP / "sw/device/tests/autogen"
+        gencmd = warnhdr + GENCMD.format(topname=topname,
+                                         out_path=os.path.relpath(out_path,
+                                                                  SRCTREE_TOP))
+        for fname in ["alert_test.c"]:
+            outfile = SRCTREE_TOP / "sw/device/tests/autogen" / fname
+            render_template(TOPGEN_TEMPLATE_MATCHA_PATH / f"{fname}.tpl",
+                            outfile,
+                            helper=c_helper,
+                            gencmd=gencmd)
 
 
 if __name__ == "__main__":
