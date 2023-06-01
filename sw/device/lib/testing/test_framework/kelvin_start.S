@@ -2,16 +2,16 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
-// A starting functions for simple kelvin programs. Notice there is no heap set
-// in this script.
+// A starting functions for simple kelvin programs.
 
 /**
  * Entry point.
  */
         .section ._init
         .balign 4
-        .type ._init, @function
-_init:
+        .global _start
+        .type _start, @function
+_start:
         ###############################################
         # Put all scalar registers into a known state #
         ###############################################
@@ -43,6 +43,24 @@ _init:
         mv   t4, zero
         mv   t5, zero
         mv   t6, zero
+
+        # Zero out the bss section
+        la   a0, __bss_start__
+        la   a1, __bss_end__
+        call crt_section_clear
+
+        # Initialize arrays
+        la   s0, __init_array_start
+        la   s1, __init_array_end
+        bgeu s0, s1, init_array_loop_end
+init_array_loop:
+        lw   t0, 0(s0)
+        jalr t0
+        addi s0, s0, 0x4
+        bltu s0, s1, init_array_loop
+init_array_loop_end:
+
+
         #############
         # Call main #
         #############

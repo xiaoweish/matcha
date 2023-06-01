@@ -18,16 +18,14 @@ MEMORY {
   TCM(rwx): ORIGIN = 0x00000000, LENGTH = LENGTH(ram_ml_dmem)
 }
 
-_stack_size = 0x1000;
-_stack_end = LENGTH(TCM) - 64;
-_stack_start = _stack_end - _stack_size;
+_stack_size = 0x4000;
+__heap_size__ = 0x1000;
 
-ENTRY(_init)
+ENTRY(_start)
 
 SECTIONS {
   . = ORIGIN(TCM);
   .text : ALIGN(4) {
-    _init = .;
     *(._init)
     *(.text)
     *(.text.*)
@@ -77,5 +75,17 @@ SECTIONS {
     *(.bss)
     *(.bss.*)
     __bss_end__ = .;
+  } > TCM
+
+  .heap : ALIGN(4) {
+    __heap_start__ = .;
+    . += __heap_size__;
+    __heap_end__ = .;
+  } > TCM
+
+  .stack : ALIGN(4) {
+    __stack_start__ = .;
+    . += _stack_size;
+    __stack_end__ = .;
   } > TCM
 }

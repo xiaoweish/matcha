@@ -16,6 +16,12 @@ new_local_repository(
     path = "../../hw/ip/isp",
 )
 
+new_local_repository(
+    name = "kelvin-gcc",
+    build_file = "third_party/kelvin-gcc/BUILD",
+    path = "../../cache/toolchain_kelvin",
+)
+
 # CRT is the Compiler Repository Toolkit.  It contains the configuration for
 # the windows compiler.
 load("@lowrisc_opentitan//third_party/crt:repos.bzl", "crt_repos")
@@ -33,6 +39,10 @@ crt_deps()
 load("@crt//config:registration.bzl", "crt_register_toolchains")
 
 crt_register_toolchains(riscv32 = True)
+
+load("//platforms:registration.bzl", "kelvin_register_toolchain")
+
+kelvin_register_toolchain()
 
 # Tools for release automation
 load("@lowrisc_opentitan//third_party/github:repos.bzl", "github_tools_repos")

@@ -25,6 +25,7 @@ build --workspace_status_command=util/get_matcha_workspace_status.sh
 # This enables convenient building for opentitan targets with the argument
 # --config=riscv32
 build:riscv32 --platforms=@crt//platforms/riscv32:opentitan
+build:kelvin --platforms=//platforms/riscv32:kelvin
 
 # Shared configuration for clang's source-based coverage instrumentation.
 # Bazel seems to support this only partially, thus we have to perform some
