@@ -8,6 +8,7 @@
 
 #include <stdint.h>
 
+#include "sw/device/lib/dif/dif_gpio.h"
 #include "sw/device/lib/dif/dif_pinmux.h"
 
 /**
@@ -20,5 +21,8 @@
  * This function is specific to top_matcha
  */
 void pinmux_testutils_init(dif_pinmux_t *pinmux);
+
+extern const dif_pinmux_index_t kPinmuxTestutilsGpioInselPins[kDifGpioNumPins];
+extern const dif_pinmux_index_t kPinmuxTestutilsGpioMioOutPins[kDifGpioNumPins];
 
 #endif  // MATCHA_SW_DEVICE_LIB_TESTING_PINMUX_TESTUTILS_H_

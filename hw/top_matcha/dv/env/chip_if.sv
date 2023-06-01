@@ -396,6 +396,10 @@ interface chip_if;
   // overlap with these pins. If they do, we could set masks and limit the GPIOs to a smaller
   // subset. The selection below prevents as much contention as possible on the IOs, considering
   // various modes the testbench AND the device can be in.
+  //
+  // NB: Keep these definitions aligned with
+  // hw/top_matcha/rtl/chip_matcha_verilator.sv and
+  // sw/device/lib/testing/pinmux_testutils.c
   pins_if #(.Width(NUM_GPIOS), .PullStrength("Weak")) gpios_if(
     .pins({mios[top_matcha_pkg::MioPadIoa0], mios[top_matcha_pkg::MioPadIoa1],
            mios[top_matcha_pkg::MioPadIoa2], mios[top_matcha_pkg::MioPadIoa3],
@@ -403,16 +407,16 @@ interface chip_if;
            mios[top_matcha_pkg::MioPadIoa6], mios[top_matcha_pkg::MioPadIoa7],
            mios[top_matcha_pkg::MioPadIoa8], mios[top_matcha_pkg::MioPadIob0],
            mios[top_matcha_pkg::MioPadIob1], mios[top_matcha_pkg::MioPadIob2],
-           mios[top_matcha_pkg::MioPadIob3], mios[top_matcha_pkg::MioPadIob6],
+           mios[top_matcha_pkg::MioPadIob3], mios[top_matcha_pkg::MioPadIob4],
+           mios[top_matcha_pkg::MioPadIob5], mios[top_matcha_pkg::MioPadIob6],
            mios[top_matcha_pkg::MioPadIob7], mios[top_matcha_pkg::MioPadIob8],
-           mios[top_matcha_pkg::MioPadIob9], mios[top_matcha_pkg::MioPadIob10],
-           mios[top_matcha_pkg::MioPadIob11], mios[top_matcha_pkg::MioPadIob12],
+           mios[top_matcha_pkg::MioPadIob10], mios[top_matcha_pkg::MioPadIob11],
+           mios[top_matcha_pkg::MioPadIob12], mios[top_matcha_pkg::MioPadIoc6],
            mios[top_matcha_pkg::MioPadIoc0], mios[top_matcha_pkg::MioPadIoc1],
-           mios[top_matcha_pkg::MioPadIoc2], mios[top_matcha_pkg::MioPadIoc5],
-           mios[top_matcha_pkg::MioPadIoc6], mios[top_matcha_pkg::MioPadIoc7],
-           mios[top_matcha_pkg::MioPadIoc8], mios[top_matcha_pkg::MioPadIoc9],
-           mios[top_matcha_pkg::MioPadIoc12], mios[top_matcha_pkg::MioPadIor0],
-           mios[top_matcha_pkg::MioPadIor1], mios[top_matcha_pkg::MioPadIor2]})
+           mios[top_matcha_pkg::MioPadIoc2], mios[top_matcha_pkg::MioPadIoc7],
+           mios[top_matcha_pkg::MioPadIoc9], mios[top_matcha_pkg::MioPadIoc5],
+           mios[top_matcha_pkg::MioPadIor6], mios[top_matcha_pkg::MioPadIor7],
+           mios[top_matcha_pkg::MioPadIoc8], mios[top_matcha_pkg::MioPadIor10]})
   );
 
   // Functional (muxed) interface: JTAG (valid during debug enabled LC state only).
