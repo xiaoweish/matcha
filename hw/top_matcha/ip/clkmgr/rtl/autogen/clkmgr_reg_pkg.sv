@@ -8,7 +8,7 @@ package clkmgr_reg_pkg;
 
   // Param list
   parameter int NumGroups = 7;
-  parameter int NumSwGateableClocks = 6;
+  parameter int NumSwGateableClocks = 8;
   parameter int NumHintableClocks = 4;
   parameter int NumAlerts = 2;
 
@@ -58,10 +58,16 @@ package clkmgr_reg_pkg;
     } clk_usb_peri_en;
     struct packed {
       logic        q;
-    } clk_smc_peri_en;
+    } clk_video_peri_en;
     struct packed {
       logic        q;
     } clk_ml_peri_en;
+    struct packed {
+      logic        q;
+    } clk_audio_peri_en;
+    struct packed {
+      logic        q;
+    } clk_smc_peri_en;
   } clkmgr_reg2hw_clk_enables_reg_t;
 
   typedef struct packed {
@@ -381,10 +387,10 @@ package clkmgr_reg_pkg;
 
   // Register -> HW type
   typedef struct packed {
-    clkmgr_reg2hw_alert_test_reg_t alert_test; // [235:232]
-    clkmgr_reg2hw_extclk_ctrl_reg_t extclk_ctrl; // [231:224]
-    clkmgr_reg2hw_jitter_enable_reg_t jitter_enable; // [223:220]
-    clkmgr_reg2hw_clk_enables_reg_t clk_enables; // [219:214]
+    clkmgr_reg2hw_alert_test_reg_t alert_test; // [237:234]
+    clkmgr_reg2hw_extclk_ctrl_reg_t extclk_ctrl; // [233:226]
+    clkmgr_reg2hw_jitter_enable_reg_t jitter_enable; // [225:222]
+    clkmgr_reg2hw_clk_enables_reg_t clk_enables; // [221:214]
     clkmgr_reg2hw_clk_hints_reg_t clk_hints; // [213:210]
     clkmgr_reg2hw_measure_ctrl_regwen_reg_t measure_ctrl_regwen; // [209:209]
     clkmgr_reg2hw_audio_meas_ctrl_en_reg_t audio_meas_ctrl_en; // [208:205]

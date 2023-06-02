@@ -1178,7 +1178,7 @@ module top_matcha #(
   assign lpg_cg_en[25] = clkmgr_aon_cg_en.io_div4_peri;
   assign lpg_rst_en[25] = rstmgr_aon_rst_en.cam_i2c[rstmgr_pkg::Domain0Sel];
   // peri_smc_0
-  assign lpg_cg_en[26] = clkmgr_aon_cg_en.smc_peri;
+  assign lpg_cg_en[26] = clkmgr_aon_cg_en.video_peri;
   assign lpg_rst_en[26] = rstmgr_aon_rst_en.smc[rstmgr_pkg::Domain0Sel];
   // infra_smc_0
   assign lpg_cg_en[27] = clkmgr_aon_cg_en.smc_infra;
@@ -1235,6 +1235,10 @@ module top_matcha #(
     assign unused_cg_en_16 = clkmgr_aon_cg_en.audio_infra;
     prim_mubi_pkg::mubi4_t unused_cg_en_17;
     assign unused_cg_en_17 = clkmgr_aon_cg_en.io_div2_peri;
+    prim_mubi_pkg::mubi4_t unused_cg_en_18;
+    assign unused_cg_en_18 = clkmgr_aon_cg_en.audio_peri;
+    prim_mubi_pkg::mubi4_t unused_cg_en_19;
+    assign unused_cg_en_19 = clkmgr_aon_cg_en.smc_peri;
     prim_mubi_pkg::mubi4_t unused_rst_en_0;
     assign unused_rst_en_0 = rstmgr_aon_rst_en.por_aon[rstmgr_pkg::DomainAonSel];
     prim_mubi_pkg::mubi4_t unused_rst_en_1;
@@ -3171,9 +3175,9 @@ module top_matcha #(
       .tl_o(isp_wrapper_tl_rsp),
 
       // Clock and reset connections
-      .clk_i (clkmgr_aon_clocks.clk_smc_peri),
-      .clk_core_i (clkmgr_aon_clocks.clk_smc_peri),
-      .clk_axi_i (clkmgr_aon_clocks.clk_smc_peri),
+      .clk_i (clkmgr_aon_clocks.clk_video_peri),
+      .clk_core_i (clkmgr_aon_clocks.clk_video_peri),
+      .clk_axi_i (clkmgr_aon_clocks.clk_video_peri),
       .rst_ni (rstmgr_aon_resets.rst_smc_n[rstmgr_pkg::Domain0Sel])
   );
   dma u_dma_smc (
@@ -3343,7 +3347,7 @@ module top_matcha #(
 
       // Clock and reset connections
       .clk_i (clkmgr_aon_clocks.clk_io_div4_peri),
-      .clk_audio_i (clkmgr_aon_clocks.clk_usb_peri),
+      .clk_audio_i (clkmgr_aon_clocks.clk_audio_peri),
       .rst_ni (rstmgr_aon_resets.rst_sys_io_div4_n[rstmgr_pkg::Domain0Sel])
   );
   rv_core_smc #(
@@ -3416,8 +3420,8 @@ module top_matcha #(
       .scan_rst_ni,
 
       // Clock and reset connections
-      .clk_i (clkmgr_aon_clocks.clk_smc_infra),
-      .clk_esc_i (clkmgr_aon_clocks.clk_io_div4_infra),
+      .clk_i (clkmgr_aon_clocks.clk_smc_peri),
+      .clk_esc_i (clkmgr_aon_clocks.clk_io_div4_peri),
       .rst_ni (rstmgr_aon_resets.rst_smc_n[rstmgr_pkg::Domain0Sel]),
       .rst_esc_ni (rstmgr_aon_resets.rst_lc_io_div4_n[rstmgr_pkg::Domain0Sel])
   );

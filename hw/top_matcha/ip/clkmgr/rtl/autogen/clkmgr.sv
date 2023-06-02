@@ -1092,8 +1092,10 @@
   logic clk_io_div2_peri_sw_en;
   logic clk_io_peri_sw_en;
   logic clk_usb_peri_sw_en;
-  logic clk_smc_peri_sw_en;
+  logic clk_video_peri_sw_en;
   logic clk_ml_peri_sw_en;
+  logic clk_audio_peri_sw_en;
+  logic clk_smc_peri_sw_en;
 
   prim_flop_2sync #(
     .Width(1)
@@ -1265,44 +1267,44 @@
 
   prim_flop_2sync #(
     .Width(1)
-  ) u_clk_smc_peri_sw_en_sync (
-    .clk_i(clk_smc_i),
-    .rst_ni(rst_smc_ni),
-    .d_i(reg2hw.clk_enables.clk_smc_peri_en.q),
-    .q_o(clk_smc_peri_sw_en)
+  ) u_clk_video_peri_sw_en_sync (
+    .clk_i(clk_video_i),
+    .rst_ni(rst_video_ni),
+    .d_i(reg2hw.clk_enables.clk_video_peri_en.q),
+    .q_o(clk_video_peri_sw_en)
   );
 
   // Declared as size 1 packed array to avoid FPV warning.
-  prim_mubi_pkg::mubi4_t [0:0] clk_smc_peri_scanmode;
+  prim_mubi_pkg::mubi4_t [0:0] clk_video_peri_scanmode;
   prim_mubi4_sync #(
     .NumCopies(1),
     .AsyncOn(0)
-  ) u_clk_smc_peri_scanmode_sync  (
+  ) u_clk_video_peri_scanmode_sync  (
     .clk_i,
     .rst_ni,
     .mubi_i(scanmode_i),
-    .mubi_o(clk_smc_peri_scanmode)
+    .mubi_o(clk_video_peri_scanmode)
   );
 
-  logic clk_smc_peri_combined_en;
-  assign clk_smc_peri_combined_en = clk_smc_peri_sw_en & clk_smc_en;
+  logic clk_video_peri_combined_en;
+  assign clk_video_peri_combined_en = clk_video_peri_sw_en & clk_video_en;
   prim_clock_gating #(
     .FpgaBufGlobal(1'b1) // This clock spans across multiple clock regions.
-  ) u_clk_smc_peri_cg (
-    .clk_i(clk_smc_i),
-    .en_i(clk_smc_peri_combined_en),
-    .test_en_i(mubi4_test_true_strict(clk_smc_peri_scanmode[0])),
-    .clk_o(clocks_o.clk_smc_peri)
+  ) u_clk_video_peri_cg (
+    .clk_i(clk_video_i),
+    .en_i(clk_video_peri_combined_en),
+    .test_en_i(mubi4_test_true_strict(clk_video_peri_scanmode[0])),
+    .clk_o(clocks_o.clk_video_peri)
   );
 
   // clock gated indication for alert handler
   prim_mubi4_sender #(
     .ResetValue(MuBi4True)
-  ) u_prim_mubi4_sender_clk_smc_peri (
-    .clk_i(clk_smc_i),
-    .rst_ni(rst_smc_ni),
-    .mubi_i(((clk_smc_peri_combined_en) ? MuBi4False : MuBi4True)),
-    .mubi_o(cg_en_o.smc_peri)
+  ) u_prim_mubi4_sender_clk_video_peri (
+    .clk_i(clk_video_i),
+    .rst_ni(rst_video_ni),
+    .mubi_i(((clk_video_peri_combined_en) ? MuBi4False : MuBi4True)),
+    .mubi_o(cg_en_o.video_peri)
   );
 
   prim_flop_2sync #(
@@ -1345,6 +1347,90 @@
     .rst_ni(rst_ml_ni),
     .mubi_i(((clk_ml_peri_combined_en) ? MuBi4False : MuBi4True)),
     .mubi_o(cg_en_o.ml_peri)
+  );
+
+  prim_flop_2sync #(
+    .Width(1)
+  ) u_clk_audio_peri_sw_en_sync (
+    .clk_i(clk_audio_i),
+    .rst_ni(rst_audio_ni),
+    .d_i(reg2hw.clk_enables.clk_audio_peri_en.q),
+    .q_o(clk_audio_peri_sw_en)
+  );
+
+  // Declared as size 1 packed array to avoid FPV warning.
+  prim_mubi_pkg::mubi4_t [0:0] clk_audio_peri_scanmode;
+  prim_mubi4_sync #(
+    .NumCopies(1),
+    .AsyncOn(0)
+  ) u_clk_audio_peri_scanmode_sync  (
+    .clk_i,
+    .rst_ni,
+    .mubi_i(scanmode_i),
+    .mubi_o(clk_audio_peri_scanmode)
+  );
+
+  logic clk_audio_peri_combined_en;
+  assign clk_audio_peri_combined_en = clk_audio_peri_sw_en & clk_audio_en;
+  prim_clock_gating #(
+    .FpgaBufGlobal(1'b1) // This clock spans across multiple clock regions.
+  ) u_clk_audio_peri_cg (
+    .clk_i(clk_audio_i),
+    .en_i(clk_audio_peri_combined_en),
+    .test_en_i(mubi4_test_true_strict(clk_audio_peri_scanmode[0])),
+    .clk_o(clocks_o.clk_audio_peri)
+  );
+
+  // clock gated indication for alert handler
+  prim_mubi4_sender #(
+    .ResetValue(MuBi4True)
+  ) u_prim_mubi4_sender_clk_audio_peri (
+    .clk_i(clk_audio_i),
+    .rst_ni(rst_audio_ni),
+    .mubi_i(((clk_audio_peri_combined_en) ? MuBi4False : MuBi4True)),
+    .mubi_o(cg_en_o.audio_peri)
+  );
+
+  prim_flop_2sync #(
+    .Width(1)
+  ) u_clk_smc_peri_sw_en_sync (
+    .clk_i(clk_smc_i),
+    .rst_ni(rst_smc_ni),
+    .d_i(reg2hw.clk_enables.clk_smc_peri_en.q),
+    .q_o(clk_smc_peri_sw_en)
+  );
+
+  // Declared as size 1 packed array to avoid FPV warning.
+  prim_mubi_pkg::mubi4_t [0:0] clk_smc_peri_scanmode;
+  prim_mubi4_sync #(
+    .NumCopies(1),
+    .AsyncOn(0)
+  ) u_clk_smc_peri_scanmode_sync  (
+    .clk_i,
+    .rst_ni,
+    .mubi_i(scanmode_i),
+    .mubi_o(clk_smc_peri_scanmode)
+  );
+
+  logic clk_smc_peri_combined_en;
+  assign clk_smc_peri_combined_en = clk_smc_peri_sw_en & clk_smc_en;
+  prim_clock_gating #(
+    .FpgaBufGlobal(1'b1) // This clock spans across multiple clock regions.
+  ) u_clk_smc_peri_cg (
+    .clk_i(clk_smc_i),
+    .en_i(clk_smc_peri_combined_en),
+    .test_en_i(mubi4_test_true_strict(clk_smc_peri_scanmode[0])),
+    .clk_o(clocks_o.clk_smc_peri)
+  );
+
+  // clock gated indication for alert handler
+  prim_mubi4_sender #(
+    .ResetValue(MuBi4True)
+  ) u_prim_mubi4_sender_clk_smc_peri (
+    .clk_i(clk_smc_i),
+    .rst_ni(rst_smc_ni),
+    .mubi_i(((clk_smc_peri_combined_en) ? MuBi4False : MuBi4True)),
+    .mubi_o(cg_en_o.smc_peri)
   );
 
 

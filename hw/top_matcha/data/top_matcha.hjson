@@ -895,7 +895,7 @@
     },
     { name: "isp_wrapper",
       type: "isp_wrapper",
-      clock_srcs: {clk_i: "smc", clk_core_i: "smc", clk_axi_i: "smc"},
+      clock_srcs: {clk_i: "video", clk_core_i: "video", clk_axi_i: "video"},
       clock_group: "peri",
       reset_connections: {rst_ni: "smc"}, // SW controlled reset
       base_addr: "0x54060000",
@@ -986,7 +986,7 @@
     },
     { name: "i2s0", //TODO Waiting on audio clock to be ready. USB clk used temporarily.
       type: "i2s",
-      clock_srcs: {clk_i: "io_div4", clk_audio_i: "usb"},
+      clock_srcs: {clk_i: "io_div4", clk_audio_i: "audio"},
       clock_group: "peri",
       reset_connections: {rst_ni: "sys_io_div4"},
       base_addr: "0x54100000",
@@ -1020,7 +1020,7 @@
                    ASIDWidth: "9"
                   },
       clock_srcs: {clk_i: "smc", clk_esc_i: "io_div4"},  //To-do, use a different clock late.
-      clock_group: "infra",
+      clock_group: "peri",
       reset_connections: {rst_ni: "smc", rst_esc_ni: "lc_io_div4"},
       base_addr: "0x54030000",
       attr: "reggen_top",

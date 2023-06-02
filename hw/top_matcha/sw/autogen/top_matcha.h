@@ -2206,9 +2206,11 @@ typedef enum top_matcha_gateable_clocks {
   kTopMatchaGateableClocksIoDiv2Peri = 1, /**< Clock clk_io_div2_peri in group peri */
   kTopMatchaGateableClocksIoPeri = 2, /**< Clock clk_io_peri in group peri */
   kTopMatchaGateableClocksUsbPeri = 3, /**< Clock clk_usb_peri in group peri */
-  kTopMatchaGateableClocksSmcPeri = 4, /**< Clock clk_smc_peri in group peri */
+  kTopMatchaGateableClocksVideoPeri = 4, /**< Clock clk_video_peri in group peri */
   kTopMatchaGateableClocksMlPeri = 5, /**< Clock clk_ml_peri in group peri */
-  kTopMatchaGateableClocksLast = 5, /**< \internal Last Valid Gateable Clock */
+  kTopMatchaGateableClocksAudioPeri = 6, /**< Clock clk_audio_peri in group peri */
+  kTopMatchaGateableClocksSmcPeri = 7, /**< Clock clk_smc_peri in group peri */
+  kTopMatchaGateableClocksLast = 7, /**< \internal Last Valid Gateable Clock */
 } top_matcha_gateable_clocks_t;
 
 /**
