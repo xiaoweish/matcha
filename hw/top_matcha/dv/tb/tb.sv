@@ -186,6 +186,50 @@ module tb;
     .*
   );
 
+  // Connect the SMC SRAM directly inside rv_core_smc.
+  `define SIM_SMC_SRAM_IF u_sim_smc_sram.u_sim_sram_if
+  // Instantiate & connect the simulation SRAM inside the SMC CPU (rv_core_ibex) using forces.
+  bit stub_smc;
+  initial begin
+    void'($value$plusargs("stub_smc_core=%0b", stub_smc));
+  end
+
+  bit en_sim_smc_sram = 1'b1;
+  wire sel_sim_smc_sram = !stub_smc & en_sim_smc_sram;
+
+  sim_sram u_sim_smc_sram (
+    .clk_i    (sel_sim_smc_sram ? `SMC_CPU_HIER.clk_i : 1'b0),
+    .rst_ni   (`SMC_CPU_HIER.rst_ni),
+    .tl_in_i  (tlul_pkg::tl_h2d_t'(`SMC_CPU_HIER.u_tlul_req_buf.out_o)),
+    .tl_in_o  (),
+    .tl_out_o (),
+    .tl_out_i ()
+  );
+
+  initial begin
+    void'($value$plusargs("en_sim_smc_sram=%0b", en_sim_smc_sram));
+    if (!stub_smc && en_sim_smc_sram) begin
+      `SIM_SMC_SRAM_IF.start_addr = SW_DV_SMC_START_ADDR;
+      force `SMC_CPU_HIER.u_tlul_rsp_buf.in_i = u_sim_smc_sram.tl_in_o;
+    end
+  end
+
+  // Bind the SW test status interface directly to the sim SRAM interface.
+  bind `SIM_SMC_SRAM_IF sw_test_status_if u_sw_smc_test_status_if (
+    .addr     (tl_h2d.a_address),
+    .data     (tl_h2d.a_data[15:0]),
+    .fetch_en (dut.chip_if.pwrmgr_cpu_fetch_en),
+    .*
+  );
+
+  // Bind the SW logger interface directly to the sim SRAM interface.
+  bind `SIM_SMC_SRAM_IF sw_logger_if u_sw_smc_logger_if (
+    .addr (tl_h2d.a_address),
+    .data (tl_h2d.a_data),
+    .*
+  );
+
+
   initial begin
     // IO Interfaces
     uvm_config_db#(virtual chip_if)::set(null, "*.env", "chip_vif", dut.chip_if);
@@ -193,8 +237,12 @@ module tb;
     // SW logger and test status interfaces.
     uvm_config_db#(virtual sw_test_status_if)::set(
         null, "*.env", "sw_test_status_vif", `SIM_SRAM_IF.u_sw_test_status_if);
+    uvm_config_db#(virtual sw_test_status_if)::set(
+        null, "*.env", "sw_smc_test_status_vif", `SIM_SMC_SRAM_IF.u_sw_smc_test_status_if);
     uvm_config_db#(virtual sw_logger_if)::set(
         null, "*.env", "sw_logger_vif", `SIM_SRAM_IF.u_sw_logger_if);
+    uvm_config_db#(virtual sw_logger_if)::set(
+        null, "*.env", "sw_smc_logger_vif", `SIM_SMC_SRAM_IF.u_sw_smc_logger_if);
 
     // AST supply interface.
     uvm_config_db#(virtual ast_supply_if)::set(
@@ -333,6 +381,16 @@ module tb;
           .err_detection_scheme(mem_bkdr_util_pkg::EccInv_39_32),
           .system_base_addr    (top_matcha_pkg::TOP_MATCHA_RAM_RET_AON_BASE_ADDR));
       `MEM_BKDR_UTIL_FILE_OP(m_mem_bkdr_util[RamRet0], `RAM_RET_MEM_HIER)
+
+     `uvm_info("tb.sv", "Creating mem_bkdr_util instance for SMC_RAM", UVM_MEDIUM)
+      m_mem_bkdr_util[Smc_ram] = new(
+          .name  ("mem_bkdr_util[Smc_ram]"),
+          .path  (`DV_STRINGIFY(`SMC_RAM_HIER)),
+          .depth ($size(`SMC_RAM_HIER)),
+          .n_bits($bits(`SMC_RAM_HIER)),
+          .err_detection_scheme(mem_bkdr_util_pkg::ErrDetectionNone),
+          .system_base_addr    (top_matcha_pkg::TOP_MATCHA_RAM_SMC_BASE_ADDR));
+      `MEM_BKDR_UTIL_FILE_OP(m_mem_bkdr_util[Smc_ram], `SMC_RAM_HIER)
 
       `uvm_info("tb.sv", "Creating mem_bkdr_util instance for ROM", UVM_MEDIUM)
       m_mem_bkdr_util[Rom] = new(

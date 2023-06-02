@@ -11,6 +11,14 @@ cc_library(
 )
 
 cc_library(
+    name = "smc_sim_dv",
+    srcs = ["device_smc_sim_dv.c"],
+    deps = [
+        ":device",
+    ],
+)
+
+cc_library(
     name = "smc_sim_verilator",
     srcs = ["device_smc_sim_verilator.c"],
     deps = [
