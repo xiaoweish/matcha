@@ -8,6 +8,10 @@ load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "sec_flash_bin
 
 package(default_visibility = ["//visibility:public"])
 
+sec_fpga_device = {
+    "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
+}
+
 # TODO: We could put all matcha related tests into a separate directory.
 sec_flash_binary(
     name = "smc_ctrl_test",
@@ -41,13 +45,18 @@ sec_flash_binary(
 sec_flash_binary(
     name = "i2s_rx_test",
     srcs = [
-        "i2s_rx_test.c",
+        "simple_sec.c",
         "//sw/device/tests/smc:smc_i2s_rx_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
     ],
+    defines = [
+        "I2S_RX_TEST",
+        "HAS_SMC_BIN",
+    ],
+    per_device_deps = sec_fpga_device,
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:i2s",
@@ -60,13 +69,18 @@ sec_flash_binary(
 sec_flash_binary(
     name = "i2s_tx_test",
     srcs = [
-        "i2s_tx_test.c",
+        "simple_sec.c",
         "//sw/device/tests/smc:smc_i2s_tx_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
     ],
+    defines = [
+        "I2S_TX_TEST",
+        "HAS_SMC_BIN",
+    ],
+    per_device_deps = sec_fpga_device,
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:i2s",
@@ -169,13 +183,18 @@ sec_flash_binary(
 sec_flash_binary(
     name = "supervisor_mode_test",
     srcs = [
-        "supervisor_mode_test.c",
+        "simple_sec.c",
         "//sw/device/tests/smc:smc_supervisor_mode_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
     ],
+    defines = [
+        "SUPERVISOR_MODE_TEST",
+        "HAS_SMC_BIN",
+    ],
+    per_device_deps = sec_fpga_device,
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
@@ -185,13 +204,18 @@ sec_flash_binary(
 sec_flash_binary(
     name = "virtual_memory_test",
     srcs = [
-        "virtual_memory_test.c",
+        "simple_sec.c",
         "//sw/device/tests/smc:smc_virtual_memory_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
     ],
+    defines = [
+        "VIRTUAL_MEMORY_TEST",
+        "HAS_SMC_BIN",
+    ],
+    per_device_deps = sec_fpga_device,
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
@@ -212,6 +236,7 @@ sec_flash_binary(
         "HAS_SMC_BIN",
         "PAGE_BOUNDARY_TEST",
     ],
+    per_device_deps = sec_fpga_device,
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
@@ -232,6 +257,7 @@ sec_flash_binary(
         "HAS_SMC_BIN",
         "LSU_PAGE_BOUNDARY_TEST",
     ],
+    per_device_deps = sec_fpga_device,
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
@@ -252,6 +278,7 @@ sec_flash_binary(
         "HAS_SMC_BIN",
         "INTERRUPT_BOUNDARY_TEST",
     ],
+    per_device_deps = sec_fpga_device,
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
@@ -272,6 +299,7 @@ sec_flash_binary(
         "HAS_SMC_BIN",
         "LSU_INTERRUPT_BOUNDARY_TEST",
     ],
+    per_device_deps = sec_fpga_device,
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
@@ -298,16 +326,18 @@ sec_flash_binary(
 sec_flash_binary(
     name = "cam_i2c_test",
     srcs = [
-        "cam_i2c_test.c",
+        "simple_sec.c",
         "//sw/device/tests/smc:smc_cam_i2c_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
     ],
-    per_device_deps = {
-        "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
-    },
+    defines = [
+        "CAM_I2C_TEST",
+        "HAS_SMC_BIN",
+    ],
+    per_device_deps = sec_fpga_device,
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
@@ -539,14 +569,14 @@ matcha_verilator_test(
 matcha_verilator_test(
     name = "verilator_i2s_rx_test",
     timeout = "eternal",
-    sec_flash_binary = ":i2s_rx_test",
+    sec_flash_binary = ":simple_sec",
     smc_flash_binary = "//sw/device/tests/smc:smc_i2s_rx_test",
 )
 
 matcha_verilator_test(
     name = "verilator_i2s_tx_test",
     timeout = "eternal",
-    sec_flash_binary = ":i2s_tx_test",
+    sec_flash_binary = ":simple_sec",
     smc_flash_binary = "//sw/device/tests/smc:smc_i2s_tx_test",
 )
 
