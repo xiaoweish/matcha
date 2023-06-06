@@ -8,41 +8,63 @@
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/dif/dif_base.h"
+#include "sw/device/lib/dif/dif_gpio.h"
 #include "sw/device/lib/dif/dif_pinmux.h"
 #include "sw/device/lib/runtime/hart.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 
-#define NUM_GPIO 32
+// NB: Keep these definitions aligned with
+// hw/top_matcha/rtl/chip_matcha_verilator.sv and
+// hw/top_matcha/dv/env/chip_if.sv
+const dif_pinmux_index_t kPinmuxTestutilsGpioInselPins[kDifGpioNumPins] = {
+  kTopMatchaPinmuxInselIoa0, kTopMatchaPinmuxInselIoa1,
+  kTopMatchaPinmuxInselIoa2, kTopMatchaPinmuxInselIoa3,
+  kTopMatchaPinmuxInselIoa4, kTopMatchaPinmuxInselIoa5,
+  kTopMatchaPinmuxInselIoa6, kTopMatchaPinmuxInselIoa7,
+  kTopMatchaPinmuxInselIoa8, kTopMatchaPinmuxInselIob0,
+  kTopMatchaPinmuxInselIob1, kTopMatchaPinmuxInselIob2,
+  kTopMatchaPinmuxInselIob3, kTopMatchaPinmuxInselIob4,
+  kTopMatchaPinmuxInselIob5, kTopMatchaPinmuxInselIob6,
+  kTopMatchaPinmuxInselIob7, kTopMatchaPinmuxInselIob8,
+  kTopMatchaPinmuxInselIob10, kTopMatchaPinmuxInselIob11,
+  kTopMatchaPinmuxInselIob12, kTopMatchaPinmuxInselIoc6,
+  kTopMatchaPinmuxInselIoc0, kTopMatchaPinmuxInselIoc1,
+  kTopMatchaPinmuxInselIoc2, kTopMatchaPinmuxInselIoc7,
+  kTopMatchaPinmuxInselIoc9, kTopMatchaPinmuxInselIoc5,
+  kTopMatchaPinmuxInselIor6, kTopMatchaPinmuxInselIor7,
+  kTopMatchaPinmuxInselIoc8, kTopMatchaPinmuxInselIor10,
+};
+
+const dif_pinmux_index_t kPinmuxTestutilsGpioMioOutPins[kDifGpioNumPins] = {
+  kTopMatchaPinmuxMioOutIoa0, kTopMatchaPinmuxMioOutIoa1,
+  kTopMatchaPinmuxMioOutIoa2, kTopMatchaPinmuxMioOutIoa3,
+  kTopMatchaPinmuxMioOutIoa4, kTopMatchaPinmuxMioOutIoa5,
+  kTopMatchaPinmuxMioOutIoa6, kTopMatchaPinmuxMioOutIoa7,
+  kTopMatchaPinmuxMioOutIoa8, kTopMatchaPinmuxMioOutIob0,
+  kTopMatchaPinmuxMioOutIob1, kTopMatchaPinmuxMioOutIob2,
+  kTopMatchaPinmuxMioOutIob3, kTopMatchaPinmuxMioOutIob4,
+  kTopMatchaPinmuxMioOutIob5, kTopMatchaPinmuxMioOutIob6,
+  kTopMatchaPinmuxMioOutIob7, kTopMatchaPinmuxMioOutIob8,
+  kTopMatchaPinmuxMioOutIob10, kTopMatchaPinmuxMioOutIob11,
+  kTopMatchaPinmuxMioOutIob12, kTopMatchaPinmuxMioOutIoc6,
+  kTopMatchaPinmuxMioOutIoc0, kTopMatchaPinmuxMioOutIoc1,
+  kTopMatchaPinmuxMioOutIoc2, kTopMatchaPinmuxMioOutIoc7,
+  kTopMatchaPinmuxMioOutIoc9, kTopMatchaPinmuxMioOutIoc5,
+  kTopMatchaPinmuxMioOutIor6, kTopMatchaPinmuxMioOutIor7,
+  kTopMatchaPinmuxMioOutIoc8, kTopMatchaPinmuxMioOutIor10,
+};
 
 void pinmux_testutils_init(dif_pinmux_t *pinmux) {
-  // input: assign MIO0..MIO31 to GPIO0..GPIO31 (except UARTs)
-  for (uint32_t index = 0; index < NUM_GPIO; index++) {
-    dif_pinmux_index_t mio = kTopMatchaPinmuxInselIoa0 + index;
-    if (mio == kTopMatchaPinmuxInselIoc3 || mio == kTopMatchaPinmuxInselIoc10 ||
-        mio == kTopMatchaPinmuxInselIob4) {
-      // Avoid causing glitches: Don't assign the UART pins to a GPIO.
-      continue;
-    } else {
-      dif_pinmux_index_t gpio = kTopMatchaPinmuxPeripheralInGpioGpio0 + index;
-      CHECK_DIF_OK(dif_pinmux_input_select(pinmux, gpio, mio));
-    }
+  for (int i = 0; i < kDifGpioNumPins; ++i) {
+    dif_pinmux_index_t mio = kPinmuxTestutilsGpioInselPins[i];
+    dif_pinmux_index_t gpio = kTopMatchaPinmuxPeripheralInGpioGpio0 + i;
+    CHECK_DIF_OK(dif_pinmux_input_select(pinmux, gpio, mio));
   }
 
-  // output: assign GPIO0..GPIO31 to MIO0..MIO31 (except UARTs)
-  for (uint32_t index = 0; index < NUM_GPIO; index++) {
-    dif_pinmux_index_t mio = kTopMatchaPinmuxMioOutIoa0 + index;
-    if (mio == kTopMatchaPinmuxMioOutIoc3 ||
-        mio == kTopMatchaPinmuxMioOutIoc4 ||
-        mio == kTopMatchaPinmuxMioOutIoc10 ||
-        mio == kTopMatchaPinmuxMioOutIoc11 ||
-        mio == kTopMatchaPinmuxMioOutIob4 ||
-        mio == kTopMatchaPinmuxMioOutIob5) {
-      // Avoid causing glitches: Don't assign the UART pins to a GPIO.
-      continue;
-    } else {
-      dif_pinmux_index_t gpio = kTopMatchaPinmuxOutselGpioGpio0 + index;
-      CHECK_DIF_OK(dif_pinmux_output_select(pinmux, mio, gpio));
-    }
+  for (int i = 0; i < kDifGpioNumPins; ++i) {
+    dif_pinmux_index_t mio = kPinmuxTestutilsGpioMioOutPins[i];
+    dif_pinmux_index_t gpio = kTopMatchaPinmuxOutselGpioGpio0 + i;
+    CHECK_DIF_OK(dif_pinmux_output_select(pinmux, mio, gpio));
   }
 
   // Configure UART0 RX input to connect to MIO pad IOC3
