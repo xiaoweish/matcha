@@ -32,10 +32,10 @@ static dif_pinmux_index_t leds[] = {
 };
 
 static dif_pinmux_index_t switches[] = {
-    kTopMatchaPinmuxInselIoc8,
-    kTopMatchaPinmuxInselIoc5,
-    kTopMatchaPinmuxInselIoa2,
-    kTopMatchaPinmuxInselIoa3,
+    kTopMatchaPinmuxInselIor5,
+    kTopMatchaPinmuxInselIor6,
+    kTopMatchaPinmuxInselIor7,
+    kTopMatchaPinmuxInselIor10,
 };
 
 void configure_pinmux(void) {
@@ -116,7 +116,8 @@ void _ottf_main(void) {
   CHECK_DIF_OK(dif_spi_device_send(&spi, "SPI!", 4,
                                    /*bytes_sent=*/NULL));
 
-  uint32_t gpio_state = 0;
+  uint32_t gpio_state;
+  CHECK_DIF_OK(dif_gpio_read_all(&gpio, &gpio_state));
   while (true) {
     busy_spin_micros(10 * 1000);  // 10 ms
     gpio_state = demo_gpio_to_log_echo(&gpio, gpio_state);
