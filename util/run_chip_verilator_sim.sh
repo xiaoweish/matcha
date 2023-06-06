@@ -21,12 +21,6 @@ if [[ $# -lt 5 || $1 == "--help" ]]; then
   exit 0
 fi
 
-# In bazel build the verilator target has multiple outputs, so we need to trim
-# the non-executable one.
-while [[ $1 != *"Vchip_sim_tb" ]]; do
-  shift 1
-done
-
 VCHIP_TB=$1
 ROM_BIN=$2
 FLASH_BIN=$3
