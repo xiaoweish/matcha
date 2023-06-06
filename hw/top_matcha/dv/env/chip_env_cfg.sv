@@ -71,11 +71,13 @@ class chip_env_cfg #(type RAL_T = chip_ral_pkg::chip_reg_block) extends cip_base
   otp_type_e use_otp_image = OtpTypeLcStRma;
   string otp_images[otp_type_e];
 
-  uint               sw_test_timeout_ns = 12_000_000; // 12ms
-  sw_logger_vif      sw_logger_vif;
-  sw_test_status_vif sw_test_status_vif;
-  ast_supply_vif     ast_supply_vif;
-  ast_ext_clk_vif    ast_ext_clk_vif;
+  uint                      sw_test_timeout_ns = 12_000_000; // 12ms
+  sw_logger_vif             sw_logger_vif;
+  sw_test_status_vif        sw_test_status_vif;
+  sw_smc_logger_vif         sw_smc_logger_vif;
+  sw_smc_test_status_vif    sw_smc_test_status_vif;
+  ast_supply_vif            ast_supply_vif;
+  ast_ext_clk_vif           ast_ext_clk_vif;
 
   // Number of RAM tiles for each RAM instance.
   uint num_ram_main_tiles;
@@ -425,7 +427,7 @@ class chip_env_cfg #(type RAL_T = chip_ral_pkg::chip_reg_block) extends cip_base
           end
         end else if (i == SwTypeOtp) begin
           otp_images[OtpTypeCustom] = $sformatf("%0s.24.vmem", sw_images[i]);
-        end else if (i == SwTypeDebug) begin
+        end else if (i == SwTypeDebug || i == SwTypeSmc) begin
           sw_images[i] = $sformatf("%0s_%0s", sw_images[i], sw_build_device);
         end
       end

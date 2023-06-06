@@ -47,6 +47,7 @@ package chip_env_pkg;
   import pwm_monitor_pkg::*;
   import pwm_reg_pkg::NOutputs;
   import tl_main_pkg::ADDR_SPACE_RV_CORE_IBEX_SEC__CFG;
+  import tl_smc_pkg::ADDR_SPACE_RV_CORE_IBEX_SMC__CFG;
   import rv_core_ibex_reg_pkg::RV_CORE_IBEX_DV_SIM_WINDOW_OFFSET;
   import i2c_agent_pkg::*;
   import pattgen_agent_pkg::*;
@@ -67,6 +68,8 @@ package chip_env_pkg;
 
   typedef virtual sw_logger_if         sw_logger_vif;
   typedef virtual sw_test_status_if    sw_test_status_vif;
+  typedef virtual sw_logger_if         sw_smc_logger_vif;
+  typedef virtual sw_test_status_if    sw_smc_test_status_vif;
   typedef virtual ast_supply_if        ast_supply_vif;
   typedef virtual ast_ext_clk_if       ast_ext_clk_vif;
 
@@ -88,7 +91,8 @@ package chip_env_pkg;
     Otp,
     RamMain[16],
     RamRet[16],
-    Rom
+    Rom,
+    Smc_ram
   } chip_mem_e;
 
   // On OpenTitan, we deal with 4 types of SW - ROM, the main test, the OTBN test and the OTP image.
@@ -99,7 +103,8 @@ package chip_env_pkg;
     SwTypeTestSlotB = 2, // Ibex SW - test SW in (flash) slot B.
     SwTypeOtbn      = 3, // Otbn SW
     SwTypeOtp       = 4, // Customized OTP image
-    SwTypeDebug     = 5  // Debug SW - injected into SRAM.
+    SwTypeDebug     = 5, // Debug SW - injected into SRAM.
+    SwTypeSmc       = 6  // SMC SW
   } sw_type_e;
 
   // Our dvsim.py configuration always generates five base OTP images (in various lifecycle states)

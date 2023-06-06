@@ -38,6 +38,11 @@ VERILATOR_CORE_TARGETS = {
     "smc": "//sw/device/lib/arch:smc_sim_verilator",
 }
 
+DV_CORE_TARGETS = {
+    "secure_core": "@lowrisc_opentitan//sw/device/lib/arch:sim_dv",
+    "smc": "//sw/device/lib/arch:smc_sim_dv",
+}
+
 NEXUS_CORE_TARGETS = {
     "secure_core": "//sw/device/lib/arch:sc_fpga_nexus",
     "smc": "//sw/device/lib/arch:smc_fpga_nexus",
@@ -50,7 +55,7 @@ NEXUS_CORE_TARGETS = {
 def device_deps(core):
     per_device_deps = {
         "sim_verilator": [VERILATOR_CORE_TARGETS.get(core)],
-        "sim_dv": ["@lowrisc_opentitan//sw/device/lib/arch:sim_dv"],
+        "sim_dv": [DV_CORE_TARGETS.get(core)],
         "fpga_nexus": [NEXUS_CORE_TARGETS.get(core)],
     }
     return per_device_deps

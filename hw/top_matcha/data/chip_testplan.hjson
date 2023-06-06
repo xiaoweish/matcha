@@ -726,6 +726,16 @@
       tests: ["chip_sw_rv_timer_irq"]
     }
     {
+      name: chip_sw_smc_env_test
+      desc: '''Verify the timeout interrupt assertion.
+
+            - Bring up both secure core and SMC core.
+            - Verify SMC could be terminated by writing the status register.
+            '''
+      stage: V2
+      tests: ["chip_sw_smc_env_test"]
+    }
+    {
       name: chip_sw_smc_timer
       desc: '''Verify the timeout interrupt assertion.
 
@@ -3826,7 +3836,7 @@
             - SW check back data and compare with the golden pattern.
              '''
       stage: V2
-      tests: ["chip_sw_smc_isp_simple_test_data"]
+      tests: ["chip_sw_smc_isp_wrapper_tpg_64_64_test"]
     }
     {
       name: chip_sw_smc_isp_dma_smoketest
