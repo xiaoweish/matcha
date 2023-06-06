@@ -8,7 +8,6 @@ load("@bazel_skylib//rules:common_settings.bzl", "string_list_flag")
 
 package(default_visibility = ["//visibility:public"])
 
-
 # This configuration exposes fusesoc's "make_options" to enable parallel
 # compilation of the verilated model.
 string_list_flag(
@@ -41,6 +40,12 @@ fusesoc_build(
     target = "sim",
 )
 
+filegroup(
+    name = "verilator_bin",
+    srcs = [":verilator_real"],
+    output_group = "binary",
+)
+
 # This is used in CI steps that do not want to run Verilator tests, and thus
 # do not want to accidentally build the Verilator model. This causes the
 # //hw:verilator target to not emit any files, which will break any tests that
@@ -67,7 +72,7 @@ alias(
     name = "verilator",
     actual = select({
         ":disable_verilator_build": ":verilator_stub",
-        "//conditions:default": ":verilator_real",
+        "//conditions:default": ":verilator_bin",
     }),
     tags = ["verilator"],
     visibility = ["//visibility:public"],
