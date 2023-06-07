@@ -1,11 +1,11 @@
-// Copyright 2022 Google Inc. All Rights Reserved.
+// Copyright 2023 Google Inc. All Rights Reserved.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 // clang-format off
 ${gencmd}
 <%
-irq_peripheral_names = sorted({p.name for p in helper.irq_peripherals})
+irq_peripheral_names = sorted({p.name for p in helper.irq_peripherals if p.name!="dma"})
 
 # For some rv_timer DIFs, tha hart argument follows the instance handle.
 def args(p):
@@ -29,7 +29,9 @@ def args(p):
 #include "hw/top_${top["name"]}/sw/autogen/top_${top["name"]}.h"
 
 % for p in helper.irq_peripherals:
+% if p.name != "dma":
 static dif_${p.name}_t ${p.inst_name};
+% endif
 % endfor
 static dif_rv_plic_t plic;
 static const top_${top["name"]}_plic_target_t kHart = kTop${top["name"].capitalize()}PlicTargetIbex0;
@@ -79,6 +81,7 @@ void ottf_external_isr(void) {
 
   switch (peripheral) {
     % for p in helper.irq_peripherals:
+    % if p.name != "dma":
     case ${p.plic_name}: {
       dif_${p.name}_irq_t irq = (dif_${p.name}_irq_t)(
           plic_irq_id -
@@ -101,6 +104,7 @@ void ottf_external_isr(void) {
       break;
     }
 
+    % endif
     % endfor
     default:
       LOG_FATAL("ISR is not implemented!");
@@ -118,9 +122,11 @@ static void peripherals_init(void) {
   mmio_region_t base_addr;
 
   % for p in helper.irq_peripherals:
+  % if p.name != "dma":
   base_addr = mmio_region_from_addr(${p.base_addr_name});
   CHECK_DIF_OK(dif_${p.name}_init(base_addr, &${p.inst_name}));
 
+  % endif
   % endfor
   base_addr = mmio_region_from_addr(TOP_${top["name"].upper()}_RV_PLIC_BASE_ADDR);
   CHECK_DIF_OK(dif_rv_plic_init(base_addr, &plic));
@@ -131,7 +137,9 @@ static void peripherals_init(void) {
  */
 static void peripheral_irqs_clear(void) {
   % for p in helper.irq_peripherals:
+  % if p.name != "dma":
   CHECK_DIF_OK(dif_${p.name}_irq_acknowledge_all(${args(p)}));
+  % endif
   % endfor
 }
 
@@ -149,7 +157,7 @@ static void peripheral_irqs_enable(void) {
 
   % for p in helper.irq_peripherals:
 <%
-  if p.name == "aon_timer": continue
+  if p.name == "aon_timer" or p.name == "dma": continue
 %>\
 <%
   indent = ""
@@ -181,6 +189,9 @@ static void peripheral_irqs_enable(void) {
  */
 static void peripheral_irqs_trigger(void) {
   % for p in helper.irq_peripherals:
+<%
+  if p.name == "dma": continue
+%>\
 <%
   indent = ""
 %>\
