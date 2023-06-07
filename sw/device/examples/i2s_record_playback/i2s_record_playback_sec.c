@@ -83,6 +83,19 @@ void _ottf_main(void) {
   }
   CHECK_DIF_OK(dif_smc_ctrl_set_en(&smc_ctrl));
 
+  // Mux I2S to IOD ports
+  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod0,
+        kTopMatchaPinmuxOutselI2s0RxSclk));
+  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod1,
+        kTopMatchaPinmuxOutselI2s0RxWs));
+  CHECK_DIF_OK(dif_pinmux_input_select(&pinmux, kTopMatchaPinmuxPeripheralInI2s0RxSd,
+        kTopMatchaPinmuxInselIod2));
+  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod3,
+        kTopMatchaPinmuxOutselI2s0TxSclk));
+  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod4,
+        kTopMatchaPinmuxOutselI2s0TxWs));
+  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod5,
+        kTopMatchaPinmuxOutselI2s0TxSd));
   // Bind switch on IOR5 to GPIO0 and configure interrupts.
   CHECK_DIF_OK(dif_rv_plic_init(
       mmio_region_from_addr(TOP_MATCHA_RV_PLIC_BASE_ADDR), &plic));
