@@ -2125,7 +2125,7 @@
             - TO-DO: test to be added.
             '''
       stage: V2
-      tests: []
+      tests: ["chip_sw_smc_tlul_mailbox_test"]
     }
 
     // DMA integration tests:
@@ -3492,7 +3492,6 @@
               "chip_sw_sram_ctrl_smoketest",
               "chip_sw_uart_smoketest",
               "chip_sw_dma_main_smoketest",
-              "chip_sw_ml_sram_smoketest",
               "chip_sw_smc_i2c_device_smoketest",
               "chip_sw_smc_sram_smoketest",
               "chip_sw_smc_plic_smoketest",
@@ -3502,10 +3501,8 @@
               "chip_sw_smc_isp_ctrl_smoketest",
               "chip_sw_smc_isp_dma_smoketest",
               "chip_sw_smc_timer_smoketest",
-              "chip_sw_smc_tlul_mailbox_smoketest",
               "chip_sw_smc_gpio_smoketest",
               "chip_sw_smc_ml_sram_smoketest",
-              "chip_sw_tlul_mailbox_smoketest",
             ]
     }
     {
@@ -3811,20 +3808,18 @@
             - Security core enable the SMC boot and ensure the image is executed correctly
              '''
       stage: V2
-      tests: ["chip_sw_boot_smc"]
+      tests: []
     }
     {
-      name: chip_sw_boot_ml_kevin_core
+      name: chip_sw_boot_ml_kelvin_core
       desc: '''Verify the full Kelvin core image download with bootstrap signal set.
 
-            - SW puts the QSPI host in firmware mode
-            - Load a Kelvin core hello_world image through QSPI input pin to the ML memory.
-            - SW decrypt the message by reading the ML memory.
-            - SW verifies the integrity of the image upon reception by reading ML memory.
-            - SMC core enable the Kelvin core boot and ensure the image is executed correctly
+            - SW load a Kelvin core hello_world image to the ML memory.
+            - SW verifies the integrity of the image by reading ML memory.
+            - SMC core boots the Kelvin core and ensures the program executes correctly
              '''
       stage: V2
-      tests: ["chip_sw_boot_ml_kelvin_core"]
+      tests: ["chip_sw_smc_kelvin_hello_test"]
     }
     {
       name: chip_sw_smc_isp_simple_test_data
@@ -3858,7 +3853,7 @@
             - SW check whether a cam irq is expected to be received based on the test pattern.
              '''
       stage: V2
-      tests: ["chip_sw_smc_cam_irq"]
+      tests: ["chip_sw_smc_cam_irq_test"]
     }
     {
       name: chip_sw_smc_isp_irq
@@ -3868,7 +3863,17 @@
             - SW check whether a isp irq is expected to be received based on the test pattern.
              '''
       stage: V2
-      tests: ["chip_sw_smc_isp_irq"]
+      tests: ["chip_sw_smc_isp_wrapper_irq_test"]
+    }
+    {
+      name: chip_sw_ml_irq
+      desc: '''Verify ml core raise irq when it is triggered
+
+            - SW initialize Kelvin ml core
+            - SW force triggering kelvin core's interrupt and check whether a kelvin core handle it
+             '''
+      stage: V2
+      tests: ["chip_sw_smc_ml_top_irq_test"]
     }
     {
       name: chip_sw_smc_cam_raw_data
@@ -3907,6 +3912,23 @@
       tests: ["chip_sw_smc_cam_mono_data"]
     }
     {
+      name: chip_sw_smc_virtual_memory
+      desc: '''Verify smc virtual memory functionality
+
+            - SW enable page table
+            - SW enable virtual memory and test in supervisor mode
+            - SW verify the page bounday check
+            - SW verify the interrupt is raised and handled
+             '''
+      stage: V2
+      tests: ["chip_sw_smc_interrupt_boundary_test",
+              "chip_sw_smc_lsu_interrupt_boundary_test",
+              "chip_sw_smc_lsu_page_boundary_test",
+              "chip_sw_smc_page_boundary_test",
+              "chip_sw_smc_supervisor_mode_test",
+              "chip_sw_smc_virtual_memory_test"]
+    }
+    {
       name: chip_sw_video_pipe_smoketest
       desc: '''Verify the video pipeline from image sensor to ML memory.
 
@@ -3931,7 +3953,8 @@
               workload.
              '''
       stage: V2
-      tests: ["chip_sw_run_ml_workload"]
+      tests: []
     }
+
   ]
 }
