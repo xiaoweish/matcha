@@ -1495,7 +1495,7 @@
     {
       name: chip_plic_all_irqs
       uvm_test_seq: chip_sw_base_vseq
-      sw_images: ["//sw/device/tests/autogen:plic_all_irqs_test:1"]
+      sw_images: ["//sw/device/tests:plic_all_irqs_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
@@ -1872,6 +1872,7 @@
     {
       name: edacloud_nightly
       tests: [
+        "chip_plic_all_irqs",
         "chip_rv_dm_ndm_reset_req",
         "chip_sw_aes_smoketest",
         "chip_sw_alert_handler_escalation",
@@ -1911,6 +1912,7 @@
     {
       name: edacloud_all
       tests: [
+        "chip_plic_all_irqs",
         "chip_rv_dm_ndm_reset_req",
         "chip_sw_aes_smoketest",
         "chip_sw_alert_handler_escalation",

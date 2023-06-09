@@ -10,7 +10,8 @@
 
 /**
  * @file
- * @brief <a href="/hw/ip/tlul_mailbox/doc/">TLUL_MAILBOX</a> Device Interface Functions
+ * @brief <a href="/hw/ip/tlul_mailbox/doc/">TLUL_MAILBOX</a> Device Interface
+ * Functions
  */
 
 #include <stdbool.h>
@@ -46,7 +47,8 @@ typedef struct dif_tlul_mailbox {
  * @return The result of the operation.
  */
 OT_WARN_UNUSED_RESULT
-dif_result_t dif_tlul_mailbox_init(mmio_region_t base_addr, dif_tlul_mailbox_t *tlul_mailbox);
+dif_result_t dif_tlul_mailbox_init(mmio_region_t base_addr,
+                                   dif_tlul_mailbox_t *tlul_mailbox);
 
 /**
  * A tlul_mailbox interrupt request type.
@@ -69,10 +71,24 @@ typedef enum dif_tlul_mailbox_irq {
 /**
  * A snapshot of the state of the interrupts for this IP.
  *
- * This is an opaque type, to be used with the `dif_tlul_mailbox_irq_get_state()`
- * function.
+ * This is an opaque type, to be used with the
+ * `dif_tlul_mailbox_irq_get_state()` and
+ * `dif_tlul_mailbox_irq_acknowledge_state()` functions.
  */
 typedef uint32_t dif_tlul_mailbox_irq_state_snapshot_t;
+
+/**
+ * Returns the type of a given interrupt (i.e., event or status) for this IP.
+ *
+ * @param tlul_mailbox A tlul_mailbox handle.
+ * @param irq An interrupt request.
+ * @param[out] type Out-param for the interrupt type.
+ * @return The result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+dif_result_t
+dif_tlul_mailbox_irq_get_type(const dif_tlul_mailbox_t *tlul_mailbox,
+                              dif_tlul_mailbox_irq_t irq, dif_irq_type_t *type);
 
 /**
  * Returns the state of all interrupts (i.e., pending or not) for this IP.
@@ -84,7 +100,7 @@ typedef uint32_t dif_tlul_mailbox_irq_state_snapshot_t;
 OT_WARN_UNUSED_RESULT
 dif_result_t
 dif_tlul_mailbox_irq_get_state(const dif_tlul_mailbox_t *tlul_mailbox,
-                          dif_tlul_mailbox_irq_state_snapshot_t *snapshot);
+                               dif_tlul_mailbox_irq_state_snapshot_t *snapshot);
 
 /**
  * Returns whether a particular interrupt is currently pending.
@@ -95,9 +111,22 @@ dif_tlul_mailbox_irq_get_state(const dif_tlul_mailbox_t *tlul_mailbox,
  * @return The result of the operation.
  */
 OT_WARN_UNUSED_RESULT
-dif_result_t dif_tlul_mailbox_irq_is_pending(const dif_tlul_mailbox_t *tlul_mailbox,
-                                        dif_tlul_mailbox_irq_t irq,
-                                        bool *is_pending);
+dif_result_t
+dif_tlul_mailbox_irq_is_pending(const dif_tlul_mailbox_t *tlul_mailbox,
+                                dif_tlul_mailbox_irq_t irq, bool *is_pending);
+
+/**
+ * Acknowledges all interrupts that were pending at the time of the state
+ * snapshot.
+ *
+ * @param tlul_mailbox A tlul_mailbox handle.
+ * @param snapshot Interrupt state snapshot.
+ * @return The result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+dif_result_t dif_tlul_mailbox_irq_acknowledge_state(
+    const dif_tlul_mailbox_t *tlul_mailbox,
+    dif_tlul_mailbox_irq_state_snapshot_t snapshot);
 
 /**
  * Acknowledges all interrupts, indicating to the hardware that all
@@ -107,7 +136,8 @@ dif_result_t dif_tlul_mailbox_irq_is_pending(const dif_tlul_mailbox_t *tlul_mail
  * @return The result of the operation.
  */
 OT_WARN_UNUSED_RESULT
-dif_result_t dif_tlul_mailbox_irq_acknowledge_all(const dif_tlul_mailbox_t *tlul_mailbox);
+dif_result_t
+dif_tlul_mailbox_irq_acknowledge_all(const dif_tlul_mailbox_t *tlul_mailbox);
 
 /**
  * Acknowledges a particular interrupt, indicating to the hardware that it has
@@ -118,8 +148,9 @@ dif_result_t dif_tlul_mailbox_irq_acknowledge_all(const dif_tlul_mailbox_t *tlul
  * @return The result of the operation.
  */
 OT_WARN_UNUSED_RESULT
-dif_result_t dif_tlul_mailbox_irq_acknowledge(const dif_tlul_mailbox_t *tlul_mailbox,
-                                         dif_tlul_mailbox_irq_t irq);
+dif_result_t
+dif_tlul_mailbox_irq_acknowledge(const dif_tlul_mailbox_t *tlul_mailbox,
+                                 dif_tlul_mailbox_irq_t irq);
 
 /**
  * Forces a particular interrupt, causing it to be serviced as if hardware had
@@ -127,11 +158,13 @@ dif_result_t dif_tlul_mailbox_irq_acknowledge(const dif_tlul_mailbox_t *tlul_mai
  *
  * @param tlul_mailbox A tlul_mailbox handle.
  * @param irq An interrupt request.
+ * @param val Value to be set.
  * @return The result of the operation.
  */
 OT_WARN_UNUSED_RESULT
 dif_result_t dif_tlul_mailbox_irq_force(const dif_tlul_mailbox_t *tlul_mailbox,
-                                   dif_tlul_mailbox_irq_t irq);
+                                        dif_tlul_mailbox_irq_t irq,
+                                        const bool val);
 
 /**
  * A snapshot of the enablement state of the interrupts for this IP.
@@ -151,9 +184,10 @@ typedef uint32_t dif_tlul_mailbox_irq_enable_snapshot_t;
  * @return The result of the operation.
  */
 OT_WARN_UNUSED_RESULT
-dif_result_t dif_tlul_mailbox_irq_get_enabled(const dif_tlul_mailbox_t *tlul_mailbox,
-                                         dif_tlul_mailbox_irq_t irq,
-                                         dif_toggle_t *state);
+dif_result_t
+dif_tlul_mailbox_irq_get_enabled(const dif_tlul_mailbox_t *tlul_mailbox,
+                                 dif_tlul_mailbox_irq_t irq,
+                                 dif_toggle_t *state);
 
 /**
  * Sets whether a particular interrupt is currently enabled or disabled.
@@ -164,9 +198,10 @@ dif_result_t dif_tlul_mailbox_irq_get_enabled(const dif_tlul_mailbox_t *tlul_mai
  * @return The result of the operation.
  */
 OT_WARN_UNUSED_RESULT
-dif_result_t dif_tlul_mailbox_irq_set_enabled(const dif_tlul_mailbox_t *tlul_mailbox,
-                                         dif_tlul_mailbox_irq_t irq,
-                                         dif_toggle_t state);
+dif_result_t
+dif_tlul_mailbox_irq_set_enabled(const dif_tlul_mailbox_t *tlul_mailbox,
+                                 dif_tlul_mailbox_irq_t irq,
+                                 dif_toggle_t state);
 
 /**
  * Disables all interrupts, optionally snapshotting all enable states for later
@@ -177,9 +212,9 @@ dif_result_t dif_tlul_mailbox_irq_set_enabled(const dif_tlul_mailbox_t *tlul_mai
  * @return The result of the operation.
  */
 OT_WARN_UNUSED_RESULT
-dif_result_t
-dif_tlul_mailbox_irq_disable_all(const dif_tlul_mailbox_t *tlul_mailbox,
-                            dif_tlul_mailbox_irq_enable_snapshot_t *snapshot);
+dif_result_t dif_tlul_mailbox_irq_disable_all(
+    const dif_tlul_mailbox_t *tlul_mailbox,
+    dif_tlul_mailbox_irq_enable_snapshot_t *snapshot);
 
 /**
  * Restores interrupts from the given (enable) snapshot.
@@ -189,9 +224,9 @@ dif_tlul_mailbox_irq_disable_all(const dif_tlul_mailbox_t *tlul_mailbox,
  * @return The result of the operation.
  */
 OT_WARN_UNUSED_RESULT
-dif_result_t
-dif_tlul_mailbox_irq_restore_all(const dif_tlul_mailbox_t *tlul_mailbox,
-                            const dif_tlul_mailbox_irq_enable_snapshot_t *snapshot);
+dif_result_t dif_tlul_mailbox_irq_restore_all(
+    const dif_tlul_mailbox_t *tlul_mailbox,
+    const dif_tlul_mailbox_irq_enable_snapshot_t *snapshot);
 
 #ifdef __cplusplus
 } // extern "C"
