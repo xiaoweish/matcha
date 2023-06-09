@@ -16,9 +16,9 @@
 
 # Run verilator interactive simulation on sw/device/examples/hello_world.
 
-function print_usage(
+function print_usage {
   echo "Usage: run_verilator_hello_world.sh <verilator testbench> <rom binary> <flash binary> <otp binary>"
-)
+}
 
 if [[ $1 == "--help" ]]; then
   print_usage
