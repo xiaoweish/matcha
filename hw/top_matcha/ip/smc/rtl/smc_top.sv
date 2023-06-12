@@ -144,7 +144,9 @@ module smc_top import smc_pkg::*; #(
 );
 
   localparam bit          Lockstep          = SecureSmc;
-  localparam bit          ResetAll          = Lockstep;
+  // Note: Since SecureSMC defaults to 0 in matcha and SMC does not implement
+  // lockstep core, we decouple ResetAll from above to resolve X's on init
+  localparam bit          ResetAll          = 1'b1;
   localparam bit          DummyInstructions = SecureSmc;
   localparam bit          RegFileECC        = SecureSmc;
   localparam bit          RegFileWrenCheck  = SecureSmc;
