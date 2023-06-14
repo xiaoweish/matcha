@@ -506,6 +506,83 @@
       run_opts:["+sw_test_timeout_ns=40_000_000"]
     }
     {
+      name: chip_sw_atomics_test
+      uvm_test_seq: chip_sw_base_vseq
+      sw_images: ["//sw/device/tests:atomics_test:1:ot_flash_binary:matcha"]
+      en_run_modes: ["sw_test_mode_test_rom"]
+      run_opts:["+sw_test_timeout_ns=40_000_000"]
+    }
+    {
+      name: chip_sw_cam_ctrl_test
+      uvm_test_seq: chip_sw_base_vseq
+      sw_images: ["//sw/device/tests:cam_ctrl_test:1:ot_flash_binary:matcha"]
+      en_run_modes: ["sw_test_mode_test_rom"]
+      run_opts:["+sw_test_timeout_ns=40_000_000"]
+    }
+    {
+      name: chip_sw_crt_test
+      uvm_test_seq: chip_sw_base_vseq
+      sw_images: ["//sw/device/tests:crt_test:1:ot_flash_binary:matcha"]
+      en_run_modes: ["sw_test_mode_test_rom"]
+      run_opts:["+sw_test_timeout_ns=40_000_000"]
+    }
+    {
+      name: chip_sw_dma_main_test
+      uvm_test_seq: chip_sw_base_vseq
+      sw_images: ["//sw/device/tests:dma_main_test:1:ot_flash_binary:matcha"]
+      en_run_modes: ["sw_test_mode_test_rom"]
+      run_opts:["+sw_test_timeout_ns=40_000_000"]
+    }
+    {
+      name: chip_sw_mem_test
+      uvm_test_seq: chip_sw_base_vseq
+      sw_images: ["//sw/device/tests:mem_test:1:ot_flash_binary:matcha"]
+      en_run_modes: ["sw_test_mode_test_rom"]
+      run_opts:["+sw_test_timeout_ns=40_000_000"]
+    }
+    {
+      name: chip_sw_smc_ctrl_test
+      uvm_test_seq: chip_sw_base_vseq
+      sw_images: ["//sw/device/tests:smc_ctrl_test:1:ot_flash_binary:matcha"]
+      en_run_modes: ["sw_test_mode_test_rom"]
+      run_opts:["+sw_test_timeout_ns=40_000_000"]
+    }
+    {
+      name: chip_sw_smc_i2s_rx_test
+      uvm_test_seq: chip_sw_base_vseq
+      sw_images: ["//sw/device/tests/smc:smc_i2s_rx_test:6:matcha"]
+      en_run_modes: ["sw_test_mode_test_simple_sec"]
+      run_opts:["+sw_test_timeout_ns=40_000_000"]
+    }
+    {
+      name: chip_sw_smc_i2s_tx_test
+      uvm_test_seq: chip_sw_base_vseq
+      sw_images: ["//sw/device/tests/smc:smc_i2s_tx_test:6:matcha"]
+      en_run_modes: ["sw_test_mode_test_rom"]
+      run_opts:["+sw_test_timeout_ns=40_000_000"]
+    }
+    {
+      name: chip_sw_smc_rv_timer_test
+      uvm_test_seq: chip_sw_base_vseq
+      sw_images: ["//sw/device/tests/smc:smc_rv_timer_test:6:matcha"]
+      en_run_modes: ["sw_test_mode_test_simple_sec"]
+      run_opts:["+sw_test_timeout_ns=40_000_000"]
+    }
+    {
+      name: chip_sw_smc_kelvin_checksum_test
+      uvm_test_seq: chip_sw_base_vseq
+      sw_images: ["//sw/device/tests/smc:smc_kelvin_checksum_test:6:matcha"]
+      en_run_modes: ["sw_test_mode_test_simple_sec"]
+      run_opts:["+sw_test_timeout_ns=40_000_000"]
+    }
+    {
+      name: chip_sw_smc_isp_wrapper_test
+      uvm_test_seq: chip_sw_base_vseq
+      sw_images: ["//sw/device/tests/smc:smc_isp_wrapper_test:6:matcha"]
+      en_run_modes: ["sw_test_mode_test_simple_sec"]
+      run_opts:["+sw_test_timeout_ns=40_000_000"]
+    }
+    {
       // Reused from hw/dv/tools/dvsim/tests/csr_tests.hjson.
       name: "chip_csr_bit_bash"
       // Don't test over 200 randomly picked CSRs at a time.
@@ -1934,11 +2011,14 @@
       tests: [
         "chip_sw_alert_test",
         "chip_sw_aon_timer_smoketest",
+        "chip_sw_cam_ctrl_test",
         "chip_sw_clkmgr_smoketest",
+        "chip_sw_crt_test",
         "chip_sw_csrng_smoketest",
+        "chip_sw_dma_main_test",
         "chip_sw_example_flash",
-        "chip_sw_flash_ctrl_access",
         "chip_sw_i2c_host_tx_rx",
+        "chip_sw_mem_test",
         "chip_sw_rom_ctrl_integrity_check",
         "chip_sw_rstmgr_smoketest",
         "chip_sw_rstmgr_sw_req",
@@ -1946,15 +2026,19 @@
         "chip_sw_rv_plic_smoketest",
         "chip_sw_rv_timer_irq",
         "chip_sw_smc_cam_irq_test",
+        "chip_sw_smc_ctrl_test",
         "chip_sw_smc_env_test",
+        "chip_sw_smc_i2s_rx_test",
         "chip_sw_smc_interrupt_boundary_test",
         "chip_sw_smc_isp_wrapper_irq_test",
+        "chip_sw_smc_isp_wrapper_test",
         "chip_sw_smc_isp_wrapper_tpg_64_64_test",
         "chip_sw_smc_lsu_interrupt_boundary_test",
         "chip_sw_smc_lsu_page_boundary_test",
         "chip_sw_smc_ml_sram_smoketest",
         "chip_sw_smc_ml_top_irq_test",
         "chip_sw_smc_page_boundary_test",
+        "chip_sw_smc_rv_timer_test",
         "chip_sw_smc_supervisor_mode_test",
         "chip_sw_smc_virtual_memory_test",
         "chip_sw_spi_device_tx_rx",
@@ -1973,8 +2057,12 @@
         "chip_sw_alert_handler_ping_timeout",
         "chip_sw_alert_test",
         "chip_sw_aon_timer_smoketest",
+        "chip_sw_atomics_test",
+        "chip_sw_cam_ctrl_test",
         "chip_sw_clkmgr_smoketest",
+        "chip_sw_crt_test",
         "chip_sw_csrng_smoketest",
+        "chip_sw_dma_main_test",
         "chip_sw_entropy_src_smoketest",
         "chip_sw_example_flash",
         "chip_sw_flash_ctrl_access",
@@ -1983,6 +2071,7 @@
         "chip_sw_hmac_enc",
         "chip_sw_hmac_smoketest",
         "chip_sw_i2c_host_tx_rx",
+        "chip_sw_mem_test",
         "chip_sw_keymgr_key_derivation",
         "chip_sw_kmac_idle",
         "chip_sw_kmac_smoketest",
@@ -1996,16 +2085,22 @@
         "chip_sw_rv_plic_smoketest",
         "chip_sw_rv_timer_irq",
         "chip_sw_smc_cam_irq_test",
+        "chip_sw_smc_ctrl_test",
         "chip_sw_smc_env_test",
+        "chip_sw_smc_i2s_rx_test",
+        "chip_sw_smc_i2s_tx_test",
         "chip_sw_smc_interrupt_boundary_test",
         "chip_sw_smc_isp_wrapper_irq_test",
+        "chip_sw_smc_isp_wrapper_test",
         "chip_sw_smc_isp_wrapper_tpg_64_64_test",
+        "chip_sw_smc_kelvin_checksum_test",
         "chip_sw_smc_kelvin_hello_test",
         "chip_sw_smc_lsu_interrupt_boundary_test",
         "chip_sw_smc_lsu_page_boundary_test",
         "chip_sw_smc_ml_sram_smoketest",
         "chip_sw_smc_ml_top_irq_test",
         "chip_sw_smc_page_boundary_test",
+        "chip_sw_smc_rv_timer_test",
         "chip_sw_smc_supervisor_mode_test",
         "chip_sw_smc_tlul_mailbox_test",
         "chip_sw_smc_virtual_memory_test",
@@ -2025,8 +2120,12 @@
         "chip_sw_alert_handler_ping_timeout",
         "chip_sw_alert_test",
         "chip_sw_aon_timer_smoketest",
+        "chip_sw_atomics_test",
+        "chip_sw_cam_ctrl_test",
         "chip_sw_clkmgr_smoketest",
+        "chip_sw_crt_test",
         "chip_sw_csrng_smoketest",
+        "chip_sw_dma_main_test",
         "chip_sw_entropy_src_smoketest",
         "chip_sw_example_flash",
         "chip_sw_flash_ctrl_access",
@@ -2035,6 +2134,7 @@
         "chip_sw_hmac_enc",
         "chip_sw_hmac_smoketest",
         "chip_sw_i2c_host_tx_rx",
+        "chip_sw_mem_test",
         "chip_sw_keymgr_key_derivation",
         "chip_sw_kmac_idle",
         "chip_sw_kmac_smoketest",
@@ -2048,16 +2148,22 @@
         "chip_sw_rv_plic_smoketest",
         "chip_sw_rv_timer_irq",
         "chip_sw_smc_cam_irq_test",
+        "chip_sw_smc_ctrl_test",
         "chip_sw_smc_env_test",
+        "chip_sw_smc_i2s_rx_test",
+        "chip_sw_smc_i2s_tx_test",
         "chip_sw_smc_interrupt_boundary_test",
         "chip_sw_smc_isp_wrapper_irq_test",
+        "chip_sw_smc_isp_wrapper_test",
         "chip_sw_smc_isp_wrapper_tpg_64_64_test",
+        "chip_sw_smc_kelvin_checksum_test",
         "chip_sw_smc_kelvin_hello_test",
         "chip_sw_smc_lsu_interrupt_boundary_test",
         "chip_sw_smc_lsu_page_boundary_test",
         "chip_sw_smc_ml_sram_smoketest",
         "chip_sw_smc_ml_top_irq_test",
         "chip_sw_smc_page_boundary_test",
+        "chip_sw_smc_rv_timer_test",
         "chip_sw_smc_supervisor_mode_test",
         "chip_sw_smc_tlul_mailbox_test",
         "chip_sw_smc_virtual_memory_test",

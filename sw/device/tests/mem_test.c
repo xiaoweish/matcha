@@ -31,8 +31,6 @@ void _ottf_main(void) {
 
   mmio_region_t base_addr = mmio_region_from_addr(TOP_MATCHA_RAM_SMC_BASE_ADDR);
 
-  mem_val = mmio_region_read32(base_addr, 0x0);
-
   mmio_region_write32(base_addr, 0x0, 0x55aa55aa);
   mem_val = mmio_region_read32(base_addr, 0x0);
   CHECK(mem_val == 0x55aa55aa,
@@ -52,8 +50,6 @@ void _ottf_main(void) {
   // Start testing ML_TOP_DMEM
   mmio_region_t ml_dmem_base_addr =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
-
-  mem_val = mmio_region_read32(ml_dmem_base_addr, 0x0);
 
   mmio_region_write32(ml_dmem_base_addr, 0x0, 0x55aa55aa);
   mmio_region_write32(ml_dmem_base_addr, 0x4, 0x12345678);

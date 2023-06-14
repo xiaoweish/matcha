@@ -110,6 +110,16 @@
       stage: V1
       tests: ["chip_sw_gpio"]
     }
+    {
+      name: chip_sw_crt_test
+      desc: '''Verify C runtime functionality.
+
+            - The SW test setup data in .bss and .data region.
+            - The SW test verify both CRT clear and copy functions.
+            '''
+      stage: V1
+      tests: ["chip_sw_crt_test"]
+    }
 
     // SPI_DEVICE (pre-verified IP) integration tests:
     {
@@ -284,6 +294,22 @@
       // TBD if it can be combined with chip_sw_i2c_host_tx_rx
       tests: []
     }
+
+    // I2S integration tests:
+    {
+      name: chip_sw_i2s_tx_rx
+      desc: '''Verify the transmission of data over the chip's I2S interface.
+
+            - Setup I2S tx rx IRQs in plic.
+            - Create a workload and send it over I2S.
+            - Check the interrupt is received.
+            - Check the transaction is finished and the fifo is empty.
+            '''
+      stage: V2
+      tests: ["chip_sw_smc_i2s_rx_test",
+              "chip_sw_smc_i2s_tx_test"]
+    }
+
     // USB (pre-verified IP) integration tests:
     {
       name: chip_sw_usb_fs_tx_rx
@@ -944,6 +970,17 @@
             '''
       stage: V2
       tests: ["chip_sw_smc_plic_vsi_irq"]
+    }
+    {
+      name: chip_sw_atomics_test
+      desc: '''Verify atomic instruction on SMC core.
+
+            - SW bringup SMC core
+            - SW config valid and invalid address.
+            - SW runs atomic instructions and verify the functionality
+            '''
+      stage: V2
+      tests: ["chip_sw_atomics_test"]
     }
     // CLKMGR tests:
     {
@@ -2077,7 +2114,7 @@
             - Program the smc_ctrl register to enable SMC core to boot.
             '''
       stage: V2
-      tests: []
+      tests: ["chip_sw_smc_ctrl_test"]
     }
 
     // CAM_CTRL (pre-verified IP) integration tests:
@@ -2085,13 +2122,14 @@
       name: chip_sw_cam_ctrl
       desc: '''Verify that the cam_ctrl can control himax cam sensor.
 
+            - Program the cam_ctrl to toggle internal registers and verify the result
             - Program the cam_ctrl to driver the trigger output to sensor.
             - Program testbench to generate interrupt from cam_sensor, to verify if cam_ctrl
               generate interrupt to host's PLIC (SMC core).
             - TO-DO:  test to be added.
             '''
       stage: V2
-      tests: []
+      tests: ["chip_sw_cam_ctrl_test"]
     }
     // Mailbox (pre-verified IP) integration tests:
     {
@@ -2147,7 +2185,7 @@
               it was cleared.
             '''
       stage: V2
-      tests: []
+      tests: ["chip_sw_dma_main_test"]
     }
     ///////////////////////////////////////////////////////
     // Security Peripherals                              //
@@ -3798,6 +3836,24 @@
       tests: ["chip_sw_i2c_boot"]
     }
     {
+      // TODO(b/287644985): revise mem_test.c into smc_sram_smoke test.
+      name: chip_sw_mem_test
+      desc: '''Verify the access to all of the memory instances
+
+            - SW bring up secure core
+            - SW read/write random data in SMC ram memory region
+            - SW read/write random data in ML data memory region
+            - SW vefiry the written data matches the read data
+             '''
+      stage: V2
+      tests: ["chip_sw_mem_test"]
+    }
+
+    //////////////////
+    // CPU          //
+    // RV_CORE_SMC  //
+    //////////////////
+    {
       name: chip_sw_boot_smc
       desc: '''Verify the full SMC core image download with bootstrap signal set.
 
@@ -3820,6 +3876,18 @@
              '''
       stage: V2
       tests: ["chip_sw_smc_kelvin_hello_test"]
+    }
+    {
+      name: chip_sw_smc_isp_wrapper_test
+      desc: '''Verify ISP is enabled and generate data
+
+            - SW enable ISP to a simple mode.
+            - SW verify ISP status registers are updated.
+            - SW randomly read/write the memory region which is accessible by ISP.
+            - SW validate the writtne data matches the read data.
+             '''
+      stage: V2
+      tests: ["chip_sw_smc_isp_wrapper_test"]
     }
     {
       name: chip_sw_smc_isp_simple_test_data
@@ -3927,6 +3995,20 @@
               "chip_sw_smc_page_boundary_test",
               "chip_sw_smc_supervisor_mode_test",
               "chip_sw_smc_virtual_memory_test"]
+
+    }
+    // SMC RV_TIMER integration tests:
+    {
+      name: chip_sw_smc_rv_timer_test
+      desc: '''Verify the timeout interrupt assertion.
+
+            - Configure the SMC RV_TIMER to generate interrupt after a set timeout.
+            - Issue a WFI to wait for the interrupt to trigger.
+            - Service the interrupt when it triggers; verify that it came from rv_timer.
+            - Verify that the interrupt triggered only after the timeout elapsed.
+            '''
+      stage: V2
+      tests: ["chip_sw_smc_rv_timer_test"]
     }
     {
       name: chip_sw_video_pipe_smoketest
@@ -3943,17 +4025,16 @@
       tests: ["chip_sw_video_pipe_smoketest"]
     }
     {
-      name: chip_sw_run_ml_workload
-      desc: '''Verify the launch ML workload at ml core at either Kelvin or Malamute.
+      name: chip_sw_smc_kelvin_run_checksum_test
+      desc: '''Verify checksum test on Kelvin core.
 
-            - SW download ML exe binary from external QSPI Flash to ML memory.
-            - SW download ML model from external QSPI Flash to ML memory.
-            - SW enable both camera and ISP to grab one frame of image.
-            - SW enable the ML core to run one inference and verify the result.
-              workload.
+            - SW bring up both SMC and ML cores.
+            - SW write a test image onto ML DMEM.
+            - SW start Kelvin core to read image data and compute checksum.
+            - SW validate the compuated checksum matches the golden checksum.
              '''
       stage: V2
-      tests: []
+      tests: ["chip_sw_smc_kelvin_checksum_test"]
     }
 
   ]
