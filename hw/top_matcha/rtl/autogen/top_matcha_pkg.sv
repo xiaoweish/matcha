@@ -936,15 +936,14 @@ package top_matcha_pkg;
     MioInFlashCtrlTck = 47,
     MioInFlashCtrlTms = 48,
     MioInFlashCtrlTdi = 49,
-    MioInI2s0RxSd = 50,
-    MioInSysrstCtrlAonAcPresent = 51,
-    MioInSysrstCtrlAonKey0In = 52,
-    MioInSysrstCtrlAonKey1In = 53,
-    MioInSysrstCtrlAonKey2In = 54,
-    MioInSysrstCtrlAonPwrbIn = 55,
-    MioInSysrstCtrlAonLidOpen = 56,
-    MioInUsbdevSense = 57,
-    MioInCount = 58
+    MioInSysrstCtrlAonAcPresent = 50,
+    MioInSysrstCtrlAonKey0In = 51,
+    MioInSysrstCtrlAonKey1In = 52,
+    MioInSysrstCtrlAonKey2In = 53,
+    MioInSysrstCtrlAonPwrbIn = 54,
+    MioInSysrstCtrlAonLidOpen = 55,
+    MioInUsbdevSense = 56,
+    MioInCount = 57
   } mio_in_e;
 
   typedef enum {
@@ -1017,18 +1016,13 @@ package top_matcha_pkg;
     MioOutPwmAonPwm4 = 66,
     MioOutPwmAonPwm5 = 67,
     MioOutOtpCtrlTest0 = 68,
-    MioOutI2s0RxSclk = 69,
-    MioOutI2s0RxWs = 70,
-    MioOutI2s0TxSclk = 71,
-    MioOutI2s0TxWs = 72,
-    MioOutI2s0TxSd = 73,
-    MioOutSysrstCtrlAonBatDisable = 74,
-    MioOutSysrstCtrlAonKey0Out = 75,
-    MioOutSysrstCtrlAonKey1Out = 76,
-    MioOutSysrstCtrlAonKey2Out = 77,
-    MioOutSysrstCtrlAonPwrbOut = 78,
-    MioOutSysrstCtrlAonZ3Wakeup = 79,
-    MioOutCount = 80
+    MioOutSysrstCtrlAonBatDisable = 69,
+    MioOutSysrstCtrlAonKey0Out = 70,
+    MioOutSysrstCtrlAonKey1Out = 71,
+    MioOutSysrstCtrlAonKey2Out = 72,
+    MioOutSysrstCtrlAonPwrbOut = 73,
+    MioOutSysrstCtrlAonZ3Wakeup = 74,
+    MioOutCount = 75
   } mio_out_e;
 
   // Enumeration for DIO signals, used on both the top and chip-levels.
@@ -1065,12 +1059,18 @@ package top_matcha_pkg;
     DioIspWrapperSHsync = 29,
     DioIspWrapperSVsync = 30,
     DioCamCtrlCamInt = 31,
-    DioSpiHost0Sck = 32,
-    DioSpiHost0Csb = 33,
-    DioSpiHost2Sck = 34,
-    DioSpiHost2Csb = 35,
-    DioCamCtrlCamTrig = 36,
-    DioCount = 37
+    DioI2s0RxSd = 32,
+    DioSpiHost0Sck = 33,
+    DioSpiHost0Csb = 34,
+    DioSpiHost2Sck = 35,
+    DioSpiHost2Csb = 36,
+    DioCamCtrlCamTrig = 37,
+    DioI2s0RxSclk = 38,
+    DioI2s0RxWs = 39,
+    DioI2s0TxSclk = 40,
+    DioI2s0TxWs = 41,
+    DioI2s0TxSd = 42,
+    DioCount = 43
   } dio_e;
 
   // Enumeration for the types of pads.
@@ -1130,12 +1130,6 @@ package top_matcha_pkg;
     MioPadIor11 = 44,
     MioPadIor12 = 45,
     MioPadIor13 = 46,
-    MioPadIod0 = 47,
-    MioPadIod1 = 48,
-    MioPadIod2 = 49,
-    MioPadIod3 = 50,
-    MioPadIod4 = 51,
-    MioPadIod5 = 52,
     MioPadCount
   } mio_pad_e;
 
@@ -1182,8 +1176,14 @@ package top_matcha_pkg;
     DioPadIspDvpVsync = 39,
     DioPadCamTrig = 40,
     DioPadCamInt = 41,
-    DioPadIor8 = 42,
-    DioPadIor9 = 43,
+    DioPadI2s0RxSclk = 42,
+    DioPadI2s0RxWs = 43,
+    DioPadI2s0RxSd = 44,
+    DioPadI2s0TxSclk = 45,
+    DioPadI2s0TxWs = 46,
+    DioPadI2s0TxSd = 47,
+    DioPadIor8 = 48,
+    DioPadIor9 = 49,
     DioPadCount
   } dio_pad_e;
 

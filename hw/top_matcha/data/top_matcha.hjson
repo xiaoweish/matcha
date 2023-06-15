@@ -1527,12 +1527,12 @@
       { name: 'ISP_DVP_VSYNC'   , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR VSYNC'},
       { name: 'CAM_TRIG'        , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'CAM trigger'},
       { name: 'CAM_INT'         , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'CAM Interrupt'},
-			// { name: 'I2S0_RX_SCLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx host clock'},
-      // { name: 'I2S0_RX_WS'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx host word select'},
-      // { name: 'I2S0_RX_SD'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx serial data'},
-      // { name: 'I2S0_TX_SCLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx host clock'},
-      // { name: 'I2S0_TX_WS'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx host word select'},
-      // { name: 'I2S0_TX_SD'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx serial data'},
+			{ name: 'I2S0_RX_SCLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx host clock'},
+      { name: 'I2S0_RX_WS'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx host word select'},
+      { name: 'I2S0_RX_SD'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx serial data'},
+      { name: 'I2S0_TX_SCLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx host clock'},
+      { name: 'I2S0_TX_WS'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx host word select'},
+      { name: 'I2S0_TX_SD'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx serial data'},
 
       // IOA
       { name: 'IOA0'            , type: 'BidirStd', bank: 'VIOA', connection: 'muxed' , desc: 'Muxed IO pad'},
@@ -1587,13 +1587,6 @@
       { name: 'IOR11'           , type: 'BidirOd' , bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
       { name: 'IOR12'           , type: 'BidirOd' , bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
       { name: 'IOR13'           , type: 'BidirOd' , bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
-      // IOD
-      { name: 'IOD0'            , type: 'BidirStd', bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
-      { name: 'IOD1'            , type: 'BidirStd', bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
-      { name: 'IOD2'            , type: 'BidirStd', bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
-      { name: 'IOD3'            , type: 'BidirStd', bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
-      { name: 'IOD4'            , type: 'BidirStd', bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
-      { name: 'IOD5'            , type: 'BidirStd', bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
     ]
   }
 
@@ -1677,6 +1670,13 @@
       // Camera I2C -- TO-DO(pbf):  May swithc to use MIO/Muxed late for cam_i2c as same as other i2c bus.
       // Currently use DIO/Manual for cam_i2c instead of MIO in order to shift the UART0 pin assignment from original opentitan.
       { instance: "cam_i2c",         port: '',               connection: 'manual' , pad: ''     ,        desc: ''},
+      // I2S Host1
+      { instance: 'i2s0',            port: 'rx_sclk',        connection: 'direct', pad: 'I2S0_RX_SCLK' , desc: ''},
+      { instance: 'i2s0',            port: 'rx_ws',          connection: 'direct', pad: 'I2S0_RX_WS'   , desc: ''},
+      { instance: 'i2s0',            port: 'rx_sd',          connection: 'direct', pad: 'I2S0_RX_SD'   , desc: ''},
+      { instance: 'i2s0',            port: 'tx_sclk',        connection: 'direct', pad: 'I2S0_TX_SCLK' , desc: ''},
+      { instance: 'i2s0',            port: 'tx_ws',          connection: 'direct', pad: 'I2S0_TX_WS'   , desc: ''},
+      { instance: 'i2s0',            port: 'tx_sd',          connection: 'direct', pad: 'I2S0_TX_SD'   , desc: ''},
 
       // MIOs
       { instance: "gpio",            port: '',               connection: 'muxed' , pad: ''             , desc: ''},
@@ -1694,7 +1694,6 @@
       { instance: "sensor_ctrl",     port: '',               connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "pwm_aon",         port: '',               connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "otp_ctrl",        port: 'test[0]',        connection: 'muxed' , pad: ''             , desc: ''},
-      { instance: 'i2s0',            port: '',               connection: 'muxed' , pad: ''              , desc: ''},
       // Sysrst ctrl has both muxed and dedicated IOs
       { instance: "sysrst_ctrl_aon", port: 'ac_present',     connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "sysrst_ctrl_aon", port: 'key0_in',        connection: 'muxed' , pad: ''             , desc: ''},

@@ -73,6 +73,8 @@ module chip_matcha_verilator (
     dio_in[DioSpiDeviceSd0] = cio_spi_device_sdi_p2d_i;
     dio_in[DioUsbdevUsbDp] = cio_usbdev_dp_p2d_i;
     dio_in[DioUsbdevUsbDn] = cio_usbdev_dn_p2d_i;
+
+    dio_in[DioI2s0RxSd]      = cio_i2s_rx_sd_p2d_i;
   end
 
   // USB
@@ -101,6 +103,12 @@ module chip_matcha_verilator (
   assign cio_spi_device_sdo_d2p_o = dio_out[DioSpiDeviceSd1];
   assign cio_spi_device_sdo_en_d2p_o = dio_oe[DioSpiDeviceSd1];
 
+  assign cio_i2s_rx_sclk_d2p_o  = dio_out[DioI2s0RxSclk];
+  assign cio_i2s_rx_ws_d2p_o    = dio_out[DioI2s0RxWs];
+  assign cio_i2s_tx_sclk_d2p_o  = dio_out[DioI2s0TxSclk];
+  assign cio_i2s_tx_sd_d2p_o    = dio_out[DioI2s0TxSd];
+  assign cio_i2s_tx_ws_d2p_o    = dio_out[DioI2s0TxWs];
+
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_in;
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_out;
   logic [pinmux_reg_pkg::NMioPads-1:0] mio_oe;
@@ -125,9 +133,6 @@ module chip_matcha_verilator (
     // UART RX
     mio_in[MioPadIoc3] = cio_uart_rx_p2d_i;
     mio_in[MioPadIoc10] = cio_uart_smc_rx_p2d_i;
-
-    //I2S
-    // mio_in[MioPadIod1]      = cio_i2s_rx_sd_p2d_i;
   end
 
   // Generic GPIOs
@@ -161,18 +166,6 @@ module chip_matcha_verilator (
 
   assign cio_uart_smc_tx_d2p_o    = mio_out[MioPadIoc11];
   assign cio_uart_smc_tx_en_d2p_o = mio_oe[MioPadIoc11];
-
-  // I2S
-  assign cio_i2s_rx_sclk_d2p_o  = 0;
-  assign cio_i2s_rx_ws_d2p_o    = 0;
-  assign cio_i2s_tx_sclk_d2p_o  = 0;
-  assign cio_i2s_tx_sd_d2p_o    = 0;
-  assign cio_i2s_tx_ws_d2p_o    = 0;
-  // assign cio_i2s_rx_sclk_d2p_o  = mio_out[MioPadIod0];
-  // assign cio_i2s_rx_ws_d2p_o    = mio_out[MioPadIod2];
-  // assign cio_i2s_tx_sclk_d2p_o  = mio_out[MioPadIod3];
-  // assign cio_i2s_tx_sd_d2p_o    = mio_out[MioPadIod4];
-  // assign cio_i2s_tx_ws_d2p_o    = mio_out[MioPadIod5];
 
   // Note: we're collecting the `pull_en` and `pull_select` signals together
   // so that the GPIO DPI functions can simulate weak and strong GPIO
