@@ -162,13 +162,13 @@ module top_matcha #(
   parameter int RvCoreIbexSmcASIDWidth = 9
 ) (
   // Multiplexed I/O
-  input        [46:0] mio_in_i,
-  output logic [46:0] mio_out_o,
-  output logic [46:0] mio_oe_o,
+  input        [52:0] mio_in_i,
+  output logic [52:0] mio_out_o,
+  output logic [52:0] mio_oe_o,
   // Dedicated I/O
-  input        [42:0] dio_in_i,
-  output logic [42:0] dio_out_o,
-  output logic [42:0] dio_oe_o,
+  input        [36:0] dio_in_i,
+  output logic [36:0] dio_out_o,
+  output logic [36:0] dio_oe_o,
 
   // pad attributes to padring
   output prim_pad_wrapper_pkg::pad_attr_t [pinmux_reg_pkg::NMioPads-1:0] mio_attr_o,
@@ -259,12 +259,12 @@ module top_matcha #(
   import top_matcha_rnd_cnst_pkg::*;
 
   // Signals
-  logic [56:0] mio_p2d;
-  logic [74:0] mio_d2p;
-  logic [74:0] mio_en_d2p;
-  logic [42:0] dio_p2d;
-  logic [42:0] dio_d2p;
-  logic [42:0] dio_en_d2p;
+  logic [57:0] mio_p2d;
+  logic [79:0] mio_d2p;
+  logic [79:0] mio_en_d2p;
+  logic [36:0] dio_p2d;
+  logic [36:0] dio_d2p;
+  logic [36:0] dio_en_d2p;
   // uart0
   logic        cio_uart0_rx_p2d;
   logic        cio_uart0_tx_d2p;
@@ -4082,6 +4082,7 @@ module top_matcha #(
   assign cio_flash_ctrl_tck_p2d = mio_p2d[MioInFlashCtrlTck];
   assign cio_flash_ctrl_tms_p2d = mio_p2d[MioInFlashCtrlTms];
   assign cio_flash_ctrl_tdi_p2d = mio_p2d[MioInFlashCtrlTdi];
+  assign cio_i2s0_rx_sd_p2d = mio_p2d[MioInI2s0RxSd];
   assign cio_sysrst_ctrl_aon_ac_present_p2d = mio_p2d[MioInSysrstCtrlAonAcPresent];
   assign cio_sysrst_ctrl_aon_key0_in_p2d = mio_p2d[MioInSysrstCtrlAonKey0In];
   assign cio_sysrst_ctrl_aon_key1_in_p2d = mio_p2d[MioInSysrstCtrlAonKey1In];
@@ -4160,6 +4161,11 @@ module top_matcha #(
   assign mio_d2p[MioOutPwmAonPwm4] = cio_pwm_aon_pwm_d2p[4];
   assign mio_d2p[MioOutPwmAonPwm5] = cio_pwm_aon_pwm_d2p[5];
   assign mio_d2p[MioOutOtpCtrlTest0] = cio_otp_ctrl_test_d2p[0];
+  assign mio_d2p[MioOutI2s0RxSclk] = cio_i2s0_rx_sclk_d2p;
+  assign mio_d2p[MioOutI2s0RxWs] = cio_i2s0_rx_ws_d2p;
+  assign mio_d2p[MioOutI2s0TxSclk] = cio_i2s0_tx_sclk_d2p;
+  assign mio_d2p[MioOutI2s0TxWs] = cio_i2s0_tx_ws_d2p;
+  assign mio_d2p[MioOutI2s0TxSd] = cio_i2s0_tx_sd_d2p;
   assign mio_d2p[MioOutSysrstCtrlAonBatDisable] = cio_sysrst_ctrl_aon_bat_disable_d2p;
   assign mio_d2p[MioOutSysrstCtrlAonKey0Out] = cio_sysrst_ctrl_aon_key0_out_d2p;
   assign mio_d2p[MioOutSysrstCtrlAonKey1Out] = cio_sysrst_ctrl_aon_key1_out_d2p;
@@ -4237,6 +4243,11 @@ module top_matcha #(
   assign mio_en_d2p[MioOutPwmAonPwm4] = cio_pwm_aon_pwm_en_d2p[4];
   assign mio_en_d2p[MioOutPwmAonPwm5] = cio_pwm_aon_pwm_en_d2p[5];
   assign mio_en_d2p[MioOutOtpCtrlTest0] = cio_otp_ctrl_test_en_d2p[0];
+  assign mio_en_d2p[MioOutI2s0RxSclk] = cio_i2s0_rx_sclk_en_d2p;
+  assign mio_en_d2p[MioOutI2s0RxWs] = cio_i2s0_rx_ws_en_d2p;
+  assign mio_en_d2p[MioOutI2s0TxSclk] = cio_i2s0_tx_sclk_en_d2p;
+  assign mio_en_d2p[MioOutI2s0TxWs] = cio_i2s0_tx_ws_en_d2p;
+  assign mio_en_d2p[MioOutI2s0TxSd] = cio_i2s0_tx_sd_en_d2p;
   assign mio_en_d2p[MioOutSysrstCtrlAonBatDisable] = cio_sysrst_ctrl_aon_bat_disable_en_d2p;
   assign mio_en_d2p[MioOutSysrstCtrlAonKey0Out] = cio_sysrst_ctrl_aon_key0_out_en_d2p;
   assign mio_en_d2p[MioOutSysrstCtrlAonKey1Out] = cio_sysrst_ctrl_aon_key1_out_en_d2p;
@@ -4245,7 +4256,7 @@ module top_matcha #(
   assign mio_en_d2p[MioOutSysrstCtrlAonZ3Wakeup] = cio_sysrst_ctrl_aon_z3_wakeup_en_d2p;
 
   // All dedicated inputs
-  logic [42:0] unused_dio_p2d;
+  logic [36:0] unused_dio_p2d;
   assign unused_dio_p2d = dio_p2d;
   assign cio_usbdev_usb_dp_p2d = dio_p2d[DioUsbdevUsbDp];
   assign cio_usbdev_usb_dn_p2d = dio_p2d[DioUsbdevUsbDn];
@@ -4279,7 +4290,6 @@ module top_matcha #(
   assign cio_isp_wrapper_s_hsync_p2d = dio_p2d[DioIspWrapperSHsync];
   assign cio_isp_wrapper_s_vsync_p2d = dio_p2d[DioIspWrapperSVsync];
   assign cio_cam_ctrl_cam_int_p2d = dio_p2d[DioCamCtrlCamInt];
-  assign cio_i2s0_rx_sd_p2d = dio_p2d[DioI2s0RxSd];
 
     // All dedicated outputs
   assign dio_d2p[DioUsbdevUsbDp] = cio_usbdev_usb_dp_d2p;
@@ -4314,17 +4324,11 @@ module top_matcha #(
   assign dio_d2p[DioIspWrapperSHsync] = 1'b0;
   assign dio_d2p[DioIspWrapperSVsync] = 1'b0;
   assign dio_d2p[DioCamCtrlCamInt] = 1'b0;
-  assign dio_d2p[DioI2s0RxSd] = 1'b0;
   assign dio_d2p[DioSpiHost0Sck] = cio_spi_host0_sck_d2p;
   assign dio_d2p[DioSpiHost0Csb] = cio_spi_host0_csb_d2p;
   assign dio_d2p[DioSpiHost2Sck] = cio_spi_host2_sck_d2p;
   assign dio_d2p[DioSpiHost2Csb] = cio_spi_host2_csb_d2p;
   assign dio_d2p[DioCamCtrlCamTrig] = cio_cam_ctrl_cam_trig_d2p;
-  assign dio_d2p[DioI2s0RxSclk] = cio_i2s0_rx_sclk_d2p;
-  assign dio_d2p[DioI2s0RxWs] = cio_i2s0_rx_ws_d2p;
-  assign dio_d2p[DioI2s0TxSclk] = cio_i2s0_tx_sclk_d2p;
-  assign dio_d2p[DioI2s0TxWs] = cio_i2s0_tx_ws_d2p;
-  assign dio_d2p[DioI2s0TxSd] = cio_i2s0_tx_sd_d2p;
 
   // All dedicated output enables
   assign dio_en_d2p[DioUsbdevUsbDp] = cio_usbdev_usb_dp_en_d2p;
@@ -4359,17 +4363,11 @@ module top_matcha #(
   assign dio_en_d2p[DioIspWrapperSHsync] = 1'b0;
   assign dio_en_d2p[DioIspWrapperSVsync] = 1'b0;
   assign dio_en_d2p[DioCamCtrlCamInt] = 1'b0;
-  assign dio_en_d2p[DioI2s0RxSd] = 1'b0;
   assign dio_en_d2p[DioSpiHost0Sck] = cio_spi_host0_sck_en_d2p;
   assign dio_en_d2p[DioSpiHost0Csb] = cio_spi_host0_csb_en_d2p;
   assign dio_en_d2p[DioSpiHost2Sck] = cio_spi_host2_sck_en_d2p;
   assign dio_en_d2p[DioSpiHost2Csb] = cio_spi_host2_csb_en_d2p;
   assign dio_en_d2p[DioCamCtrlCamTrig] = cio_cam_ctrl_cam_trig_en_d2p;
-  assign dio_en_d2p[DioI2s0RxSclk] = cio_i2s0_rx_sclk_en_d2p;
-  assign dio_en_d2p[DioI2s0RxWs] = cio_i2s0_rx_ws_en_d2p;
-  assign dio_en_d2p[DioI2s0TxSclk] = cio_i2s0_tx_sclk_en_d2p;
-  assign dio_en_d2p[DioI2s0TxWs] = cio_i2s0_tx_ws_en_d2p;
-  assign dio_en_d2p[DioI2s0TxSd] = cio_i2s0_tx_sd_en_d2p;
 
 
   // make sure scanmode_i is never X (including during reset)
