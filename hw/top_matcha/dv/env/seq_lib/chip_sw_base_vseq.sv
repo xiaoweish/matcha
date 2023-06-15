@@ -17,6 +17,11 @@ class chip_sw_base_vseq extends chip_base_vseq;
     set_and_release_sw_strap_nonblocking();
     // Disable mem checks in scoreboard - it does not factor in memory scrambling.
     cfg.en_scb_mem_chk = 1'b0;
+
+    // Undriven gpio pins will cause x values in u_gpio.data_in when connected
+    // with MIO pads in pinmux
+    // TODO(b/287479608): Add more X checkers and report error immediately
+    cfg.chip_vif.gpios_if.set_pulldown_en({32{1'b1}});
   endtask
 
   // Drive sw_strap pins only when the ROM / test ROM code is active

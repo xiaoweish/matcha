@@ -569,9 +569,6 @@ module tb;
       force `SMC_CPU_HIER.u_ibus_trans.rst_ni = 1'b0;
       force `SMC_CPU_HIER.u_dbus_trans.rst_ni = 1'b0;
     end
-
-    // force the inputs to gpio to be 0
-    force `CHIP_HIER.u_gpio.cio_gpio_i = 32'h00000000;
   end
 
   `include "../autogen/tb__xbar_connect.sv"
