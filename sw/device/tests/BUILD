@@ -616,6 +616,7 @@ test_suite(
         "verilator",
     ],
     tests = [
+        "verilator_atomics_test",
         "verilator_cam_ctrl_test",
         "verilator_cam_irq_test",
         "verilator_crt_test",
