@@ -113,19 +113,19 @@ set_output_delay -clock clkDiv4 5 [get_ports IOR*]
 create_generated_clock -name clk_i2s_rx -divide_by 22 -source [get_pin ${u_pll}/CLKOUT1] [get_pins top_matcha/u_i2s0/i2s_core/bufg_rx_audio_clk/gen_xilinx.u_impl_xilinx/gen_fpga_buf.gen_bufg.bufg_i/O]
 create_generated_clock -name clk_i2s_tx -divide_by 22 -source [get_pin ${u_pll}/CLKOUT1] [get_pins top_matcha/u_i2s0/i2s_core/bufg_tx_audio_clk/gen_xilinx.u_impl_xilinx/gen_fpga_buf.gen_bufg.bufg_i/O]
 
-# ## I2S IO Delay
-# set_input_delay -clock clk_i2s_rx 0 [get_ports I2S0_RX_SCLK]
-# set_input_delay -clock clk_i2s_rx 5 [get_ports I2S0_RX_SD]
-# set_input_delay -clock clk_i2s_rx 5 [get_ports I2S0_RX_WS]
-# set_input_delay -clock clk_i2s_tx 0 [get_ports I2S0_TX_SCLK]
-# set_input_delay -clock clk_i2s_tx 5 [get_ports I2S0_TX_SD]
-# set_input_delay -clock clk_i2s_tx 5 [get_ports I2S0_TX_WS]
-# set_output_delay -clock clk_i2s_rx 0 [get_ports I2S0_RX_SCLK]
-# set_output_delay -clock clk_i2s_rx 5 [get_ports I2S0_RX_SD]
-# set_output_delay -clock clk_i2s_rx 5 [get_ports I2S0_RX_WS]
-# set_output_delay -clock clk_i2s_tx 0 [get_ports I2S0_TX_SCLK]
-# set_output_delay -clock clk_i2s_tx 5 [get_ports I2S0_TX_SD]
-# set_output_delay -clock clk_i2s_tx 5 [get_ports I2S0_TX_WS]
+## I2S IO Delay
+set_input_delay -clock clk_i2s_rx 0 [get_ports I2S0_RX_SCLK]
+set_input_delay -clock clk_i2s_rx 5 [get_ports I2S0_RX_SD]
+set_input_delay -clock clk_i2s_rx 5 [get_ports I2S0_RX_WS]
+set_input_delay -clock clk_i2s_tx 0 [get_ports I2S0_TX_SCLK]
+set_input_delay -clock clk_i2s_tx 5 [get_ports I2S0_TX_SD]
+set_input_delay -clock clk_i2s_tx 5 [get_ports I2S0_TX_WS]
+set_output_delay -clock clk_i2s_rx 0 [get_ports I2S0_RX_SCLK]
+set_output_delay -clock clk_i2s_rx 5 [get_ports I2S0_RX_SD]
+set_output_delay -clock clk_i2s_rx 5 [get_ports I2S0_RX_WS]
+set_output_delay -clock clk_i2s_tx 0 [get_ports I2S0_TX_SCLK]
+set_output_delay -clock clk_i2s_tx 5 [get_ports I2S0_TX_SD]
+set_output_delay -clock clk_i2s_tx 5 [get_ports I2S0_TX_WS]
 
 # set clock sense on the input to spi buffers to help the tool understand the clocks are shifted versions of each other
 # This can also be accomplished through create_genearted_clocks.

@@ -7,7 +7,6 @@
 
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
-#include "sw/device/lib/dif/dif_pinmux.h"
 #include "sw/device/lib/dif/dif_smc_ctrl.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/runtime/hart.h"
@@ -39,7 +38,6 @@
 
 OTTF_DEFINE_TEST_CONFIG();
 
-static dif_pinmux_t pinmux;
 static dif_smc_ctrl_t smc_ctrl;
 static dif_uart_t uart;
 
@@ -48,27 +46,6 @@ void _ottf_main(void) {
   if (kDeviceType != kDeviceSimDV) {
     init_uart(TOP_MATCHA_UART0_BASE_ADDR, &uart);
   }
-
-  CHECK_DIF_OK(dif_pinmux_init(
-      mmio_region_from_addr(TOP_MATCHA_PINMUX_AON_BASE_ADDR), &pinmux));
-#if defined(I2S_TX_TEST)
-  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod3,
-        kTopMatchaPinmuxOutselI2s0TxSclk));
-  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod4,
-        kTopMatchaPinmuxOutselI2s0TxWs));
-  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod5,
-        kTopMatchaPinmuxOutselI2s0TxSd));
-#endif
-
-#if defined(I2S_RX_TEST)
-  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod0,
-        kTopMatchaPinmuxOutselI2s0RxSclk));
-  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod1,
-        kTopMatchaPinmuxOutselI2s0RxWs));
-  CHECK_DIF_OK(dif_pinmux_input_select(&pinmux, kTopMatchaPinmuxPeripheralInI2s0RxSd,
-        kTopMatchaPinmuxInselIod2));
-#endif
-
 #if defined(HAS_SMC_BIN)
   if (kDeviceType == kDeviceFpgaNexus) {
     memcpy((void*)TOP_MATCHA_RAM_SMC_BASE_ADDR, smc_bin, smc_bin_len);
