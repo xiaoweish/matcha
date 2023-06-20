@@ -33,6 +33,7 @@ matcha_dv_test(
     targets = ["dv"],
     deps = [
         "//hw/top_matcha/ip/pinmux/data/autogen:pinmux_regs",
+        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/dif:pinmux",
         "//sw/device/lib/dif:rstmgr",
         "//sw/device/tests:test_dv_lib",
@@ -50,23 +51,28 @@ matcha_dv_test(
     ],
 )
 
+matcha_dv_test(
+    name = "i2c_host_tx_rx_test",
+    srcs = ["i2c_host_tx_rx_test.c"],
+    targets = ["dv"],
+    deps = [
+        "//hw/top_matcha/ip/pinmux/data/autogen:pinmux_regs",
+        "//sw/device/lib/dif:pinmux",
+        "//sw/device/lib/dif:rstmgr",
+        "//sw/device/tests:test_dv_lib",
+        "@lowrisc_opentitan//sw/device/lib/dif:i2c",
+        "@lowrisc_opentitan//sw/device/lib/testing:i2c_testutils",
+        "//sw/device/lib/testing:isr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rand_testutils",
+    ],
+)
+
 ################################################################################
 #  Place the Opentitan-sourced DV test below.                                  #
 #  Opentitan DV binary build flow does not support centOS7, so we pull the     #
 #  source code and build them here using `matcha_dv_test` rule.                #
 ################################################################################
-matcha_dv_test(
-    name = "i2c_host_tx_rx_test",
-    srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:i2c_host_tx_rx_test.c"],
-    targets = ["dv"],
-    deps = [
-        "//sw/device/tests:test_dv_lib_opentitan",
-        "@lowrisc_opentitan//sw/device/lib/dif:i2c",
-        "@lowrisc_opentitan//sw/device/lib/testing:i2c_testutils",
-        "@lowrisc_opentitan//sw/device/lib/testing:isr_testutils",
-        "@lowrisc_opentitan//sw/device/lib/testing:rand_testutils",
-    ],
-)
+
 
 matcha_dv_test(
     name = "spi_tx_rx_test",

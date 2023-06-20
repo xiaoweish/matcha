@@ -407,11 +407,11 @@ cc_library(
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/arch:device",
+        "//sw/device/lib/dif:pinmux",
         "//sw/device/lib/testing:pinmux_testutils",
         "//sw/device/lib/testing/test_framework:test_util",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/lib/crt",
-        "@lowrisc_opentitan//sw/device/lib/dif:pinmux",
         "@lowrisc_opentitan//sw/device/lib/dif:uart",
         "@lowrisc_opentitan//sw/device/lib/runtime:hart",
         "@lowrisc_opentitan//sw/device/lib/runtime:irq",
@@ -616,7 +616,6 @@ test_suite(
         "verilator",
     ],
     tests = [
-        "verilator_atomics_test",
         "verilator_cam_ctrl_test",
         "verilator_cam_irq_test",
         "verilator_crt_test",

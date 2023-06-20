@@ -29,43 +29,16 @@ class chip_padctrl_attributes_vseq extends chip_stub_cpu_base_vseq;
     prim_pad_wrapper_pkg::BidirStd, // DIO spi_host0_sd
     prim_pad_wrapper_pkg::BidirStd, // DIO spi_host0_sd
     prim_pad_wrapper_pkg::BidirStd, // DIO spi_host0_sd
-    prim_pad_wrapper_pkg::BidirStd, // DIO spi_host2_sd
-    prim_pad_wrapper_pkg::BidirStd, // DIO spi_host2_sd
-    prim_pad_wrapper_pkg::BidirStd, // DIO spi_host2_sd
-    prim_pad_wrapper_pkg::BidirStd, // DIO spi_host2_sd
     prim_pad_wrapper_pkg::BidirStd, // DIO spi_device_sd
     prim_pad_wrapper_pkg::BidirStd, // DIO spi_device_sd
     prim_pad_wrapper_pkg::BidirStd, // DIO spi_device_sd
     prim_pad_wrapper_pkg::BidirStd, // DIO spi_device_sd
-    prim_pad_wrapper_pkg::BidirStd, // DIO cam_sda
-    prim_pad_wrapper_pkg::BidirStd, // DIO cam_scl
     prim_pad_wrapper_pkg::BidirOd,  // DIO sysrst_ctrl_aon_ec_rst_l
     prim_pad_wrapper_pkg::BidirOd,  // DIO sysrst_ctrl_aon_flash_wp_l
     prim_pad_wrapper_pkg::InputStd, // DIO spi_device_sck
     prim_pad_wrapper_pkg::InputStd, // DIO spi_device_csb
-    prim_pad_wrapper_pkg::BidirStd, // DIO isp_pclk
-    prim_pad_wrapper_pkg::BidirStd, // DIO isp_data0
-    prim_pad_wrapper_pkg::BidirStd, // DIO isp_data1
-    prim_pad_wrapper_pkg::BidirStd, // DIO isp_data2
-    prim_pad_wrapper_pkg::BidirStd, // DIO isp_data3
-    prim_pad_wrapper_pkg::BidirStd, // DIO isp_data4
-    prim_pad_wrapper_pkg::BidirStd, // DIO isp_data5
-    prim_pad_wrapper_pkg::BidirStd, // DIO isp_data6
-    prim_pad_wrapper_pkg::BidirStd, // DIO isp_data7
-    prim_pad_wrapper_pkg::BidirStd, // DIO isp_hsync
-    prim_pad_wrapper_pkg::BidirStd, // DIO isp_vsync
-    prim_pad_wrapper_pkg::BidirStd, // DIO cam_int
-    prim_pad_wrapper_pkg::InputStd, // DIO i2s0_rx_sd
     prim_pad_wrapper_pkg::BidirStd, // DIO spi_host0_sck
-    prim_pad_wrapper_pkg::BidirStd, // DIO spi_host0_csb
-    prim_pad_wrapper_pkg::BidirStd, // DIO spi_host2_sck
-    prim_pad_wrapper_pkg::BidirStd, // DIO spi_host2_csb
-    prim_pad_wrapper_pkg::BidirStd, // DIO cam_trig
-    prim_pad_wrapper_pkg::BidirStd, // DIO i2s0_rx_sclk
-    prim_pad_wrapper_pkg::BidirStd, // DIO i2s0_rs_ws
-    prim_pad_wrapper_pkg::BidirStd, // DIO i2s0_tx_sclk
-    prim_pad_wrapper_pkg::BidirStd, // DIO i2s0_tx_ws
-    prim_pad_wrapper_pkg::BidirStd  // DIO i2s0_tx_sd
+    prim_pad_wrapper_pkg::BidirStd // DIO spi_host0_csb
   };
 
   int dio_input_pads[$];

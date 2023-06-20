@@ -81,6 +81,7 @@ void ottf_external_isr(void) {
 void _ottf_main(void) {
   uint32_t reg_val;
   test_status_set(kTestStatusInTest);
+  LOG_INFO("Start i2s tx test");
 
   // Initialize the SMC UART to enable logging for non-DV simulation platforms.
   if (kDeviceType != kDeviceSimDV) {

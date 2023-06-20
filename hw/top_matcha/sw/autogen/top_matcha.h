@@ -1785,8 +1785,8 @@ extern const top_matcha_alert_peripheral_t
 
 // PERIPH_INSEL ranges from 0 to NUM_MIO_PADS + 2 -1}
 //  0 and 1 are tied to value 0 and 1
-#define NUM_MIO_PADS 47
-#define NUM_DIO_PADS 43
+#define NUM_MIO_PADS 53
+#define NUM_DIO_PADS 16
 
 #define PINMUX_PERIPH_OUTSEL_IDX_OFFSET 3
 
@@ -1832,26 +1832,45 @@ typedef enum top_matcha_pinmux_peripheral_in {
   kTopMatchaPinmuxPeripheralInI2c1Scl = 35, /**< Peripheral Input 35 */
   kTopMatchaPinmuxPeripheralInI2c2Sda = 36, /**< Peripheral Input 36 */
   kTopMatchaPinmuxPeripheralInI2c2Scl = 37, /**< Peripheral Input 37 */
-  kTopMatchaPinmuxPeripheralInSpiHost1Sd0 = 38, /**< Peripheral Input 38 */
-  kTopMatchaPinmuxPeripheralInSpiHost1Sd1 = 39, /**< Peripheral Input 39 */
-  kTopMatchaPinmuxPeripheralInSpiHost1Sd2 = 40, /**< Peripheral Input 40 */
-  kTopMatchaPinmuxPeripheralInSpiHost1Sd3 = 41, /**< Peripheral Input 41 */
-  kTopMatchaPinmuxPeripheralInUart0Rx = 42, /**< Peripheral Input 42 */
-  kTopMatchaPinmuxPeripheralInUart1Rx = 43, /**< Peripheral Input 43 */
-  kTopMatchaPinmuxPeripheralInUart2Rx = 44, /**< Peripheral Input 44 */
-  kTopMatchaPinmuxPeripheralInSmcUartRx = 45, /**< Peripheral Input 45 */
-  kTopMatchaPinmuxPeripheralInSpiDeviceTpmCsb = 46, /**< Peripheral Input 46 */
-  kTopMatchaPinmuxPeripheralInFlashCtrlTck = 47, /**< Peripheral Input 47 */
-  kTopMatchaPinmuxPeripheralInFlashCtrlTms = 48, /**< Peripheral Input 48 */
-  kTopMatchaPinmuxPeripheralInFlashCtrlTdi = 49, /**< Peripheral Input 49 */
-  kTopMatchaPinmuxPeripheralInSysrstCtrlAonAcPresent = 50, /**< Peripheral Input 50 */
-  kTopMatchaPinmuxPeripheralInSysrstCtrlAonKey0In = 51, /**< Peripheral Input 51 */
-  kTopMatchaPinmuxPeripheralInSysrstCtrlAonKey1In = 52, /**< Peripheral Input 52 */
-  kTopMatchaPinmuxPeripheralInSysrstCtrlAonKey2In = 53, /**< Peripheral Input 53 */
-  kTopMatchaPinmuxPeripheralInSysrstCtrlAonPwrbIn = 54, /**< Peripheral Input 54 */
-  kTopMatchaPinmuxPeripheralInSysrstCtrlAonLidOpen = 55, /**< Peripheral Input 55 */
-  kTopMatchaPinmuxPeripheralInUsbdevSense = 56, /**< Peripheral Input 56 */
-  kTopMatchaPinmuxPeripheralInLast = 56, /**< \internal Last valid peripheral input */
+  kTopMatchaPinmuxPeripheralInCamI2cSda = 38, /**< Peripheral Input 38 */
+  kTopMatchaPinmuxPeripheralInCamI2cScl = 39, /**< Peripheral Input 39 */
+  kTopMatchaPinmuxPeripheralInSpiHost1Sd0 = 40, /**< Peripheral Input 40 */
+  kTopMatchaPinmuxPeripheralInSpiHost1Sd1 = 41, /**< Peripheral Input 41 */
+  kTopMatchaPinmuxPeripheralInSpiHost1Sd2 = 42, /**< Peripheral Input 42 */
+  kTopMatchaPinmuxPeripheralInSpiHost1Sd3 = 43, /**< Peripheral Input 43 */
+  kTopMatchaPinmuxPeripheralInSpiHost2Sd0 = 44, /**< Peripheral Input 44 */
+  kTopMatchaPinmuxPeripheralInSpiHost2Sd1 = 45, /**< Peripheral Input 45 */
+  kTopMatchaPinmuxPeripheralInSpiHost2Sd2 = 46, /**< Peripheral Input 46 */
+  kTopMatchaPinmuxPeripheralInSpiHost2Sd3 = 47, /**< Peripheral Input 47 */
+  kTopMatchaPinmuxPeripheralInUart0Rx = 48, /**< Peripheral Input 48 */
+  kTopMatchaPinmuxPeripheralInUart1Rx = 49, /**< Peripheral Input 49 */
+  kTopMatchaPinmuxPeripheralInUart2Rx = 50, /**< Peripheral Input 50 */
+  kTopMatchaPinmuxPeripheralInSmcUartRx = 51, /**< Peripheral Input 51 */
+  kTopMatchaPinmuxPeripheralInCamCtrlCamInt = 52, /**< Peripheral Input 52 */
+  kTopMatchaPinmuxPeripheralInIspWrapperSPclk = 53, /**< Peripheral Input 53 */
+  kTopMatchaPinmuxPeripheralInIspWrapperSData0 = 54, /**< Peripheral Input 54 */
+  kTopMatchaPinmuxPeripheralInIspWrapperSData1 = 55, /**< Peripheral Input 55 */
+  kTopMatchaPinmuxPeripheralInIspWrapperSData2 = 56, /**< Peripheral Input 56 */
+  kTopMatchaPinmuxPeripheralInIspWrapperSData3 = 57, /**< Peripheral Input 57 */
+  kTopMatchaPinmuxPeripheralInIspWrapperSData4 = 58, /**< Peripheral Input 58 */
+  kTopMatchaPinmuxPeripheralInIspWrapperSData5 = 59, /**< Peripheral Input 59 */
+  kTopMatchaPinmuxPeripheralInIspWrapperSData6 = 60, /**< Peripheral Input 60 */
+  kTopMatchaPinmuxPeripheralInIspWrapperSData7 = 61, /**< Peripheral Input 61 */
+  kTopMatchaPinmuxPeripheralInIspWrapperSHsync = 62, /**< Peripheral Input 62 */
+  kTopMatchaPinmuxPeripheralInIspWrapperSVsync = 63, /**< Peripheral Input 63 */
+  kTopMatchaPinmuxPeripheralInI2s0RxSd = 64, /**< Peripheral Input 64 */
+  kTopMatchaPinmuxPeripheralInSpiDeviceTpmCsb = 65, /**< Peripheral Input 65 */
+  kTopMatchaPinmuxPeripheralInFlashCtrlTck = 66, /**< Peripheral Input 66 */
+  kTopMatchaPinmuxPeripheralInFlashCtrlTms = 67, /**< Peripheral Input 67 */
+  kTopMatchaPinmuxPeripheralInFlashCtrlTdi = 68, /**< Peripheral Input 68 */
+  kTopMatchaPinmuxPeripheralInSysrstCtrlAonAcPresent = 69, /**< Peripheral Input 69 */
+  kTopMatchaPinmuxPeripheralInSysrstCtrlAonKey0In = 70, /**< Peripheral Input 70 */
+  kTopMatchaPinmuxPeripheralInSysrstCtrlAonKey1In = 71, /**< Peripheral Input 71 */
+  kTopMatchaPinmuxPeripheralInSysrstCtrlAonKey2In = 72, /**< Peripheral Input 72 */
+  kTopMatchaPinmuxPeripheralInSysrstCtrlAonPwrbIn = 73, /**< Peripheral Input 73 */
+  kTopMatchaPinmuxPeripheralInSysrstCtrlAonLidOpen = 74, /**< Peripheral Input 74 */
+  kTopMatchaPinmuxPeripheralInUsbdevSense = 75, /**< Peripheral Input 75 */
+  kTopMatchaPinmuxPeripheralInLast = 75, /**< \internal Last valid peripheral input */
 } top_matcha_pinmux_peripheral_in_t;
 
 /**
@@ -1907,7 +1926,13 @@ typedef enum top_matcha_pinmux_insel {
   kTopMatchaPinmuxInselIor11 = 46, /**< MIO Pad 44 */
   kTopMatchaPinmuxInselIor12 = 47, /**< MIO Pad 45 */
   kTopMatchaPinmuxInselIor13 = 48, /**< MIO Pad 46 */
-  kTopMatchaPinmuxInselLast = 48, /**< \internal Last valid insel value */
+  kTopMatchaPinmuxInselIod0 = 49, /**< MIO Pad 47 */
+  kTopMatchaPinmuxInselIod1 = 50, /**< MIO Pad 48 */
+  kTopMatchaPinmuxInselIod2 = 51, /**< MIO Pad 49 */
+  kTopMatchaPinmuxInselIod3 = 52, /**< MIO Pad 50 */
+  kTopMatchaPinmuxInselIod4 = 53, /**< MIO Pad 51 */
+  kTopMatchaPinmuxInselIod5 = 54, /**< MIO Pad 52 */
+  kTopMatchaPinmuxInselLast = 54, /**< \internal Last valid insel value */
 } top_matcha_pinmux_insel_t;
 
 /**
@@ -1961,7 +1986,13 @@ typedef enum top_matcha_pinmux_mio_out {
   kTopMatchaPinmuxMioOutIor11 = 44, /**< MIO Pad 44 */
   kTopMatchaPinmuxMioOutIor12 = 45, /**< MIO Pad 45 */
   kTopMatchaPinmuxMioOutIor13 = 46, /**< MIO Pad 46 */
-  kTopMatchaPinmuxMioOutLast = 46, /**< \internal Last valid mio output */
+  kTopMatchaPinmuxMioOutIod0 = 47, /**< MIO Pad 47 */
+  kTopMatchaPinmuxMioOutIod1 = 48, /**< MIO Pad 48 */
+  kTopMatchaPinmuxMioOutIod2 = 49, /**< MIO Pad 49 */
+  kTopMatchaPinmuxMioOutIod3 = 50, /**< MIO Pad 50 */
+  kTopMatchaPinmuxMioOutIod4 = 51, /**< MIO Pad 51 */
+  kTopMatchaPinmuxMioOutIod5 = 52, /**< MIO Pad 52 */
+  kTopMatchaPinmuxMioOutLast = 52, /**< \internal Last valid mio output */
 } top_matcha_pinmux_mio_out_t;
 
 /**
@@ -2009,44 +2040,58 @@ typedef enum top_matcha_pinmux_outsel {
   kTopMatchaPinmuxOutselI2c1Scl = 38, /**< Peripheral Output 35 */
   kTopMatchaPinmuxOutselI2c2Sda = 39, /**< Peripheral Output 36 */
   kTopMatchaPinmuxOutselI2c2Scl = 40, /**< Peripheral Output 37 */
-  kTopMatchaPinmuxOutselSpiHost1Sd0 = 41, /**< Peripheral Output 38 */
-  kTopMatchaPinmuxOutselSpiHost1Sd1 = 42, /**< Peripheral Output 39 */
-  kTopMatchaPinmuxOutselSpiHost1Sd2 = 43, /**< Peripheral Output 40 */
-  kTopMatchaPinmuxOutselSpiHost1Sd3 = 44, /**< Peripheral Output 41 */
-  kTopMatchaPinmuxOutselUart0Tx = 45, /**< Peripheral Output 42 */
-  kTopMatchaPinmuxOutselUart1Tx = 46, /**< Peripheral Output 43 */
-  kTopMatchaPinmuxOutselUart2Tx = 47, /**< Peripheral Output 44 */
-  kTopMatchaPinmuxOutselSmcUartTx = 48, /**< Peripheral Output 45 */
-  kTopMatchaPinmuxOutselPattgenPda0Tx = 49, /**< Peripheral Output 46 */
-  kTopMatchaPinmuxOutselPattgenPcl0Tx = 50, /**< Peripheral Output 47 */
-  kTopMatchaPinmuxOutselPattgenPda1Tx = 51, /**< Peripheral Output 48 */
-  kTopMatchaPinmuxOutselPattgenPcl1Tx = 52, /**< Peripheral Output 49 */
-  kTopMatchaPinmuxOutselSpiHost1Sck = 53, /**< Peripheral Output 50 */
-  kTopMatchaPinmuxOutselSpiHost1Csb = 54, /**< Peripheral Output 51 */
-  kTopMatchaPinmuxOutselFlashCtrlTdo = 55, /**< Peripheral Output 52 */
-  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut0 = 56, /**< Peripheral Output 53 */
-  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut1 = 57, /**< Peripheral Output 54 */
-  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut2 = 58, /**< Peripheral Output 55 */
-  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut3 = 59, /**< Peripheral Output 56 */
-  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut4 = 60, /**< Peripheral Output 57 */
-  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut5 = 61, /**< Peripheral Output 58 */
-  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut6 = 62, /**< Peripheral Output 59 */
-  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut7 = 63, /**< Peripheral Output 60 */
-  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut8 = 64, /**< Peripheral Output 61 */
-  kTopMatchaPinmuxOutselPwmAonPwm0 = 65, /**< Peripheral Output 62 */
-  kTopMatchaPinmuxOutselPwmAonPwm1 = 66, /**< Peripheral Output 63 */
-  kTopMatchaPinmuxOutselPwmAonPwm2 = 67, /**< Peripheral Output 64 */
-  kTopMatchaPinmuxOutselPwmAonPwm3 = 68, /**< Peripheral Output 65 */
-  kTopMatchaPinmuxOutselPwmAonPwm4 = 69, /**< Peripheral Output 66 */
-  kTopMatchaPinmuxOutselPwmAonPwm5 = 70, /**< Peripheral Output 67 */
-  kTopMatchaPinmuxOutselOtpCtrlTest0 = 71, /**< Peripheral Output 68 */
-  kTopMatchaPinmuxOutselSysrstCtrlAonBatDisable = 72, /**< Peripheral Output 69 */
-  kTopMatchaPinmuxOutselSysrstCtrlAonKey0Out = 73, /**< Peripheral Output 70 */
-  kTopMatchaPinmuxOutselSysrstCtrlAonKey1Out = 74, /**< Peripheral Output 71 */
-  kTopMatchaPinmuxOutselSysrstCtrlAonKey2Out = 75, /**< Peripheral Output 72 */
-  kTopMatchaPinmuxOutselSysrstCtrlAonPwrbOut = 76, /**< Peripheral Output 73 */
-  kTopMatchaPinmuxOutselSysrstCtrlAonZ3Wakeup = 77, /**< Peripheral Output 74 */
-  kTopMatchaPinmuxOutselLast = 77, /**< \internal Last valid outsel value */
+  kTopMatchaPinmuxOutselCamI2cSda = 41, /**< Peripheral Output 38 */
+  kTopMatchaPinmuxOutselCamI2cScl = 42, /**< Peripheral Output 39 */
+  kTopMatchaPinmuxOutselSpiHost1Sd0 = 43, /**< Peripheral Output 40 */
+  kTopMatchaPinmuxOutselSpiHost1Sd1 = 44, /**< Peripheral Output 41 */
+  kTopMatchaPinmuxOutselSpiHost1Sd2 = 45, /**< Peripheral Output 42 */
+  kTopMatchaPinmuxOutselSpiHost1Sd3 = 46, /**< Peripheral Output 43 */
+  kTopMatchaPinmuxOutselSpiHost2Sd0 = 47, /**< Peripheral Output 44 */
+  kTopMatchaPinmuxOutselSpiHost2Sd1 = 48, /**< Peripheral Output 45 */
+  kTopMatchaPinmuxOutselSpiHost2Sd2 = 49, /**< Peripheral Output 46 */
+  kTopMatchaPinmuxOutselSpiHost2Sd3 = 50, /**< Peripheral Output 47 */
+  kTopMatchaPinmuxOutselUart0Tx = 51, /**< Peripheral Output 48 */
+  kTopMatchaPinmuxOutselUart1Tx = 52, /**< Peripheral Output 49 */
+  kTopMatchaPinmuxOutselUart2Tx = 53, /**< Peripheral Output 50 */
+  kTopMatchaPinmuxOutselSmcUartTx = 54, /**< Peripheral Output 51 */
+  kTopMatchaPinmuxOutselCamCtrlCamTrig = 55, /**< Peripheral Output 52 */
+  kTopMatchaPinmuxOutselI2s0RxSclk = 56, /**< Peripheral Output 53 */
+  kTopMatchaPinmuxOutselI2s0RxWs = 57, /**< Peripheral Output 54 */
+  kTopMatchaPinmuxOutselI2s0TxSclk = 58, /**< Peripheral Output 55 */
+  kTopMatchaPinmuxOutselI2s0TxWs = 59, /**< Peripheral Output 56 */
+  kTopMatchaPinmuxOutselI2s0TxSd = 60, /**< Peripheral Output 57 */
+  kTopMatchaPinmuxOutselPattgenPda0Tx = 61, /**< Peripheral Output 58 */
+  kTopMatchaPinmuxOutselPattgenPcl0Tx = 62, /**< Peripheral Output 59 */
+  kTopMatchaPinmuxOutselPattgenPda1Tx = 63, /**< Peripheral Output 60 */
+  kTopMatchaPinmuxOutselPattgenPcl1Tx = 64, /**< Peripheral Output 61 */
+  kTopMatchaPinmuxOutselSpiHost1Sck = 65, /**< Peripheral Output 62 */
+  kTopMatchaPinmuxOutselSpiHost1Csb = 66, /**< Peripheral Output 63 */
+  kTopMatchaPinmuxOutselSpiHost2Sck = 67, /**< Peripheral Output 64 */
+  kTopMatchaPinmuxOutselSpiHost2Csb = 68, /**< Peripheral Output 65 */
+  kTopMatchaPinmuxOutselFlashCtrlTdo = 69, /**< Peripheral Output 66 */
+  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut0 = 70, /**< Peripheral Output 67 */
+  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut1 = 71, /**< Peripheral Output 68 */
+  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut2 = 72, /**< Peripheral Output 69 */
+  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut3 = 73, /**< Peripheral Output 70 */
+  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut4 = 74, /**< Peripheral Output 71 */
+  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut5 = 75, /**< Peripheral Output 72 */
+  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut6 = 76, /**< Peripheral Output 73 */
+  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut7 = 77, /**< Peripheral Output 74 */
+  kTopMatchaPinmuxOutselSensorCtrlAstDebugOut8 = 78, /**< Peripheral Output 75 */
+  kTopMatchaPinmuxOutselPwmAonPwm0 = 79, /**< Peripheral Output 76 */
+  kTopMatchaPinmuxOutselPwmAonPwm1 = 80, /**< Peripheral Output 77 */
+  kTopMatchaPinmuxOutselPwmAonPwm2 = 81, /**< Peripheral Output 78 */
+  kTopMatchaPinmuxOutselPwmAonPwm3 = 82, /**< Peripheral Output 79 */
+  kTopMatchaPinmuxOutselPwmAonPwm4 = 83, /**< Peripheral Output 80 */
+  kTopMatchaPinmuxOutselPwmAonPwm5 = 84, /**< Peripheral Output 81 */
+  kTopMatchaPinmuxOutselOtpCtrlTest0 = 85, /**< Peripheral Output 82 */
+  kTopMatchaPinmuxOutselSysrstCtrlAonBatDisable = 86, /**< Peripheral Output 83 */
+  kTopMatchaPinmuxOutselSysrstCtrlAonKey0Out = 87, /**< Peripheral Output 84 */
+  kTopMatchaPinmuxOutselSysrstCtrlAonKey1Out = 88, /**< Peripheral Output 85 */
+  kTopMatchaPinmuxOutselSysrstCtrlAonKey2Out = 89, /**< Peripheral Output 86 */
+  kTopMatchaPinmuxOutselSysrstCtrlAonPwrbOut = 90, /**< Peripheral Output 87 */
+  kTopMatchaPinmuxOutselSysrstCtrlAonZ3Wakeup = 91, /**< Peripheral Output 88 */
+  kTopMatchaPinmuxOutselLast = 91, /**< \internal Last valid outsel value */
 } top_matcha_pinmux_outsel_t;
 
 /**
@@ -2059,44 +2104,17 @@ typedef enum top_matcha_direct_pads {
   kTopMatchaDirectPadsSpiHost0Sd1 = 3, /**<  */
   kTopMatchaDirectPadsSpiHost0Sd2 = 4, /**<  */
   kTopMatchaDirectPadsSpiHost0Sd3 = 5, /**<  */
-  kTopMatchaDirectPadsSpiHost2Sd0 = 6, /**<  */
-  kTopMatchaDirectPadsSpiHost2Sd1 = 7, /**<  */
-  kTopMatchaDirectPadsSpiHost2Sd2 = 8, /**<  */
-  kTopMatchaDirectPadsSpiHost2Sd3 = 9, /**<  */
-  kTopMatchaDirectPadsSpiDeviceSd0 = 10, /**<  */
-  kTopMatchaDirectPadsSpiDeviceSd1 = 11, /**<  */
-  kTopMatchaDirectPadsSpiDeviceSd2 = 12, /**<  */
-  kTopMatchaDirectPadsSpiDeviceSd3 = 13, /**<  */
-  kTopMatchaDirectPadsCamI2cSda = 14, /**<  */
-  kTopMatchaDirectPadsCamI2cScl = 15, /**<  */
-  kTopMatchaDirectPadsSysrstCtrlAonEcRstL = 16, /**<  */
-  kTopMatchaDirectPadsSysrstCtrlAonFlashWpL = 17, /**<  */
-  kTopMatchaDirectPadsSpiDeviceSck = 18, /**<  */
-  kTopMatchaDirectPadsSpiDeviceCsb = 19, /**<  */
-  kTopMatchaDirectPadsIspWrapperSPclk = 20, /**<  */
-  kTopMatchaDirectPadsIspWrapperSData0 = 21, /**<  */
-  kTopMatchaDirectPadsIspWrapperSData1 = 22, /**<  */
-  kTopMatchaDirectPadsIspWrapperSData2 = 23, /**<  */
-  kTopMatchaDirectPadsIspWrapperSData3 = 24, /**<  */
-  kTopMatchaDirectPadsIspWrapperSData4 = 25, /**<  */
-  kTopMatchaDirectPadsIspWrapperSData5 = 26, /**<  */
-  kTopMatchaDirectPadsIspWrapperSData6 = 27, /**<  */
-  kTopMatchaDirectPadsIspWrapperSData7 = 28, /**<  */
-  kTopMatchaDirectPadsIspWrapperSHsync = 29, /**<  */
-  kTopMatchaDirectPadsIspWrapperSVsync = 30, /**<  */
-  kTopMatchaDirectPadsCamCtrlCamInt = 31, /**<  */
-  kTopMatchaDirectPadsI2s0RxSd = 32, /**<  */
-  kTopMatchaDirectPadsSpiHost0Sck = 33, /**<  */
-  kTopMatchaDirectPadsSpiHost0Csb = 34, /**<  */
-  kTopMatchaDirectPadsSpiHost2Sck = 35, /**<  */
-  kTopMatchaDirectPadsSpiHost2Csb = 36, /**<  */
-  kTopMatchaDirectPadsCamCtrlCamTrig = 37, /**<  */
-  kTopMatchaDirectPadsI2s0RxSclk = 38, /**<  */
-  kTopMatchaDirectPadsI2s0RxWs = 39, /**<  */
-  kTopMatchaDirectPadsI2s0TxSclk = 40, /**<  */
-  kTopMatchaDirectPadsI2s0TxWs = 41, /**<  */
-  kTopMatchaDirectPadsI2s0TxSd = 42, /**<  */
-  kTopMatchaDirectPadsLast = 42, /**< \internal Last valid direct pad */
+  kTopMatchaDirectPadsSpiDeviceSd0 = 6, /**<  */
+  kTopMatchaDirectPadsSpiDeviceSd1 = 7, /**<  */
+  kTopMatchaDirectPadsSpiDeviceSd2 = 8, /**<  */
+  kTopMatchaDirectPadsSpiDeviceSd3 = 9, /**<  */
+  kTopMatchaDirectPadsSysrstCtrlAonEcRstL = 10, /**<  */
+  kTopMatchaDirectPadsSysrstCtrlAonFlashWpL = 11, /**<  */
+  kTopMatchaDirectPadsSpiDeviceSck = 12, /**<  */
+  kTopMatchaDirectPadsSpiDeviceCsb = 13, /**<  */
+  kTopMatchaDirectPadsSpiHost0Sck = 14, /**<  */
+  kTopMatchaDirectPadsSpiHost0Csb = 15, /**<  */
+  kTopMatchaDirectPadsLast = 15, /**< \internal Last valid direct pad */
 } top_matcha_direct_pads_t;
 
 /**
@@ -2150,7 +2168,13 @@ typedef enum top_matcha_muxed_pads {
   kTopMatchaMuxedPadsIor11 = 44, /**<  */
   kTopMatchaMuxedPadsIor12 = 45, /**<  */
   kTopMatchaMuxedPadsIor13 = 46, /**<  */
-  kTopMatchaMuxedPadsLast = 46, /**< \internal Last valid muxed pad */
+  kTopMatchaMuxedPadsIod0 = 47, /**<  */
+  kTopMatchaMuxedPadsIod1 = 48, /**<  */
+  kTopMatchaMuxedPadsIod2 = 49, /**<  */
+  kTopMatchaMuxedPadsIod3 = 50, /**<  */
+  kTopMatchaMuxedPadsIod4 = 51, /**<  */
+  kTopMatchaMuxedPadsIod5 = 52, /**<  */
+  kTopMatchaMuxedPadsLast = 52, /**< \internal Last valid muxed pad */
 } top_matcha_muxed_pads_t;
 
 /**
