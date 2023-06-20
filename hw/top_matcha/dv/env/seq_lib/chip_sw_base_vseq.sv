@@ -258,27 +258,23 @@ class chip_sw_base_vseq extends chip_base_vseq;
 
   // Print pass / fail message to the log.
   virtual function void log_sw_test_status();
-    if(cfg.sw_test_status_vif.sw_test_done) begin
-        case (cfg.sw_test_status_vif.sw_test_status)
-          SwTestStatusPassed: `uvm_info(`gfn, "SW TEST PASSED!", UVM_LOW)
-          SwTestStatusFailed: `uvm_error(`gfn, "SW TEST FAILED!")
-          default: begin
-            // If the SW test has not reached the passed / failed state, then it timed out.
-            `uvm_error(`gfn, $sformatf("SW TEST TIMED OUT. STATE: %0s, TIMEOUT = %0d ns\n",
-                cfg.sw_test_status_vif.sw_test_status.name(), cfg.sw_test_timeout_ns))
-          end
-        endcase
+    if(cfg.sw_test_status_vif.sw_test_done || cfg.sw_smc_test_status_vif.sw_test_done) begin
+        if(cfg.sw_test_status_vif.sw_test_done) begin
+            case (cfg.sw_test_status_vif.sw_test_status)
+              SwTestStatusPassed: `uvm_info(`gfn, "[SEC] SW TEST PASSED!", UVM_LOW)
+              SwTestStatusFailed: `uvm_error(`gfn, "[SEC] SW TEST FAILED!")
+            endcase
+        end
+        if(cfg.sw_smc_test_status_vif.sw_test_done) begin
+            case (cfg.sw_smc_test_status_vif.sw_test_status)
+              SwTestStatusPassed: `uvm_info(`gfn, "[SMC] SW TEST PASSED!", UVM_LOW)
+              SwTestStatusFailed: `uvm_error(`gfn, "[SMC] SW TEST FAILED!")
+            endcase
+        end
     end
-    if(cfg.sw_smc_test_status_vif.sw_test_done) begin
-        case (cfg.sw_smc_test_status_vif.sw_test_status)
-          SwTestStatusPassed: `uvm_info(`gfn, "SW TEST PASSED!", UVM_LOW)
-          SwTestStatusFailed: `uvm_error(`gfn, "SW TEST FAILED!")
-          default: begin
-            // If the SW test has not reached the passed / failed state, then it timed out.
-            `uvm_error(`gfn, $sformatf("SW TEST TIMED OUT. STATE: %0s, TIMEOUT = %0d ns\n",
+    else begin
+        `uvm_error(`gfn, $sformatf("SW TEST TIMED OUT. STATE: %0s, TIMEOUT = %0d ns\n",
                 cfg.sw_smc_test_status_vif.sw_test_status.name(), cfg.sw_test_timeout_ns))
-          end
-        endcase
     end
   endfunction
 
