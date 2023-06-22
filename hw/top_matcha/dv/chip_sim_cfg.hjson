@@ -2113,6 +2113,9 @@
         "chip_sw_sram_ctrl_smoketest",
         "chip_sw_uart_smoketest",
         "chip_sw_uart_tx_rx",
+        "chip_tap_straps_dev",
+        "chip_tap_straps_prod",
+        "chip_tap_straps_rma",
       ]
     }
     {
@@ -2180,6 +2183,9 @@
         "chip_sw_sram_ctrl_smoketest",
         "chip_sw_uart_smoketest",
         "chip_sw_uart_tx_rx",
+        "chip_tap_straps_dev",
+        "chip_tap_straps_prod",
+        "chip_tap_straps_rma",
       ]
     }
     {

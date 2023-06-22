@@ -1,4 +1,4 @@
-# Copyright 2022 Google LLC.
+# Copyright 2023 Google LLC.
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -656,6 +656,22 @@ matcha_dv_test(
     deps = [
         "//sw/device/lib/testing/test_framework:ottf_main",
         "@lowrisc_opentitan//sw/device/lib/testing:rand_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "example_test_from_rom",
+    srcs = ["example_test_from_rom.c"],
+    # This test is designed to run and complete entirely in the ROM boot stage.
+    # Setting the `test_in_rom` flag makes the `matcha_dv_test` rule aware
+    # of this, and instructs it to load the test image into ROM (rather than
+    # loading the default test ROM, or any other ROM that may be specified via
+    # DV params).
+    test_in_rom = True,
+    deps = [
+        ":test_lib_base",
+        "//sw/device/lib/testing/test_rom:linker_script",
+        "//sw/device/lib/testing/test_rom:test_rom_lib",
     ],
 )
 

@@ -91,7 +91,7 @@ ifneq (${sw_images},)
 		else \
 			bazel_cquery="$${bazel_label}"; \
 		fi; \
-		if [[ $$sw_image =~ "test_rom" || $${flags[@]} =~ "matcha" ]]; then \
+		if [[ $$sw_image =~ "test_rom" || $${flags[@]} =~ "matcha" || $${flags[@]} =~ "test_in_rom" ]]; then \
 		  build_repo="matcha"; \
 	          cd ${proj_root}; \
 		else \
