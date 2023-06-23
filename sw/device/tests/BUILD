@@ -867,6 +867,36 @@ matcha_dv_test(
     ],
 )
 
+matcha_dv_test(
+    name = "rv_core_ibex_rnd_test",
+    srcs = [
+        "@lowrisc_opentitan//sw/device/tests:rv_core_ibex_rnd_test.S",
+        "@lowrisc_opentitan//sw/device/tests:rv_core_ibex_rnd_test.c",
+    ],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:edn",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_core_ibex",
+        "@lowrisc_opentitan//sw/device/lib/testing:entropy_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rv_core_ibex_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "rv_core_ibex_nmi_irq_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:rv_core_ibex_nmi_irq_test.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "//sw/device/lib/dif:alert_handler",
+        "@lowrisc_opentitan//sw/device/lib/dif:aon_timer",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_core_ibex",
+        "@lowrisc_opentitan//sw/device/lib/testing:alert_handler_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:aon_timer_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:isr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:pwrmgr_testutils",
+    ],
+)
+
 # Smoke tests
 matcha_dv_test(
     name = "aes_smoketest",
