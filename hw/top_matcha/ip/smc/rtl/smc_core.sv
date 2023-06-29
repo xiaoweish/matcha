@@ -886,7 +886,8 @@ module smc_core import smc_pkg::*; #(
     .perf_store_o(perf_store),
 
     // mmu
-    .ptw_spec_iwalk_i(mmu_ptw_spec_iwalk)
+    .ptw_spec_iwalk_i(mmu_ptw_spec_iwalk),
+    .ptw_spec_walk_i(mmu_ptw_spec_walk)
   );
 
   ////////////////////////////

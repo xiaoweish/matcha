@@ -70,7 +70,8 @@ module smc_load_store_unit import smc_pkg::*; #(
   output logic                 perf_store_o,
 
   // MMU
-  input logic                  ptw_spec_iwalk_i
+  input logic                  ptw_spec_iwalk_i,
+  input logic                  ptw_spec_walk_i
 );
 
   logic [31:0]  data_addr;
@@ -369,7 +370,7 @@ module smc_load_store_unit import smc_pkg::*; #(
   /////////////
 
   // check for misaligned accesses that need to be split into two word-aligned accesses
-  assign split_misaligned_access =
+  assign split_misaligned_access = ~ptw_spec_walk_i &
       ((lsu_type_i == 2'b00) && (data_offset != 2'b00)) || // misaligned word access
       ((lsu_type_i == 2'b01) && (data_offset == 2'b11));   // misaligned half-word access
 
