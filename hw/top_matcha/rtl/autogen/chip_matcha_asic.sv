@@ -23,48 +23,26 @@ module chip_matcha_asic #(
   inout FLASH_TEST_MODE0, // Manual Pad
   inout FLASH_TEST_MODE1, // Manual Pad
   inout OTP_EXT_VOLT, // Manual Pad
-  inout CAM_SCL, // Manual Pad
-  inout CAM_SDA, // Manual Pad
   inout SPI_HOST_D0, // Dedicated Pad for spi_host0_sd
   inout SPI_HOST_D1, // Dedicated Pad for spi_host0_sd
   inout SPI_HOST_D2, // Dedicated Pad for spi_host0_sd
   inout SPI_HOST_D3, // Dedicated Pad for spi_host0_sd
   inout SPI_HOST_CLK, // Dedicated Pad for spi_host0_sck
   inout SPI_HOST_CS_L, // Dedicated Pad for spi_host0_csb
-  inout SPI_HOST2_D0, // Dedicated Pad for spi_host2_sd
-  inout SPI_HOST2_D1, // Dedicated Pad for spi_host2_sd
-  inout SPI_HOST2_D2, // Dedicated Pad for spi_host2_sd
-  inout SPI_HOST2_D3, // Dedicated Pad for spi_host2_sd
-  inout SPI_HOST2_CLK, // Dedicated Pad for spi_host2_sck
-  inout SPI_HOST2_CS_L, // Dedicated Pad for spi_host2_csb
   inout SPI_DEV_D0, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_D1, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_D2, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_D3, // Dedicated Pad for spi_device_sd
   inout SPI_DEV_CLK, // Dedicated Pad for spi_device_sck
   inout SPI_DEV_CS_L, // Dedicated Pad for spi_device_csb
-  inout ISP_DVP_PCLK, // Dedicated Pad for isp_wrapper_s_pclk
-  inout ISP_DVP_D0, // Dedicated Pad for isp_wrapper_s_data
-  inout ISP_DVP_D1, // Dedicated Pad for isp_wrapper_s_data
-  inout ISP_DVP_D2, // Dedicated Pad for isp_wrapper_s_data
-  inout ISP_DVP_D3, // Dedicated Pad for isp_wrapper_s_data
-  inout ISP_DVP_D4, // Dedicated Pad for isp_wrapper_s_data
-  inout ISP_DVP_D5, // Dedicated Pad for isp_wrapper_s_data
-  inout ISP_DVP_D6, // Dedicated Pad for isp_wrapper_s_data
-  inout ISP_DVP_D7, // Dedicated Pad for isp_wrapper_s_data
-  inout ISP_DVP_HSYNC, // Dedicated Pad for isp_wrapper_s_hsync
-  inout ISP_DVP_VSYNC, // Dedicated Pad for isp_wrapper_s_vsync
-  inout CAM_TRIG, // Dedicated Pad for cam_ctrl_cam_trig
-  inout CAM_INT, // Dedicated Pad for cam_ctrl_cam_int
-  inout I2S0_RX_SCLK, // Dedicated Pad for i2s0_rx_sclk
-  inout I2S0_RX_WS, // Dedicated Pad for i2s0_rx_ws
-  inout I2S0_RX_SD, // Dedicated Pad for i2s0_rx_sd
-  inout I2S0_TX_SCLK, // Dedicated Pad for i2s0_tx_sclk
-  inout I2S0_TX_WS, // Dedicated Pad for i2s0_tx_ws
-  inout I2S0_TX_SD, // Dedicated Pad for i2s0_tx_sd
   inout IOR8, // Dedicated Pad for sysrst_ctrl_aon_ec_rst_l
   inout IOR9, // Dedicated Pad for sysrst_ctrl_aon_flash_wp_l
   inout AST_MISC, // Manual Pad
+  inout CLK_EXT, // Manual Pad
+  inout CLK_BYP, // Manual Pad
+  inout CLK_200K, // Manual Pad
+  inout XTAL_IN, // Manual Pad
+  inout XTAL_OUT, // Manual Pad
 
   // Muxed Pads
   inout IOA0, // MIO Pad 0
@@ -113,7 +91,13 @@ module chip_matcha_asic #(
   inout IOR10, // MIO Pad 43
   inout IOR11, // MIO Pad 44
   inout IOR12, // MIO Pad 45
-  inout IOR13  // MIO Pad 46
+  inout IOR13, // MIO Pad 46
+  inout IOD0, // MIO Pad 47
+  inout IOD1, // MIO Pad 48
+  inout IOD2, // MIO Pad 49
+  inout IOD3, // MIO Pad 50
+  inout IOD4, // MIO Pad 51
+  inout IOD5  // MIO Pad 52
 );
 
   import top_matcha_pkg::*;
@@ -150,43 +134,16 @@ module chip_matcha_asic #(
     usb_sense_idx:     MioInUsbdevSense,
     // Pad types for attribute WARL behavior
     dio_pad_type: {
-      BidirStd, // DIO i2s0_tx_sd
-      BidirStd, // DIO i2s0_tx_ws
-      BidirStd, // DIO i2s0_tx_sclk
-      BidirStd, // DIO i2s0_rx_ws
-      BidirStd, // DIO i2s0_rx_sclk
-      BidirStd, // DIO cam_ctrl_cam_trig
-      BidirStd, // DIO spi_host2_csb
-      BidirStd, // DIO spi_host2_sck
       BidirStd, // DIO spi_host0_csb
       BidirStd, // DIO spi_host0_sck
-      BidirStd, // DIO i2s0_rx_sd
-      InputStd, // DIO cam_ctrl_cam_int
-      InputStd, // DIO isp_wrapper_s_vsync
-      InputStd, // DIO isp_wrapper_s_hsync
-      InputStd, // DIO isp_wrapper_s_data
-      InputStd, // DIO isp_wrapper_s_data
-      InputStd, // DIO isp_wrapper_s_data
-      InputStd, // DIO isp_wrapper_s_data
-      InputStd, // DIO isp_wrapper_s_data
-      InputStd, // DIO isp_wrapper_s_data
-      InputStd, // DIO isp_wrapper_s_data
-      InputStd, // DIO isp_wrapper_s_data
-      InputStd, // DIO isp_wrapper_s_pclk
       InputStd, // DIO spi_device_csb
       InputStd, // DIO spi_device_sck
       BidirOd, // DIO sysrst_ctrl_aon_flash_wp_l
       BidirOd, // DIO sysrst_ctrl_aon_ec_rst_l
-      BidirStd, // DIO cam_i2c_scl
-      BidirStd, // DIO cam_i2c_sda
       BidirStd, // DIO spi_device_sd
       BidirStd, // DIO spi_device_sd
       BidirStd, // DIO spi_device_sd
       BidirStd, // DIO spi_device_sd
-      BidirStd, // DIO spi_host2_sd
-      BidirStd, // DIO spi_host2_sd
-      BidirStd, // DIO spi_host2_sd
-      BidirStd, // DIO spi_host2_sd
       BidirStd, // DIO spi_host0_sd
       BidirStd, // DIO spi_host0_sd
       BidirStd, // DIO spi_host0_sd
@@ -195,6 +152,12 @@ module chip_matcha_asic #(
       BidirStd  // DIO usbdev_usb_dp
     },
     mio_pad_type: {
+      BidirStd, // MIO Pad 52
+      BidirStd, // MIO Pad 51
+      BidirStd, // MIO Pad 50
+      BidirStd, // MIO Pad 49
+      BidirStd, // MIO Pad 48
+      BidirStd, // MIO Pad 47
       BidirOd, // MIO Pad 46
       BidirOd, // MIO Pad 45
       BidirOd, // MIO Pad 44
@@ -273,9 +236,12 @@ module chip_matcha_asic #(
   logic manual_in_flash_test_mode0, manual_out_flash_test_mode0, manual_oe_flash_test_mode0;
   logic manual_in_flash_test_mode1, manual_out_flash_test_mode1, manual_oe_flash_test_mode1;
   logic manual_in_otp_ext_volt, manual_out_otp_ext_volt, manual_oe_otp_ext_volt;
-  logic manual_in_cam_scl, manual_out_cam_scl, manual_oe_cam_scl;
-  logic manual_in_cam_sda, manual_out_cam_sda, manual_oe_cam_sda;
   logic manual_in_ast_misc, manual_out_ast_misc, manual_oe_ast_misc;
+  logic manual_in_clk_ext, manual_out_clk_ext, manual_oe_clk_ext;
+  logic manual_in_clk_byp, manual_out_clk_byp, manual_oe_clk_byp;
+  logic manual_in_clk_200k, manual_out_clk_200k, manual_oe_clk_200k;
+  logic manual_in_xtal_in, manual_out_xtal_in, manual_oe_xtal_in;
+  logic manual_in_xtal_out, manual_out_xtal_out, manual_oe_xtal_out;
 
   pad_attr_t manual_attr_por_n;
   pad_attr_t manual_attr_usb_p;
@@ -286,9 +252,12 @@ module chip_matcha_asic #(
   pad_attr_t manual_attr_flash_test_mode0;
   pad_attr_t manual_attr_flash_test_mode1;
   pad_attr_t manual_attr_otp_ext_volt;
-  pad_attr_t manual_attr_cam_scl;
-  pad_attr_t manual_attr_cam_sda;
   pad_attr_t manual_attr_ast_misc;
+  pad_attr_t manual_attr_clk_ext;
+  pad_attr_t manual_attr_clk_byp;
+  pad_attr_t manual_attr_clk_200k;
+  pad_attr_t manual_attr_xtal_in;
+  pad_attr_t manual_attr_xtal_out;
 
 
   //////////////////////
@@ -304,53 +273,31 @@ module chip_matcha_asic #(
   padring #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
-    .NDioPads(51),
-    .NMioPads(47),
+    .NDioPads(29),
+    .NMioPads(53),
     .PhysicalPads(1),
     .NIoBanks(int'(IoBankCount)),
     .DioScanRole ({
+      scan_role_pkg::DioPadXtalOutScanRole,
+      scan_role_pkg::DioPadXtalInScanRole,
+      scan_role_pkg::DioPadClk200kScanRole,
+      scan_role_pkg::DioPadClkBypScanRole,
+      scan_role_pkg::DioPadClkExtScanRole,
       scan_role_pkg::DioPadAstMiscScanRole,
       scan_role_pkg::DioPadIor9ScanRole,
       scan_role_pkg::DioPadIor8ScanRole,
-      scan_role_pkg::DioPadI2s0TxSdScanRole,
-      scan_role_pkg::DioPadI2s0TxWsScanRole,
-      scan_role_pkg::DioPadI2s0TxSclkScanRole,
-      scan_role_pkg::DioPadI2s0RxSdScanRole,
-      scan_role_pkg::DioPadI2s0RxWsScanRole,
-      scan_role_pkg::DioPadI2s0RxSclkScanRole,
-      scan_role_pkg::DioPadCamIntScanRole,
-      scan_role_pkg::DioPadCamTrigScanRole,
-      scan_role_pkg::DioPadIspDvpVsyncScanRole,
-      scan_role_pkg::DioPadIspDvpHsyncScanRole,
-      scan_role_pkg::DioPadIspDvpD7ScanRole,
-      scan_role_pkg::DioPadIspDvpD6ScanRole,
-      scan_role_pkg::DioPadIspDvpD5ScanRole,
-      scan_role_pkg::DioPadIspDvpD4ScanRole,
-      scan_role_pkg::DioPadIspDvpD3ScanRole,
-      scan_role_pkg::DioPadIspDvpD2ScanRole,
-      scan_role_pkg::DioPadIspDvpD1ScanRole,
-      scan_role_pkg::DioPadIspDvpD0ScanRole,
-      scan_role_pkg::DioPadIspDvpPclkScanRole,
       scan_role_pkg::DioPadSpiDevCsLScanRole,
       scan_role_pkg::DioPadSpiDevClkScanRole,
       scan_role_pkg::DioPadSpiDevD3ScanRole,
       scan_role_pkg::DioPadSpiDevD2ScanRole,
       scan_role_pkg::DioPadSpiDevD1ScanRole,
       scan_role_pkg::DioPadSpiDevD0ScanRole,
-      scan_role_pkg::DioPadSpiHost2CsLScanRole,
-      scan_role_pkg::DioPadSpiHost2ClkScanRole,
-      scan_role_pkg::DioPadSpiHost2D3ScanRole,
-      scan_role_pkg::DioPadSpiHost2D2ScanRole,
-      scan_role_pkg::DioPadSpiHost2D1ScanRole,
-      scan_role_pkg::DioPadSpiHost2D0ScanRole,
       scan_role_pkg::DioPadSpiHostCsLScanRole,
       scan_role_pkg::DioPadSpiHostClkScanRole,
       scan_role_pkg::DioPadSpiHostD3ScanRole,
       scan_role_pkg::DioPadSpiHostD2ScanRole,
       scan_role_pkg::DioPadSpiHostD1ScanRole,
       scan_role_pkg::DioPadSpiHostD0ScanRole,
-      scan_role_pkg::DioPadCamSdaScanRole,
-      scan_role_pkg::DioPadCamSclScanRole,
       scan_role_pkg::DioPadOtpExtVoltScanRole,
       scan_role_pkg::DioPadFlashTestMode1ScanRole,
       scan_role_pkg::DioPadFlashTestMode0ScanRole,
@@ -362,6 +309,12 @@ module chip_matcha_asic #(
       scan_role_pkg::DioPadPorNScanRole
     }),
     .MioScanRole ({
+      scan_role_pkg::MioPadIod5ScanRole,
+      scan_role_pkg::MioPadIod4ScanRole,
+      scan_role_pkg::MioPadIod3ScanRole,
+      scan_role_pkg::MioPadIod2ScanRole,
+      scan_role_pkg::MioPadIod1ScanRole,
+      scan_role_pkg::MioPadIod0ScanRole,
       scan_role_pkg::MioPadIor13ScanRole,
       scan_role_pkg::MioPadIor12ScanRole,
       scan_role_pkg::MioPadIor11ScanRole,
@@ -411,48 +364,26 @@ module chip_matcha_asic #(
       scan_role_pkg::MioPadIoa0ScanRole
     }),
     .DioPadBank ({
+      IoBankVcc, // XTAL_OUT
+      IoBankVcc, // XTAL_IN
+      IoBankVcc, // CLK_200K
+      IoBankVcc, // CLK_BYP
+      IoBankVcc, // CLK_EXT
       IoBankVcc, // AST_MISC
       IoBankVcc, // IOR9
       IoBankVcc, // IOR8
-      IoBankVioa, // I2S0_TX_SD
-      IoBankVioa, // I2S0_TX_WS
-      IoBankVioa, // I2S0_TX_SCLK
-      IoBankVioa, // I2S0_RX_SD
-      IoBankVioa, // I2S0_RX_WS
-      IoBankVioa, // I2S0_RX_SCLK
-      IoBankVioa, // CAM_INT
-      IoBankVioa, // CAM_TRIG
-      IoBankVioa, // ISP_DVP_VSYNC
-      IoBankVioa, // ISP_DVP_HSYNC
-      IoBankVioa, // ISP_DVP_D7
-      IoBankVioa, // ISP_DVP_D6
-      IoBankVioa, // ISP_DVP_D5
-      IoBankVioa, // ISP_DVP_D4
-      IoBankVioa, // ISP_DVP_D3
-      IoBankVioa, // ISP_DVP_D2
-      IoBankVioa, // ISP_DVP_D1
-      IoBankVioa, // ISP_DVP_D0
-      IoBankVioa, // ISP_DVP_PCLK
       IoBankVioa, // SPI_DEV_CS_L
       IoBankVioa, // SPI_DEV_CLK
       IoBankVioa, // SPI_DEV_D3
       IoBankVioa, // SPI_DEV_D2
       IoBankVioa, // SPI_DEV_D1
       IoBankVioa, // SPI_DEV_D0
-      IoBankVioa, // SPI_HOST2_CS_L
-      IoBankVioa, // SPI_HOST2_CLK
-      IoBankVioa, // SPI_HOST2_D3
-      IoBankVioa, // SPI_HOST2_D2
-      IoBankVioa, // SPI_HOST2_D1
-      IoBankVioa, // SPI_HOST2_D0
       IoBankVioa, // SPI_HOST_CS_L
       IoBankVioa, // SPI_HOST_CLK
       IoBankVioa, // SPI_HOST_D3
       IoBankVioa, // SPI_HOST_D2
       IoBankVioa, // SPI_HOST_D1
       IoBankVioa, // SPI_HOST_D0
-      IoBankVcc, // CAM_SDA
-      IoBankVcc, // CAM_SCL
       IoBankVcc, // OTP_EXT_VOLT
       IoBankVcc, // FLASH_TEST_MODE1
       IoBankVcc, // FLASH_TEST_MODE0
@@ -464,6 +395,12 @@ module chip_matcha_asic #(
       IoBankVcc  // POR_N
     }),
     .MioPadBank ({
+      IoBankVcc, // IOD5
+      IoBankVcc, // IOD4
+      IoBankVcc, // IOD3
+      IoBankVcc, // IOD2
+      IoBankVcc, // IOD1
+      IoBankVcc, // IOD0
       IoBankVcc, // IOR13
       IoBankVcc, // IOR12
       IoBankVcc, // IOR11
@@ -513,48 +450,26 @@ module chip_matcha_asic #(
       IoBankVioa  // IOA0
     }),
     .DioPadType ({
+      AnalogIn0, // XTAL_OUT
+      AnalogIn0, // XTAL_IN
+      AnalogIn0, // CLK_200K
+      InputStd, // CLK_BYP
+      AnalogIn0, // CLK_EXT
       InputStd, // AST_MISC
       BidirOd, // IOR9
       BidirOd, // IOR8
-      BidirStd, // I2S0_TX_SD
-      BidirStd, // I2S0_TX_WS
-      BidirStd, // I2S0_TX_SCLK
-      BidirStd, // I2S0_RX_SD
-      BidirStd, // I2S0_RX_WS
-      BidirStd, // I2S0_RX_SCLK
-      InputStd, // CAM_INT
-      BidirStd, // CAM_TRIG
-      InputStd, // ISP_DVP_VSYNC
-      InputStd, // ISP_DVP_HSYNC
-      InputStd, // ISP_DVP_D7
-      InputStd, // ISP_DVP_D6
-      InputStd, // ISP_DVP_D5
-      InputStd, // ISP_DVP_D4
-      InputStd, // ISP_DVP_D3
-      InputStd, // ISP_DVP_D2
-      InputStd, // ISP_DVP_D1
-      InputStd, // ISP_DVP_D0
-      InputStd, // ISP_DVP_PCLK
       InputStd, // SPI_DEV_CS_L
       InputStd, // SPI_DEV_CLK
       BidirStd, // SPI_DEV_D3
       BidirStd, // SPI_DEV_D2
       BidirStd, // SPI_DEV_D1
       BidirStd, // SPI_DEV_D0
-      BidirStd, // SPI_HOST2_CS_L
-      BidirStd, // SPI_HOST2_CLK
-      BidirStd, // SPI_HOST2_D3
-      BidirStd, // SPI_HOST2_D2
-      BidirStd, // SPI_HOST2_D1
-      BidirStd, // SPI_HOST2_D0
       BidirStd, // SPI_HOST_CS_L
       BidirStd, // SPI_HOST_CLK
       BidirStd, // SPI_HOST_D3
       BidirStd, // SPI_HOST_D2
       BidirStd, // SPI_HOST_D1
       BidirStd, // SPI_HOST_D0
-      BidirOd, // CAM_SDA
-      BidirOd, // CAM_SCL
       AnalogIn1, // OTP_EXT_VOLT
       InputStd, // FLASH_TEST_MODE1
       InputStd, // FLASH_TEST_MODE0
@@ -566,6 +481,12 @@ module chip_matcha_asic #(
       InputStd  // POR_N
     }),
     .MioPadType ({
+      BidirStd, // IOD5
+      BidirStd, // IOD4
+      BidirStd, // IOD3
+      BidirStd, // IOD2
+      BidirStd, // IOD1
+      BidirStd, // IOD0
       BidirOd, // IOR13
       BidirOd, // IOR12
       BidirOd, // IOR11
@@ -621,48 +542,26 @@ module chip_matcha_asic #(
     .dio_in_raw_o ( ),
     // Chip IOs
     .dio_pad_io ({
+      XTAL_OUT,
+      XTAL_IN,
+      CLK_200K,
+      CLK_BYP,
+      CLK_EXT,
       AST_MISC,
       IOR9,
       IOR8,
-      I2S0_TX_SD,
-      I2S0_TX_WS,
-      I2S0_TX_SCLK,
-      I2S0_RX_SD,
-      I2S0_RX_WS,
-      I2S0_RX_SCLK,
-      CAM_INT,
-      CAM_TRIG,
-      ISP_DVP_VSYNC,
-      ISP_DVP_HSYNC,
-      ISP_DVP_D7,
-      ISP_DVP_D6,
-      ISP_DVP_D5,
-      ISP_DVP_D4,
-      ISP_DVP_D3,
-      ISP_DVP_D2,
-      ISP_DVP_D1,
-      ISP_DVP_D0,
-      ISP_DVP_PCLK,
       SPI_DEV_CS_L,
       SPI_DEV_CLK,
       SPI_DEV_D3,
       SPI_DEV_D2,
       SPI_DEV_D1,
       SPI_DEV_D0,
-      SPI_HOST2_CS_L,
-      SPI_HOST2_CLK,
-      SPI_HOST2_D3,
-      SPI_HOST2_D2,
-      SPI_HOST2_D1,
-      SPI_HOST2_D0,
       SPI_HOST_CS_L,
       SPI_HOST_CLK,
       SPI_HOST_D3,
       SPI_HOST_D2,
       SPI_HOST_D1,
       SPI_HOST_D0,
-      CAM_SDA,
-      CAM_SCL,
       OTP_EXT_VOLT,
       FLASH_TEST_MODE1,
       FLASH_TEST_MODE0,
@@ -683,6 +582,12 @@ module chip_matcha_asic #(
     }),
 
     .mio_pad_io ({
+      IOD5,
+      IOD4,
+      IOD3,
+      IOD2,
+      IOD1,
+      IOD0,
       IOR13,
       IOR12,
       IOR11,
@@ -742,48 +647,26 @@ module chip_matcha_asic #(
 
     // Core-facing
     .dio_in_o ({
+        manual_in_xtal_out,
+        manual_in_xtal_in,
+        manual_in_clk_200k,
+        manual_in_clk_byp,
+        manual_in_clk_ext,
         manual_in_ast_misc,
         dio_in[DioSysrstCtrlAonFlashWpL],
         dio_in[DioSysrstCtrlAonEcRstL],
-        dio_in[DioI2s0TxSd],
-        dio_in[DioI2s0TxWs],
-        dio_in[DioI2s0TxSclk],
-        dio_in[DioI2s0RxSd],
-        dio_in[DioI2s0RxWs],
-        dio_in[DioI2s0RxSclk],
-        dio_in[DioCamCtrlCamInt],
-        dio_in[DioCamCtrlCamTrig],
-        dio_in[DioIspWrapperSVsync],
-        dio_in[DioIspWrapperSHsync],
-        dio_in[DioIspWrapperSData7],
-        dio_in[DioIspWrapperSData6],
-        dio_in[DioIspWrapperSData5],
-        dio_in[DioIspWrapperSData4],
-        dio_in[DioIspWrapperSData3],
-        dio_in[DioIspWrapperSData2],
-        dio_in[DioIspWrapperSData1],
-        dio_in[DioIspWrapperSData0],
-        dio_in[DioIspWrapperSPclk],
         dio_in[DioSpiDeviceCsb],
         dio_in[DioSpiDeviceSck],
         dio_in[DioSpiDeviceSd3],
         dio_in[DioSpiDeviceSd2],
         dio_in[DioSpiDeviceSd1],
         dio_in[DioSpiDeviceSd0],
-        dio_in[DioSpiHost2Csb],
-        dio_in[DioSpiHost2Sck],
-        dio_in[DioSpiHost2Sd3],
-        dio_in[DioSpiHost2Sd2],
-        dio_in[DioSpiHost2Sd1],
-        dio_in[DioSpiHost2Sd0],
         dio_in[DioSpiHost0Csb],
         dio_in[DioSpiHost0Sck],
         dio_in[DioSpiHost0Sd3],
         dio_in[DioSpiHost0Sd2],
         dio_in[DioSpiHost0Sd1],
         dio_in[DioSpiHost0Sd0],
-        manual_in_cam_sda,
-        manual_in_cam_scl,
         manual_in_otp_ext_volt,
         manual_in_flash_test_mode1,
         manual_in_flash_test_mode0,
@@ -795,48 +678,26 @@ module chip_matcha_asic #(
         manual_in_por_n
       }),
     .dio_out_i ({
+        manual_out_xtal_out,
+        manual_out_xtal_in,
+        manual_out_clk_200k,
+        manual_out_clk_byp,
+        manual_out_clk_ext,
         manual_out_ast_misc,
         dio_out[DioSysrstCtrlAonFlashWpL],
         dio_out[DioSysrstCtrlAonEcRstL],
-        dio_out[DioI2s0TxSd],
-        dio_out[DioI2s0TxWs],
-        dio_out[DioI2s0TxSclk],
-        dio_out[DioI2s0RxSd],
-        dio_out[DioI2s0RxWs],
-        dio_out[DioI2s0RxSclk],
-        dio_out[DioCamCtrlCamInt],
-        dio_out[DioCamCtrlCamTrig],
-        dio_out[DioIspWrapperSVsync],
-        dio_out[DioIspWrapperSHsync],
-        dio_out[DioIspWrapperSData7],
-        dio_out[DioIspWrapperSData6],
-        dio_out[DioIspWrapperSData5],
-        dio_out[DioIspWrapperSData4],
-        dio_out[DioIspWrapperSData3],
-        dio_out[DioIspWrapperSData2],
-        dio_out[DioIspWrapperSData1],
-        dio_out[DioIspWrapperSData0],
-        dio_out[DioIspWrapperSPclk],
         dio_out[DioSpiDeviceCsb],
         dio_out[DioSpiDeviceSck],
         dio_out[DioSpiDeviceSd3],
         dio_out[DioSpiDeviceSd2],
         dio_out[DioSpiDeviceSd1],
         dio_out[DioSpiDeviceSd0],
-        dio_out[DioSpiHost2Csb],
-        dio_out[DioSpiHost2Sck],
-        dio_out[DioSpiHost2Sd3],
-        dio_out[DioSpiHost2Sd2],
-        dio_out[DioSpiHost2Sd1],
-        dio_out[DioSpiHost2Sd0],
         dio_out[DioSpiHost0Csb],
         dio_out[DioSpiHost0Sck],
         dio_out[DioSpiHost0Sd3],
         dio_out[DioSpiHost0Sd2],
         dio_out[DioSpiHost0Sd1],
         dio_out[DioSpiHost0Sd0],
-        manual_out_cam_sda,
-        manual_out_cam_scl,
         manual_out_otp_ext_volt,
         manual_out_flash_test_mode1,
         manual_out_flash_test_mode0,
@@ -848,48 +709,26 @@ module chip_matcha_asic #(
         manual_out_por_n
       }),
     .dio_oe_i ({
+        manual_oe_xtal_out,
+        manual_oe_xtal_in,
+        manual_oe_clk_200k,
+        manual_oe_clk_byp,
+        manual_oe_clk_ext,
         manual_oe_ast_misc,
         dio_oe[DioSysrstCtrlAonFlashWpL],
         dio_oe[DioSysrstCtrlAonEcRstL],
-        dio_oe[DioI2s0TxSd],
-        dio_oe[DioI2s0TxWs],
-        dio_oe[DioI2s0TxSclk],
-        dio_oe[DioI2s0RxSd],
-        dio_oe[DioI2s0RxWs],
-        dio_oe[DioI2s0RxSclk],
-        dio_oe[DioCamCtrlCamInt],
-        dio_oe[DioCamCtrlCamTrig],
-        dio_oe[DioIspWrapperSVsync],
-        dio_oe[DioIspWrapperSHsync],
-        dio_oe[DioIspWrapperSData7],
-        dio_oe[DioIspWrapperSData6],
-        dio_oe[DioIspWrapperSData5],
-        dio_oe[DioIspWrapperSData4],
-        dio_oe[DioIspWrapperSData3],
-        dio_oe[DioIspWrapperSData2],
-        dio_oe[DioIspWrapperSData1],
-        dio_oe[DioIspWrapperSData0],
-        dio_oe[DioIspWrapperSPclk],
         dio_oe[DioSpiDeviceCsb],
         dio_oe[DioSpiDeviceSck],
         dio_oe[DioSpiDeviceSd3],
         dio_oe[DioSpiDeviceSd2],
         dio_oe[DioSpiDeviceSd1],
         dio_oe[DioSpiDeviceSd0],
-        dio_oe[DioSpiHost2Csb],
-        dio_oe[DioSpiHost2Sck],
-        dio_oe[DioSpiHost2Sd3],
-        dio_oe[DioSpiHost2Sd2],
-        dio_oe[DioSpiHost2Sd1],
-        dio_oe[DioSpiHost2Sd0],
         dio_oe[DioSpiHost0Csb],
         dio_oe[DioSpiHost0Sck],
         dio_oe[DioSpiHost0Sd3],
         dio_oe[DioSpiHost0Sd2],
         dio_oe[DioSpiHost0Sd1],
         dio_oe[DioSpiHost0Sd0],
-        manual_oe_cam_sda,
-        manual_oe_cam_scl,
         manual_oe_otp_ext_volt,
         manual_oe_flash_test_mode1,
         manual_oe_flash_test_mode0,
@@ -901,48 +740,26 @@ module chip_matcha_asic #(
         manual_oe_por_n
       }),
     .dio_attr_i ({
+        manual_attr_xtal_out,
+        manual_attr_xtal_in,
+        manual_attr_clk_200k,
+        manual_attr_clk_byp,
+        manual_attr_clk_ext,
         manual_attr_ast_misc,
         dio_attr[DioSysrstCtrlAonFlashWpL],
         dio_attr[DioSysrstCtrlAonEcRstL],
-        dio_attr[DioI2s0TxSd],
-        dio_attr[DioI2s0TxWs],
-        dio_attr[DioI2s0TxSclk],
-        dio_attr[DioI2s0RxSd],
-        dio_attr[DioI2s0RxWs],
-        dio_attr[DioI2s0RxSclk],
-        dio_attr[DioCamCtrlCamInt],
-        dio_attr[DioCamCtrlCamTrig],
-        dio_attr[DioIspWrapperSVsync],
-        dio_attr[DioIspWrapperSHsync],
-        dio_attr[DioIspWrapperSData7],
-        dio_attr[DioIspWrapperSData6],
-        dio_attr[DioIspWrapperSData5],
-        dio_attr[DioIspWrapperSData4],
-        dio_attr[DioIspWrapperSData3],
-        dio_attr[DioIspWrapperSData2],
-        dio_attr[DioIspWrapperSData1],
-        dio_attr[DioIspWrapperSData0],
-        dio_attr[DioIspWrapperSPclk],
         dio_attr[DioSpiDeviceCsb],
         dio_attr[DioSpiDeviceSck],
         dio_attr[DioSpiDeviceSd3],
         dio_attr[DioSpiDeviceSd2],
         dio_attr[DioSpiDeviceSd1],
         dio_attr[DioSpiDeviceSd0],
-        dio_attr[DioSpiHost2Csb],
-        dio_attr[DioSpiHost2Sck],
-        dio_attr[DioSpiHost2Sd3],
-        dio_attr[DioSpiHost2Sd2],
-        dio_attr[DioSpiHost2Sd1],
-        dio_attr[DioSpiHost2Sd0],
         dio_attr[DioSpiHost0Csb],
         dio_attr[DioSpiHost0Sck],
         dio_attr[DioSpiHost0Sd3],
         dio_attr[DioSpiHost0Sd2],
         dio_attr[DioSpiHost0Sd1],
         dio_attr[DioSpiHost0Sd0],
-        manual_attr_cam_sda,
-        manual_attr_cam_scl,
         manual_attr_otp_ext_volt,
         manual_attr_flash_test_mode1,
         manual_attr_flash_test_mode0,
@@ -954,11 +771,11 @@ module chip_matcha_asic #(
         manual_attr_por_n
       }),
 
-    .mio_in_o (mio_in[46:0]),
-    .mio_out_i (mio_out[46:0]),
-    .mio_oe_i (mio_oe[46:0]),
-    .mio_attr_i (mio_attr[46:0]),
-    .mio_in_raw_o (mio_in_raw[46:0])
+    .mio_in_o (mio_in[52:0]),
+    .mio_out_i (mio_out[52:0]),
+    .mio_oe_i (mio_oe[52:0]),
+    .mio_attr_i (mio_attr[52:0]),
+    .mio_in_raw_o (mio_in_raw[52:0])
   );
 
 
@@ -1274,22 +1091,6 @@ module chip_matcha_asic #(
     .scan_shift_en_o       ( scan_en ),
     .scan_reset_no         ( scan_rst_n )
   );
-
-  ///////////////////////////////
-  // Cam I2C Manual connection //
-  ///////////////////////////////
-
-  // Connect the Cam I2C SCL pad
-  assign dio_in[DioCamI2cScl] = manual_in_cam_scl;
-  assign manual_out_cam_scl = dio_out[DioCamI2cScl];
-  assign manual_oe_cam_scl = dio_oe[DioCamI2cScl];
-  assign manual_attr_cam_scl = dio_attr[DioCamI2cScl];
-
-  // Connect the Cam I2C SDA pad
-  assign dio_in[DioCamI2cSda] = manual_in_cam_sda;
-  assign manual_out_cam_sda = dio_out[DioCamI2cSda];
-  assign manual_oe_cam_sda = dio_oe[DioCamI2cSda];
-  assign manual_attr_cam_sda = dio_attr[DioCamI2cSda];
 
 
 

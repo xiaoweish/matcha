@@ -162,13 +162,13 @@ module top_matcha #(
   parameter int RvCoreIbexSmcASIDWidth = 9
 ) (
   // Multiplexed I/O
-  input        [46:0] mio_in_i,
-  output logic [46:0] mio_out_o,
-  output logic [46:0] mio_oe_o,
+  input        [52:0] mio_in_i,
+  output logic [52:0] mio_out_o,
+  output logic [52:0] mio_oe_o,
   // Dedicated I/O
-  input        [42:0] dio_in_i,
-  output logic [42:0] dio_out_o,
-  output logic [42:0] dio_oe_o,
+  input        [15:0] dio_in_i,
+  output logic [15:0] dio_out_o,
+  output logic [15:0] dio_oe_o,
 
   // pad attributes to padring
   output prim_pad_wrapper_pkg::pad_attr_t [pinmux_reg_pkg::NMioPads-1:0] mio_attr_o,
@@ -259,12 +259,12 @@ module top_matcha #(
   import top_matcha_rnd_cnst_pkg::*;
 
   // Signals
-  logic [56:0] mio_p2d;
-  logic [74:0] mio_d2p;
-  logic [74:0] mio_en_d2p;
-  logic [42:0] dio_p2d;
-  logic [42:0] dio_d2p;
-  logic [42:0] dio_en_d2p;
+  logic [75:0] mio_p2d;
+  logic [88:0] mio_d2p;
+  logic [88:0] mio_en_d2p;
+  logic [15:0] dio_p2d;
+  logic [15:0] dio_d2p;
+  logic [15:0] dio_en_d2p;
   // uart0
   logic        cio_uart0_rx_p2d;
   logic        cio_uart0_tx_d2p;
@@ -4070,14 +4070,33 @@ module top_matcha #(
   assign cio_i2c1_scl_p2d = mio_p2d[MioInI2c1Scl];
   assign cio_i2c2_sda_p2d = mio_p2d[MioInI2c2Sda];
   assign cio_i2c2_scl_p2d = mio_p2d[MioInI2c2Scl];
+  assign cio_cam_i2c_sda_p2d = mio_p2d[MioInCamI2cSda];
+  assign cio_cam_i2c_scl_p2d = mio_p2d[MioInCamI2cScl];
   assign cio_spi_host1_sd_p2d[0] = mio_p2d[MioInSpiHost1Sd0];
   assign cio_spi_host1_sd_p2d[1] = mio_p2d[MioInSpiHost1Sd1];
   assign cio_spi_host1_sd_p2d[2] = mio_p2d[MioInSpiHost1Sd2];
   assign cio_spi_host1_sd_p2d[3] = mio_p2d[MioInSpiHost1Sd3];
+  assign cio_spi_host2_sd_p2d[0] = mio_p2d[MioInSpiHost2Sd0];
+  assign cio_spi_host2_sd_p2d[1] = mio_p2d[MioInSpiHost2Sd1];
+  assign cio_spi_host2_sd_p2d[2] = mio_p2d[MioInSpiHost2Sd2];
+  assign cio_spi_host2_sd_p2d[3] = mio_p2d[MioInSpiHost2Sd3];
   assign cio_uart0_rx_p2d = mio_p2d[MioInUart0Rx];
   assign cio_uart1_rx_p2d = mio_p2d[MioInUart1Rx];
   assign cio_uart2_rx_p2d = mio_p2d[MioInUart2Rx];
   assign cio_smc_uart_rx_p2d = mio_p2d[MioInSmcUartRx];
+  assign cio_cam_ctrl_cam_int_p2d = mio_p2d[MioInCamCtrlCamInt];
+  assign cio_isp_wrapper_s_pclk_p2d = mio_p2d[MioInIspWrapperSPclk];
+  assign cio_isp_wrapper_s_data_p2d[0] = mio_p2d[MioInIspWrapperSData0];
+  assign cio_isp_wrapper_s_data_p2d[1] = mio_p2d[MioInIspWrapperSData1];
+  assign cio_isp_wrapper_s_data_p2d[2] = mio_p2d[MioInIspWrapperSData2];
+  assign cio_isp_wrapper_s_data_p2d[3] = mio_p2d[MioInIspWrapperSData3];
+  assign cio_isp_wrapper_s_data_p2d[4] = mio_p2d[MioInIspWrapperSData4];
+  assign cio_isp_wrapper_s_data_p2d[5] = mio_p2d[MioInIspWrapperSData5];
+  assign cio_isp_wrapper_s_data_p2d[6] = mio_p2d[MioInIspWrapperSData6];
+  assign cio_isp_wrapper_s_data_p2d[7] = mio_p2d[MioInIspWrapperSData7];
+  assign cio_isp_wrapper_s_hsync_p2d = mio_p2d[MioInIspWrapperSHsync];
+  assign cio_isp_wrapper_s_vsync_p2d = mio_p2d[MioInIspWrapperSVsync];
+  assign cio_i2s0_rx_sd_p2d = mio_p2d[MioInI2s0RxSd];
   assign cio_spi_device_tpm_csb_p2d = mio_p2d[MioInSpiDeviceTpmCsb];
   assign cio_flash_ctrl_tck_p2d = mio_p2d[MioInFlashCtrlTck];
   assign cio_flash_ctrl_tms_p2d = mio_p2d[MioInFlashCtrlTms];
@@ -4129,20 +4148,34 @@ module top_matcha #(
   assign mio_d2p[MioOutI2c1Scl] = cio_i2c1_scl_d2p;
   assign mio_d2p[MioOutI2c2Sda] = cio_i2c2_sda_d2p;
   assign mio_d2p[MioOutI2c2Scl] = cio_i2c2_scl_d2p;
+  assign mio_d2p[MioOutCamI2cSda] = cio_cam_i2c_sda_d2p;
+  assign mio_d2p[MioOutCamI2cScl] = cio_cam_i2c_scl_d2p;
   assign mio_d2p[MioOutSpiHost1Sd0] = cio_spi_host1_sd_d2p[0];
   assign mio_d2p[MioOutSpiHost1Sd1] = cio_spi_host1_sd_d2p[1];
   assign mio_d2p[MioOutSpiHost1Sd2] = cio_spi_host1_sd_d2p[2];
   assign mio_d2p[MioOutSpiHost1Sd3] = cio_spi_host1_sd_d2p[3];
+  assign mio_d2p[MioOutSpiHost2Sd0] = cio_spi_host2_sd_d2p[0];
+  assign mio_d2p[MioOutSpiHost2Sd1] = cio_spi_host2_sd_d2p[1];
+  assign mio_d2p[MioOutSpiHost2Sd2] = cio_spi_host2_sd_d2p[2];
+  assign mio_d2p[MioOutSpiHost2Sd3] = cio_spi_host2_sd_d2p[3];
   assign mio_d2p[MioOutUart0Tx] = cio_uart0_tx_d2p;
   assign mio_d2p[MioOutUart1Tx] = cio_uart1_tx_d2p;
   assign mio_d2p[MioOutUart2Tx] = cio_uart2_tx_d2p;
   assign mio_d2p[MioOutSmcUartTx] = cio_smc_uart_tx_d2p;
+  assign mio_d2p[MioOutCamCtrlCamTrig] = cio_cam_ctrl_cam_trig_d2p;
+  assign mio_d2p[MioOutI2s0RxSclk] = cio_i2s0_rx_sclk_d2p;
+  assign mio_d2p[MioOutI2s0RxWs] = cio_i2s0_rx_ws_d2p;
+  assign mio_d2p[MioOutI2s0TxSclk] = cio_i2s0_tx_sclk_d2p;
+  assign mio_d2p[MioOutI2s0TxWs] = cio_i2s0_tx_ws_d2p;
+  assign mio_d2p[MioOutI2s0TxSd] = cio_i2s0_tx_sd_d2p;
   assign mio_d2p[MioOutPattgenPda0Tx] = cio_pattgen_pda0_tx_d2p;
   assign mio_d2p[MioOutPattgenPcl0Tx] = cio_pattgen_pcl0_tx_d2p;
   assign mio_d2p[MioOutPattgenPda1Tx] = cio_pattgen_pda1_tx_d2p;
   assign mio_d2p[MioOutPattgenPcl1Tx] = cio_pattgen_pcl1_tx_d2p;
   assign mio_d2p[MioOutSpiHost1Sck] = cio_spi_host1_sck_d2p;
   assign mio_d2p[MioOutSpiHost1Csb] = cio_spi_host1_csb_d2p;
+  assign mio_d2p[MioOutSpiHost2Sck] = cio_spi_host2_sck_d2p;
+  assign mio_d2p[MioOutSpiHost2Csb] = cio_spi_host2_csb_d2p;
   assign mio_d2p[MioOutFlashCtrlTdo] = cio_flash_ctrl_tdo_d2p;
   assign mio_d2p[MioOutSensorCtrlAstDebugOut0] = cio_sensor_ctrl_ast_debug_out_d2p[0];
   assign mio_d2p[MioOutSensorCtrlAstDebugOut1] = cio_sensor_ctrl_ast_debug_out_d2p[1];
@@ -4206,20 +4239,34 @@ module top_matcha #(
   assign mio_en_d2p[MioOutI2c1Scl] = cio_i2c1_scl_en_d2p;
   assign mio_en_d2p[MioOutI2c2Sda] = cio_i2c2_sda_en_d2p;
   assign mio_en_d2p[MioOutI2c2Scl] = cio_i2c2_scl_en_d2p;
+  assign mio_en_d2p[MioOutCamI2cSda] = cio_cam_i2c_sda_en_d2p;
+  assign mio_en_d2p[MioOutCamI2cScl] = cio_cam_i2c_scl_en_d2p;
   assign mio_en_d2p[MioOutSpiHost1Sd0] = cio_spi_host1_sd_en_d2p[0];
   assign mio_en_d2p[MioOutSpiHost1Sd1] = cio_spi_host1_sd_en_d2p[1];
   assign mio_en_d2p[MioOutSpiHost1Sd2] = cio_spi_host1_sd_en_d2p[2];
   assign mio_en_d2p[MioOutSpiHost1Sd3] = cio_spi_host1_sd_en_d2p[3];
+  assign mio_en_d2p[MioOutSpiHost2Sd0] = cio_spi_host2_sd_en_d2p[0];
+  assign mio_en_d2p[MioOutSpiHost2Sd1] = cio_spi_host2_sd_en_d2p[1];
+  assign mio_en_d2p[MioOutSpiHost2Sd2] = cio_spi_host2_sd_en_d2p[2];
+  assign mio_en_d2p[MioOutSpiHost2Sd3] = cio_spi_host2_sd_en_d2p[3];
   assign mio_en_d2p[MioOutUart0Tx] = cio_uart0_tx_en_d2p;
   assign mio_en_d2p[MioOutUart1Tx] = cio_uart1_tx_en_d2p;
   assign mio_en_d2p[MioOutUart2Tx] = cio_uart2_tx_en_d2p;
   assign mio_en_d2p[MioOutSmcUartTx] = cio_smc_uart_tx_en_d2p;
+  assign mio_en_d2p[MioOutCamCtrlCamTrig] = cio_cam_ctrl_cam_trig_en_d2p;
+  assign mio_en_d2p[MioOutI2s0RxSclk] = cio_i2s0_rx_sclk_en_d2p;
+  assign mio_en_d2p[MioOutI2s0RxWs] = cio_i2s0_rx_ws_en_d2p;
+  assign mio_en_d2p[MioOutI2s0TxSclk] = cio_i2s0_tx_sclk_en_d2p;
+  assign mio_en_d2p[MioOutI2s0TxWs] = cio_i2s0_tx_ws_en_d2p;
+  assign mio_en_d2p[MioOutI2s0TxSd] = cio_i2s0_tx_sd_en_d2p;
   assign mio_en_d2p[MioOutPattgenPda0Tx] = cio_pattgen_pda0_tx_en_d2p;
   assign mio_en_d2p[MioOutPattgenPcl0Tx] = cio_pattgen_pcl0_tx_en_d2p;
   assign mio_en_d2p[MioOutPattgenPda1Tx] = cio_pattgen_pda1_tx_en_d2p;
   assign mio_en_d2p[MioOutPattgenPcl1Tx] = cio_pattgen_pcl1_tx_en_d2p;
   assign mio_en_d2p[MioOutSpiHost1Sck] = cio_spi_host1_sck_en_d2p;
   assign mio_en_d2p[MioOutSpiHost1Csb] = cio_spi_host1_csb_en_d2p;
+  assign mio_en_d2p[MioOutSpiHost2Sck] = cio_spi_host2_sck_en_d2p;
+  assign mio_en_d2p[MioOutSpiHost2Csb] = cio_spi_host2_csb_en_d2p;
   assign mio_en_d2p[MioOutFlashCtrlTdo] = cio_flash_ctrl_tdo_en_d2p;
   assign mio_en_d2p[MioOutSensorCtrlAstDebugOut0] = cio_sensor_ctrl_ast_debug_out_en_d2p[0];
   assign mio_en_d2p[MioOutSensorCtrlAstDebugOut1] = cio_sensor_ctrl_ast_debug_out_en_d2p[1];
@@ -4245,7 +4292,7 @@ module top_matcha #(
   assign mio_en_d2p[MioOutSysrstCtrlAonZ3Wakeup] = cio_sysrst_ctrl_aon_z3_wakeup_en_d2p;
 
   // All dedicated inputs
-  logic [42:0] unused_dio_p2d;
+  logic [15:0] unused_dio_p2d;
   assign unused_dio_p2d = dio_p2d;
   assign cio_usbdev_usb_dp_p2d = dio_p2d[DioUsbdevUsbDp];
   assign cio_usbdev_usb_dn_p2d = dio_p2d[DioUsbdevUsbDn];
@@ -4253,33 +4300,14 @@ module top_matcha #(
   assign cio_spi_host0_sd_p2d[1] = dio_p2d[DioSpiHost0Sd1];
   assign cio_spi_host0_sd_p2d[2] = dio_p2d[DioSpiHost0Sd2];
   assign cio_spi_host0_sd_p2d[3] = dio_p2d[DioSpiHost0Sd3];
-  assign cio_spi_host2_sd_p2d[0] = dio_p2d[DioSpiHost2Sd0];
-  assign cio_spi_host2_sd_p2d[1] = dio_p2d[DioSpiHost2Sd1];
-  assign cio_spi_host2_sd_p2d[2] = dio_p2d[DioSpiHost2Sd2];
-  assign cio_spi_host2_sd_p2d[3] = dio_p2d[DioSpiHost2Sd3];
   assign cio_spi_device_sd_p2d[0] = dio_p2d[DioSpiDeviceSd0];
   assign cio_spi_device_sd_p2d[1] = dio_p2d[DioSpiDeviceSd1];
   assign cio_spi_device_sd_p2d[2] = dio_p2d[DioSpiDeviceSd2];
   assign cio_spi_device_sd_p2d[3] = dio_p2d[DioSpiDeviceSd3];
-  assign cio_cam_i2c_sda_p2d = dio_p2d[DioCamI2cSda];
-  assign cio_cam_i2c_scl_p2d = dio_p2d[DioCamI2cScl];
   assign cio_sysrst_ctrl_aon_ec_rst_l_p2d = dio_p2d[DioSysrstCtrlAonEcRstL];
   assign cio_sysrst_ctrl_aon_flash_wp_l_p2d = dio_p2d[DioSysrstCtrlAonFlashWpL];
   assign cio_spi_device_sck_p2d = dio_p2d[DioSpiDeviceSck];
   assign cio_spi_device_csb_p2d = dio_p2d[DioSpiDeviceCsb];
-  assign cio_isp_wrapper_s_pclk_p2d = dio_p2d[DioIspWrapperSPclk];
-  assign cio_isp_wrapper_s_data_p2d[0] = dio_p2d[DioIspWrapperSData0];
-  assign cio_isp_wrapper_s_data_p2d[1] = dio_p2d[DioIspWrapperSData1];
-  assign cio_isp_wrapper_s_data_p2d[2] = dio_p2d[DioIspWrapperSData2];
-  assign cio_isp_wrapper_s_data_p2d[3] = dio_p2d[DioIspWrapperSData3];
-  assign cio_isp_wrapper_s_data_p2d[4] = dio_p2d[DioIspWrapperSData4];
-  assign cio_isp_wrapper_s_data_p2d[5] = dio_p2d[DioIspWrapperSData5];
-  assign cio_isp_wrapper_s_data_p2d[6] = dio_p2d[DioIspWrapperSData6];
-  assign cio_isp_wrapper_s_data_p2d[7] = dio_p2d[DioIspWrapperSData7];
-  assign cio_isp_wrapper_s_hsync_p2d = dio_p2d[DioIspWrapperSHsync];
-  assign cio_isp_wrapper_s_vsync_p2d = dio_p2d[DioIspWrapperSVsync];
-  assign cio_cam_ctrl_cam_int_p2d = dio_p2d[DioCamCtrlCamInt];
-  assign cio_i2s0_rx_sd_p2d = dio_p2d[DioI2s0RxSd];
 
     // All dedicated outputs
   assign dio_d2p[DioUsbdevUsbDp] = cio_usbdev_usb_dp_d2p;
@@ -4288,43 +4316,16 @@ module top_matcha #(
   assign dio_d2p[DioSpiHost0Sd1] = cio_spi_host0_sd_d2p[1];
   assign dio_d2p[DioSpiHost0Sd2] = cio_spi_host0_sd_d2p[2];
   assign dio_d2p[DioSpiHost0Sd3] = cio_spi_host0_sd_d2p[3];
-  assign dio_d2p[DioSpiHost2Sd0] = cio_spi_host2_sd_d2p[0];
-  assign dio_d2p[DioSpiHost2Sd1] = cio_spi_host2_sd_d2p[1];
-  assign dio_d2p[DioSpiHost2Sd2] = cio_spi_host2_sd_d2p[2];
-  assign dio_d2p[DioSpiHost2Sd3] = cio_spi_host2_sd_d2p[3];
   assign dio_d2p[DioSpiDeviceSd0] = cio_spi_device_sd_d2p[0];
   assign dio_d2p[DioSpiDeviceSd1] = cio_spi_device_sd_d2p[1];
   assign dio_d2p[DioSpiDeviceSd2] = cio_spi_device_sd_d2p[2];
   assign dio_d2p[DioSpiDeviceSd3] = cio_spi_device_sd_d2p[3];
-  assign dio_d2p[DioCamI2cSda] = cio_cam_i2c_sda_d2p;
-  assign dio_d2p[DioCamI2cScl] = cio_cam_i2c_scl_d2p;
   assign dio_d2p[DioSysrstCtrlAonEcRstL] = cio_sysrst_ctrl_aon_ec_rst_l_d2p;
   assign dio_d2p[DioSysrstCtrlAonFlashWpL] = cio_sysrst_ctrl_aon_flash_wp_l_d2p;
   assign dio_d2p[DioSpiDeviceSck] = 1'b0;
   assign dio_d2p[DioSpiDeviceCsb] = 1'b0;
-  assign dio_d2p[DioIspWrapperSPclk] = 1'b0;
-  assign dio_d2p[DioIspWrapperSData0] = 1'b0;
-  assign dio_d2p[DioIspWrapperSData1] = 1'b0;
-  assign dio_d2p[DioIspWrapperSData2] = 1'b0;
-  assign dio_d2p[DioIspWrapperSData3] = 1'b0;
-  assign dio_d2p[DioIspWrapperSData4] = 1'b0;
-  assign dio_d2p[DioIspWrapperSData5] = 1'b0;
-  assign dio_d2p[DioIspWrapperSData6] = 1'b0;
-  assign dio_d2p[DioIspWrapperSData7] = 1'b0;
-  assign dio_d2p[DioIspWrapperSHsync] = 1'b0;
-  assign dio_d2p[DioIspWrapperSVsync] = 1'b0;
-  assign dio_d2p[DioCamCtrlCamInt] = 1'b0;
-  assign dio_d2p[DioI2s0RxSd] = 1'b0;
   assign dio_d2p[DioSpiHost0Sck] = cio_spi_host0_sck_d2p;
   assign dio_d2p[DioSpiHost0Csb] = cio_spi_host0_csb_d2p;
-  assign dio_d2p[DioSpiHost2Sck] = cio_spi_host2_sck_d2p;
-  assign dio_d2p[DioSpiHost2Csb] = cio_spi_host2_csb_d2p;
-  assign dio_d2p[DioCamCtrlCamTrig] = cio_cam_ctrl_cam_trig_d2p;
-  assign dio_d2p[DioI2s0RxSclk] = cio_i2s0_rx_sclk_d2p;
-  assign dio_d2p[DioI2s0RxWs] = cio_i2s0_rx_ws_d2p;
-  assign dio_d2p[DioI2s0TxSclk] = cio_i2s0_tx_sclk_d2p;
-  assign dio_d2p[DioI2s0TxWs] = cio_i2s0_tx_ws_d2p;
-  assign dio_d2p[DioI2s0TxSd] = cio_i2s0_tx_sd_d2p;
 
   // All dedicated output enables
   assign dio_en_d2p[DioUsbdevUsbDp] = cio_usbdev_usb_dp_en_d2p;
@@ -4333,43 +4334,16 @@ module top_matcha #(
   assign dio_en_d2p[DioSpiHost0Sd1] = cio_spi_host0_sd_en_d2p[1];
   assign dio_en_d2p[DioSpiHost0Sd2] = cio_spi_host0_sd_en_d2p[2];
   assign dio_en_d2p[DioSpiHost0Sd3] = cio_spi_host0_sd_en_d2p[3];
-  assign dio_en_d2p[DioSpiHost2Sd0] = cio_spi_host2_sd_en_d2p[0];
-  assign dio_en_d2p[DioSpiHost2Sd1] = cio_spi_host2_sd_en_d2p[1];
-  assign dio_en_d2p[DioSpiHost2Sd2] = cio_spi_host2_sd_en_d2p[2];
-  assign dio_en_d2p[DioSpiHost2Sd3] = cio_spi_host2_sd_en_d2p[3];
   assign dio_en_d2p[DioSpiDeviceSd0] = cio_spi_device_sd_en_d2p[0];
   assign dio_en_d2p[DioSpiDeviceSd1] = cio_spi_device_sd_en_d2p[1];
   assign dio_en_d2p[DioSpiDeviceSd2] = cio_spi_device_sd_en_d2p[2];
   assign dio_en_d2p[DioSpiDeviceSd3] = cio_spi_device_sd_en_d2p[3];
-  assign dio_en_d2p[DioCamI2cSda] = cio_cam_i2c_sda_en_d2p;
-  assign dio_en_d2p[DioCamI2cScl] = cio_cam_i2c_scl_en_d2p;
   assign dio_en_d2p[DioSysrstCtrlAonEcRstL] = cio_sysrst_ctrl_aon_ec_rst_l_en_d2p;
   assign dio_en_d2p[DioSysrstCtrlAonFlashWpL] = cio_sysrst_ctrl_aon_flash_wp_l_en_d2p;
   assign dio_en_d2p[DioSpiDeviceSck] = 1'b0;
   assign dio_en_d2p[DioSpiDeviceCsb] = 1'b0;
-  assign dio_en_d2p[DioIspWrapperSPclk] = 1'b0;
-  assign dio_en_d2p[DioIspWrapperSData0] = 1'b0;
-  assign dio_en_d2p[DioIspWrapperSData1] = 1'b0;
-  assign dio_en_d2p[DioIspWrapperSData2] = 1'b0;
-  assign dio_en_d2p[DioIspWrapperSData3] = 1'b0;
-  assign dio_en_d2p[DioIspWrapperSData4] = 1'b0;
-  assign dio_en_d2p[DioIspWrapperSData5] = 1'b0;
-  assign dio_en_d2p[DioIspWrapperSData6] = 1'b0;
-  assign dio_en_d2p[DioIspWrapperSData7] = 1'b0;
-  assign dio_en_d2p[DioIspWrapperSHsync] = 1'b0;
-  assign dio_en_d2p[DioIspWrapperSVsync] = 1'b0;
-  assign dio_en_d2p[DioCamCtrlCamInt] = 1'b0;
-  assign dio_en_d2p[DioI2s0RxSd] = 1'b0;
   assign dio_en_d2p[DioSpiHost0Sck] = cio_spi_host0_sck_en_d2p;
   assign dio_en_d2p[DioSpiHost0Csb] = cio_spi_host0_csb_en_d2p;
-  assign dio_en_d2p[DioSpiHost2Sck] = cio_spi_host2_sck_en_d2p;
-  assign dio_en_d2p[DioSpiHost2Csb] = cio_spi_host2_csb_en_d2p;
-  assign dio_en_d2p[DioCamCtrlCamTrig] = cio_cam_ctrl_cam_trig_en_d2p;
-  assign dio_en_d2p[DioI2s0RxSclk] = cio_i2s0_rx_sclk_en_d2p;
-  assign dio_en_d2p[DioI2s0RxWs] = cio_i2s0_rx_ws_en_d2p;
-  assign dio_en_d2p[DioI2s0TxSclk] = cio_i2s0_tx_sclk_en_d2p;
-  assign dio_en_d2p[DioI2s0TxWs] = cio_i2s0_tx_ws_en_d2p;
-  assign dio_en_d2p[DioI2s0TxSd] = cio_i2s0_tx_sd_en_d2p;
 
 
   // make sure scanmode_i is never X (including during reset)

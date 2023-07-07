@@ -108,43 +108,16 @@ package chip_common_pkg;
     top_matcha_pkg::DioPadSpiHostD1,  /* DioSpiHost0Sd1 */
     top_matcha_pkg::DioPadSpiHostD2,  /* DioSpiHost0Sd2 */
     top_matcha_pkg::DioPadSpiHostD3,  /* DioSpiHost0Sd3 */
-    top_matcha_pkg::DioPadSpiHost2D0, /* DioSpiHost2Sd0 */
-    top_matcha_pkg::DioPadSpiHost2D1, /* DioSpiHost2Sd1 */
-    top_matcha_pkg::DioPadSpiHost2D2, /* DioSpiHost2Sd2 */
-    top_matcha_pkg::DioPadSpiHost2D3, /* DioSpiHost2Sd3 */
     top_matcha_pkg::DioPadSpiDevD0,   /* DioSpiDeviceSd0 */
     top_matcha_pkg::DioPadSpiDevD1,   /* DioSpiDeviceSd1 */
     top_matcha_pkg::DioPadSpiDevD2,   /* DioSpiDeviceSd2 */
     top_matcha_pkg::DioPadSpiDevD3,   /* DioSpiDeviceSd3 */
-    top_matcha_pkg::DioPadCamSda,     /* DioCamI2cSda */
-    top_matcha_pkg::DioPadCamScl,     /* DioCamI2cScl */
     top_matcha_pkg::DioPadIor8,       /* DioSysrstCtrlAonEcRstL */
     top_matcha_pkg::DioPadIor9,       /* DioSysrstCtrlAonFlashWpL */
     top_matcha_pkg::DioPadSpiDevClk,  /* DioSpiDeviceSck */
     top_matcha_pkg::DioPadSpiDevCsL,  /* DioSpiDeviceCsb */
-    top_matcha_pkg::DioPadIspDvpPclk, /* DioIspWrapperSPclk */
-    top_matcha_pkg::DioPadIspDvpD0,   /* DioIspWrapperSData0 */
-    top_matcha_pkg::DioPadIspDvpD1,   /* DioIspWrapperSData1 */
-    top_matcha_pkg::DioPadIspDvpD2,   /* DioIspWrapperSData2 */
-    top_matcha_pkg::DioPadIspDvpD3,   /* DioIspWrapperSData3 */
-    top_matcha_pkg::DioPadIspDvpD4,   /* DioIspWrapperSData4 */
-    top_matcha_pkg::DioPadIspDvpD5,   /* DioIspWrapperSData5 */
-    top_matcha_pkg::DioPadIspDvpD6,   /* DioIspWrapperSData6 */
-    top_matcha_pkg::DioPadIspDvpD7,   /* DioIspWrapperSData7 */
-    top_matcha_pkg::DioPadIspDvpHsync, /* DioIspWrapperSHsync */
-    top_matcha_pkg::DioPadIspDvpVsync, /* DioIspWrapperSVsync */
-    top_matcha_pkg::DioPadCamInt,     /* DioCamCtrlCamInt */
-    top_matcha_pkg::DioPadI2s0RxSd,   /* DioI2s0RxSd */
     top_matcha_pkg::DioPadSpiHostClk, /* DioSpiHost0Sck */
-    top_matcha_pkg::DioPadSpiHostCsL, /* DioSpiHost0Csb */
-    top_matcha_pkg::DioPadSpiHost2Clk, /* DioSpiHost2Sck */
-    top_matcha_pkg::DioPadSpiHost2CsL, /* DioSpiHost2Csb */
-    top_matcha_pkg::DioPadCamTrig,    /* DioCamCtrlCamTrig */
-    top_matcha_pkg::DioPadI2s0RxSclk, /* DioI2s0RxSclk */
-    top_matcha_pkg::DioPadI2s0RxWs,   /* DioI2s0RxWs */
-    top_matcha_pkg::DioPadI2s0TxSclk, /* DioI2s0TxSclk */
-    top_matcha_pkg::DioPadI2s0TxWs,   /* DioI2s0TxWs */
-    top_matcha_pkg::DioPadI2s0TxSd    /* DioI2s0TxSd */
+    top_matcha_pkg::DioPadSpiHostCsL /* DioSpiHost0Csb */
   };
 
   typedef struct packed {

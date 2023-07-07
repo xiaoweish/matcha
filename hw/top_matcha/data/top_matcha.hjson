@@ -1493,8 +1493,8 @@
       { name: 'FLASH_TEST_MODE0', type: 'InputStd',     bank: 'VCC' , connection: 'manual', desc: 'Flash test mode signal'},
       { name: 'FLASH_TEST_MODE1', type: 'InputStd',     bank: 'VCC' , connection: 'manual', desc: 'Flash test mode signal'},
       { name: 'OTP_EXT_VOLT'    , type: 'AnalogIn1',    bank: 'VCC' , connection: 'manual', desc: 'OTP external voltage input'},
-      { name: 'CAM_SCL'         , type: 'BidirOd',      bank: 'VCC' , connection: 'manual', desc: 'CAM I2C Clock'},
-      { name: 'CAM_SDA'         , type: 'BidirOd',      bank: 'VCC' , connection: 'manual', desc: 'CAM I2C Data'},
+      //{ name: 'CAM_SCL'         , type: 'BidirOd',      bank: 'VCC' , connection: 'manual', desc: 'CAM I2C Clock'},
+      //{ name: 'CAM_SDA'         , type: 'BidirOd',      bank: 'VCC' , connection: 'manual', desc: 'CAM I2C Data'},
       // Dedicated IOs
       { name: 'SPI_HOST_D0'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
       { name: 'SPI_HOST_D1'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
@@ -1502,37 +1502,37 @@
       { name: 'SPI_HOST_D3'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
       { name: 'SPI_HOST_CLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host clock'},
       { name: 'SPI_HOST_CS_L'   , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host chip select'},
-      { name: 'SPI_HOST2_D0'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
-      { name: 'SPI_HOST2_D1'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
-      { name: 'SPI_HOST2_D2'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
-      { name: 'SPI_HOST2_D3'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
-      { name: 'SPI_HOST2_CLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host clock'},
-      { name: 'SPI_HOST2_CS_L'   , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host chip select'},
+      //{ name: 'SPI_HOST2_D0'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
+      //{ name: 'SPI_HOST2_D1'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
+      //{ name: 'SPI_HOST2_D2'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
+      //{ name: 'SPI_HOST2_D3'     , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host data'},
+      //{ name: 'SPI_HOST2_CLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host clock'},
+      //{ name: 'SPI_HOST2_CS_L'   , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI host chip select'},
       { name: 'SPI_DEV_D0'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device data'},
       { name: 'SPI_DEV_D1'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device data'},
       { name: 'SPI_DEV_D2'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device data'},
       { name: 'SPI_DEV_D3'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device data'},
       { name: 'SPI_DEV_CLK'     , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device clock'},
       { name: 'SPI_DEV_CS_L'    , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SPI device chip select'},
-      { name: 'ISP_DVP_PCLK'    , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR CLK'},
-      { name: 'ISP_DVP_D0'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
-      { name: 'ISP_DVP_D1'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
-      { name: 'ISP_DVP_D2'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
-      { name: 'ISP_DVP_D3'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
-      { name: 'ISP_DVP_D4'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
-      { name: 'ISP_DVP_D5'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
-      { name: 'ISP_DVP_D6'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
-      { name: 'ISP_DVP_D7'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
-      { name: 'ISP_DVP_HSYNC'   , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR HSYNC'},
-      { name: 'ISP_DVP_VSYNC'   , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR VSYNC'},
-      { name: 'CAM_TRIG'        , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'CAM trigger'},
-      { name: 'CAM_INT'         , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'CAM Interrupt'},
-			{ name: 'I2S0_RX_SCLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx host clock'},
-      { name: 'I2S0_RX_WS'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx host word select'},
-      { name: 'I2S0_RX_SD'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx serial data'},
-      { name: 'I2S0_TX_SCLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx host clock'},
-      { name: 'I2S0_TX_WS'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx host word select'},
-      { name: 'I2S0_TX_SD'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx serial data'},
+      //{ name: 'ISP_DVP_PCLK'    , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR CLK'},
+      //{ name: 'ISP_DVP_D0'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      //{ name: 'ISP_DVP_D1'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      //{ name: 'ISP_DVP_D2'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      //{ name: 'ISP_DVP_D3'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      //{ name: 'ISP_DVP_D4'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      //{ name: 'ISP_DVP_D5'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      //{ name: 'ISP_DVP_D6'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      //{ name: 'ISP_DVP_D7'      , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR DATA'},
+      //{ name: 'ISP_DVP_HSYNC'   , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR HSYNC'},
+      //{ name: 'ISP_DVP_VSYNC'   , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'SENSOR VSYNC'},
+      //{ name: 'CAM_TRIG'        , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'CAM trigger'},
+      //{ name: 'CAM_INT'         , type: 'InputStd', bank: 'VIOA', connection: 'direct', desc: 'CAM Interrupt'},
+			//{ name: 'I2S0_RX_SCLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx host clock'},
+      //{ name: 'I2S0_RX_WS'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx host word select'},
+      //{ name: 'I2S0_RX_SD'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S rx serial data'},
+      //{ name: 'I2S0_TX_SCLK'    , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx host clock'},
+      //{ name: 'I2S0_TX_WS'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx host word select'},
+      //{ name: 'I2S0_TX_SD'      , type: 'BidirStd', bank: 'VIOA', connection: 'direct', desc: 'I2S tx serial data'},
 
       // IOA
       { name: 'IOA0'            , type: 'BidirStd', bank: 'VIOA', connection: 'muxed' , desc: 'Muxed IO pad'},
@@ -1587,6 +1587,13 @@
       { name: 'IOR11'           , type: 'BidirOd' , bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
       { name: 'IOR12'           , type: 'BidirOd' , bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
       { name: 'IOR13'           , type: 'BidirOd' , bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
+      // IOD
+      { name: 'IOD0'            , type: 'BidirStd', bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
+      { name: 'IOD1'            , type: 'BidirStd', bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
+      { name: 'IOD2'            , type: 'BidirStd', bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
+      { name: 'IOD3'            , type: 'BidirStd', bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
+      { name: 'IOD4'            , type: 'BidirStd', bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
+      { name: 'IOD5'            , type: 'BidirStd', bank: 'VCC' , connection: 'muxed' , desc: 'Muxed IO pad'},
     ]
   }
 
@@ -1638,13 +1645,13 @@
       { instance: 'spi_host0',       port: 'sd[1]',          connection: 'direct', pad: 'SPI_HOST_D1'  , desc: ''},
       { instance: 'spi_host0',       port: 'sd[2]',          connection: 'direct', pad: 'SPI_HOST_D2'  , desc: ''},
       { instance: 'spi_host0',       port: 'sd[3]',          connection: 'direct', pad: 'SPI_HOST_D3'  , desc: ''},
-      // SPI Host1
-      { instance: 'spi_host2',       port: 'sck',            connection: 'direct', pad: 'SPI_HOST2_CLK' , desc: ''},
-      { instance: 'spi_host2',       port: 'csb',            connection: 'direct', pad: 'SPI_HOST2_CS_L', desc: ''},
-      { instance: 'spi_host2',       port: 'sd[0]',          connection: 'direct', pad: 'SPI_HOST2_D0'  , desc: ''},
-      { instance: 'spi_host2',       port: 'sd[1]',          connection: 'direct', pad: 'SPI_HOST2_D1'  , desc: ''},
-      { instance: 'spi_host2',       port: 'sd[2]',          connection: 'direct', pad: 'SPI_HOST2_D2'  , desc: ''},
-      { instance: 'spi_host2',       port: 'sd[3]',          connection: 'direct', pad: 'SPI_HOST2_D3'  , desc: ''},
+      // SPI Host2 --moved to MIO by pbf on 6/20/23
+      //{ instance: 'spi_host2',       port: 'sck',            connection: 'direct', pad: 'SPI_HOST2_CLK' , desc: ''},
+      //{ instance: 'spi_host2',       port: 'csb',            connection: 'direct', pad: 'SPI_HOST2_CS_L', desc: ''},
+      //{ instance: 'spi_host2',       port: 'sd[0]',          connection: 'direct', pad: 'SPI_HOST2_D0'  , desc: ''},
+      //{ instance: 'spi_host2',       port: 'sd[1]',          connection: 'direct', pad: 'SPI_HOST2_D1'  , desc: ''},
+      //{ instance: 'spi_host2',       port: 'sd[2]',          connection: 'direct', pad: 'SPI_HOST2_D2'  , desc: ''},
+      //{ instance: 'spi_host2',       port: 'sd[3]',          connection: 'direct', pad: 'SPI_HOST2_D3'  , desc: ''},
       // SPI Device
       { instance: 'spi_device',      port: 'sck',            connection: 'direct', pad: 'SPI_DEV_CLK'  , desc: ''},
       { instance: 'spi_device',      port: 'csb',            connection: 'direct', pad: 'SPI_DEV_CS_L' , desc: ''},
@@ -1652,31 +1659,32 @@
       { instance: 'spi_device',      port: 'sd[1]',          connection: 'direct', pad: 'SPI_DEV_D1'   , desc: ''},
       { instance: 'spi_device',      port: 'sd[2]',          connection: 'direct', pad: 'SPI_DEV_D2'   , desc: ''},
       { instance: 'spi_device',      port: 'sd[3]',          connection: 'direct', pad: 'SPI_DEV_D3'   , desc: ''},
-      // ISP
-      { instance: 'isp_wrapper',     port: 's_pclk',         connection: 'direct', pad: 'ISP_DVP_PCLK'   , desc: ''},
-      { instance: 'isp_wrapper',     port: 's_data[0]',      connection: 'direct', pad: 'ISP_DVP_D0'    , desc: ''},
-      { instance: 'isp_wrapper',     port: 's_data[1]',      connection: 'direct', pad: 'ISP_DVP_D1'    , desc: ''},
-      { instance: 'isp_wrapper',     port: 's_data[2]',      connection: 'direct', pad: 'ISP_DVP_D2'    , desc: ''},
-      { instance: 'isp_wrapper',     port: 's_data[3]',      connection: 'direct', pad: 'ISP_DVP_D3'    , desc: ''},
-      { instance: 'isp_wrapper',     port: 's_data[4]',      connection: 'direct', pad: 'ISP_DVP_D4'    , desc: ''},
-      { instance: 'isp_wrapper',     port: 's_data[5]',      connection: 'direct', pad: 'ISP_DVP_D5'    , desc: ''},
-      { instance: 'isp_wrapper',     port: 's_data[6]',      connection: 'direct', pad: 'ISP_DVP_D6'    , desc: ''},
-      { instance: 'isp_wrapper',     port: 's_data[7]',      connection: 'direct', pad: 'ISP_DVP_D7'    , desc: ''},
-      { instance: 'isp_wrapper',     port: 's_hsync',        connection: 'direct', pad: 'ISP_DVP_HSYNC' , desc: ''},
-      { instance: 'isp_wrapper',     port: 's_vsync',        connection: 'direct', pad: 'ISP_DVP_VSYNC' , desc: ''},
-      // CAM Ctrl
-      { instance: "cam_ctrl",        port: 'cam_trig',       connection: 'direct' , pad: 'CAM_TRIG'    , desc: ''},
-      { instance: "cam_ctrl",        port: 'cam_int',        connection: 'direct' , pad: 'CAM_INT'     , desc: ''},
+      // ISP --moved to MIO by pbf on 6/20/23
+      //{ instance: 'isp_wrapper',     port: 's_pclk',         connection: 'direct', pad: 'ISP_DVP_PCLK'   , desc: ''},
+      //{ instance: 'isp_wrapper',     port: 's_data[0]',      connection: 'direct', pad: 'ISP_DVP_D0'    , desc: ''},
+      //{ instance: 'isp_wrapper',     port: 's_data[1]',      connection: 'direct', pad: 'ISP_DVP_D1'    , desc: ''},
+      //{ instance: 'isp_wrapper',     port: 's_data[2]',      connection: 'direct', pad: 'ISP_DVP_D2'    , desc: ''},
+      //{ instance: 'isp_wrapper',     port: 's_data[3]',      connection: 'direct', pad: 'ISP_DVP_D3'    , desc: ''},
+      //{ instance: 'isp_wrapper',     port: 's_data[4]',      connection: 'direct', pad: 'ISP_DVP_D4'    , desc: ''},
+      //{ instance: 'isp_wrapper',     port: 's_data[5]',      connection: 'direct', pad: 'ISP_DVP_D5'    , desc: ''},
+      //{ instance: 'isp_wrapper',     port: 's_data[6]',      connection: 'direct', pad: 'ISP_DVP_D6'    , desc: ''},
+      //{ instance: 'isp_wrapper',     port: 's_data[7]',      connection: 'direct', pad: 'ISP_DVP_D7'    , desc: ''},
+      //{ instance: 'isp_wrapper',     port: 's_hsync',        connection: 'direct', pad: 'ISP_DVP_HSYNC' , desc: ''},
+      //{ instance: 'isp_wrapper',     port: 's_vsync',        connection: 'direct', pad: 'ISP_DVP_VSYNC' , desc: ''},
+      // CAM Ctrl --moved to MIO by pbf on 6/20/23
+      //{ instance: "cam_ctrl",        port: 'cam_trig',       connection: 'direct' , pad: 'CAM_TRIG'    , desc: ''},
+      //{ instance: "cam_ctrl",        port: 'cam_int',        connection: 'direct' , pad: 'CAM_INT'     , desc: ''},
       // Camera I2C -- TO-DO(pbf):  May swithc to use MIO/Muxed late for cam_i2c as same as other i2c bus.
       // Currently use DIO/Manual for cam_i2c instead of MIO in order to shift the UART0 pin assignment from original opentitan.
-      { instance: "cam_i2c",         port: '',               connection: 'manual' , pad: ''     ,        desc: ''},
-      // I2S Host1
-      { instance: 'i2s0',            port: 'rx_sclk',        connection: 'direct', pad: 'I2S0_RX_SCLK' , desc: ''},
-      { instance: 'i2s0',            port: 'rx_ws',          connection: 'direct', pad: 'I2S0_RX_WS'   , desc: ''},
-      { instance: 'i2s0',            port: 'rx_sd',          connection: 'direct', pad: 'I2S0_RX_SD'   , desc: ''},
-      { instance: 'i2s0',            port: 'tx_sclk',        connection: 'direct', pad: 'I2S0_TX_SCLK' , desc: ''},
-      { instance: 'i2s0',            port: 'tx_ws',          connection: 'direct', pad: 'I2S0_TX_WS'   , desc: ''},
-      { instance: 'i2s0',            port: 'tx_sd',          connection: 'direct', pad: 'I2S0_TX_SD'   , desc: ''},
+      // --moved to MIO by pbf on 6/20/23
+      //{ instance: "cam_i2c",         port: '',               connection: 'manual' , pad: ''     ,        desc: ''},
+      // I2S Host1 --moved to MIO by pbf on 6/20/23
+      //{ instance: 'i2s0',            port: 'rx_sclk',        connection: 'direct', pad: 'I2S0_RX_SCLK' , desc: ''},
+      //{ instance: 'i2s0',            port: 'rx_ws',          connection: 'direct', pad: 'I2S0_RX_WS'   , desc: ''},
+      //{ instance: 'i2s0',            port: 'rx_sd',          connection: 'direct', pad: 'I2S0_RX_SD'   , desc: ''},
+      //{ instance: 'i2s0',            port: 'tx_sclk',        connection: 'direct', pad: 'I2S0_TX_SCLK' , desc: ''},
+      //{ instance: 'i2s0',            port: 'tx_ws',          connection: 'direct', pad: 'I2S0_TX_WS'   , desc: ''},
+      //{ instance: 'i2s0',            port: 'tx_sd',          connection: 'direct', pad: 'I2S0_TX_SD'   , desc: ''},
 
       // MIOs
       { instance: "gpio",            port: '',               connection: 'muxed' , pad: ''             , desc: ''},
@@ -1687,9 +1695,14 @@
       { instance: "i2c0",            port: '',               connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "i2c1",            port: '',               connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "i2c2",            port: '',               connection: 'muxed' , pad: ''             , desc: ''},
+      { instance: "cam_i2c",         port: '',               connection: 'muxed' , pad: ''             , desc: ''},
+      { instance: "cam_ctrl",        port: '',               connection: 'muxed' , pad: ''             , desc: ''},
+      { instance: "isp_wrapper",     port: '',               connection: 'muxed' , pad: ''             , desc: ''},
+      { instance: "i2s0",            port: '',               connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "pattgen",         port: '',               connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "spi_device",      port: 'tpm_csb',        connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "spi_host1",       port: '',               connection: 'muxed' , pad: ''             , desc: ''},
+      { instance: "spi_host2",       port: '',               connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "flash_ctrl",      port: '',               connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "sensor_ctrl",     port: '',               connection: 'muxed' , pad: ''             , desc: ''},
       { instance: "pwm_aon",         port: '',               connection: 'muxed' , pad: ''             , desc: ''},
@@ -1752,7 +1765,12 @@
         // to 'manual' as it is not possible to connect these additional pads
         // to the pinmux or peripherals.
         add_pads: [
-          { name: 'AST_MISC', type: 'InputStd', bank: 'VCC', connection: 'manual', desc: 'Extra infrastructure pad for AST'}
+          { name: 'AST_MISC',  type: 'InputStd', bank: 'VCC', connection: 'manual', desc: 'Extra infrastructure pad for AST'}
+          { name: 'CLK_EXT',   type: 'AnalogIn0', bank: 'VCC', connection: 'manual', desc: 'Ext clock input'}
+          { name: 'CLK_BYP',   type: 'InputStd', bank: 'VCC', connection: 'manual', desc: 'Bypass internal clk from PLL, and use CLK_EXT for debug'}
+          { name: 'CLK_200K',  type: 'AnalogIn0', bank: 'VCC', connection: 'manual', desc: 'Extra clock input for FPGA target'}
+          { name: 'XTAL_IN',   type: 'AnalogIn0', bank: 'VCC', connection: 'manual', desc: 'XTAL input'}
+          { name: 'XTAL_OUT',  type: 'AnalogIn0', bank: 'VCC', connection: 'manual', desc: 'XTAL output'}
         ],
       },
 
