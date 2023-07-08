@@ -98,18 +98,22 @@ module ast #(
   output logic [UsbCalibWidth-1:0] usb_io_pu_cal_o,  // USB IO Pull-up Calibration Setting
 
   // smc source clock
+  input clk_src_smc_en_i,                     // SMC Source Clock Enable
   output logic clk_src_smc_o,                 // SMC Source Clock
   output logic clk_src_smc_val_o,             // SMC Source Clock Valid
 
   // ml source clock
+  input clk_src_ml_en_i,                      // ML Source Clock Enable
   output logic clk_src_ml_o,                  // ML Source Clock
   output logic clk_src_ml_val_o,              // ML Source Clock Valid
 
   // video source clock
+  input clk_src_video_en_i,                   // VideO Source Clock Enable
   output logic clk_src_video_o,               // Video Source Clock
   output logic clk_src_video_val_o,           // Video Source Clock Valid
 
   // audio source clock
+  input clk_src_audio_en_i,                   // AUDIO Source Clock Enable
   output logic clk_src_audio_o,               // audio Source Clock
   output logic clk_src_audio_val_o,           // audio Source Clock Valid
 
@@ -518,6 +522,36 @@ io_clk u_io_clk (
 
 
 ///////////////////////////////////////
+// AUDIO Clock (Always ON)
+///////////////////////////////////////
+logic rst_audio_clk_n, clk_audio_pd_n;
+logic clk_src_audio_en, clk_osc_audio, clk_osc_audio_val;
+
+assign rst_audio_clk_n = vcmain_pok_por && vcc_pok;
+assign clk_audio_pd_n  = scan_mode || !deep_sleep;
+
+`ifdef AST_BYPASS_CLK
+logic clk_audio_ext;
+assign clk_audio_ext = clk_osc_byp_i.audio;
+`endif
+
+assign clk_src_audio_en = clk_src_audio_en_i;
+
+audio_clk u_audio_clk (
+  .vcore_pok_h_i ( vcaon_pok_h ),
+  .clk_audio_pd_ni ( clk_audio_pd_n ),
+  .rst_audio_clk_ni ( rst_audio_clk_n ),
+  .clk_src_audio_en_i ( clk_src_audio_en ),
+  .scan_mode_i ( scan_mode ),
+  .audio_osc_cal_i ( sys_io_osc_cal ),
+`ifdef AST_BYPASS_CLK
+  .clk_audio_ext_i ( clk_audio_ext ),
+`endif
+  .clk_src_audio_o ( clk_osc_audio ),
+  .clk_src_audio_val_o ( clk_osc_audio_val )
+);
+
+///////////////////////////////////////
 // AST Clocks Bypass
 ///////////////////////////////////////
 logic clk_src_sys, clk_src_io, clk_src_usb, clk_src_aon;
@@ -536,6 +570,9 @@ ast_clks_byp u_ast_clks_byp (
   .clk_osc_usb_val_i ( clk_osc_usb_val ),
   .clk_osc_aon_i ( clk_osc_aon ),
   .clk_osc_aon_val_i ( clk_osc_aon_val ),
+  .clk_src_audio_en_i ( clk_src_audio_en_i ),
+  .clk_osc_audio_i ( clk_osc_audio ),
+  .clk_osc_audio_val_i ( clk_osc_audio_val ),
   .clk_ast_ext_i ( clk_ast_ext_i ),
   .io_clk_byp_req_i ( io_clk_byp_req_i ),
   .all_clk_byp_req_i ( all_clk_byp_req_i ),
@@ -550,7 +587,9 @@ ast_clks_byp u_ast_clks_byp (
   .clk_src_usb_o ( clk_src_usb ),
   .clk_src_usb_val_o ( clk_src_usb_val_o ),
   .clk_src_aon_o ( clk_src_aon ),
-  .clk_src_aon_val_o ( clk_src_aon_val_o )
+  .clk_src_aon_val_o ( clk_src_aon_val_o ),
+  .clk_src_audio_o ( clk_src_audio ),
+  .clk_src_audio_val_o ( clk_src_audio_val_o )
 );
 
 // System source clock buffer
@@ -590,47 +629,48 @@ prim_clock_buf #(
 );
 
 
-// TO-DO(pbf): Add PLL output for new clocks: smc, ml, video, audio
-// For now, just use the same clock as clk_osc_ss
-
-assign clk_src_smc_val_o = 1'b1;
-assign clk_src_ml_val_o = 1'b1;
-assign clk_src_video_val_o = 1'b1;
-assign clk_src_audio_val_o = 1'b1;
+// TO-DO(VSI): Add PLL output for new clocks: smc, ml, video
+// For DV test purpose as of now, smc/ml/video clock will just use the same clock as clk_src_syc.
 
 // SMC source clock buffer
 ////////////////////////////////////////
 prim_clock_buf #(
   .NoFpgaBuf ( 1'b1 )
 ) u_clk_src_smc_buf (
-  .clk_i ( clk_src_sys ),  // TO-DO(pbf): use the sys_clk for now. Change to different clock late.
+  .clk_i ( clk_src_sys ),  // TO-DO(VSI): use the sys_clk for now. Change to SMC clock late.
   .clk_o ( clk_src_smc_o )
 );
+
+assign clk_src_smc_val_o = clk_src_sys_val_o;
 
 // ML source clock buffer
 ////////////////////////////////////////
 prim_clock_buf #(
   .NoFpgaBuf ( 1'b1 )
 ) u_clk_src_ml_buf (
-  .clk_i ( clk_src_sys ),  // TO-DO(pbf):use the sys_clk for now. Change to different clock late.
+  .clk_i ( clk_src_sys ),  // TO-DO(VSI):use the sys_clk for now. Change to ML clock late.
   .clk_o ( clk_src_ml_o )
 );
+
+assign clk_src_ml_val_o = clk_src_sys_val_o;
 
 // video source clock buffer
 ////////////////////////////////////////
 prim_clock_buf #(
   .NoFpgaBuf ( 1'b1 )
 ) u_clk_src_video_buf (
-  .clk_i ( clk_src_sys ),  // TO-DO(pbf):use the sys_clk for now. Change to different clock late.
+  .clk_i ( clk_src_sys ),  // TO-DO(VSI):use the sys_clk for now. Change to video clock late.
   .clk_o ( clk_src_video_o )
 );
+
+assign clk_src_video_val_o = clk_src_sys_val_o;
 
 // audio source clock buffer
 ////////////////////////////////////////
 prim_clock_buf #(
   .NoFpgaBuf ( 1'b1 )
 ) u_clk_src_audio_buf (
-  .clk_i ( clk_src_usb ),  // TO-DO(pbf): use 48Mhz usb clock as audio clock for FPGA for now.
+  .clk_i ( clk_src_audio ),
   .clk_o ( clk_src_audio_o )
 );
 
