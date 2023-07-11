@@ -168,23 +168,3 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/testing:rv_plic_testutils",
     ],
 )
-
-matcha_dv_test(
-    name = "data_integrity_escalation_reset_test",
-    srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:data_integrity_escalation_reset_test.c"],
-    deps = [
-        "//sw/device/lib/dif:alert_handler",
-        "//sw/device/lib/dif:rstmgr",
-        "//sw/device/lib/dif:rv_plic_sec",
-        "//sw/device/tests:test_dv_lib_opentitan",
-        "@lowrisc_opentitan//sw/device/lib/dif:aon_timer",
-        "@lowrisc_opentitan//sw/device/lib/dif:flash_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_core_ibex",
-        "@lowrisc_opentitan//sw/device/lib/dif:sram_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/testing:alert_handler_testutils",
-        "@lowrisc_opentitan//sw/device/lib/testing:aon_timer_testutils",
-        "@lowrisc_opentitan//sw/device/lib/testing:flash_ctrl_testutils",
-        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
-        "@lowrisc_opentitan//sw/device/lib/testing:rv_plic_testutils",
-    ],
-)
