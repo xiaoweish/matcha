@@ -88,12 +88,13 @@ module i2s_rx
     end
   end
 
-  // Bits were clocked on the line falling edge of clock. Latch data in on rising.
+  // Clock in  data in on rising edge.
   always_ff @(posedge sclk_o or negedge rst_ni) begin
     if (!rst_ni) begin
       shift_reg <= '0;
+    end else begin
+      shift_reg <= {shift_reg[WordWidth-2:0], serial_data_i};
     end
-    shift_reg <= {shift_reg[WordWidth-2:0], serial_data_i};
   end
 
 endmodule
