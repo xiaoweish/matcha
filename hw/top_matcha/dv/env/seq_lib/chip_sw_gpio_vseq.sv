@@ -1,3 +1,4 @@
+// Copyright 2023 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -20,6 +21,7 @@ class chip_sw_gpio_vseq extends chip_sw_base_vseq;
     gpio_output_test();
 
     // Run the GPIO input tests.
+    cfg.chip_vif.gpios_if.disconnect();
     gpio_input_test();
   endtask
 
