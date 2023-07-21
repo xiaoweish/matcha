@@ -135,6 +135,52 @@ matcha_dv_test(
     ],
 )
 
+cc_library(
+    name = "pwrmgr_sleep_all_wake_ups_impl",
+    srcs = [
+        "pwrmgr_sleep_all_wake_ups_impl.c",
+        "pwrmgr_sleep_all_wake_ups_impl.h",
+    ],
+    deps = [
+        "//sw/device/lib/dif:pinmux",
+        "//sw/device/lib/dif:rv_plic_sec",
+        "//sw/device/lib/testing:isr_testutils",
+        "//sw/device/tests:test_dv_lib",
+        "@lowrisc_opentitan//sw/device/lib/dif:adc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/dif:pwrmgr",
+        "@lowrisc_opentitan//sw/device/lib/dif:sensor_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/dif:usbdev",
+        "@lowrisc_opentitan//sw/device/lib/testing:aon_timer_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:flash_ctrl_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:pwrmgr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rv_plic_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "pwrmgr_normal_sleep_all_wake_ups",
+    srcs = ["pwrmgr_normal_sleep_all_wake_ups.c"],
+    deps = [
+        ":pwrmgr_sleep_all_wake_ups_impl",
+    ],
+)
+
+matcha_dv_test(
+    name = "pwrmgr_deep_sleep_all_wake_ups",
+    srcs = ["pwrmgr_deep_sleep_all_wake_ups.c"],
+    deps = [
+        ":pwrmgr_sleep_all_wake_ups_impl",
+    ],
+)
+
+matcha_dv_test(
+    name = "pwrmgr_random_sleep_all_wake_ups",
+    srcs = ["pwrmgr_random_sleep_all_wake_ups.c"],
+    deps = [
+        ":pwrmgr_sleep_all_wake_ups_impl",
+    ],
+)
+
 ################################################################################
 #  Place the Opentitan-sourced DV test below.                                  #
 #  Opentitan DV binary build flow does not support centOS7, so we pull the     #
