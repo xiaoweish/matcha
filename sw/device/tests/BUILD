@@ -852,15 +852,13 @@ matcha_dv_test(
 
 matcha_dv_test(
     name = "sensor_ctrl_wakeup_test",
-    srcs = ["@lowrisc_opentitan//sw/device/tests:sensor_ctrl_wakeup.c"],
+    srcs = ["sensor_ctrl_wakeup.c"],
     deps = [
-        ":test_dv_lib_opentitan",
-        "//hw/top_matcha/ip/sensor_ctrl/data:sensor_ctrl_regs",
+        ":test_dv_lib",
         "//sw/device/lib/dif:rv_plic_sec",
-        "@lowrisc_opentitan//sw/device/lib/arch:device",
+        "//sw/device/lib/testing:isr_testutils",
         "@lowrisc_opentitan//sw/device/lib/dif:pwrmgr",
         "@lowrisc_opentitan//sw/device/lib/dif:sensor_ctrl",
-        "@lowrisc_opentitan//sw/device/lib/testing:isr_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:pwrmgr_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:rv_plic_testutils",
     ],
