@@ -3,8 +3,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-#ifndef MATCHA_SW_DEVICE_LIB_TESTING_PINMUX_TESTUTILS_H_
-#define MATCHA_SW_DEVICE_LIB_TESTING_PINMUX_TESTUTILS_H_
+#ifndef SW_DEVICE_LIB_TESTING_PINMUX_TESTUTILS_H_
+#define SW_DEVICE_LIB_TESTING_PINMUX_TESTUTILS_H_
 
 #include <stdint.h>
 
@@ -33,4 +33,4 @@ extern const dif_pinmux_index_t kPinmuxTestutilsGpioMioOutPins[kDifGpioNumPins];
  */
 uint32_t pinmux_testutils_get_testable_gpios_mask(void);
 
-#endif  // MATCHA_SW_DEVICE_LIB_TESTING_PINMUX_TESTUTILS_H_
+#endif  // SW_DEVICE_LIB_TESTING_PINMUX_TESTUTILS_H_
