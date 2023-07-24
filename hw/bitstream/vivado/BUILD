@@ -91,7 +91,7 @@ filegroup(
     name = "otp_mmi",
     testonly = True,
     srcs = [":fpga_nexus"],
-    output_group = "opt_mmi",
+    output_group = "otp_mmi",
     tags = ["manual"],
 )
 
