@@ -1,3 +1,4 @@
+// Copyright 2023 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -56,6 +57,10 @@ class chip_sw_spi_host_tx_rx_vseq extends chip_sw_base_vseq;
 
     // enable spi agent
     cfg.chip_vif.enable_spi_device(.inst_num(spi_host_idx), .enable(1));
+
+    // Wait until we reach the SW test state.
+    `DV_WAIT(cfg.sw_test_status_vif.sw_test_status == SwTestStatusInTest)
+    cfg.chip_vif.gpios_if.disconnect();
 
     // Wait for the sw to finish configuring the spi_host DUT
     `DV_WAIT(cfg.sw_logger_vif.printed_log == "spi host configuration complete",

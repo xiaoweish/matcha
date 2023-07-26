@@ -1,3 +1,4 @@
+// Copyright 2023 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -158,6 +159,8 @@ class chip_sw_spi_passthrough_vseq extends chip_sw_base_vseq;
     `DV_WAIT(cfg.sw_test_status_vif.sw_test_status == SwTestStatusInTest,
              "Timed out waiting for SwTestStatusInTest",
              10_000_000)
+    cfg.chip_vif.gpios_if.disconnect();
+
     `DV_WAIT(cfg.sw_logger_vif.printed_log == "Test setup complete.",
              "Timeout waiting for software to complete setup.")
 
