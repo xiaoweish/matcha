@@ -772,7 +772,7 @@ module smc_id_stage #(
   always_comb begin
     amo_outstanding_res_d = amo_outstanding_res_q;
     amo_sc_success_d = id_ptw_active_i ? amo_sc_success_q : 1'b0;
-    amo_rf_success_d = data_rvalid_i ? 1'b0 : amo_rf_success_q;
+    amo_rf_success_d = data_rvalid_i ? 1'b0 : (amo_rf_success_q & instr_valid_i);
 
     if (lsu_req) begin
       if (amo_lr) begin
