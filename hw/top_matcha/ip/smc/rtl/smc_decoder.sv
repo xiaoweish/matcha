@@ -371,19 +371,22 @@ module smc_decoder #(
 
               AMO_SC: begin
                 amo_sc_o       = 1'b1;
+                data_we_cmd_o  = STORE;
 
+                // Address generation
                 if (amo_outstanding_req_i || amo_ptw_finished_i) begin
                   rf_ren_a_o    = 1'b1;
                   rf_ren_b_o    = 1'b1;
                   data_req_o    = 1'b1;
-                  data_we_cmd_o = STORE;
+
+                // Valid reservation
                 end else if (amo_rf_success_i) begin
-                  rf_we              = 1'b1;
+                  rf_we         = 1'b1;
+                  data_req_o    = 1'b1;
+
+                // No reservation
                 end else begin
-                  // We don't qualify here with !amo_sc_success_i in order to
-                  // set rd=1 immediately in case an interrupt disrupts
-                  // an LSU PTW. The downside is rf_we is high throughout the PTW.
-                  rf_we              = 1'b1;
+                  rf_we          = 1'b1;
                 end
               end
 
@@ -947,13 +950,16 @@ module smc_decoder #(
             end
 
             AMO_SC: begin
+
+              // Address generation
               if (amo_outstanding_req_i || amo_ptw_finished_i) begin
                 alu_op_a_mux_sel_o  = OP_A_REG_A;
                 alu_op_b_mux_sel_o  = OP_B_IMM;
                 imm_b_mux_sel_o     = IMM_B_ZERO;
                 alu_operator_o      = ALU_ADD;
 
-              // Failure and success both use SLTU. Set success to write 0 instead of 1 by default.
+              // Regardless of reservation, the ALU uses SLTU.
+              // If there is no reservation we write 1 by default.
               end else if (amo_rf_success_i) begin
                 alu_op_a_mux_sel_o  = OP_A_IMM;
                 imm_a_mux_sel_o     = IMM_A_ZERO;

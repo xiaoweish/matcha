@@ -777,6 +777,7 @@ module smc_core import smc_pkg::*; #(
     .sfence_rs2_asid_o (sfence_rs2_asid),
 
     // Atomics
+    .data_rvalid_i(data_rvalid_i),
     .amo_rf_success_o(amo_sc_lsu_written)
   );
 

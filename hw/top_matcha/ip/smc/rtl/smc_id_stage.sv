@@ -214,7 +214,8 @@ module smc_id_stage #(
   output logic [ASIDWidth-1:0]       sfence_rs2_asid_o,
 
   // Atomics
-  output logic                       amo_rf_success_o  // one cycle after writing to DMEM
+  input logic                        data_rvalid_i,
+  output logic                       amo_rf_success_o
 );
 
   import smc_pkg::*;
@@ -329,7 +330,7 @@ module smc_id_stage #(
 
   // Atomics
   logic amo_lr, amo_sc;
-  logic amo_sc_valid;
+  logic amo_sc_valid, amo_sc_invalid;
   logic amo_sc_success_d, amo_sc_success_q;
   logic amo_rf_success_d, amo_rf_success_q;
   logic amo_outstanding_res_q, amo_outstanding_res_d;
@@ -562,7 +563,7 @@ module smc_id_stage #(
     .amo_lr_o             (amo_lr),
     .amo_outstanding_req_i(amo_outstanding_req),
     .amo_ptw_finished_i   (ptw_finished_q),
-    .amo_rf_success_i     (amo_rf_success_o)
+    .amo_rf_success_i     (amo_rf_success_q)
   );
 
   assign lsu_req_in_dec_o = lsu_req_dec;
@@ -759,17 +760,19 @@ module smc_id_stage #(
   //      Atomics       //
   ////////////////////////
 
-  assign amo_sc_valid = amo_sc && amo_outstanding_res_q;
-  assign amo_outstanding_req = amo_outstanding_res_q;
-  assign amo_rf_success_o = amo_rf_success_q;
-
-
   // Valid reservation is registered as soon as LR executes, regardless
-  // if the LSU receives a valid response.
+  // if the LSU receives a valid response. amo_sc_invalid masks additional LSU
+  // requests on valid SC after address generation.
+
+  assign amo_sc_valid = amo_sc && amo_outstanding_res_q;
+  assign amo_sc_invalid = amo_sc && ~amo_outstanding_res_q;
+  assign amo_outstanding_req = amo_outstanding_res_q;
+  assign amo_rf_success_o = (amo_rf_success_d == 1'b0) && (amo_rf_success_q == 1'b1);
+
   always_comb begin
     amo_outstanding_res_d = amo_outstanding_res_q;
     amo_sc_success_d = id_ptw_active_i ? amo_sc_success_q : 1'b0;
-    amo_rf_success_d = 1'b0;
+    amo_rf_success_d = data_rvalid_i ? 1'b0 : amo_rf_success_q;
 
     if (lsu_req) begin
       if (amo_lr) begin
@@ -779,7 +782,8 @@ module smc_id_stage #(
         amo_sc_success_d      = 1'b1;
       end
 
-      // Only write 1 to rd one cycle after valid SC.W (PTW and non-PTW).
+      // Write 0 to rd one cycle after valid SC.W and hold amo_rf_success until
+      // we receive rvalid to prevent default rf write of 1.
       if ((amo_sc_valid && !ptw_spec_walk_i) || (ptw_finished_q && amo_sc_success_q)) begin
         amo_rf_success_d = 1'b1;
       end
@@ -804,7 +808,8 @@ module smc_id_stage #(
   assign multdiv_en_dec   = mult_en_dec | div_en_dec;
 
   assign lsu_req      = instr_executing ? (data_req_allowed | ptw_finished_q) &
-                                           lsu_req_dec & ~mmu_data_req_fault   : 1'b0;
+                                           lsu_req_dec & ~mmu_data_req_fault & ~amo_sc_invalid
+                                                                               : 1'b0;
   assign mult_en_id   = instr_executing ? mult_en_dec                          : 1'b0;
   assign div_en_id    = instr_executing ? div_en_dec                           : 1'b0;
 
