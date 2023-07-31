@@ -195,13 +195,21 @@ void clkmgr_testutils_enable_clock_counts_with_expected_thresholds(
     } else if (external_clk) {
       if (low_speed) {
         if (clk == kDifClkmgrMeasureClockIo ||
-            clk == kDifClkmgrMeasureClockMain) {
+            clk == kDifClkmgrMeasureClockMain ||
+            clk == kDifClkmgrMeasureClockAudio ||
+            clk == kDifClkmgrMeasureClockSmc ||
+            clk == kDifClkmgrMeasureClockMl ||
+            clk == kDifClkmgrMeasureClockVideo) {
           count_info = &kNoJitterCountInfos[kDifClkmgrMeasureClockIoDiv2];
         } else {
           count_info = &kNoJitterCountInfos[clk];
         }
       } else {
-        if (clk == kDifClkmgrMeasureClockMain) {
+        if (clk == kDifClkmgrMeasureClockMain ||
+            clk == kDifClkmgrMeasureClockAudio ||
+            clk == kDifClkmgrMeasureClockSmc ||
+            clk == kDifClkmgrMeasureClockMl ||
+            clk == kDifClkmgrMeasureClockVideo) {
           count_info = &kNoJitterCountInfos[kDifClkmgrMeasureClockIo];
         } else {
           count_info = &kNoJitterCountInfos[clk];

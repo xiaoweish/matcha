@@ -917,6 +917,66 @@ matcha_dv_test(
     ],
 )
 
+cc_library(
+    name = "clkmgr_external_clk_src_for_sw_impl",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:clkmgr_external_clk_src_for_sw_impl.c"],
+    hdrs = ["@lowrisc_opentitan//sw/device/tests:clkmgr_external_clk_src_for_sw_impl.h"],
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "//sw/device/lib/dif:clkmgr",
+        "//sw/device/lib/testing:clkmgr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+        "@lowrisc_opentitan//sw/device/lib/testing:aon_timer_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "clkmgr_external_clk_src_for_sw_fast_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:clkmgr_external_clk_src_for_sw_fast_test.c"],
+    deps = [
+        ":clkmgr_external_clk_src_for_sw_impl",
+    ],
+)
+
+matcha_dv_test(
+    name = "clkmgr_external_clk_src_for_sw_slow_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:clkmgr_external_clk_src_for_sw_slow_test.c"],
+    deps = [
+        ":clkmgr_external_clk_src_for_sw_impl",
+    ],
+)
+
+matcha_dv_test(
+    name = "clkmgr_reset_frequency_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:clkmgr_reset_frequency_test.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "//sw/device/lib/arch:device",
+        "//sw/device/lib/testing:clkmgr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/dif:sensor_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/testing:aon_timer_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:sensor_ctrl_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "clkmgr_sleep_frequency_test",
+    srcs = ["clkmgr_sleep_frequency_test.c"],
+    deps = [
+        ":test_dv_lib",
+        "//sw/device/lib/dif:rv_plic_sec",
+        "//sw/device/lib/testing:clkmgr_testutils",
+        "//sw/device/lib/testing:isr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/dif:sensor_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/testing:aon_timer_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:pwrmgr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rv_plic_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:sensor_ctrl_testutils",
+    ],
+)
+
 # Smoke tests
 matcha_dv_test(
     name = "aes_smoketest",
