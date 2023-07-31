@@ -347,8 +347,8 @@ smc_flash_binary(
     ],
     deps = [
         "//sw/device/lib/dif:i2s",
+        "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/lib/runtime:irq",
     ],
 )
@@ -365,8 +365,8 @@ smc_flash_binary(
     ],
     deps = [
         "//sw/device/lib/dif:i2s",
+        "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
         "@lowrisc_opentitan//sw/device/lib/runtime:irq",
     ],
 )

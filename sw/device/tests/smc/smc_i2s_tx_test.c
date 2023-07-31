@@ -125,7 +125,7 @@ void _ottf_main(void) {
                                    48);  // divide by 96
   mmio_region_write32(i2s.base_addr, I2S_CTRL_REG_OFFSET, reg_val);
 
-  uint32_t samples_to_tx = kDeviceType == kDeviceSimVerilator
+  uint32_t samples_to_tx = kDeviceType == kDeviceSimVerilator || kDeviceType == kDeviceSimDV
                                ? 6
                                : (i2s_440hz_audio_tx_len / sizeof(uint32_t));
   while (tx_audio_count < samples_to_tx) {
