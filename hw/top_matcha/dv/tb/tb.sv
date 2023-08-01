@@ -398,6 +398,16 @@ module tb;
           .system_base_addr    (top_matcha_pkg::TOP_MATCHA_RAM_SMC_BASE_ADDR));
       `MEM_BKDR_UTIL_FILE_OP(m_mem_bkdr_util[Smc_ram], `SMC_RAM_HIER)
 
+     `uvm_info("tb.sv", "Creating mem_bkdr_util instance for ML_RAM", UVM_MEDIUM)
+      m_mem_bkdr_util[ML_ram] = new(
+          .name  ("mem_bkdr_util[ML_ram]"),
+          .path  (`DV_STRINGIFY(`ML_RAM_HIER)),
+          .depth ($size(`ML_RAM_HIER)),
+          .n_bits($bits(`ML_RAM_HIER)),
+          .err_detection_scheme(mem_bkdr_util_pkg::ErrDetectionNone),
+          .system_base_addr    (top_matcha_pkg::TOP_MATCHA_RAM_ML_DMEM_BASE_ADDR));
+      `MEM_BKDR_UTIL_FILE_OP(m_mem_bkdr_util[ML_ram], `ML_RAM_HIER)
+
       `uvm_info("tb.sv", "Creating mem_bkdr_util instance for ROM", UVM_MEDIUM)
       m_mem_bkdr_util[Rom] = new(
           .name  ("mem_bkdr_util[Rom]"),

@@ -129,10 +129,15 @@ class chip_sw_base_vseq extends chip_base_vseq;
       cfg.mem_bkdr_util_h[FlashBank1Data].load_mem_from_file(
           {cfg.sw_images[SwTypeTestSlotB], ".64.scr.vmem"});
     end
-    // SMC RAM sw imsage load
+    // SMC RAM sw image load
     if (cfg.sw_images.exists(SwTypeSmc)) begin
       cfg.mem_bkdr_util_h[Smc_ram].load_mem_from_file(
             {cfg.sw_images[SwTypeSmc], ".32.vmem"});
+    end
+    // ML RAM sw image load
+    if (cfg.sw_images.exists(SwTypeML)) begin
+      cfg.mem_bkdr_util_h[ML_ram].load_mem_from_file(
+            {cfg.sw_images[SwTypeML], ".256.vmem"});
     end
 
     config_jitter();

@@ -92,7 +92,8 @@ package chip_env_pkg;
     RamMain[16],
     RamRet[16],
     Rom,
-    Smc_ram
+    Smc_ram,
+    ML_ram
   } chip_mem_e;
 
   // On OpenTitan, we deal with 4 types of SW - ROM, the main test, the OTBN test and the OTP image.
@@ -104,7 +105,8 @@ package chip_env_pkg;
     SwTypeOtbn      = 3, // Otbn SW
     SwTypeOtp       = 4, // Customized OTP image
     SwTypeDebug     = 5, // Debug SW - injected into SRAM.
-    SwTypeSmc       = 6  // SMC SW
+    SwTypeSmc       = 6, // SMC SW
+    SwTypeML        = 7  // ML SW
   } sw_type_e;
 
   // Our dvsim.py configuration always generates five base OTP images (in various lifecycle states)

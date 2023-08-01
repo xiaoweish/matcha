@@ -386,7 +386,8 @@ class chip_env_cfg #(type RAL_T = chip_ral_pkg::chip_reg_block) extends cip_base
   // Finalize the SW image paths, once all SW image settings are done.
   virtual function void resolve_sw_image_paths();
     foreach (sw_images[i]) begin
-      if ("prebuilt" inside {sw_image_flags[i]}) begin
+      if ("prebuilt" inside {sw_image_flags[i]} ||
+          i == SwTypeML) begin
         sw_images[i] = $sformatf("%0s", sw_images[i]);
       end else begin
         if (i == SwTypeRom) begin

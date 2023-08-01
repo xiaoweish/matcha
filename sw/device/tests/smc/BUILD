@@ -274,12 +274,11 @@ smc_flash_binary(
     ],
     per_device_deps = {
         "sim_verilator": [VERILATOR_CORE_TARGETS.get("smc")],
-        "sim_dv": ["@lowrisc_opentitan//sw/device/lib/arch:sim_dv"],
+        "sim_dv": ["//sw/device/lib/arch:smc_sim_dv"],
     },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 
@@ -295,12 +294,11 @@ smc_flash_binary(
     ],
     per_device_deps = {
         "sim_verilator": [VERILATOR_CORE_TARGETS.get("smc")],
-        "sim_dv": ["@lowrisc_opentitan//sw/device/lib/arch:sim_dv"],
+        "sim_dv": ["//sw/device/lib/arch:smc_sim_dv"],
     },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//sw/device/tests:test_lib_smc",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
 )
 

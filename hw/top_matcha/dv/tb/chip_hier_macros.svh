@@ -65,3 +65,4 @@
 `define OTBN_IMEM_HIER        `OTBN_HIER.u_imem.u_prim_ram_1p_adv.u_mem.`MEM_ARRAY_SUB
 `define OTBN_DMEM_HIER        `OTBN_HIER.u_dmem.u_prim_ram_1p_adv.u_mem.`MEM_ARRAY_SUB
 `define SMC_RAM_HIER          `CHIP_HIER.u_ram1p_ram_smc.u_mem.`MEM_ARRAY_SUB
+`define ML_RAM_HIER           `CHIP_HIER.u_ml_top.u_ml_dmem.u_ram1p_dmem.u_mem.`MEM_ARRAY_SUB

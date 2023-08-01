@@ -454,7 +454,9 @@
     {
       name: chip_sw_smc_kelvin_hello_test
       uvm_test_seq: chip_sw_base_vseq
-      sw_images: ["//sw/device/tests/smc:smc_kelvin_hello_test:6:matcha"]
+      sw_images: [
+        "//sw/device/tests/smc:smc_kelvin_hello_test:6:matcha",
+        "//sw/device/tests/kelvin/testdata:kelvin_hello_world:7:matcha"]
       en_run_modes: ["sw_test_mode_test_simple_sec"]
       run_opts:["+sw_test_timeout_ns=40_000_000"]
     }
@@ -2125,6 +2127,7 @@
         "chip_sw_smc_isp_wrapper_irq_test",
         "chip_sw_smc_isp_wrapper_test",
         "chip_sw_smc_isp_wrapper_tpg_64_64_test",
+        "chip_sw_smc_kelvin_hello_test",
         "chip_sw_smc_lsu_interrupt_boundary_test",
         "chip_sw_smc_lsu_page_boundary_test",
         "chip_sw_smc_ml_sram_smoketest",
