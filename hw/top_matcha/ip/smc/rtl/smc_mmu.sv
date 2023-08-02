@@ -289,7 +289,8 @@ module smc_mmu #(
   assign instr_ptw = ptw_spec_iwalk_o || ptw_instr_walk_o;
 
   always_comb begin
-    lsu_outstanding_req = lsu_req_in_dec_i & ~lsu_req_i & ~load_page_fault_q & ~store_page_fault_q;
+    lsu_outstanding_req = lsu_req_in_dec_i & ~lsu_req_i & instr_valid_id_i &
+                            ~load_page_fault_q & ~store_page_fault_q;
 
     mem_in_gnt    = data_gnt_i;
     mem_in_rvalid = data_rvalid_i;
