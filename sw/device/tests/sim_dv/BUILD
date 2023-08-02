@@ -119,22 +119,6 @@ matcha_dv_test(
     ],
 )
 
-matcha_dv_test(
-    name = "sleep_pin_retention_test",
-    srcs = ["sleep_pin_retention_test.c"],
-    deps = [
-        "//sw/device/lib/dif:pinmux",
-        "//sw/device/lib/dif:rv_plic_sec",
-        "//sw/device/lib/testing:isr_testutils",
-        "//sw/device/tests:test_dv_lib",
-        "@lowrisc_opentitan//sw/device/lib/dif:gpio",
-        "@lowrisc_opentitan//sw/device/lib/dif:pwrmgr",
-        "@lowrisc_opentitan//sw/device/lib/testing:pwrmgr_testutils",
-        "@lowrisc_opentitan//sw/device/lib/testing:rand_testutils",
-        "@lowrisc_opentitan//sw/device/lib/testing:rv_plic_testutils",
-    ],
-)
-
 cc_library(
     name = "pwrmgr_sleep_all_wake_ups_impl",
     srcs = [
@@ -229,6 +213,45 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
         "@lowrisc_opentitan//sw/device/lib/testing:spi_device_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:spi_flash_testutils",
+    ],
+)
+
+cc_library(
+    name = "sleep_pin_test_lib",
+    deps = [
+        "//sw/device/lib/dif:pinmux",
+        "//sw/device/lib/dif:rv_plic_sec",
+        "//sw/device/lib/testing:isr_testutils",
+        "//sw/device/tests:test_dv_lib",
+        "@lowrisc_opentitan//sw/device/lib/dif:pwrmgr",
+        "@lowrisc_opentitan//sw/device/lib/testing:pwrmgr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rand_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rv_plic_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "sleep_pin_mio_dio_val_test",
+    srcs = ["sleep_pin_mio_dio_val_test.c"],
+    deps = [
+        ":sleep_pin_test_lib",
+    ],
+)
+
+matcha_dv_test(
+    name = "sleep_pin_wake_test",
+    srcs = ["sleep_pin_wake_test.c"],
+    deps = [
+        ":sleep_pin_test_lib",
+    ],
+)
+
+matcha_dv_test(
+    name = "sleep_pin_retention_test",
+    srcs = ["sleep_pin_retention_test.c"],
+    deps = [
+        ":sleep_pin_test_lib",
+        "@lowrisc_opentitan//sw/device/lib/dif:gpio",
     ],
 )
 

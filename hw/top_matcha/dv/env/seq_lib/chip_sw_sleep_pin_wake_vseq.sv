@@ -1,3 +1,4 @@
+// Copyright 2023 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -80,6 +81,9 @@ class chip_sw_sleep_pin_wake_vseq extends chip_sw_base_vseq;
     fork
       begin
         `DV_WAIT(cfg.sw_test_status_vif.sw_test_status == SwTestStatusInBootRom)
+
+        drive_pad(pad_type, pad_idx, 1'bz);
+        cfg.chip_vif.gpios_if.set_pulldown_en({32{1'b1}});
         cfg.chip_vif.sw_straps_if.drive(0);
       end
       // On low power exit, the ROM restarts execution. The testbench at some point, drives the SW
