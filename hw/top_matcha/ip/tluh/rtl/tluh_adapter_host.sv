@@ -170,6 +170,10 @@ module tluh_adapter_host
         a_opcode_int = LogicalData;
         a_param_int  = Swap;
       end
+      default: begin
+        a_opcode_int = Get;
+        a_param_int  = 3'h0;
+      end
     endcase
   end
 
