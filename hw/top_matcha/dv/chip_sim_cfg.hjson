@@ -653,7 +653,7 @@
     {
       name: chip_sw_sleep_pin_mio_dio_val
       uvm_test_seq: chip_sw_sleep_pin_mio_dio_val_vseq
-      sw_images: ["//sw/device/tests/sim_dv:sleep_pin_mio_dio_val_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:sleep_pin_mio_dio_val_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       // Starting the chip in prod LC state frees up all MIOs for this test.
       run_opts: ["+use_otp_image=OtpTypeLcStProd"]
@@ -661,7 +661,7 @@
     {
       name: chip_sw_sleep_pin_wake
       uvm_test_seq: chip_sw_sleep_pin_wake_vseq
-      sw_images: ["//sw/device/tests/sim_dv:sleep_pin_wake_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:sleep_pin_wake_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       // Starting the chip in prod LC state frees up all MIOs for this test.
       run_opts: ["+use_otp_image=OtpTypeLcStProd"]
@@ -2110,7 +2110,9 @@
         "chip_sw_rv_timer_irq",
         "chip_sw_sensor_ctrl_alert",
         "chip_sw_sensor_ctrl_status",
+        "chip_sw_sleep_pin_mio_dio_val",
         "chip_sw_sleep_pin_retention",
+        "chip_sw_sleep_pin_wake",
         "chip_sw_smc_cam_irq_test",
         "chip_sw_smc_ctrl_test",
         "chip_sw_smc_env_test",
@@ -2201,7 +2203,9 @@
         "chip_sw_rv_timer_irq",
         "chip_sw_sensor_ctrl_alert",
         "chip_sw_sensor_ctrl_status",
+        "chip_sw_sleep_pin_mio_dio_val",
         "chip_sw_sleep_pin_retention",
+        "chip_sw_sleep_pin_wake",
         "chip_sw_smc_cam_irq_test",
         "chip_sw_smc_ctrl_test",
         "chip_sw_smc_env_test",
