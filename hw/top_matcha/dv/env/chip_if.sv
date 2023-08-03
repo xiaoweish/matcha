@@ -569,7 +569,7 @@ interface chip_if;
   // Functional (muxed) interface: PWM.
   localparam int AssignedPwmIos[NUM_PWM_CHANNELS] = {
       top_matcha_pkg::MioPadIob10, top_matcha_pkg::MioPadIob11, top_matcha_pkg::MioPadIob12,
-      top_matcha_pkg::MioPadIoc10, top_matcha_pkg::MioPadIoc11, top_matcha_pkg::MioPadIoc12
+      top_matcha_pkg::MioPadIod2, top_matcha_pkg::MioPadIod3, top_matcha_pkg::MioPadIoc12
   };
 
   for (genvar i = 0; i < NUM_PWM_CHANNELS; i++) begin : gen_pwm_if_conn
