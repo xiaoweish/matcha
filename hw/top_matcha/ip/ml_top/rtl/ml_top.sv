@@ -114,6 +114,7 @@ module ml_top #(
                                     //            Writing 0 to will take it out of reset.
     // Kelvin core execution start address {PC[21:0]}, 4MB address space. See register definition for bitfield lsb.
     .pc_start     (ctrl.pc_start),
+    .volt_sel     (ctrl.volt_sel), // Default 0 for 0.8V memory macros, writing 1 for 0.65V.
 
     // SRAM Interface
     .cvalid       (core0_cvalid),
@@ -143,10 +144,11 @@ module ml_top #(
   // Memory Block (inlcude xbar_sram and SRAM banks)
   ml_dmem  u_ml_dmem (
     .rst_ni        ( rst_ni ),
-    .clk_i        ( clk_i ),
+    .clk_i         ( clk_i ),
 
-    .bank_enable     ( memory_bank_ctrl.d_mem_enable ),
-    .access_error    ( dmem_access_error ),
+    .bank_enable   ( memory_bank_ctrl.d_mem_enable ),
+    .access_error  ( dmem_access_error ),
+    .volt_sel_i    ( ctrl.volt_sel ),
 
     // TLUL Interface
     .tl_mem_i   ( dmem_tl_i ),

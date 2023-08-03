@@ -121,6 +121,16 @@
             resval: 0x0
             desc: "Starting address (22 bits for 4MB) for the PC when RV32IV is taken out of reset"
           }
+          { bits: "24",
+            name: "volt_sel",
+            resval: 0x0
+            desc: "SRAM Macro voltage control. Default 0 for 0.8V, set to 1 for 0.65v"
+          }
+          { bits: "31:25",
+            name: "reserv",
+            resval: 0x0
+            desc: "Reserved bits"
+          }
         ]
       },
 

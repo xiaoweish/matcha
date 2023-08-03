@@ -154,6 +154,10 @@ module ml_top_core_reg_top (
   logic ctrl_ml_reset_wd;
   logic [21:0] ctrl_pc_start_qs;
   logic [21:0] ctrl_pc_start_wd;
+  logic ctrl_volt_sel_qs;
+  logic ctrl_volt_sel_wd;
+  logic [6:0] ctrl_reserv_qs;
+  logic [6:0] ctrl_reserv_wd;
   logic [15:0] memory_bank_ctrl_d_mem_enable_qs;
   logic [15:0] memory_bank_ctrl_reserv_qs;
   logic error_status_re;
@@ -536,6 +540,58 @@ module ml_top_core_reg_top (
     .qs     (ctrl_pc_start_qs)
   );
 
+  //   F[volt_sel]: 24:24
+  prim_subreg #(
+    .DW      (1),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (1'h0)
+  ) u_ctrl_volt_sel (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ctrl_we),
+    .wd     (ctrl_volt_sel_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ctrl.volt_sel.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ctrl_volt_sel_qs)
+  );
+
+  //   F[reserv]: 31:25
+  prim_subreg #(
+    .DW      (7),
+    .SwAccess(prim_subreg_pkg::SwAccessRW),
+    .RESVAL  (7'h0)
+  ) u_ctrl_reserv (
+    .clk_i   (clk_i),
+    .rst_ni  (rst_ni),
+
+    // from register interface
+    .we     (ctrl_we),
+    .wd     (ctrl_reserv_wd),
+
+    // from internal hardware
+    .de     (1'b0),
+    .d      ('0),
+
+    // to internal hardware
+    .qe     (),
+    .q      (reg2hw.ctrl.reserv.q),
+    .ds     (),
+
+    // to register interface (read)
+    .qs     (ctrl_reserv_qs)
+  );
+
 
   // R[memory_bank_ctrl]: V(False)
   //   F[d_mem_enable]: 15:0
@@ -846,6 +902,10 @@ module ml_top_core_reg_top (
   assign ctrl_ml_reset_wd = reg_wdata[1];
 
   assign ctrl_pc_start_wd = reg_wdata[23:2];
+
+  assign ctrl_volt_sel_wd = reg_wdata[24];
+
+  assign ctrl_reserv_wd = reg_wdata[31:25];
   assign error_status_re = addr_hit[5] & reg_re & !reg_error;
 
   assign error_status_d_mem_out_of_range_wd = '1;
@@ -908,6 +968,8 @@ module ml_top_core_reg_top (
         reg_rdata_next[0] = ctrl_freeze_qs;
         reg_rdata_next[1] = ctrl_ml_reset_qs;
         reg_rdata_next[23:2] = ctrl_pc_start_qs;
+        reg_rdata_next[24] = ctrl_volt_sel_qs;
+        reg_rdata_next[31:25] = ctrl_reserv_qs;
       end
 
       addr_hit[4]: begin

@@ -10,10 +10,13 @@
 module ml_dmem
   import ml_pkg::*;
   import ml_top_reg_pkg::*;
+  import prim_ram_1p_pkg::ram_1p_cfg_t;
   (
     input logic                   rst_ni,
     input logic                   clk_i,
 
+    // CSR for memory voltage control
+    input logic                   volt_sel_i,
 
     // CSR Interface to initialize the memory -- placeholder
     input ml_top_reg2hw_init_start_reg_t   start_reg,
@@ -89,6 +92,10 @@ module ml_dmem
   logic [255:0] dmem_rdata, xbar_rdata;
   logic         dmem_rvalid, xbar_rvalid;
   logic  [1:0]  dmem_rerror, xbar_rerror;
+  ram_1p_cfg_t  ram_cfg;
+
+  // cfg_en is unused in memory module and does not qualify volt_sel
+  assign ram_cfg.ram_cfg = { 3'b0, volt_sel_i, 1'b0 };
 
   // xbar_sram only support Byte-Mask for now. i.e 8 data bits per mask bit.
   assign xbar_wmask_b = {xbar_wmask[248], xbar_wmask[240], xbar_wmask[232], xbar_wmask[224],
@@ -236,7 +243,7 @@ module ml_dmem
     .rdata_o  (dmem_rdata),
     .rvalid_o (dmem_rvalid),
     .rerror_o (dmem_rerror),
-    .cfg_i    ('0)
+    .cfg_i    (ram_cfg)
   );
 
 endmodule

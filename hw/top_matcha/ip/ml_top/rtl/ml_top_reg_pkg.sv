@@ -73,6 +73,12 @@ package ml_top_reg_pkg;
     struct packed {
       logic [21:0] q;
     } pc_start;
+    struct packed {
+      logic        q;
+    } volt_sel;
+    struct packed {
+      logic [6:0]  q;
+    } reserv;
   } ml_top_reg2hw_ctrl_reg_t;
 
   typedef struct packed {
@@ -160,10 +166,10 @@ package ml_top_reg_pkg;
 
   // Register -> HW type for core interface
   typedef struct packed {
-    ml_top_reg2hw_intr_state_reg_t intr_state; // [125:122]
-    ml_top_reg2hw_intr_enable_reg_t intr_enable; // [121:118]
-    ml_top_reg2hw_intr_test_reg_t intr_test; // [117:110]
-    ml_top_reg2hw_ctrl_reg_t ctrl; // [109:86]
+    ml_top_reg2hw_intr_state_reg_t intr_state; // [133:130]
+    ml_top_reg2hw_intr_enable_reg_t intr_enable; // [129:126]
+    ml_top_reg2hw_intr_test_reg_t intr_test; // [125:118]
+    ml_top_reg2hw_ctrl_reg_t ctrl; // [117:86]
     ml_top_reg2hw_memory_bank_ctrl_reg_t memory_bank_ctrl; // [85:54]
     ml_top_reg2hw_error_status_reg_t error_status; // [53:45]
     ml_top_reg2hw_init_start_reg_t init_start; // [44:23]
@@ -214,7 +220,7 @@ package ml_top_reg_pkg;
     4'b 0001, // index[0] ML_TOP_INTR_STATE
     4'b 0001, // index[1] ML_TOP_INTR_ENABLE
     4'b 0001, // index[2] ML_TOP_INTR_TEST
-    4'b 0111, // index[3] ML_TOP_CTRL
+    4'b 1111, // index[3] ML_TOP_CTRL
     4'b 1111, // index[4] ML_TOP_MEMORY_BANK_CTRL
     4'b 0011, // index[5] ML_TOP_ERROR_STATUS
     4'b 0111, // index[6] ML_TOP_INIT_START
