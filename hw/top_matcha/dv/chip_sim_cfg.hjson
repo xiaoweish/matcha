@@ -2112,6 +2112,7 @@
         "chip_sw_sensor_ctrl_status",
         "chip_sw_sleep_pin_mio_dio_val",
         "chip_sw_sleep_pin_retention",
+        "chip_sw_sleep_pin_wake",
         "chip_sw_sleep_pwm_pulses",
         "chip_sw_smc_cam_irq_test",
         "chip_sw_smc_ctrl_test",
