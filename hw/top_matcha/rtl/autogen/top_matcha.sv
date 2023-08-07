@@ -128,7 +128,6 @@ module top_matcha #(
   // parameters for tlul_mailbox_smc
   parameter int TlulMailboxSmcMailboxDepth = 8,
   // parameters for ml_top
-  parameter bit MlTopml_test_param = 0,
   // parameters for spi_host2
   // parameters for rv_timer_smc2
   // parameters for i2s0
@@ -3242,9 +3241,7 @@ module top_matcha #(
       .clk_i (clkmgr_aon_clocks.clk_main_infra),
       .rst_ni (rstmgr_aon_resets.rst_lc_n[rstmgr_pkg::Domain0Sel])
   );
-  ml_top #(
-    .ml_test_param(MlTopml_test_param)
-  ) u_ml_top (
+  ml_top u_ml_top (
 
       // Interrupt
       .intr_host_req_o   (intr_ml_top_host_req),

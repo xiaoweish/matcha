@@ -37,7 +37,6 @@
     }
   ],
 
-//Add inter-signal lists for isp
   inter_signal_list: [
      { name:  "isp_cvalid",
         package: "",
@@ -81,18 +80,6 @@
         type:    "uni",
         width:   "32"
      },
-  ],
-
-
-  // To-do: add parameter defintions here.
-  param_list: [
-  { name:    "ml_test_param",
-      type:    "bit",
-      default: "0",
-      desc:    "Test Param for ml_top"
-      local:   "false",
-      expose:  "true"
-    },
   ],
 
 

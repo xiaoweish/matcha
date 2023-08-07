@@ -12,20 +12,15 @@ module ml_dmem
   import ml_top_reg_pkg::*;
   import prim_ram_1p_pkg::ram_1p_cfg_t;
   (
-    input logic                   rst_ni,
-    input logic                   clk_i,
+    input logic                rst_ni,
+    input logic                clk_i,
 
     // CSR for memory voltage control
-    input logic                   volt_sel_i,
-
-    // CSR Interface to initialize the memory -- placeholder
-    input ml_top_reg2hw_init_start_reg_t   start_reg,
-    input ml_top_reg2hw_init_end_reg_t     end_reg,
-    output ml_top_hw2reg_init_status_reg_t status_reg,
+    input logic                volt_sel_i,
 
     // TLUL Interfaces
-    input  tlul_pkg::tl_h2d_t     tl_mem_i,
-    output tlul_pkg::tl_d2h_t     tl_mem_o,
+    input  tlul_pkg::tl_h2d_t  tl_mem_i,
+    output tlul_pkg::tl_d2h_t  tl_mem_o,
 
     // ISP Memory Interfaces
     input                      isp_cvalid_i,
@@ -62,16 +57,9 @@ module ml_dmem
     input        [31:0]        core1_wmask_i,
     output logic [255:0]       core1_rdata_o,
     output logic               core1_rvalid_o,
-    output logic [7:0]         core1_rid_o,
+    output logic [7:0]         core1_rid_o
 
-    // CSR Signals -- placeholder
-    input logic [DMemRows-1:0]    bank_enable,
-    output logic [DMemRows-1:0]   access_error
   );
-
-  // TO-DO (pbf): Placeholder for now, add logic late
-  assign access_error = 1'b0;
-  assign status_reg = 4'b0;
 
   // outgoing integrity generation
   tlul_pkg::tl_d2h_t tl_o_pre;
@@ -94,7 +82,7 @@ module ml_dmem
   logic  [1:0]  dmem_rerror, xbar_rerror;
   ram_1p_cfg_t  ram_cfg;
 
-  // cfg_en is unused in memory module and does not qualify volt_sel
+  // cfg_en (LSB) is unused in memory module and does not qualify volt_sel
   assign ram_cfg.ram_cfg = { 3'b0, volt_sel_i, 1'b0 };
 
   // xbar_sram only support Byte-Mask for now. i.e 8 data bits per mask bit.
