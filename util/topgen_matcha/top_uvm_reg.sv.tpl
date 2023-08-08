@@ -1,3 +1,4 @@
+// Copyright 2022-2023 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -15,6 +16,8 @@
 ##    top            a Top object
 ##
 ##    dv_base_names  a DvBaseNames object for the base register type
+##
+##    create_isp_wrapper	Create isp_wrapper RAL model based on the context
 ##
 ## Like uvm_reg.sv.tpl, we use functions from uvm_reg_base.sv.tpl to define
 ## per-device-interface code.
@@ -88,6 +91,8 @@ ${make_ral_pkg_window_class(block_dv_base_names.mem, 'chip', window)}
             inst_name == "tlul_mailbox_smc" or
             inst_name == "rv_core_ibex_smc"):
           create_block = "1'b0"
+        elif inst_name == "isp_wrapper":
+          create_block = create_isp_wrapper
 %>\
     bit create_${if_inst} = ${create_block};
     rand ${bcname(esc_if_name)} ${if_inst};

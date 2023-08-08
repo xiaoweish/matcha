@@ -119,7 +119,9 @@
               Write 1 to enable reader interrupt.
             '''
           },
-        ]
+        ],
+        tags: [
+        "excl:CsrAllTests:CsrExclWrite"],
       },
 
       // "INTR_STATE" is used here instead of IP name of "INTR_STATUS" to match the

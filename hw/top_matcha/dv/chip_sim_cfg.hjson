@@ -2059,6 +2059,8 @@
       // TODO(b/287644985): Track the dv tests to be implemented.
       name: edacloud_nightly
       tests: [
+        "chip_csr_bit_bash",
+        "chip_padctrl_attributes",
         "chip_plic_all_irqs",
         "chip_rv_dm_ndm_reset_req",
         "chip_sw_aes_smoketest",
@@ -2145,6 +2147,8 @@
     {
       name: edacloud_all
       tests: [
+        "chip_csr_bit_bash",
+        "chip_padctrl_attributes",
         "chip_plic_all_irqs",
         "chip_rv_dm_ndm_reset_req",
         "chip_sw_aes_smoketest",
