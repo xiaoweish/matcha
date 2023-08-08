@@ -430,7 +430,8 @@ def matcha_extflash_tar(
         sc_binary,
         smc_binary = None,
         kelvin_binary = None,
-        data = None):
+        data = None,
+        **kwargs):
     """A rule for creating a tarball containing program code and resources.
 
     Args:
@@ -439,6 +440,7 @@ def matcha_extflash_tar(
         smc_binary: The binary for the system management core. This will be named smc.bin, and is optional.
         kelvin_binary: The binary for the Kelvin core. This will be named kelvin.bin, and is optional.
         data: A dictionary of extra files to add to the archive. The key is the input file, and the value is filename in the archive.
+        **kwargs: Arguments forwared to pkg_tar
     """
 
     files = {
@@ -453,6 +455,7 @@ def matcha_extflash_tar(
     pkg_tar(
         name = name,
         files = files,
+        **kwargs
     )
 
 def bin_to_c_file(

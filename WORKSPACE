@@ -22,6 +22,12 @@ new_local_repository(
     path = "../../cache/toolchain_kelvin",
 )
 
+new_local_repository(
+    name = "kelvin-binary",
+    build_file = "third_party/kelvin-binary/BUILD",
+    path = "../../out/kelvin/sw/bazel_out",
+)
+
 # CRT is the Compiler Repository Toolkit.  It contains the configuration for
 # the windows compiler.
 load("@lowrisc_opentitan//third_party/crt:repos.bzl", "crt_repos")
