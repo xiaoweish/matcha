@@ -218,8 +218,8 @@ module dma
     // Other signals
     .io_irq_readerDone     (  intr_reader_done_o           ),
     .io_irq_writerDone     (  intr_writer_done_o           ),
-    .io_sync_readerSync    (                               ),
-    .io_sync_writerSync    (                               )
+    .io_sync_readerSync    (  1'b0                         ),
+    .io_sync_writerSync    (  1'b0                         )
   );
 
   // Explicitly throw controller error for comportability spec
