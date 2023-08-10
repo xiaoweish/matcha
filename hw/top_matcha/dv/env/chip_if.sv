@@ -484,7 +484,7 @@ interface chip_if;
   // Functional (muxed) interface: Pin wake up signal.
   // TODO: For these tests, use chip_pins_if instead, so that any pin can be configured to wakeup.
   pins_if #(.Width(1), .PullStrength("Weak")) pinmux_wkup_if(
-    .pins(mios[top_matcha_pkg::MioPadIob7])
+    .pins(mios[top_matcha_pkg::MioPadIod4])
   );
 
   // Functional (muxed) interface: UARTs.
