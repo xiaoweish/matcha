@@ -1135,6 +1135,8 @@ module chip_matcha_asic #(
   assign manual_attr_flash_test_mode1 = '0;
   assign manual_attr_flash_test_volt = '0;
   assign manual_attr_otp_ext_volt = '0;
+  assign manual_attr_clk_ext = '0;
+  assign manual_attr_clk_byp = '0;
 
   logic unused_manual_sigs;
   assign unused_manual_sigs = ^{
