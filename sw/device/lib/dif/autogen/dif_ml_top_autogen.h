@@ -64,19 +64,28 @@ typedef enum dif_ml_top_irq {
    * Raised if kelvin report fault.
    */
   kDifMlTopIrqFault = 2,
-  /**
-   * Raised if windowMMU data memory access faults(reserved)
-   */
-  kDifMlTopIrqDataFault = 3,
 } dif_ml_top_irq_t;
 
 /**
  * A snapshot of the state of the interrupts for this IP.
  *
  * This is an opaque type, to be used with the `dif_ml_top_irq_get_state()`
- * function.
+ * and `dif_ml_top_irq_acknowledge_state()` functions.
  */
 typedef uint32_t dif_ml_top_irq_state_snapshot_t;
+
+/**
+ * Returns the type of a given interrupt (i.e., event or status) for this IP.
+ *
+ * @param ml_top A ml_top handle.
+ * @param irq An interrupt request.
+ * @param[out] type Out-param for the interrupt type.
+ * @return The result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+dif_result_t dif_ml_top_irq_get_type(const dif_ml_top_t *ml_top,
+                                     dif_ml_top_irq_t irq,
+                                     dif_irq_type_t *type);
 
 /**
  * Returns the state of all interrupts (i.e., pending or not) for this IP.
@@ -101,6 +110,19 @@ dif_ml_top_irq_get_state(const dif_ml_top_t *ml_top,
 OT_WARN_UNUSED_RESULT
 dif_result_t dif_ml_top_irq_is_pending(const dif_ml_top_t *ml_top,
                                        dif_ml_top_irq_t irq, bool *is_pending);
+
+/**
+ * Acknowledges all interrupts that were pending at the time of the state
+ * snapshot.
+ *
+ * @param ml_top A ml_top handle.
+ * @param snapshot Interrupt state snapshot.
+ * @return The result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+dif_result_t
+dif_ml_top_irq_acknowledge_state(const dif_ml_top_t *ml_top,
+                                 dif_ml_top_irq_state_snapshot_t snapshot);
 
 /**
  * Acknowledges all interrupts, indicating to the hardware that all
@@ -130,11 +152,12 @@ dif_result_t dif_ml_top_irq_acknowledge(const dif_ml_top_t *ml_top,
  *
  * @param ml_top A ml_top handle.
  * @param irq An interrupt request.
+ * @param val Value to be set.
  * @return The result of the operation.
  */
 OT_WARN_UNUSED_RESULT
 dif_result_t dif_ml_top_irq_force(const dif_ml_top_t *ml_top,
-                                  dif_ml_top_irq_t irq);
+                                  dif_ml_top_irq_t irq, const bool val);
 
 /**
  * A snapshot of the enablement state of the interrupts for this IP.

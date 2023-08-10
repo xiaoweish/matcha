@@ -24,9 +24,6 @@ package ml_top_reg_pkg;
     struct packed {
       logic        q;
     } fault;
-    struct packed {
-      logic        q;
-    } data_fault;
   } ml_top_reg2hw_intr_state_reg_t;
 
   typedef struct packed {
@@ -39,9 +36,6 @@ package ml_top_reg_pkg;
     struct packed {
       logic        q;
     } fault;
-    struct packed {
-      logic        q;
-    } data_fault;
   } ml_top_reg2hw_intr_enable_reg_t;
 
   typedef struct packed {
@@ -57,10 +51,6 @@ package ml_top_reg_pkg;
       logic        q;
       logic        qe;
     } fault;
-    struct packed {
-      logic        q;
-      logic        qe;
-    } data_fault;
   } ml_top_reg2hw_intr_test_reg_t;
 
   typedef struct packed {
@@ -125,10 +115,6 @@ package ml_top_reg_pkg;
       logic        d;
       logic        de;
     } fault;
-    struct packed {
-      logic        d;
-      logic        de;
-    } data_fault;
   } ml_top_hw2reg_intr_state_reg_t;
 
   typedef struct packed {
@@ -166,9 +152,9 @@ package ml_top_reg_pkg;
 
   // Register -> HW type for core interface
   typedef struct packed {
-    ml_top_reg2hw_intr_state_reg_t intr_state; // [133:130]
-    ml_top_reg2hw_intr_enable_reg_t intr_enable; // [129:126]
-    ml_top_reg2hw_intr_test_reg_t intr_test; // [125:118]
+    ml_top_reg2hw_intr_state_reg_t intr_state; // [129:127]
+    ml_top_reg2hw_intr_enable_reg_t intr_enable; // [126:124]
+    ml_top_reg2hw_intr_test_reg_t intr_test; // [123:118]
     ml_top_reg2hw_ctrl_reg_t ctrl; // [117:86]
     ml_top_reg2hw_memory_bank_ctrl_reg_t memory_bank_ctrl; // [85:54]
     ml_top_reg2hw_error_status_reg_t error_status; // [53:45]
@@ -178,7 +164,7 @@ package ml_top_reg_pkg;
 
   // HW -> register type for core interface
   typedef struct packed {
-    ml_top_hw2reg_intr_state_reg_t intr_state; // [47:40]
+    ml_top_hw2reg_intr_state_reg_t intr_state; // [45:40]
     ml_top_hw2reg_error_status_reg_t error_status; // [39:29]
     ml_top_hw2reg_init_end_reg_t init_end; // [28:4]
     ml_top_hw2reg_init_status_reg_t init_status; // [3:0]
@@ -196,11 +182,10 @@ package ml_top_reg_pkg;
   parameter logic [CoreAw-1:0] ML_TOP_INIT_STATUS_OFFSET = 6'h 20;
 
   // Reset values for hwext registers and their fields for core interface
-  parameter logic [3:0] ML_TOP_INTR_TEST_RESVAL = 4'h 0;
+  parameter logic [2:0] ML_TOP_INTR_TEST_RESVAL = 3'h 0;
   parameter logic [0:0] ML_TOP_INTR_TEST_HOST_REQ_RESVAL = 1'h 0;
   parameter logic [0:0] ML_TOP_INTR_TEST_FINISH_RESVAL = 1'h 0;
   parameter logic [0:0] ML_TOP_INTR_TEST_FAULT_RESVAL = 1'h 0;
-  parameter logic [0:0] ML_TOP_INTR_TEST_DATA_FAULT_RESVAL = 1'h 0;
 
   // Register index for core interface
   typedef enum int {

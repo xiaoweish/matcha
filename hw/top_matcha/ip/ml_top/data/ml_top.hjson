@@ -31,10 +31,6 @@
       name: "fault"
       desc: "raised if kelvin report fault."
     }
-    {
-      name: "data_fault"
-      desc: "raised if windowMMU data memory access faults(reserved)"
-    }
   ],
 
   inter_signal_list: [

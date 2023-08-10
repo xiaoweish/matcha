@@ -131,8 +131,6 @@ module ml_top_core_reg_top (
   logic intr_state_finish_wd;
   logic intr_state_fault_qs;
   logic intr_state_fault_wd;
-  logic intr_state_data_fault_qs;
-  logic intr_state_data_fault_wd;
   logic intr_enable_we;
   logic intr_enable_host_req_qs;
   logic intr_enable_host_req_wd;
@@ -140,13 +138,10 @@ module ml_top_core_reg_top (
   logic intr_enable_finish_wd;
   logic intr_enable_fault_qs;
   logic intr_enable_fault_wd;
-  logic intr_enable_data_fault_qs;
-  logic intr_enable_data_fault_wd;
   logic intr_test_we;
   logic intr_test_host_req_wd;
   logic intr_test_finish_wd;
   logic intr_test_fault_wd;
-  logic intr_test_data_fault_wd;
   logic ctrl_we;
   logic ctrl_freeze_qs;
   logic ctrl_freeze_wd;
@@ -259,32 +254,6 @@ module ml_top_core_reg_top (
     .qs     (intr_state_fault_qs)
   );
 
-  //   F[data_fault]: 3:3
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessW1C),
-    .RESVAL  (1'h0)
-  ) u_intr_state_data_fault (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (intr_state_we),
-    .wd     (intr_state_data_fault_wd),
-
-    // from internal hardware
-    .de     (hw2reg.intr_state.data_fault.de),
-    .d      (hw2reg.intr_state.data_fault.d),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.intr_state.data_fault.q),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (intr_state_data_fault_qs)
-  );
-
 
   // R[intr_enable]: V(False)
   //   F[host_req]: 0:0
@@ -365,36 +334,10 @@ module ml_top_core_reg_top (
     .qs     (intr_enable_fault_qs)
   );
 
-  //   F[data_fault]: 3:3
-  prim_subreg #(
-    .DW      (1),
-    .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (1'h0)
-  ) u_intr_enable_data_fault (
-    .clk_i   (clk_i),
-    .rst_ni  (rst_ni),
-
-    // from register interface
-    .we     (intr_enable_we),
-    .wd     (intr_enable_data_fault_wd),
-
-    // from internal hardware
-    .de     (1'b0),
-    .d      ('0),
-
-    // to internal hardware
-    .qe     (),
-    .q      (reg2hw.intr_enable.data_fault.q),
-    .ds     (),
-
-    // to register interface (read)
-    .qs     (intr_enable_data_fault_qs)
-  );
-
 
   // R[intr_test]: V(True)
   logic intr_test_qe;
-  logic [3:0] intr_test_flds_we;
+  logic [2:0] intr_test_flds_we;
   assign intr_test_qe = &intr_test_flds_we;
   //   F[host_req]: 0:0
   prim_subreg_ext #(
@@ -443,22 +386,6 @@ module ml_top_core_reg_top (
     .qs     ()
   );
   assign reg2hw.intr_test.fault.qe = intr_test_qe;
-
-  //   F[data_fault]: 3:3
-  prim_subreg_ext #(
-    .DW    (1)
-  ) u_intr_test_data_fault (
-    .re     (1'b0),
-    .we     (intr_test_we),
-    .wd     (intr_test_data_fault_wd),
-    .d      ('0),
-    .qre    (),
-    .qe     (intr_test_flds_we[3]),
-    .q      (reg2hw.intr_test.data_fault.q),
-    .ds     (),
-    .qs     ()
-  );
-  assign reg2hw.intr_test.data_fault.qe = intr_test_qe;
 
 
   // R[ctrl]: V(False)
@@ -875,8 +802,6 @@ module ml_top_core_reg_top (
   assign intr_state_finish_wd = reg_wdata[1];
 
   assign intr_state_fault_wd = reg_wdata[2];
-
-  assign intr_state_data_fault_wd = reg_wdata[3];
   assign intr_enable_we = addr_hit[1] & reg_we & !reg_error;
 
   assign intr_enable_host_req_wd = reg_wdata[0];
@@ -884,8 +809,6 @@ module ml_top_core_reg_top (
   assign intr_enable_finish_wd = reg_wdata[1];
 
   assign intr_enable_fault_wd = reg_wdata[2];
-
-  assign intr_enable_data_fault_wd = reg_wdata[3];
   assign intr_test_we = addr_hit[2] & reg_we & !reg_error;
 
   assign intr_test_host_req_wd = reg_wdata[0];
@@ -893,8 +816,6 @@ module ml_top_core_reg_top (
   assign intr_test_finish_wd = reg_wdata[1];
 
   assign intr_test_fault_wd = reg_wdata[2];
-
-  assign intr_test_data_fault_wd = reg_wdata[3];
   assign ctrl_we = addr_hit[3] & reg_we & !reg_error;
 
   assign ctrl_freeze_wd = reg_wdata[0];
@@ -947,21 +868,18 @@ module ml_top_core_reg_top (
         reg_rdata_next[0] = intr_state_host_req_qs;
         reg_rdata_next[1] = intr_state_finish_qs;
         reg_rdata_next[2] = intr_state_fault_qs;
-        reg_rdata_next[3] = intr_state_data_fault_qs;
       end
 
       addr_hit[1]: begin
         reg_rdata_next[0] = intr_enable_host_req_qs;
         reg_rdata_next[1] = intr_enable_finish_qs;
         reg_rdata_next[2] = intr_enable_fault_qs;
-        reg_rdata_next[3] = intr_enable_data_fault_qs;
       end
 
       addr_hit[2]: begin
         reg_rdata_next[0] = '0;
         reg_rdata_next[1] = '0;
         reg_rdata_next[2] = '0;
-        reg_rdata_next[3] = '0;
       end
 
       addr_hit[3]: begin

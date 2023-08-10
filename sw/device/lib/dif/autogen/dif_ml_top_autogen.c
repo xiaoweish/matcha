@@ -5,8 +5,10 @@
 // THIS FILE HAS BEEN GENERATED, DO NOT EDIT MANUALLY. COMMAND:
 // util/make_new_dif.py --mode=regen --only=autogen
 
-#include "sw/device/lib/dif/autogen/dif_ml_top_autogen.h"
 #include <stdint.h>
+
+#include "sw/device/lib/dif/autogen/dif_ml_top_autogen.h"
+#include "sw/device/lib/dif/dif_base.h"
 
 #include "ml_top_regs.h" // Generated.
 
@@ -22,10 +24,7 @@ dif_result_t dif_ml_top_init(mmio_region_t base_addr, dif_ml_top_t *ml_top) {
 }
 
 /**
- * Get the corresponding interrupt register bit offset of the IRQ. If the IP's
- * HJSON does NOT have a field "no_auto_intr_regs = true", then the
- * "<ip>_INTR_COMMON_<irq>_BIT" macro can be used. Otherwise, special cases
- * will exist, as templated below.
+ * Get the corresponding interrupt register bit offset of the IRQ.
  */
 static bool ml_top_get_irq_bit_index(dif_ml_top_irq_t irq,
                                      bitfield_bit32_index_t *index_out) {
@@ -40,14 +39,31 @@ static bool ml_top_get_irq_bit_index(dif_ml_top_irq_t irq,
   case kDifMlTopIrqFault:
     *index_out = ML_TOP_INTR_COMMON_FAULT_BIT;
     break;
-  case kDifMlTopIrqDataFault:
-    *index_out = ML_TOP_INTR_COMMON_DATA_FAULT_BIT;
-    break;
   default:
     return false;
   }
 
   return true;
+}
+
+static dif_irq_type_t irq_types[] = {
+    kDifIrqTypeEvent,
+    kDifIrqTypeEvent,
+    kDifIrqTypeEvent,
+};
+
+OT_WARN_UNUSED_RESULT
+dif_result_t dif_ml_top_irq_get_type(const dif_ml_top_t *ml_top,
+                                     dif_ml_top_irq_t irq,
+                                     dif_irq_type_t *type) {
+
+  if (ml_top == NULL || type == NULL || irq == kDifMlTopIrqFault + 1) {
+    return kDifBadArg;
+  }
+
+  *type = irq_types[irq];
+
+  return kDifOk;
 }
 
 OT_WARN_UNUSED_RESULT
@@ -61,6 +77,20 @@ dif_ml_top_irq_get_state(const dif_ml_top_t *ml_top,
 
   *snapshot =
       mmio_region_read32(ml_top->base_addr, ML_TOP_INTR_STATE_REG_OFFSET);
+
+  return kDifOk;
+}
+
+OT_WARN_UNUSED_RESULT
+dif_result_t
+dif_ml_top_irq_acknowledge_state(const dif_ml_top_t *ml_top,
+                                 dif_ml_top_irq_state_snapshot_t snapshot) {
+  if (ml_top == NULL) {
+    return kDifBadArg;
+  }
+
+  mmio_region_write32(ml_top->base_addr, ML_TOP_INTR_STATE_REG_OFFSET,
+                      snapshot);
 
   return kDifOk;
 }
@@ -123,7 +153,7 @@ dif_result_t dif_ml_top_irq_acknowledge(const dif_ml_top_t *ml_top,
 
 OT_WARN_UNUSED_RESULT
 dif_result_t dif_ml_top_irq_force(const dif_ml_top_t *ml_top,
-                                  dif_ml_top_irq_t irq) {
+                                  dif_ml_top_irq_t irq, const bool val) {
 
   if (ml_top == NULL) {
     return kDifBadArg;
@@ -134,7 +164,7 @@ dif_result_t dif_ml_top_irq_force(const dif_ml_top_t *ml_top,
     return kDifBadArg;
   }
 
-  uint32_t intr_test_reg = bitfield_bit32_write(0, index, true);
+  uint32_t intr_test_reg = bitfield_bit32_write(0, index, val);
   mmio_region_write32(ml_top->base_addr, ML_TOP_INTR_TEST_REG_OFFSET,
                       intr_test_reg);
 

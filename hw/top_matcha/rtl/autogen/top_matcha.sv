@@ -623,7 +623,7 @@ module top_matcha #(
   logic intr_tlul_mailbox_sec_eirq;
 
   // smc_intr_vector for SMC core
-   logic [43:0]  smc_intr_vector;
+   logic [42:0]  smc_intr_vector;
   // Interrupt source list for SMC core
   logic intr_smc_uart_tx_watermark;
   logic intr_smc_uart_rx_watermark;
@@ -660,7 +660,6 @@ module top_matcha #(
   logic intr_ml_top_host_req;
   logic intr_ml_top_finish;
   logic intr_ml_top_fault;
-  logic intr_ml_top_data_fault;
   logic intr_spi_host2_error;
   logic intr_spi_host2_spi_event;
   logic intr_rv_timer_smc2_timer_expired_hart0_timer0;
@@ -3244,10 +3243,9 @@ module top_matcha #(
   ml_top u_ml_top (
 
       // Interrupt
-      .intr_host_req_o   (intr_ml_top_host_req),
-      .intr_finish_o     (intr_ml_top_finish),
-      .intr_fault_o      (intr_ml_top_fault),
-      .intr_data_fault_o (intr_ml_top_data_fault),
+      .intr_host_req_o (intr_ml_top_host_req),
+      .intr_finish_o   (intr_ml_top_finish),
+      .intr_fault_o    (intr_ml_top_fault),
 
       // Inter-module signals
       .isp_cvalid_i(isp_wrapper_isp_cvalid),
@@ -3588,14 +3586,13 @@ module top_matcha #(
 
   // smc core interrupt assignments
   assign smc_intr_vector = {
-      intr_i2s0_rx_overflow, // IDs [43 +: 1]
-      intr_i2s0_tx_empty, // IDs [42 +: 1]
-      intr_i2s0_rx_watermark, // IDs [41 +: 1]
-      intr_i2s0_tx_watermark, // IDs [40 +: 1]
-      intr_rv_timer_smc2_timer_expired_hart0_timer0, // IDs [39 +: 1]
-      intr_spi_host2_spi_event, // IDs [38 +: 1]
-      intr_spi_host2_error, // IDs [37 +: 1]
-      intr_ml_top_data_fault, // IDs [36 +: 1]
+      intr_i2s0_rx_overflow, // IDs [42 +: 1]
+      intr_i2s0_tx_empty, // IDs [41 +: 1]
+      intr_i2s0_rx_watermark, // IDs [40 +: 1]
+      intr_i2s0_tx_watermark, // IDs [39 +: 1]
+      intr_rv_timer_smc2_timer_expired_hart0_timer0, // IDs [38 +: 1]
+      intr_spi_host2_spi_event, // IDs [37 +: 1]
+      intr_spi_host2_error, // IDs [36 +: 1]
       intr_ml_top_fault, // IDs [35 +: 1]
       intr_ml_top_finish, // IDs [34 +: 1]
       intr_ml_top_host_req, // IDs [33 +: 1]

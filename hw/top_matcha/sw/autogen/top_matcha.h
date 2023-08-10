@@ -1589,15 +1589,14 @@ typedef enum top_matcha_plic_irq_id_smc {
   kTopMatchaPlicIrqIdMlTopHostReq = 33, /**< ml_top_host_req */
   kTopMatchaPlicIrqIdMlTopFinish = 34, /**< ml_top_finish */
   kTopMatchaPlicIrqIdMlTopFault = 35, /**< ml_top_fault */
-  kTopMatchaPlicIrqIdMlTopDataFault = 36, /**< ml_top_data_fault */
-  kTopMatchaPlicIrqIdSpiHost2Error = 37, /**< spi_host2_error */
-  kTopMatchaPlicIrqIdSpiHost2SpiEvent = 38, /**< spi_host2_spi_event */
-  kTopMatchaPlicIrqIdRvTimerSmc2TimerExpiredHart0Timer0 = 39, /**< rv_timer_smc2_timer_expired_hart0_timer0 */
-  kTopMatchaPlicIrqIdI2s0TxWatermark = 40, /**< i2s0_tx_watermark */
-  kTopMatchaPlicIrqIdI2s0RxWatermark = 41, /**< i2s0_rx_watermark */
-  kTopMatchaPlicIrqIdI2s0TxEmpty = 42, /**< i2s0_tx_empty */
-  kTopMatchaPlicIrqIdI2s0RxOverflow = 43, /**< i2s0_rx_overflow */
-  kTopMatchaPlicIrqIdLastSmc = 43, /**< \internal The Last Valid Interrupt ID. */
+  kTopMatchaPlicIrqIdSpiHost2Error = 36, /**< spi_host2_error */
+  kTopMatchaPlicIrqIdSpiHost2SpiEvent = 37, /**< spi_host2_spi_event */
+  kTopMatchaPlicIrqIdRvTimerSmc2TimerExpiredHart0Timer0 = 38, /**< rv_timer_smc2_timer_expired_hart0_timer0 */
+  kTopMatchaPlicIrqIdI2s0TxWatermark = 39, /**< i2s0_tx_watermark */
+  kTopMatchaPlicIrqIdI2s0RxWatermark = 40, /**< i2s0_rx_watermark */
+  kTopMatchaPlicIrqIdI2s0TxEmpty = 41, /**< i2s0_tx_empty */
+  kTopMatchaPlicIrqIdI2s0RxOverflow = 42, /**< i2s0_rx_overflow */
+  kTopMatchaPlicIrqIdLastSmc = 42, /**< \internal The Last Valid Interrupt ID. */
 } top_matcha_plic_irq_id_smc_t;
 
 /**
@@ -1610,7 +1609,7 @@ extern const top_matcha_plic_peripheral_t
     top_matcha_plic_interrupt_for_peripheral[190];
 
 extern const top_matcha_plic_peripheral_smc_t
-    top_matcha_plic_interrupt_for_peripheral_smc[44];
+    top_matcha_plic_interrupt_for_peripheral_smc[43];
 
 /**
  * PLIC Interrupt Target.

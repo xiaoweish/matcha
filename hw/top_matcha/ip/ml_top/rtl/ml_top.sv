@@ -39,8 +39,7 @@ module ml_top #(
   // Interrupts
   output logic  intr_host_req_o,
   output logic  intr_finish_o,
-  output logic  intr_fault_o,
-  output logic  intr_data_fault_o
+  output logic  intr_fault_o
 
 );
 
@@ -187,9 +186,6 @@ module ml_top #(
   assign event_host_req = core0_host_req;
   assign event_finish = core0_finish;
   assign event_fault = core0_fault;
-
-  // TODO: Reserved for WinMMU faults. Hardwired to low as placeholder for now.
-  assign intr_data_fault_o = 1'b0;
 
   // Host Request interrupt
   prim_intr_hw #(.Width(1)) intr_host_req (

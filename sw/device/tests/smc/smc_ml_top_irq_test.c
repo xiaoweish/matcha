@@ -128,7 +128,7 @@ static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
 static void execute_test() {
   // Force ML_TOP finish interrupt.
   ml_top_finish_handled = false;
-  CHECK_DIF_OK(dif_ml_top_irq_force(&ml_top, kDifMlTopIrqFinish));
+  CHECK_DIF_OK(dif_ml_top_irq_force(&ml_top, kDifMlTopIrqFinish, true));
   // Check if the IRQ has occured and has been handled appropriately.
   if (!ml_top_finish_handled) {
     busy_spin_micros(1000);
@@ -136,7 +136,7 @@ static void execute_test() {
   CHECK(ml_top_finish_handled, "ML_TOP finish IRQ has not been handled!");
 
   ml_top_fault_handled = false;
-  CHECK_DIF_OK(dif_ml_top_irq_force(&ml_top, kDifMlTopIrqFault));
+  CHECK_DIF_OK(dif_ml_top_irq_force(&ml_top, kDifMlTopIrqFault, true));
   // Check if the IRQ has occured and has been handled appropriately.
   if (!ml_top_fault_handled) {
     busy_spin_micros(1000);
