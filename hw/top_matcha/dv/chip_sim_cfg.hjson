@@ -1152,32 +1152,32 @@
     {
       name: chip_sw_sysrst_ctrl_inputs
       uvm_test_seq: chip_sw_sysrst_ctrl_inputs_vseq
-      sw_images: ["//sw/device/tests/sim_dv:sysrst_ctrl_inputs_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:sysrst_ctrl_inputs_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
       name: chip_sw_sysrst_ctrl_in_irq
       uvm_test_seq: chip_sw_sysrst_ctrl_in_irq_vseq
-      sw_images: ["//sw/device/tests/sim_dv:sysrst_ctrl_in_irq_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:sysrst_ctrl_in_irq_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
       name: chip_sw_sysrst_ctrl_ulp_z3_wakeup
       uvm_test_seq: chip_sw_sysrst_ctrl_ulp_z3_wakeup_vseq
-      sw_images: ["//sw/device/tests/sim_dv:sysrst_ctrl_ulp_z3_wakeup_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:sysrst_ctrl_ulp_z3_wakeup_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
       name: chip_sw_sysrst_ctrl_reset
       uvm_test_seq: chip_sw_sysrst_ctrl_reset_vseq
-      sw_images: ["//sw/device/tests/sim_dv:sysrst_ctrl_reset_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:sysrst_ctrl_reset_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       run_opts: ["+sw_test_timeout_ns=36_000_000"]
     }
     {
       name: chip_sw_sysrst_ctrl_outputs
       uvm_test_seq: chip_sw_sysrst_ctrl_outputs_vseq
-      sw_images: ["//sw/device/tests/sim_dv:sysrst_ctrl_outputs_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:sysrst_ctrl_outputs_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
@@ -2051,6 +2051,7 @@
         "chip_sw_spi_device_tx_rx",
         "chip_sw_spi_host_tx_rx",
         "chip_sw_sram_ctrl_smoketest",
+        "chip_sw_sysrst_ctrl_inputs",
         "chip_sw_uart_smoketest",
         "chip_sw_uart_tx_rx",
       ]
@@ -2138,6 +2139,11 @@
         "chip_sw_spi_device_tx_rx",
         "chip_sw_spi_host_tx_rx",
         "chip_sw_sram_ctrl_smoketest",
+        "chip_sw_sysrst_ctrl_in_irq",
+        "chip_sw_sysrst_ctrl_inputs",
+        "chip_sw_sysrst_ctrl_outputs",
+        "chip_sw_sysrst_ctrl_reset",
+        "chip_sw_sysrst_ctrl_ulp_z3_wakeup",
         "chip_sw_uart_smoketest",
         "chip_sw_uart_tx_rx",
         "chip_tap_straps_dev",
@@ -2237,6 +2243,11 @@
         "chip_sw_spi_host_tx_rx",
         "chip_sw_sram_ctrl_smoketest",
         "chip_sw_uart_smoketest",
+        "chip_sw_sysrst_ctrl_in_irq",
+        "chip_sw_sysrst_ctrl_inputs",
+        "chip_sw_sysrst_ctrl_outputs",
+        "chip_sw_sysrst_ctrl_reset",
+        "chip_sw_sysrst_ctrl_ulp_z3_wakeup",
         "chip_sw_uart_tx_rx",
         "chip_tap_straps_dev",
         "chip_tap_straps_prod",

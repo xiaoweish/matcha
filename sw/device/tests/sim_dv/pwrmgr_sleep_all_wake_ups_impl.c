@@ -89,7 +89,7 @@ static void prgm_pinmux_wakeup(void *dif) {
   dif_pinmux_wakeup_config_t detector_cfg = {
       .signal_filter = kDifToggleDisabled,
       .pad_type = kDifPinmuxPadKindMio,
-      .pad_select = kTopMatchaPinmuxInselIob7,
+      .pad_select = kTopMatchaPinmuxInselIod4,
       .mode = kDifPinmuxWakeupModePositiveEdge,
       .counter_threshold = 0 /* Don't need for posedge detection */,
   };

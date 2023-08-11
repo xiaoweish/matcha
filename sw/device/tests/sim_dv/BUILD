@@ -255,6 +255,66 @@ matcha_dv_test(
     ],
 )
 
+cc_library(
+    name = "sysrst_ctrl_test_lib",
+    deps = [
+        "//sw/device/lib/dif:pinmux",
+        "//sw/device/tests:test_dv_lib",
+        "@lowrisc_opentitan//sw/device/lib/dif:sysrst_ctrl",
+    ],
+)
+
+matcha_dv_test(
+    name = "sysrst_ctrl_inputs_test",
+    srcs = ["sysrst_ctrl_inputs_test.c"],
+    deps = [
+        ":sysrst_ctrl_test_lib",
+    ],
+)
+
+matcha_dv_test(
+    name = "sysrst_ctrl_in_irq_test",
+    srcs = ["sysrst_ctrl_in_irq_test.c"],
+    deps = [
+        ":sysrst_ctrl_test_lib",
+        "@lowrisc_opentitan//sw/device/lib/testing:rv_plic_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "sysrst_ctrl_ulp_z3_wakeup_test",
+    srcs = ["sysrst_ctrl_ulp_z3_wakeup_test.c"],
+    deps = [
+        ":sysrst_ctrl_test_lib",
+        "//sw/device/lib/dif:rstmgr",
+        "@lowrisc_opentitan//sw/device/lib/dif:pwrmgr",
+        "@lowrisc_opentitan//sw/device/lib/testing:flash_ctrl_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:pwrmgr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "sysrst_ctrl_reset_test",
+    srcs = ["sysrst_ctrl_reset_test.c"],
+    deps = [
+        ":sysrst_ctrl_test_lib",
+        "//sw/device/lib/dif:rstmgr",
+        "@lowrisc_opentitan//sw/device/lib/dif:pwrmgr",
+        "@lowrisc_opentitan//sw/device/lib/testing:pwrmgr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "sysrst_ctrl_outputs_test",
+    srcs = ["sysrst_ctrl_outputs_test.c"],
+    deps = [
+        ":sysrst_ctrl_test_lib",
+        "@lowrisc_opentitan//sw/device/lib/testing:flash_ctrl_testutils",
+    ],
+)
+
 ################################################################################
 #  Place the Opentitan-sourced DV test below.                                  #
 #  Opentitan DV binary build flow does not support centOS7, so we pull the     #

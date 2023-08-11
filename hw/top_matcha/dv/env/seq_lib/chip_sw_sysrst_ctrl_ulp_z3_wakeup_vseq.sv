@@ -1,3 +1,4 @@
+// Copyright 2023 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -66,7 +67,7 @@ class chip_sw_sysrst_ctrl_ulp_z3_wakeup_vseq extends chip_sw_base_vseq;
 
   virtual function void check_wakeup_pin();
     logic wakeup_result;
-    // Read PAD_Z3WAKEUP_PATH <-> IOB7
+    // Read PAD_Z3WAKEUP_PATH <-> IOD4
     wakeup_result = cfg.chip_vif.pinmux_wkup_if.sample_pin(0);
     `DV_CHECK_EQ_FATAL(wakeup_result, 1'b1);
   endfunction
@@ -84,10 +85,7 @@ class chip_sw_sysrst_ctrl_ulp_z3_wakeup_vseq extends chip_sw_base_vseq;
   virtual task body();
     super.body();
 
-    // TODO(lowRISC/opentitan:#13373): Revisit pad assignments.
-    // pinmux_wkup_vif (at Iob7) is re-used for PinZ3WakeupOut
-    // due to lack of unused pins. Disable the default drive
-    // to this pin.
+    // Disable the default drive on pinmux_wkup_if (Iod4)
     cfg.chip_vif.pinmux_wkup_if.drive_en_pin(0, 0);
 
     write_test_phase(PHASE_INIT);
