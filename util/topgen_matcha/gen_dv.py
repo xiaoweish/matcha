@@ -1,4 +1,4 @@
-# Copyright 2022 Google LLC
+# Copyright 2022-2023 Google LLC
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -31,10 +31,16 @@ def gen_dv(top: Top,
                                          resource_filename('reggen', '.')])
     uvm_reg_tpl = lookup.get_template('top_uvm_reg.sv.tpl')
 
+    # isp_wrapper is excluded from CSR tests
+    create_isp_wrapper = "1'b1"
+    if "cover_reg_top" in outdir:
+        create_isp_wrapper = "1'b0"
+
     # Expand template
     try:
         to_write = uvm_reg_tpl.render(top=top,
-                                      dv_base_names=dv_base_names)
+                                      dv_base_names=dv_base_names,
+                                      create_isp_wrapper=create_isp_wrapper)
     except:  # noqa: E722
         log.error(exceptions.text_error_template().render())
         return 1
