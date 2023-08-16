@@ -1443,7 +1443,7 @@ def main():
 
         # generate parameters for chip-level environment package
         tpl_fname = "chip_env_pkg__params.sv.tpl"
-        alert_handler_chip_data_path = TOPGEN_TEMPLATE_MATCHA_PATH / tpl_fname
+        alert_handler_chip_data_path = TOPGEN_TEMPLATE_PATH / tpl_fname
         template_contents = generate_top(completecfg, name_to_block,
                                          str(alert_handler_chip_data_path))
 

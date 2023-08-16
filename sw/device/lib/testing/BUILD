@@ -68,3 +68,16 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
     ],
 )
+
+cc_library(
+    name = "alert_handler_testutils",
+    srcs = ["@lowrisc_opentitan//sw/device/lib/testing:alert_handler_testutils.c"],
+    hdrs = ["@lowrisc_opentitan//sw/device/lib/testing:alert_handler_testutils.h"],
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        "//sw/device/lib/dif:alert_handler",
+        "//sw/device/lib/dif:rstmgr",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+    ],
+)
