@@ -41,7 +41,8 @@ module smc_prefetch_buffer #(
   // MMU
   input logic         ptw_instr_walk_i,
   input logic         ptw_spec_iwalk_i,
-  input logic         ptw_if_flush_i
+  input logic         ptw_if_flush_i,
+  input logic         legal_page_boundary_i
 );
 
   localparam int unsigned NUM_REQS  = 2;
@@ -89,7 +90,8 @@ module smc_prefetch_buffer #(
   // The fifo is ready to accept a new request if it is not full - including space reserved for
   // requests already outstanding.
   // Overlay the fifo fill state with the outstanding requests to see if there is space.
-  assign fifo_ready = ~&(fifo_busy | rdata_outstanding_rev) & ~ptw_spec_iwalk_i & ~ptw_instr_walk_i;
+  assign fifo_ready = ~&(fifo_busy | rdata_outstanding_rev) & ~ptw_spec_iwalk_i &
+                         ~ptw_instr_walk_i & ~legal_page_boundary_i;
 
   smc_fetch_fifo #(
     .NUM_REQS (NUM_REQS),

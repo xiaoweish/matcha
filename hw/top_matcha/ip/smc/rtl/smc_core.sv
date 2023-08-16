@@ -557,7 +557,8 @@ module smc_core import smc_pkg::*; #(
     .ptw_instr_walk_i     (mmu_ptw_instr_walk),
     .ptw_spec_iwalk_i     (mmu_ptw_spec_iwalk),
     .ptw_if_flush_i       (mmu_ptw_if_flush),
-    .ptw_pc_change_instr_i(ptw_pc_change_instr)
+    .ptw_pc_change_instr_i(ptw_pc_change_instr),
+    .legal_page_boundary_i(mmu_legal_boundary)
   );
 
   // Core is waiting for the ISide when ID/EX stage is ready for a new instruction but none are

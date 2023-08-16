@@ -266,7 +266,7 @@ module smc_mmu #(
   always_comb begin
     legal_boundary_d = 1'b0;
     if (paging_en) begin
-      if ((~itlb_hit & lsu_outstanding_req & dtlb_ptw_active) | instr_ptw) begin
+      if ((~itlb_hit & lsu_outstanding_req) | instr_ptw) begin
         legal_boundary_d = cross_page_boundary & ~pc_mod_instr_i;
       end
     end
@@ -317,7 +317,7 @@ module smc_mmu #(
       instr_page_fault_o  = imem_access_error;
 
     // ITLB miss
-    end else if (paging_en && ptw_active_o) begin
+    end else if (paging_en && (ptw_active_o | ~itlb_hit)) begin
 
       // Stall IF while PTW occurs through DMEM. Allow fetches that cross
       // page boundaries to complete.

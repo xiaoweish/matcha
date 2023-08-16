@@ -121,7 +121,8 @@ module smc_if_stage import smc_pkg::*; #(
   input logic                         ptw_instr_walk_i,
   input logic                         ptw_spec_iwalk_i,
   input logic                         ptw_if_flush_i,
-  input logic                         ptw_pc_change_instr_i
+  input logic                         ptw_pc_change_instr_i,
+  input logic                         legal_page_boundary_i
 );
 
   logic              instr_valid_id_d, instr_valid_id_q;
@@ -337,33 +338,34 @@ module smc_if_stage import smc_pkg::*; #(
     smc_prefetch_buffer #(
       .ResetAll        (ResetAll)
     ) prefetch_buffer_i (
-        .clk_i               ( clk_i                      ),
-        .rst_ni              ( rst_ni                     ),
+        .clk_i                ( clk_i                      ),
+        .rst_ni               ( rst_ni                     ),
 
-        .req_i               ( req_i                      ),
+        .req_i                ( req_i                      ),
 
-        .branch_i            ( prefetch_branch            ),
-        .addr_i              ( prefetch_addr              ),
+        .branch_i             ( prefetch_branch            ),
+        .addr_i               ( prefetch_addr              ),
 
-        .ready_i             ( fetch_ready                ),
-        .valid_o             ( fetch_valid_raw            ),
-        .rdata_o             ( fetch_rdata                ),
-        .addr_o              ( fetch_addr                 ),
-        .err_o               ( fetch_err                  ),
-        .err_plus2_o         ( fetch_err_plus2            ),
+        .ready_i              ( fetch_ready                ),
+        .valid_o              ( fetch_valid_raw            ),
+        .rdata_o              ( fetch_rdata                ),
+        .addr_o               ( fetch_addr                 ),
+        .err_o                ( fetch_err                  ),
+        .err_plus2_o          ( fetch_err_plus2            ),
 
-        .instr_req_o         ( instr_req_o                ),
-        .instr_addr_o        ( instr_addr_o               ),
-        .instr_gnt_i         ( instr_gnt_i                ),
-        .instr_rvalid_i      ( instr_rvalid_i             ),
-        .instr_rdata_i       ( instr_rdata_i[31:0]        ),
-        .instr_err_i         ( instr_err                  ),
+        .instr_req_o          ( instr_req_o                ),
+        .instr_addr_o         ( instr_addr_o               ),
+        .instr_gnt_i          ( instr_gnt_i                ),
+        .instr_rvalid_i       ( instr_rvalid_i             ),
+        .instr_rdata_i        ( instr_rdata_i[31:0]        ),
+        .instr_err_i          ( instr_err                  ),
 
-        .busy_o              ( prefetch_busy              ),
+        .busy_o               ( prefetch_busy              ),
 
-        .ptw_instr_walk_i    ( ptw_instr_walk_i           ),
-        .ptw_spec_iwalk_i    ( ptw_spec_iwalk_i           ),
-        .ptw_if_flush_i      ( ptw_if_flush_i             )
+        .ptw_instr_walk_i     ( ptw_instr_walk_i           ),
+        .ptw_spec_iwalk_i     ( ptw_spec_iwalk_i           ),
+        .ptw_if_flush_i       ( ptw_if_flush_i             ),
+        .legal_page_boundary_i( legal_page_boundary_i      )
     );
     // ICache tieoffs
     logic                   unused_icen, unused_icinv, unused_scr_key_valid;
