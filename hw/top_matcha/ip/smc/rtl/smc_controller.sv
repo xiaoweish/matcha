@@ -762,11 +762,11 @@ module smc_controller #(
             exc_cause_o = ExcCauseIrqTimerS;
           end
 
-          if (ptw_spec_walk_i) begin
+          if (ptw_spec_walk_i | ptw_instr_walk_i) begin
             ptw_pc_change_instr_d = 1'b1;
-            ctrl_fsm_ns = PAGING_IF;
             ptw_exc_cause_d = exc_cause_o;
             ptw_exc_pc_mux_d = exc_pc_mux_o;
+            ptw_pc_mux_d = pc_mux_o;
           end
 
         end
