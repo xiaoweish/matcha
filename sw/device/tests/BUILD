@@ -751,6 +751,7 @@ matcha_dv_test(
         "//sw/device/lib/dif:pinmux",
         "//sw/device/lib/dif:rstmgr",
         "//sw/device/lib/dif:rv_plic_sec",
+        "//sw/device/lib/testing:alert_handler_testutils",
         "@lowrisc_opentitan//sw/device/lib/dif:adc_ctrl",
         "@lowrisc_opentitan//sw/device/lib/dif:aes",
         "@lowrisc_opentitan//sw/device/lib/dif:aon_timer",
@@ -779,7 +780,6 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/dif:sysrst_ctrl",
         "@lowrisc_opentitan//sw/device/lib/dif:uart",
         "@lowrisc_opentitan//sw/device/lib/dif:usbdev",
-        "@lowrisc_opentitan//sw/device/lib/testing:alert_handler_testutils",
     ],
 )
 
@@ -790,10 +790,10 @@ matcha_dv_test(
         ":test_dv_lib_opentitan",
         "//hw/top_matcha:alert_handler_regs",
         "//sw/device/lib/dif:alert_handler",
+        "//sw/device/lib/testing:alert_handler_testutils",
         "@lowrisc_opentitan//sw/device/lib/base:math",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_core_ibex",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_plic",
-        "@lowrisc_opentitan//sw/device/lib/testing:alert_handler_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:isr_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:rv_plic_testutils",
     ],
@@ -885,9 +885,9 @@ matcha_dv_test(
     deps = [
         ":test_dv_lib_opentitan",
         "//sw/device/lib/dif:alert_handler",
+        "//sw/device/lib/testing:alert_handler_testutils",
         "@lowrisc_opentitan//sw/device/lib/dif:aon_timer",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_core_ibex",
-        "@lowrisc_opentitan//sw/device/lib/testing:alert_handler_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:aon_timer_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:isr_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:pwrmgr_testutils",
@@ -989,6 +989,47 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/dif:pwrmgr",
         "@lowrisc_opentitan//sw/device/lib/testing:aon_timer_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:pwrmgr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "rstmgr_alert_info_test",
+    srcs = ["rstmgr_alert_info_test.c"],
+    deps = [
+        ":test_dv_lib",
+        "//sw/device/lib/dif:alert_handler",
+        "//sw/device/lib/dif:cam_ctrl",
+        "//sw/device/lib/dif:rstmgr",
+        "//sw/device/lib/dif:rv_plic_sec",
+        "//sw/device/lib/dif:rv_plic_smc",
+        "//sw/device/lib/testing:alert_handler_testutils",
+        "@lowrisc_opentitan//sw/device/lib/dif:aon_timer",
+        "@lowrisc_opentitan//sw/device/lib/dif:i2c",
+        "@lowrisc_opentitan//sw/device/lib/dif:otp_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/dif:pwrmgr",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_core_ibex",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
+        "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
+        "@lowrisc_opentitan//sw/device/lib/dif:uart",
+        "@lowrisc_opentitan//sw/device/lib/testing:aon_timer_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:flash_ctrl_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rv_plic_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "rstmgr_cpu_info_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:rstmgr_cpu_info_test.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "//sw/device/lib/dif:rstmgr",
+        "@lowrisc_opentitan//sw/device/lib/base:abs_mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/dif:pwrmgr",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_core_ibex",
+        "@lowrisc_opentitan//sw/device/lib/testing:aon_timer_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
     ],
 )
