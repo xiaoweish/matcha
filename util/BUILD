@@ -79,6 +79,13 @@ py_binary(
     ],
 )
 
+py_binary(
+    name = "gen_vmem_256",
+    srcs = [
+        "gen_vmem_256.py",
+    ],
+)
+
 filegroup(
     name = "topgen_tpl_files",
     srcs = glob(["topgen/**/*.tpl"]) + [

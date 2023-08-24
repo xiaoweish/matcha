@@ -635,18 +635,25 @@ def kelvin_binary(name, srcs, **kwargs):
       srcs: The c source files.
       **kwargs: Additional arguments forward to cc_binary.
     Emits rules:
+      bin_to_vmem            named: <name>_vmem
+        Generating the 256-bitwidth vmem output for the target.
+      256_bitwidth_vmem      named: <name>.256.vmem
+        Containing the 256-bitwidth vmem output.
       filegroup              named: <name>.bin
         Containing the binary output for the target.
       filegroup              named: <name>.elf
         Containing all elf output for the target.
+      filegroup                           named: <name>
+        Containing cc outputs and 256-bitwidth vmem target.
     """
     srcs = srcs + [
         "//sw/device/lib/testing/test_framework:kelvin_gloss.c",
         "//sw/device/lib/testing/test_framework:kelvin_start.S",
         "@lowrisc_opentitan//sw/device/lib/crt:crt.S",
     ]
+    kelvin_cc_name = "{}_cc".format(name)
     kelvin_binary_impl(
-        name = name,
+        name = kelvin_cc_name,
         srcs = srcs,
         linker_script = "//sw/device/lib/testing/test_framework:kelvin.ld",
         linker_script_includes = [
@@ -656,13 +663,49 @@ def kelvin_binary(name, srcs, **kwargs):
     )
 
     # Need to create the following filegroups to make the output discoverable.
+    bin_name = "{}.bin".format(name)
     native.filegroup(
-        name = "{}.bin".format(name),
-        srcs = [name],
+        name = bin_name,
+        srcs = [kelvin_cc_name],
         output_group = "bin_file",
     )
+    elf_name = "{}.elf".format(name)
     native.filegroup(
-        name = "{}.elf".format(name),
-        srcs = [name],
+        name = elf_name,
+        srcs = [kelvin_cc_name],
         output_group = "elf_file",
+    )
+
+    # Generate vmem file for dv testbench
+    # Memory in ml_top has word size 256. srec_cat supports only up to 128.
+    # Build a flow to transform 32-bitwidth format into 256-bitwidth format.
+    vmem_32_name = "{}.32.vmem".format(name)
+    vmem_256_name = "{}.256.vmem".format(name)
+    bin_to_vmem(
+        name = vmem_32_name,
+        bin = bin_name,
+        word_size = 32,
+    )
+
+    cmd = """
+        $(location //util:gen_vmem_256) \
+            --input=$< \
+            --output=$@
+        """
+    vmem_name = "{}_vmem".format(name)
+    native.genrule(
+        name = vmem_name,
+        srcs = [vmem_32_name],
+        outs = [vmem_256_name],
+        cmd = cmd,
+        tools = ["@matcha//util:gen_vmem_256"],
+        **kwargs
+    )
+    native.filegroup(
+        name = name,
+        srcs = [
+            bin_name,
+            elf_name,
+            vmem_name,
+        ],
     )

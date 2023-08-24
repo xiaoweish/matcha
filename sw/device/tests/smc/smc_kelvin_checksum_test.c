@@ -67,7 +67,7 @@ void _ottf_main(void) {
 
   while (intr_state == 0x0) {
     intr_state = mmio_region_read32(base_addr, ML_TOP_INTR_STATE_REG_OFFSET);
-    busy_spin_micros(10 * 1000);
+    busy_spin_micros(200);
   }
 
   // Received interrupts from Kelvin core, check if only FINISH asserted
