@@ -81,6 +81,16 @@ module ml_top #(
     hw2reg.error_status.d_mem_disable_access.de = 1'b0;
   end
 
+  assign hw2reg.init_end.valid.d = 1'b0;
+  assign hw2reg.init_end.valid.de = 1'b0;
+  assign hw2reg.init_end.address.d = 22'b0;
+  assign hw2reg.init_end.address.de = 22'b0;
+  assign hw2reg.init_status.init_pending.d = 1'b0;
+  assign hw2reg.init_status.init_pending.de = 1'b0;
+  assign hw2reg.init_status.init_done.d = 1'b0;
+  assign hw2reg.init_status.init_done.de = 1'b0;
+  assign core0_cid[7] = 1'b0;
+
   // ML_top Control
   ml_top_core_reg_top u_reg (
     .clk_i,
