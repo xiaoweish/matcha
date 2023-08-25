@@ -19,6 +19,8 @@
 ##
 ##    create_isp_wrapper	Create isp_wrapper RAL model based on the context
 ##
+##    create_dma     Create RAL models for dma0/dma_smc based on the context
+##
 ## Like uvm_reg.sv.tpl, we use functions from uvm_reg_base.sv.tpl to define
 ## per-device-interface code.
 ##
@@ -93,6 +95,9 @@ ${make_ral_pkg_window_class(block_dv_base_names.mem, 'chip', window)}
           create_block = "1'b0"
         elif inst_name == "isp_wrapper":
           create_block = create_isp_wrapper
+        elif (inst_name == "dma0" or
+              inst_name == "dma_smc"):
+          create_block = create_dma
 %>\
     bit create_${if_inst} = ${create_block};
     rand ${bcname(esc_if_name)} ${if_inst};

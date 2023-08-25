@@ -36,11 +36,20 @@ def gen_dv(top: Top,
     if "cover_reg_top" in outdir:
         create_isp_wrapper = "1'b0"
 
+    # TODO(b/297065395):
+    # DMA should check byte write to its CSRs
+    #
+    # Also, rv_dm can't access dma0 at this time
+    create_dma = "1'b1"
+    if "no_dma" in outdir:
+        create_dma = "1'b0"
+
     # Expand template
     try:
         to_write = uvm_reg_tpl.render(top=top,
                                       dv_base_names=dv_base_names,
-                                      create_isp_wrapper=create_isp_wrapper)
+                                      create_isp_wrapper=create_isp_wrapper,
+                                      create_dma=create_dma)
     except:  # noqa: E722
         log.error(exceptions.text_error_template().render())
         return 1
