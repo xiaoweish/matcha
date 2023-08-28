@@ -195,6 +195,10 @@
     //   build_opts: ["-cm_constfile {top_dv_path}/cov/constfile.txt"]
     //   is_sim_mode: 1
     // }
+    {
+      name: cover_reg_top_no_dma
+      en_build_modes: ["cover_reg_top"]
+    }
   ]
 
   // Add options needed to compile against otbn_memutil, otbn_tracer,
@@ -1745,6 +1749,7 @@
     }
     {
       name: chip_jtag_csr_rw
+      build_mode: "cover_reg_top_no_dma"
       uvm_test_seq: "chip_jtag_csr_rw_vseq"
       en_run_modes: ["stub_cpu_mode"]
       run_opts: ["+en_scb=0", "+csr_rw", "+create_jtag_riscv_map=1"]
