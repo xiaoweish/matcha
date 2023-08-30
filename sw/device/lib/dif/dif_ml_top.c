@@ -36,6 +36,15 @@ dif_result_t dif_ml_top_reset_ctrl_en(const dif_ml_top_t *ml_top) {
   return kDifOk;
 }
 
+dif_result_t dif_ml_top_release_ctrl_en(const dif_ml_top_t *ml_top) {
+  if (ml_top == NULL) {
+    return kDifBadArg;
+  }
+
+  mmio_region_write32(ml_top->base_addr, ML_TOP_CTRL_REG_OFFSET, 0x0);
+  return kDifOk;
+}
+
 dif_result_t dif_ml_top_read_ctrl_en(const dif_ml_top_t *ml_top, uint32_t *result) {
   if (ml_top == NULL) {
     return kDifBadArg;

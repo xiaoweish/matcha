@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-
-#include "hw/top_matcha/ip/ml_top/data/ml_top_regs.h" // Generated.
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/examples/hello_world_multicore/hello_world_multicore_sc_loaders.h"
 #include "sw/device/lib/arch/device.h"
@@ -49,9 +47,6 @@ void _ottf_main(void) {
   // Copy binary to SMC RAM.
   load_smc();
 
-  // Load Kelvin's memory space.
-  const uint32_t kKelvinDataOffset = 0x100000;  // 1MB
-  const uint32_t kKelvinDataSize = 0x1000;      // 1024 32-bit words
   mmio_region_t ml_dmem =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
 
@@ -64,43 +59,10 @@ void _ottf_main(void) {
   // Copy binary to ML_DMEM.
   load_kelvin();
 
-  // Fill Kelvin's working region with known values.
-  for (uint32_t i = kKelvinDataOffset; i < kKelvinDataOffset + kKelvinDataSize;
-       i += sizeof(uint32_t)) {
-    mmio_region_write32(ml_dmem, i, i);
-  }
-
   // Enable SMC.
   CHECK_DIF_OK(dif_smc_ctrl_init(
       mmio_region_from_addr(TOP_MATCHA_SMC_CTRL_BASE_ADDR), &smc_ctrl));
   CHECK_DIF_OK(dif_smc_ctrl_set_en(&smc_ctrl));
 
-  // Start up Kelvin.
-  mmio_region_t base_addr =
-      mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR);
-  mmio_region_write32(base_addr, ML_TOP_CTRL_REG_OFFSET,
-                      ML_TOP_CTRL_REG_RESVAL);
-  mmio_region_write32(base_addr, ML_TOP_CTRL_REG_OFFSET, 0x0);
-  uint32_t intr_state =
-      mmio_region_read32(base_addr, ML_TOP_INTR_STATE_REG_OFFSET);
-  while (intr_state == 0x0) {
-    intr_state = mmio_region_read32(base_addr, ML_TOP_INTR_STATE_REG_OFFSET);
-    busy_spin_micros(10 * 1000); // Wait for 10ms.
-  }
-
-  LOG_INFO("Kelvin finished executing.");
-  // Received interrupts from Kelvin core, check if only FINISH asserted
-  CHECK(intr_state == (1 << ML_TOP_INTR_STATE_FINISH_BIT),
-        "INTR_STATE read out: expected : 0x%x | actual: 0x%x",
-        (1 << ML_TOP_INTR_STATE_FINISH_BIT), intr_state);
-
-  for (uint32_t i = kKelvinDataOffset; i < kKelvinDataOffset + kKelvinDataSize;
-       i += sizeof(uint32_t)) {
-    uint32_t val = mmio_region_read32(ml_dmem, i);
-    CHECK(val == i + 1,
-          "Mismatch data at offset 0x%h - Expected: 0x%h | Actual: 0x%h", i,
-          i + 1, val);
-  }
-  test_status_set(kTestStatusPassed);
   asm volatile("wfi");
 }

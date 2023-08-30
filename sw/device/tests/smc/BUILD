@@ -278,6 +278,8 @@ smc_flash_binary(
     },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//sw/device/lib/dif:ml_top",
+        "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/tests:test_lib_smc",
     ],
 )
@@ -298,6 +300,8 @@ smc_flash_binary(
     },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//sw/device/lib/dif:ml_top",
+        "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/tests:test_lib_smc",
     ],
 )

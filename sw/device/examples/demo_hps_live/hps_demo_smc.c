@@ -61,6 +61,8 @@ const uint32_t delay_time_micros = 10;
 static volatile bool isp_frame_done = false;
 static uint32_t img_offset = TOP_MATCHA_RAM_ML_DMEM_IMG0_OFFSET_ADDR;
 
+static volatile bool ml_top_finish_done = false;
+
 static void handle_isp_wrapper_isp_irq() {
   sFONT *font = &Font16;
   // Set address of image buffer.
@@ -69,9 +71,8 @@ static void handle_isp_wrapper_isp_irq() {
   mmio_region_write32(ml_dmem, TOP_MATCHA_RAM_ML_DMEM_CMD_OFFSET_ADDR,
                       img_offset);
   // Start up Kelvin core running the model
-  mmio_region_t ml_core =
-      mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR);
-  mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET, 0x0);
+  ml_top_finish_done = false;
+  CHECK_DIF_OK(dif_ml_top_release_ctrl_en(&ml_top));
   LOG_INFO("[SMC] Kelvin starts running model.");
 
   // Inform the host that a new frame is available.
@@ -93,14 +94,9 @@ static void handle_isp_wrapper_isp_irq() {
                           font->Height, LCD_WIDTH, LCD_HEIGHT);
 
   // Wait until Kelvin finishes. Reset Kelvin core.
-  uint32_t intr_state =
-      mmio_region_read32(ml_core, ML_TOP_INTR_STATE_REG_OFFSET);
-  while (intr_state == 0x0) {
-    intr_state = mmio_region_read32(ml_core, ML_TOP_INTR_STATE_REG_OFFSET);
-    busy_spin_micros(delay_time_micros);
+  while (!ml_top_finish_done) {
+    asm volatile("wfi");
   }
-  mmio_region_write32(ml_core, ML_TOP_CTRL_REG_OFFSET, ML_TOP_CTRL_REG_RESVAL);
-  mmio_region_write32(ml_core, ML_TOP_INTR_STATE_REG_OFFSET, intr_state);
   LOG_INFO("[SMC] Kelvin finished running model.");
 
   // Log model score
@@ -143,6 +139,22 @@ static void handle_isp_wrapper_isrs(const dif_rv_plic_irq_id_t interrupt_id) {
   }
 }
 
+static void handle_ml_top_isr(const dif_rv_plic_irq_id_t interrupt_id) {
+  switch (interrupt_id) {
+    case kTopMatchaPlicIrqIdMlTopFinish:
+      ml_top_finish_done = true;
+      break;
+    case kTopMatchaPlicIrqIdMlTopFinish | kTopMatchaPlicIrqIdMlTopFault:
+      LOG_ERROR("ML core raised fault interrupt.");
+      test_status_set(kTestStatusFailed);
+    default:
+      LOG_FATAL("ISR is not implemented!");
+      test_status_set(kTestStatusFailed);
+  }
+  CHECK_DIF_OK(dif_ml_top_reset_ctrl_en(&ml_top));
+  CHECK_DIF_OK(dif_ml_top_irq_acknowledge_all(&ml_top));
+}
+
 void ottf_external_isr(void) {
   // Claim the IRQ by reading the Ibex specific CC register.
   dif_rv_plic_irq_id_t interrupt_id;
@@ -156,7 +168,8 @@ void ottf_external_isr(void) {
   CHECK(peripheral_id == kTopMatchaPlicPeripheralIspWrapper ||
             peripheral_id == kTopMatchaPlicPeripheralCamI2c ||
             peripheral_id == kTopMatchaPlicPeripheralSpiHost2 ||
-            peripheral_id == kTopMatchaPlicPeripheralTlulMailboxSmc,
+            peripheral_id == kTopMatchaPlicPeripheralTlulMailboxSmc ||
+            peripheral_id == kTopMatchaPlicPeripheralMlTop,
         "Unexpected peripheral in ISR: %d", peripheral_id);
   switch (peripheral_id) {
     case kTopMatchaPlicPeripheralCamI2c: {
@@ -174,6 +187,10 @@ void ottf_external_isr(void) {
       CHECK_DIF_OK(spi_display_spi_irq_handler(&spi_display));
       break;
     }
+    case kTopMatchaPlicPeripheralMlTop: {
+      handle_ml_top_isr(interrupt_id);
+      break;
+    }
     default:
       LOG_FATAL("Peripheral is not implemented!");
   }
@@ -185,7 +202,7 @@ void ottf_external_isr(void) {
 }
 
 /*
- * Configures all the relevant interrupts in PLIC_SEC.
+ * Configures all the relevant interrupts in PLIC_SMC.
  */
 static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
   CHECK_DIF_OK(camera_hm01b0_irq_init(plic, kTopMatchaPlicTargetIbex0Smc));
@@ -194,24 +211,36 @@ static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
       plic, kTopMatchaPlicIrqIdIspWrapperIsp, kDifRvPlicMaxPriority));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
       plic, kTopMatchaPlicIrqIdIspWrapperMi, kDifRvPlicMaxPriority));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
+      plic, kTopMatchaPlicIrqIdMlTopFinish, kDifRvPlicMaxPriority));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(plic, kTopMatchaPlicIrqIdMlTopFault,
+                                            kDifRvPlicMaxPriority));
 
   // Set Ibex IRQ priority threshold level
   CHECK_DIF_OK(dif_rv_plic_target_set_threshold(
       plic, kTopMatchaPlicTargetIbex0Smc, kDifRvPlicMinPriority));
 
   // Enable IRQs in PLIC
+  // Enable ISP IRQs
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       plic, kTopMatchaPlicIrqIdIspWrapperIsp, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       plic, kTopMatchaPlicIrqIdIspWrapperMi, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
-
+  // Enable Mailbox IRQs
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
-      &plic_smc, kTopMatchaPlicIrqIdTlulMailboxSmcRtirq,
+      plic, kTopMatchaPlicIrqIdTlulMailboxSmcRtirq,
       kTopMatchaPlicTargetIbex0Smc, kDifToggleEnabled));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
-      &plic_smc, kTopMatchaPlicIrqIdTlulMailboxSmcRtirq, 1));
+      plic, kTopMatchaPlicIrqIdTlulMailboxSmcRtirq, 1));
+  // Enable ML core IRQs
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(plic, kTopMatchaPlicIrqIdMlTopFinish,
+                                           kTopMatchaPlicTargetIbex0Smc,
+                                           kDifToggleEnabled));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(plic, kTopMatchaPlicIrqIdMlTopFault,
+                                           kTopMatchaPlicTargetIbex0Smc,
+                                           kDifToggleEnabled));
 }
 
 void _ottf_main(void) {
@@ -250,6 +279,10 @@ void _ottf_main(void) {
   // Init ML_TOP
   CHECK_DIF_OK(dif_ml_top_init(
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR), &ml_top));
+  CHECK_DIF_OK(dif_ml_top_irq_set_enabled(&ml_top, kDifMlTopIrqFinish,
+                                          kDifToggleEnabled));
+  CHECK_DIF_OK(dif_ml_top_irq_set_enabled(&ml_top, kDifMlTopIrqFault,
+                                          kDifToggleEnabled));
   dif_ml_top_reset_ctrl_en(&ml_top);
   LOG_INFO("[SMC] ML_TOP INIT.");
 

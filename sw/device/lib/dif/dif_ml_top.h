@@ -15,9 +15,8 @@
  * limitations under the License.
  */
 
-
-#ifndef MATCHA_SW_DEVICE_LIB_DIF_DIF_ML_TOP_H_
-#define MATCHA_SW_DEVICE_LIB_DIF_DIF_ML_TOP_H_
+#ifndef SW_DEVICE_LIB_DIF_DIF_ML_TOP_H_
+#define SW_DEVICE_LIB_DIF_DIF_ML_TOP_H_
 
 /**
  * @file
@@ -34,11 +33,14 @@ extern "C" {
 
 // ML_Top Control Register
 dif_result_t dif_ml_top_reset_ctrl_en(const dif_ml_top_t *ml_top);
-dif_result_t dif_ml_top_read_ctrl_en(const dif_ml_top_t *ml_top, uint32_t *result);
+dif_result_t dif_ml_top_release_ctrl_en(const dif_ml_top_t *ml_top);
+dif_result_t dif_ml_top_read_ctrl_en(const dif_ml_top_t *ml_top,
+                                     uint32_t *result);
 
 // ML_Top Interrupt Enable Register
 dif_result_t dif_ml_top_reset_intr_en(const dif_ml_top_t *ml_top);
-dif_result_t dif_ml_top_read_intr_en(const dif_ml_top_t *ml_top, uint32_t *result);
+dif_result_t dif_ml_top_read_intr_en(const dif_ml_top_t *ml_top,
+                                     uint32_t *result);
 
 /**
  * Below functions are auto-generated. Keep them here for now for reference.
@@ -140,4 +142,4 @@ dif_result_t dif_ml_top_is_locked(
 }  // extern "C"
 #endif  // __cplusplus
 
-#endif  // MATCHA_SW_DEVICE_LIB_DIF_DIF_ML_TOP_H_
+#endif  // SW_DEVICE_LIB_DIF_DIF_ML_TOP_H_
