@@ -1703,6 +1703,13 @@
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
+      name: chip_sw_clkmgr_off_smc_trans
+      uvm_test_seq: chip_sw_clkmgr_off_gateable_clk_vseq
+      sw_images: ["//sw/device/tests:clkmgr_off_smc_clk_test:1:matcha"]
+      en_run_modes: ["sw_test_mode_test_rom"]
+      run_opts: ["+clk_idx=7"]
+    }
+    {
       name: chip_sw_clkmgr_external_clk_src_for_lc
       uvm_test_seq: chip_sw_lc_ctrl_transition_vseq
       sw_images: ["//sw/device/tests/sim_dv:clkmgr_external_clk_src_for_lc_test:1"]
@@ -2081,6 +2088,7 @@
         "chip_sw_clkmgr_external_clk_src_for_sw_fast",
         "chip_sw_clkmgr_external_clk_src_for_sw_slow",
         "chip_sw_clkmgr_off_peri",
+        "chip_sw_clkmgr_off_smc_trans",
         "chip_sw_clkmgr_reset_frequency",
         "chip_sw_clkmgr_sleep_frequency",
         "chip_sw_clkmgr_smoketest",
@@ -2182,6 +2190,7 @@
         "chip_sw_clkmgr_external_clk_src_for_sw_fast",
         "chip_sw_clkmgr_external_clk_src_for_sw_slow",
         "chip_sw_clkmgr_off_peri",
+        "chip_sw_clkmgr_off_smc_trans",
         "chip_sw_clkmgr_reset_frequency",
         "chip_sw_clkmgr_sleep_frequency",
         "chip_sw_clkmgr_smoketest",
