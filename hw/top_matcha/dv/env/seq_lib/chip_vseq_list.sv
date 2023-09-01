@@ -101,3 +101,4 @@
 `include "chip_sw_ast_clk_rst_inputs_vseq.sv"
 `include "chip_sw_power_virus_vseq.sv"
 `include "chip_sw_clkmgr_off_peri_vseq.sv"
+`include "chip_sw_clkmgr_off_gatable_clk_vseq.sv"

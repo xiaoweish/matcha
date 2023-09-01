@@ -918,6 +918,27 @@ matcha_dv_test(
 )
 
 cc_library(
+    name = "clkmgr_off_clk_impl",
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        ":test_dv_lib",
+        "//sw/device/lib/dif:clkmgr",
+        "@lowrisc_opentitan//sw/device/lib/base:abs_mmio",
+        "@lowrisc_opentitan//sw/device/lib/dif:aon_timer",
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+        "@lowrisc_opentitan//sw/device/lib/testing:aon_timer_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "clkmgr_off_smc_clk_test",
+    srcs = ["clkmgr_off_smc_clk_test.c"],
+    deps = [
+        ":clkmgr_off_clk_impl",
+    ],
+)
+
+cc_library(
     name = "clkmgr_external_clk_src_for_sw_impl",
     srcs = ["@lowrisc_opentitan//sw/device/tests:clkmgr_external_clk_src_for_sw_impl.c"],
     hdrs = ["@lowrisc_opentitan//sw/device/tests:clkmgr_external_clk_src_for_sw_impl.h"],
