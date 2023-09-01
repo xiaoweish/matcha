@@ -134,4 +134,5 @@ pkg_tar(
     extension = "tar.gz",
     mode = "0755",
     strip_prefix = "/",
+    tags = ["manual"],
 )
