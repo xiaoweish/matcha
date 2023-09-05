@@ -1015,6 +1015,20 @@
               "chip_sw_clkmgr_off_otbn_trans"]
     }
     {
+      name: chip_sw_clkmgr_off_trans_matcha
+      desc: '''Verify the transactional units added in matcha can be turned off by disabling the
+            gateable clocks
+
+            Verify that when the gateable clock is turned off, the corresponding output signal from
+            clkmgr is constant 0
+            '''
+      stage: V3
+      tests: ["chip_sw_clkmgr_off_smc_trans",
+              "chip_sw_clkmgr_off_ml_trans",
+              "chip_sw_clkmgr_off_video_trans",
+              "chip_sw_clkmgr_off_audio_trans"]
+    }
+    {
       name: chip_sw_clkmgr_off_peri
       desc: '''Verify the ability to turn off the peripheral clock via SW.
 
