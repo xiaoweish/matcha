@@ -938,6 +938,14 @@ matcha_dv_test(
     ],
 )
 
+matcha_dv_test(
+    name = "clkmgr_off_ml_clk_test",
+    srcs = ["clkmgr_off_ml_clk_test.c"],
+    deps = [
+        ":clkmgr_off_clk_impl",
+    ],
+)
+
 cc_library(
     name = "clkmgr_external_clk_src_for_sw_impl",
     srcs = ["@lowrisc_opentitan//sw/device/tests:clkmgr_external_clk_src_for_sw_impl.c"],
