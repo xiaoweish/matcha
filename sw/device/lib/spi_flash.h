@@ -20,6 +20,10 @@ dif_result_t spi_flash_read_page(uint32_t page, uint8_t* buf);
 /* Tar filesystem related methods */
 dif_result_t load_file_from_tar(const char* filename, void* addr);
 
+dif_result_t load_file_prefix_from_tar(const char* file_prefix, void* addr,
+                                       size_t* bin_offset, char* filename,
+                                       size_t filename_len);
+
 #if defined(__cplusplus)
 }
 #endif

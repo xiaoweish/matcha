@@ -58,33 +58,42 @@ static int parse_octal(uint8_t* cursor) {
   return size;
 }
 
-int contains(const void* src, const char* str2) {
-  const char* str1 = (const char*)src;
-  const char* cursor = str2;
-  while (*str1 && *cursor) {
-    cursor = (*str1 == *cursor) ? cursor + 1 : str2;
-    str1++;
+size_t str_size(const char* str) {
+  size_t size = 0;
+  char* ptr = (char*)str;
+  while (*ptr++) {
+    size++;
   }
-  return *cursor ? 0 : 1;
+  return size;
 }
 
-// Returns the offset of the file in the tar.
+// Returns the offset of the file(or prefix) in the tar.
 // `size_out` will be filled with the size of the file.
-static size_t find_file_in_tar(const char* filename, size_t* size_out) {
+static size_t find_file_in_tar(const char* filename, size_t start_cursor,
+                               size_t* size_out, char* found_filename,
+                               size_t filename_max_len) {
   if (!size_out || !filename) {
     return 0;
   }
 
   tar_header tar;
-  size_t cursor = 0;
+  size_t cursor = start_cursor;
   CHECK_DIF_OK(spi_flash_read_page(cursor, (uint8_t*)&tar));
   while (cursor < kSpiFlashBytes) {
     int size = parse_octal((uint8_t*)&tar.size);
     cursor += 512;
-
-    if (contains(&tar.name, filename)) {
+    const char* tar_name = (const char*)&tar.name;
+    size_t tar_name_len = str_size(tar_name);
+    if (memcmp(tar_name, filename, str_size(filename)) == 0) {
       if (size_out) {
         *size_out = size;
+      }
+      if (found_filename) {
+        size_t copy_len = (tar_name_len < filename_max_len - 1)
+                              ? tar_name_len
+                              : filename_max_len - 1;
+        memcpy(found_filename, tar_name, copy_len);
+        found_filename[copy_len] = '\0';
       }
       return cursor;
     }
@@ -96,11 +105,11 @@ static size_t find_file_in_tar(const char* filename, size_t* size_out) {
   return 0;
 }
 
-dif_result_t load_file_from_tar(const char* filename, void* addr) {
-  size_t size = 0;
-  size_t bin_offset = find_file_in_tar(filename, &size);
-  if (!bin_offset) return kDifError;
-
+static dif_result_t copy_flash_to_mem(size_t bin_offset, size_t size,
+                                      void* addr) {
+  if (!addr) {
+    return kDifBadArg;
+  }
   uint8_t page[SPI_PAGE_SIZE];
   size_t remaining = size;
   while (remaining > 0) {
@@ -115,4 +124,30 @@ dif_result_t load_file_from_tar(const char* filename, void* addr) {
   }
 
   return kDifOk;
+}
+
+dif_result_t load_file_from_tar(const char* filename, void* addr) {
+  size_t size = 0;
+  size_t bin_offset =
+      find_file_in_tar(filename, /*start_cursor=*/0, &size,
+                       /*found_filename=*/NULL, /*max_filename_len=*/0);
+  if (!bin_offset) return kDifError;
+  return copy_flash_to_mem(bin_offset, size, addr);
+}
+
+dif_result_t load_file_prefix_from_tar(const char* file_prefix, void* addr,
+                                       size_t* tar_offset, char* filename,
+                                       size_t filename_len) {
+  if (!tar_offset || !file_prefix || !filename) {
+    return kDifBadArg;
+  }
+  size_t size = 0;
+  size_t start_offset = *tar_offset;
+  size_t bin_offset = find_file_in_tar(file_prefix, start_offset, &size,
+                                       filename, filename_len);
+  if (!bin_offset) return kDifOutOfRange;
+
+  // Update the tar_offset for the future call.
+  *tar_offset = bin_offset + ((size + 511) & ~511);
+  return copy_flash_to_mem(bin_offset, size, addr);
 }

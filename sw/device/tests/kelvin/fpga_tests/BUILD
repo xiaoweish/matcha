@@ -11,8 +11,6 @@ sec_flash_binary(
     name = "kelvin_test_sc_extflash",
     srcs = [
         "kelvin_test_sc.c",
-        "kelvin_test_sc_loaders.h",
-        "kelvin_test_sc_loaders_extflash.c",
     ],
     copts = [
         "-nostdlib",
