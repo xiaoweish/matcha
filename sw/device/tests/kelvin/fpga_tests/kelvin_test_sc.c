@@ -31,8 +31,9 @@ void _ottf_main(void) {
   spi_flash_init();
 
   // Copy binary to SMC RAM.
-  CHECK_DIF_OK(
-      load_file_from_tar("smc.bin", (void*)TOP_MATCHA_RAM_SMC_BASE_ADDR));
+  CHECK_DIF_OK(load_file_from_tar(
+      "smc.bin", (void*)TOP_MATCHA_RAM_SMC_BASE_ADDR,
+      (TOP_MATCHA_RAM_SMC_BASE_ADDR + TOP_MATCHA_RAM_SMC_SIZE_BYTES)));
 
   mmio_region_t ml_dmem =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
@@ -61,8 +62,11 @@ void _ottf_main(void) {
   int test_num = 0;
   int failed_test = 0;
   while ((kelvin_load_result = load_file_prefix_from_tar(
-              "kelvin_", (void*)TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR, &bin_offset,
-              kelvin_bin_name, sizeof(kelvin_bin_name))) != kDifOutOfRange) {
+              "kelvin_", (void*)TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR,
+              (TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR +
+               TOP_MATCHA_ML_TOP_DMEM_SIZE_BYTES),
+              &bin_offset, kelvin_bin_name, sizeof(kelvin_bin_name))) !=
+         kDifOutOfRange) {
     CHECK_DIF_OK(kelvin_load_result, "Failed to load %s", kelvin_bin_name);
     test_num++;
     LOG_INFO("Test %d: Run kelvin binary %s", test_num, kelvin_bin_name);

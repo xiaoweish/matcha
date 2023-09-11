@@ -126,18 +126,25 @@ static dif_result_t copy_flash_to_mem(size_t bin_offset, size_t size,
   return kDifOk;
 }
 
-dif_result_t load_file_from_tar(const char* filename, void* addr) {
+dif_result_t load_file_from_tar(const char* filename, void* addr,
+                                size_t max_mem_addr) {
+  if (!filename) {
+    return kDifBadArg;
+  }
   size_t size = 0;
   size_t bin_offset =
       find_file_in_tar(filename, /*start_cursor=*/0, &size,
                        /*found_filename=*/NULL, /*max_filename_len=*/0);
   if (!bin_offset) return kDifError;
+  if ((size_t)addr + size > max_mem_addr) {
+    return kDifBadArg;
+  }
   return copy_flash_to_mem(bin_offset, size, addr);
 }
 
 dif_result_t load_file_prefix_from_tar(const char* file_prefix, void* addr,
-                                       size_t* tar_offset, char* filename,
-                                       size_t filename_len) {
+                                       size_t max_mem_addr, size_t* tar_offset,
+                                       char* filename, size_t filename_len) {
   if (!tar_offset || !file_prefix || !filename) {
     return kDifBadArg;
   }
@@ -146,7 +153,9 @@ dif_result_t load_file_prefix_from_tar(const char* file_prefix, void* addr,
   size_t bin_offset = find_file_in_tar(file_prefix, start_offset, &size,
                                        filename, filename_len);
   if (!bin_offset) return kDifOutOfRange;
-
+  if ((size_t)addr + size > max_mem_addr) {
+    return kDifBadArg;
+  }
   // Update the tar_offset for the future call.
   *tar_offset = bin_offset + ((size + 511) & ~511);
   return copy_flash_to_mem(bin_offset, size, addr);
