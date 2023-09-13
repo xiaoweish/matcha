@@ -26,14 +26,9 @@ ld_library(
 
 opentitan_rom_binary(
     name = "test_rom",
-    srcs = [
-        "test_rom.c",
-        "test_rom_start.S",
-    ],
     deps = [
         ":linker_script",
-        ":test_rom_lib",
-        "//sw/device/silicon_creator/rom:bootstrap",
+        ":test_rom_otp_lib",
     ],
 )
 
@@ -48,7 +43,19 @@ opentitan_rom_binary(
         ":linker_script",
         ":test_rom_lib",
         "//sw/device/silicon_creator/rom:bootstrap_no_otp",
-    ]
+    ],
+)
+
+cc_library(
+    name = "test_rom_otp_lib",
+    srcs = [
+        "test_rom.c",
+        "test_rom_start.S",
+    ],
+    deps = [
+        ":test_rom_lib",
+        "//sw/device/silicon_creator/rom:bootstrap",
+    ],
 )
 
 cc_library(
@@ -63,8 +70,8 @@ cc_library(
         "//hw/top_matcha/ip/flash_ctrl/data/autogen:flash_ctrl_regs",
         "//hw/top_matcha/ip/sensor_ctrl/data:sensor_ctrl_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",
-        "//sw/device/lib/testing:pinmux_testutils",
         "//sw/device/lib/dif:pinmux",
+        "//sw/device/lib/testing:pinmux_testutils",
         "@lowrisc_opentitan//hw/ip/csrng/data:csrng_regs",
         "@lowrisc_opentitan//hw/ip/edn/data:edn_regs",
         "@lowrisc_opentitan//hw/ip/entropy_src/data:entropy_src_regs",
