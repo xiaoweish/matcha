@@ -1,3 +1,4 @@
+// Copyright 2023 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -29,19 +30,25 @@ class chip_sw_random_sleep_all_reset_vseq extends chip_sw_base_vseq;
   constraint cycles_tll_reset_c {cycles_till_reset inside {[0 : 200]};}
   constraint reset_delay_c {reset_delay inside {[0 : 10]};}
 
-  rand bit[7:0] assa[NumRound-1];
-  constraint assa_c {
-    foreach (assa[i]) assa[i] inside {[0:NumRound-2]};
-  }
+  class assa;
+    randc bit[7:0] val;
+
+    constraint assa_c {
+      val inside {[0:NumRound-2]};
+    }
+  endclass
 
   virtual task cpu_init();
     bit[7:0] rst_idx[NumRound];
+    assa ias = new ();
+
     for (int i=0; i< NumRound; i = i+1) begin
       if (i == (NumRound-1)) begin
         rst_idx[i] = i;
       end
       else begin
-        rst_idx[i] = assa[i];
+        ias.randomize();
+        rst_idx[i] = ias.val;
       end
     end
     super.cpu_init();

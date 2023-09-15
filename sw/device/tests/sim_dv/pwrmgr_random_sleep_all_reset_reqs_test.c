@@ -462,10 +462,12 @@ bool test_main(void) {
                                      kTopMatchaPlicIrqIdAlertHandlerClassa,
                                      kTopMatchaPlicIrqIdAlertHandlerClassd);
 
-  alert_handler_config();
-
   // First check the flash stored value
   uint32_t event_idx = flash_ctrl_testutils_counter_get(0);
+
+  // Don't configure alerts after the last boot up to avoid unnecessary
+  // reset in drain time
+  if (RST_IDX[event_idx] < 11) alert_handler_config();
 
   // Enable flash access
   flash_ctrl_testutils_default_region_access(&flash_ctrl,
