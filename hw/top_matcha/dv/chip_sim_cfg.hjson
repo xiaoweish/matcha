@@ -2100,6 +2100,7 @@
       tests: [
         "chip_padctrl_attributes",
         "chip_plic_all_irqs",
+        "chip_rv_dm_lc_disabled",
         "chip_rv_dm_ndm_reset_req",
         "chip_sw_aes_smoketest",
         "chip_sw_alert_handler_escalation",
@@ -2205,6 +2206,7 @@
       tests: [
         "chip_padctrl_attributes",
         "chip_plic_all_irqs",
+        "chip_rv_dm_lc_disabled",
         "chip_rv_dm_ndm_reset_req",
         "chip_sw_aes_smoketest",
         "chip_sw_alert_handler_escalation",
