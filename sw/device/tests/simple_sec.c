@@ -11,6 +11,7 @@
 #include "sw/device/lib/dif/dif_smc_ctrl.h"
 #include "sw/device/lib/dif/dif_uart.h"
 #include "sw/device/lib/runtime/hart.h"
+#include "sw/device/lib/testing/pinmux_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/test_util.h"
@@ -52,21 +53,17 @@ void _ottf_main(void) {
   CHECK_DIF_OK(dif_pinmux_init(
       mmio_region_from_addr(TOP_MATCHA_PINMUX_AON_BASE_ADDR), &pinmux));
 #if defined(I2S_TX_TEST)
-  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod3,
-        kTopMatchaPinmuxOutselI2s0TxSclk));
-  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod4,
-        kTopMatchaPinmuxOutselI2s0TxWs));
-  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod5,
-        kTopMatchaPinmuxOutselI2s0TxSd));
+  CHECK_DIF_OK(pinmux_testutils_configure_i2s_tx(&pinmux));
 #endif
 
 #if defined(I2S_RX_TEST)
-  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod0,
-        kTopMatchaPinmuxOutselI2s0RxSclk));
-  CHECK_DIF_OK(dif_pinmux_output_select(&pinmux, kTopMatchaPinmuxMioOutIod1,
-        kTopMatchaPinmuxOutselI2s0RxWs));
-  CHECK_DIF_OK(dif_pinmux_input_select(&pinmux, kTopMatchaPinmuxPeripheralInI2s0RxSd,
-        kTopMatchaPinmuxInselIod2));
+  CHECK_DIF_OK(pinmux_testutils_configure_i2s_rx(&pinmux));
+#endif
+
+#if defined(CAM_I2C_TEST)
+  CHECK_DIF_OK(pinmux_testutils_configure_cam_i2c(&pinmux));
+  CHECK_DIF_OK(pinmux_testutils_configure_isp_wrapper(&pinmux));
+  CHECK_DIF_OK(pinmux_testutils_configure_cam_ctrl(&pinmux));
 #endif
 
 #if defined(HAS_SMC_BIN)
