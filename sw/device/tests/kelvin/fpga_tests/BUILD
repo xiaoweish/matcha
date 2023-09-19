@@ -23,11 +23,10 @@ sec_flash_binary(
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib:spi_flash",
+        "//sw/device/lib/dif:rv_plic_sec",
         "//sw/device/lib/dif:smc_ctrl",
-        "//sw/device/lib/testing/test_framework:ottf_start",
-        "//sw/device/lib/testing/test_framework:test_util",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
-        "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
+        "//sw/device/lib/dif:tlul_mailbox",
+        "//sw/device/tests:test_lib",
     ],
 )
 
@@ -43,11 +42,13 @@ smc_flash_binary(
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("smc")],
     },
-    var_name = "kelvin_test_smc_fpga_nexus_bin",
     deps = [
+        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",
-        "//sw/device/lib/testing/test_framework:ottf_start_smc",
-        "//sw/device/lib/testing/test_framework:test_util",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
+        "//sw/device/lib/dif:ml_top",
+        "//sw/device/lib/dif:rv_plic_smc",
+        "//sw/device/lib/dif:tlul_mailbox",
+        "//sw/device/tests:test_lib_smc",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
     ],
 )
