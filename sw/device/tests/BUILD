@@ -365,6 +365,69 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
+    name = "isp_wrapper_irq_test",
+    srcs = [
+        "simple_sec.c",
+        "//sw/device/tests/smc:smc_isp_wrapper_irq_test_fpga_nexus_bin_c.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    defines = [
+        "ISP_IRQ_TEST",
+        "HAS_SMC_BIN",
+    ],
+    per_device_deps = sec_fpga_device,
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:smc_ctrl",
+    ],
+)
+
+sec_flash_binary(
+    name = "isp_wrapper_tpg_64_64_test",
+    srcs = [
+        "simple_sec.c",
+        "//sw/device/tests/smc:smc_isp_wrapper_tpg_64_64_test_fpga_nexus_bin_c.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    defines = [
+        "ISP_TPG_64_64_TEST",
+        "HAS_SMC_BIN",
+    ],
+    per_device_deps = sec_fpga_device,
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:smc_ctrl",
+    ],
+)
+
+sec_flash_binary(
+    name = "ml_top_irq_test",
+    srcs = [
+        "simple_sec.c",
+        "//sw/device/tests/smc:smc_ml_top_irq_test_fpga_nexus_bin_c.h",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    defines = [
+        "ML_TOP_IRQ_TEST",
+        "HAS_SMC_BIN",
+    ],
+    per_device_deps = sec_fpga_device,
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/dif:smc_ctrl",
+    ],
+)
+
+sec_flash_binary(
     name = "dma_main_test",
     srcs = [
         "dma_main.c",

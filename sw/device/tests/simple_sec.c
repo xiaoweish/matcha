@@ -36,6 +36,12 @@
 #include "sw/device/tests/smc/smc_virtual_memory_test_fpga_nexus_bin_c.h"
 #elif defined(ATOMICS_TEST)
 #include "sw/device/tests/smc/smc_atomics_test_fpga_nexus_bin_c.h"
+#elif defined(ISP_IRQ_TEST)
+#include "sw/device/tests/smc/smc_isp_wrapper_irq_test_fpga_nexus_bin_c.h"
+#elif defined(ISP_TPG_64_64_TEST)
+#include "sw/device/tests/smc/smc_isp_wrapper_tpg_64_64_test_fpga_nexus_bin_c.h"
+#elif defined(ML_TOP_IRQ_TEST)
+#include "sw/device/tests/smc/smc_ml_top_irq_test_fpga_nexus_bin_c.h"
 #endif
 
 OTTF_DEFINE_TEST_CONFIG();
@@ -62,8 +68,12 @@ void _ottf_main(void) {
 
 #if defined(CAM_I2C_TEST)
   CHECK_DIF_OK(pinmux_testutils_configure_cam_i2c(&pinmux));
-  CHECK_DIF_OK(pinmux_testutils_configure_isp_wrapper(&pinmux));
   CHECK_DIF_OK(pinmux_testutils_configure_cam_ctrl(&pinmux));
+#endif
+
+#if defined(CAM_I2C_TEST) || defined(ISP_IRQ_TEST) || \
+    defined(ISP_TPG_64_64_TEST)
+  CHECK_DIF_OK(pinmux_testutils_configure_isp_wrapper(&pinmux));
 #endif
 
 #if defined(HAS_SMC_BIN)
