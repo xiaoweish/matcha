@@ -49,4 +49,13 @@ void pinmux_testutils_configure_pads(const dif_pinmux_t *pinmux,
                                      const pinmux_pad_attributes_t *attrs,
                                      size_t num_attrs);
 
+/**
+ * Configures several Matcha peripherals
+ */
+dif_result_t pinmux_testutils_configure_i2s_tx(const dif_pinmux_t *pinmux);
+dif_result_t pinmux_testutils_configure_i2s_rx(const dif_pinmux_t *pinmux);
+dif_result_t pinmux_testutils_configure_cam_i2c(const dif_pinmux_t *pinmux);
+dif_result_t pinmux_testutils_configure_isp_wrapper(const dif_pinmux_t *pinmux);
+dif_result_t pinmux_testutils_configure_cam_ctrl(const dif_pinmux_t *pinmux);
+
 #endif  // SW_DEVICE_LIB_TESTING_PINMUX_TESTUTILS_H_

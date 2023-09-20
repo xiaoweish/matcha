@@ -68,7 +68,7 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha",
-        "//sw/device/lib/dif:rv_plic_sec",
+        "//sw/device/lib/dif:rv_plic_smc",
         "@lowrisc_opentitan//sw/device/lib/dif:i2c",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
     ],
