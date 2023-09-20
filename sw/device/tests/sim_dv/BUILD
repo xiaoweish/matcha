@@ -507,3 +507,18 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/testing:sram_ctrl_testutils",
     ],
 )
+
+matcha_dv_test(
+    name = "lc_ctrl_program_error",
+    srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:lc_ctrl_program_error.c"],
+    deps = [
+        "//sw/device/lib/arch:device",
+        "//sw/device/lib/dif:alert_handler",
+        "//sw/device/lib/dif:rstmgr",
+        "//sw/device/lib/testing:alert_handler_testutils",
+        "//sw/device/tests:test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:lc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/testing:lc_ctrl_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
+    ],
+)
