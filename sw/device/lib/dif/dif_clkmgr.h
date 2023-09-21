@@ -86,45 +86,77 @@ typedef enum dif_clkmgr_recov_err_type {
    */
   kDifClkmgrRecovErrTypeShadowUpdate = 1u << 0,
   /**
+   * A recoverable measurement error for AUDIO clock.
+   */
+  kDifClkmgrRecovErrTypeAudioMeas = 1u << 1,
+  /**
    * A recoverable measurement error for IO clock.
    */
-  kDifClkmgrRecovErrTypeIoMeas = 1u << 1,
+  kDifClkmgrRecovErrTypeIoMeas = 1u << 2,
   /**
    * A recoverable measurement error for IO_DIV2 clock.
    */
-  kDifClkmgrRecovErrTypeIoDiv2Meas = 1u << 2,
+  kDifClkmgrRecovErrTypeIoDiv2Meas = 1u << 3,
   /**
    * A recoverable measurement error for IO_DIV4 clock.
    */
-  kDifClkmgrRecovErrTypeIoDiv4Meas = 1u << 3,
+  kDifClkmgrRecovErrTypeIoDiv4Meas = 1u << 4,
   /**
    * A recoverable measurement error for MAIN clock.
    */
-  kDifClkmgrRecovErrTypeMainMeas = 1u << 4,
+  kDifClkmgrRecovErrTypeMainMeas = 1u << 5,
+  /**
+   * A recoverable measurement error for ML clock.
+   */
+  kDifClkmgrRecovErrTypeMlMeas = 1u << 6,
+  /**
+   * A recoverable measurement error for SMC clock.
+   */
+  kDifClkmgrRecovErrTypeSmcMeas = 1u << 7,
   /**
    * A recoverable measurement error for USB clock.
    */
-  kDifClkmgrRecovErrTypeUsbMeas = 1u << 5,
+  kDifClkmgrRecovErrTypeUsbMeas = 1u << 8,
+  /**
+   * A recoverable measurement error for VIDEO clock.
+   */
+  kDifClkmgrRecovErrTypeVideoMeas = 1u << 9,
+  /**
+   * A recoverable timeout error for AUDIO clock.
+   */
+  kDifClkmgrRecovErrTypeAudioTimeout = 1u << 10,
   /**
    * A recoverable timeout error for IO clock.
    */
-  kDifClkmgrRecovErrTypeIoTimeout = 1u << 6,
+  kDifClkmgrRecovErrTypeIoTimeout = 1u << 11,
   /**
    * A recoverable timeout error for IO_DIV2 clock.
    */
-  kDifClkmgrRecovErrTypeIoDiv2Timeout = 1u << 7,
+  kDifClkmgrRecovErrTypeIoDiv2Timeout = 1u << 12,
   /**
    * A recoverable timeout error for IO_DIV4 clock.
    */
-  kDifClkmgrRecovErrTypeIoDiv4Timeout = 1u << 8,
+  kDifClkmgrRecovErrTypeIoDiv4Timeout = 1u << 13,
   /**
    * A recoverable timeout error for MAIN clock.
    */
-  kDifClkmgrRecovErrTypeMainTimeout = 1u << 9,
+  kDifClkmgrRecovErrTypeMainTimeout = 1u << 14,
+  /**
+   * A recoverable timeout error for ML clock.
+   */
+  kDifClkmgrRecovErrTypeMlTimeout = 1u << 15,
+  /**
+   * A recoverable timeout error for SMC clock.
+   */
+  kDifClkmgrRecovErrTypeSmcTimeout = 1u << 16,
   /**
    * A recoverable timeout error for USB clock.
    */
-  kDifClkmgrRecovErrTypeUsbTimeout = 1u << 10,
+  kDifClkmgrRecovErrTypeUsbTimeout = 1u << 17,
+  /**
+   * A recoverable timeout error for VIDEO clock.
+   */
+  kDifClkmgrRecovErrTypeVideoTimeout = 1u << 18
 } dif_clkmgr_recov_err_type_t;
 
 /**
