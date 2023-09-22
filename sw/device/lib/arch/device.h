@@ -44,6 +44,10 @@ typedef enum device_type {
    * Represents the Nexus FPGA device, for Shodan.
    */
   kDeviceFpgaNexus = 2,
+  /**
+   * Represents the ASIC variant of the design.
+   */
+  kDeviceAsic = 3,
 } device_type_t;
 
 /**

@@ -48,6 +48,11 @@ NEXUS_CORE_TARGETS = {
     "smc": "//sw/device/lib/arch:smc_fpga_nexus",
 }
 
+ASIC_CORE_TARGETS = {
+    "secure_core": "//sw/device/lib/arch:sc_asic",
+    "smc": "//sw/device/lib/arch:smc_asic",
+}
+
 # This helper function generates a dictionary of per-device dependencies which is used to
 # generate slightly different binaries for each hardware target, including two
 # simulation platforms (DV and Verilator), and one FPGA platform (Nexus),
@@ -57,6 +62,7 @@ def device_deps(core):
         "sim_verilator": [VERILATOR_CORE_TARGETS.get(core)],
         "sim_dv": [DV_CORE_TARGETS.get(core)],
         "fpga_nexus": [NEXUS_CORE_TARGETS.get(core)],
+        "asic": [ASIC_CORE_TARGETS.get(core)],
     }
     return per_device_deps
 

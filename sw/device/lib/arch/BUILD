@@ -43,3 +43,19 @@ cc_library(
         ":device",
     ],
 )
+
+cc_library(
+    name = "sc_asic",
+    srcs = ["device_sc_asic.c"],
+    deps = [
+        ":device",
+    ],
+)
+
+cc_library(
+    name = "smc_asic",
+    srcs = ["device_smc_asic.c"],
+    deps = [
+        ":device",
+    ],
+)
