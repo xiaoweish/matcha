@@ -1148,7 +1148,7 @@
     {
       name: chip_sw_pwrmgr_sleep_disabled
       uvm_test_seq: chip_sw_base_vseq
-      sw_images: ["//sw/device/tests:pwrmgr_sleep_disabled_test:1"]
+      sw_images: ["//sw/device/tests:pwrmgr_sleep_disabled_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
@@ -1219,7 +1219,7 @@
     {
       name: chip_sw_pwrmgr_wdog_reset
       uvm_test_seq: chip_sw_base_vseq
-      sw_images: ["//sw/device/tests:pwrmgr_wdog_reset_reqs_test:1"]
+      sw_images: ["//sw/device/tests:pwrmgr_wdog_reset_reqs_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       run_opts: ["+sw_test_timeout_ns=18_000_000"]
     }
@@ -1600,7 +1600,7 @@
     {
       name: chip_sw_sleep_sram_ret_contents
       uvm_test_seq: chip_sw_base_vseq
-      sw_images: ["//sw/device/tests:sram_ctrl_sleep_sram_ret_contents_test:1"]
+      sw_images: ["//sw/device/tests:sram_ctrl_sleep_sram_ret_contents_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       run_opts: ["+sw_test_timeout_ns=20_000_000", "+en_scb_tl_err_chk=0"]
     }
@@ -2151,8 +2151,10 @@
         "chip_sw_otp_ctrl_smoketest",
         "chip_sw_pwrmgr_deep_sleep_power_glitch_reset",
         "chip_sw_pwrmgr_normal_sleep_all_wake_ups"
+        "chip_sw_pwrmgr_sleep_disabled",
         "chip_sw_pwrmgr_sleep_power_glitch_reset",
         "chip_sw_pwrmgr_sleep_sensor_ctrl_alert_wakeup",
+        "chip_sw_pwrmgr_wdog_reset",
         "chip_sw_rom_ctrl_integrity_check",
         "chip_sw_rstmgr_cpu_info",
         "chip_sw_rstmgr_smoketest",
@@ -2170,6 +2172,7 @@
         "chip_sw_sleep_pin_retention",
         "chip_sw_sleep_pin_wake",
         "chip_sw_sleep_pwm_pulses",
+        "chip_sw_sleep_sram_ret_contents",
         "chip_sw_smc_cam_irq_test",
         "chip_sw_smc_ctrl_test",
         "chip_sw_smc_env_test",
@@ -2270,8 +2273,10 @@
         "chip_sw_pwrmgr_random_sleep_all_reset_reqs",
         "chip_sw_pwrmgr_random_sleep_all_wake_ups",
         "chip_sw_pwrmgr_random_sleep_power_glitch_reset",
+        "chip_sw_pwrmgr_sleep_disabled",
         "chip_sw_pwrmgr_sleep_power_glitch_reset",
         "chip_sw_pwrmgr_sleep_sensor_ctrl_alert_wakeup",
+        "chip_sw_pwrmgr_wdog_reset",
         "chip_sw_rom_ctrl_integrity_check",
         "chip_sw_rstmgr_alert_info",
         "chip_sw_rstmgr_cpu_info",
@@ -2290,6 +2295,7 @@
         "chip_sw_sleep_pin_retention",
         "chip_sw_sleep_pin_wake",
         "chip_sw_sleep_pwm_pulses",
+        "chip_sw_sleep_sram_ret_contents",
         "chip_sw_smc_cam_irq_test",
         "chip_sw_smc_ctrl_test",
         "chip_sw_smc_env_test",
