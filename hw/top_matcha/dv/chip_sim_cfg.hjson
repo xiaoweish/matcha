@@ -1083,20 +1083,20 @@
     {
       name: chip_sw_pwrmgr_full_aon_reset
       uvm_test_seq: chip_sw_full_aon_reset_vseq
-      sw_images: ["//sw/device/tests:rstmgr_smoketest:1"]
+      sw_images: ["//sw/device/tests:rstmgr_smoketest:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
       name: chip_sw_pwrmgr_main_power_glitch_reset
       uvm_test_seq: chip_sw_main_power_glitch_vseq
-      sw_images: ["//sw/device/tests/sim_dv:pwrmgr_main_power_glitch_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:pwrmgr_main_power_glitch_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       run_opts: ["+bypass_alert_ready_to_end_check=1"]
     }
     {
       name: chip_sw_pwrmgr_sysrst_ctrl_reset
       uvm_test_seq: chip_sw_sysrst_ctrl_vseq
-      sw_images: ["//sw/device/tests/sim_dv:pwrmgr_sysrst_ctrl_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:pwrmgr_sysrst_ctrl_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
@@ -2150,10 +2150,13 @@
         "chip_sw_otp_ctrl_escalation",
         "chip_sw_otp_ctrl_smoketest",
         "chip_sw_pwrmgr_deep_sleep_power_glitch_reset",
+        "chip_sw_pwrmgr_full_aon_reset",
+        "chip_sw_pwrmgr_main_power_glitch_reset",
         "chip_sw_pwrmgr_normal_sleep_all_wake_ups"
         "chip_sw_pwrmgr_sleep_disabled",
         "chip_sw_pwrmgr_sleep_power_glitch_reset",
         "chip_sw_pwrmgr_sleep_sensor_ctrl_alert_wakeup",
+        "chip_sw_pwrmgr_sysrst_ctrl_reset",
         "chip_sw_pwrmgr_wdog_reset",
         "chip_sw_rom_ctrl_integrity_check",
         "chip_sw_rstmgr_cpu_info",
@@ -2268,6 +2271,8 @@
         "chip_sw_pwrmgr_deep_sleep_all_reset_reqs",
         "chip_sw_pwrmgr_deep_sleep_all_wake_ups"
         "chip_sw_pwrmgr_deep_sleep_power_glitch_reset",
+        "chip_sw_pwrmgr_full_aon_reset",
+        "chip_sw_pwrmgr_main_power_glitch_reset",
         "chip_sw_pwrmgr_normal_sleep_all_reset_reqs",
         "chip_sw_pwrmgr_normal_sleep_all_wake_ups",
         "chip_sw_pwrmgr_random_sleep_all_reset_reqs",
@@ -2276,6 +2281,7 @@
         "chip_sw_pwrmgr_sleep_disabled",
         "chip_sw_pwrmgr_sleep_power_glitch_reset",
         "chip_sw_pwrmgr_sleep_sensor_ctrl_alert_wakeup",
+        "chip_sw_pwrmgr_sysrst_ctrl_reset",
         "chip_sw_pwrmgr_wdog_reset",
         "chip_sw_rom_ctrl_integrity_check",
         "chip_sw_rstmgr_alert_info",
