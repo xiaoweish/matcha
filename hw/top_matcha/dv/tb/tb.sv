@@ -163,7 +163,7 @@ module tb;
   sim_sram u_sim_sram (
     .clk_i    (sel_sim_sram ? `CPU_HIER.clk_i : 1'b0),
     .rst_ni   (`CPU_HIER.rst_ni),
-    .tl_in_i  (tlul_pkg::tl_h2d_t'(`CPU_HIER.u_tlul_req_buf.out_o)),
+    .tl_in_i  (tlul_pkg::tl_h2d_t'(`CPU_HIER.fifo_d.tl_h_i)),
     .tl_in_o  (),
     .tl_out_o (),
     .tl_out_i ()
@@ -173,7 +173,6 @@ module tb;
     void'($value$plusargs("en_sim_sram=%0b", en_sim_sram));
     if (!dut.chip_if.stub_cpu && en_sim_sram) begin
       `SIM_SRAM_IF.start_addr = SW_DV_START_ADDR;
-      force `CPU_HIER.u_tlul_rsp_buf.in_i = u_sim_sram.tl_in_o;
     end
   end
 
@@ -206,7 +205,7 @@ module tb;
   sim_sram u_sim_smc_sram (
     .clk_i    (sel_sim_smc_sram ? `SMC_CPU_HIER.clk_i : 1'b0),
     .rst_ni   (`SMC_CPU_HIER.rst_ni),
-    .tl_in_i  (tlul_pkg::tl_h2d_t'(`SMC_CPU_HIER.u_tlul_req_buf.out_o)),
+    .tl_in_i  (tlul_pkg::tl_h2d_t'(`SMC_CPU_HIER.fifo_d.tl_h_i)),
     .tl_in_o  (),
     .tl_out_o (),
     .tl_out_i ()
@@ -216,7 +215,6 @@ module tb;
     void'($value$plusargs("en_sim_smc_sram=%0b", en_sim_smc_sram));
     if (!stub_smc && en_sim_smc_sram) begin
       `SIM_SMC_SRAM_IF.start_addr = SW_DV_SMC_START_ADDR;
-      force `SMC_CPU_HIER.u_tlul_rsp_buf.in_i = u_sim_smc_sram.tl_in_o;
     end
   end
 

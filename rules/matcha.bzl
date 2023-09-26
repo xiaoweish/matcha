@@ -39,7 +39,7 @@ VERILATOR_CORE_TARGETS = {
 }
 
 DV_CORE_TARGETS = {
-    "secure_core": "@lowrisc_opentitan//sw/device/lib/arch:sim_dv",
+    "secure_core": "//sw/device/lib/arch:sim_dv",
     "smc": "//sw/device/lib/arch:smc_sim_dv",
 }
 

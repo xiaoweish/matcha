@@ -17,10 +17,17 @@ MEMORY {
 }
 
 /**
+ * Reserving space at the top of the RAM for DV verification.
+ */
+_dv_sim_window_size = 0x10;
+_dv_sim_window_end = ORIGIN(ram_smc) + LENGTH(ram_smc);
+_dv_sim_window_start = _dv_sim_window_end - _dv_sim_window_size;
+
+/**
  * Reserving space at the top of the RAM for the stack.
  */
 _stack_size = 0x2000;
-_stack_end = ORIGIN(ram_smc) + LENGTH(ram_smc);
+_stack_end = _dv_sim_window_start;
 _stack_start = _stack_end - _stack_size;
 
 /**
@@ -230,6 +237,14 @@ SECTIONS {
    *(.super_virtual*)
    __super_virtual_end = .;
   } > super_virtual
+
+  .stack ORIGIN(ram_smc) + LENGTH(ram_smc) - _stack_size - _dv_sim_window_size (NOLOAD) : ALIGN(4) {
+    __stack_start__ = .;
+    . += _stack_size;
+    . = ALIGN(4);
+    __stack_end__ = .;
+  } > ram_smc
+
 
   INCLUDE external/lowrisc_opentitan/sw/device/info_sections.ld
 }
