@@ -47,10 +47,10 @@ matcha_dv_test(
     deps = [
         "//sw/device/lib/dif:pinmux",
         "//sw/device/lib/dif:rstmgr",
+        "//sw/device/lib/testing:i2c_testutils",
         "//sw/device/lib/testing:isr_testutils",
         "//sw/device/tests:test_dv_lib",
         "@lowrisc_opentitan//sw/device/lib/dif:i2c",
-        "@lowrisc_opentitan//sw/device/lib/testing:i2c_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:rand_testutils",
     ],
 )
@@ -377,6 +377,22 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/testing:flash_ctrl_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:rv_plic_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "i2c_device_tx_rx_test",
+    srcs = ["i2c_device_tx_rx_test.c"],
+    deps = [
+        "//hw/top_matcha/ip/clkmgr/data/autogen:clkmgr_regs",
+        "//sw/device/lib/dif:pinmux",
+        "//sw/device/lib/dif:rv_plic_sec",
+        "//sw/device/lib/testing:i2c_testutils",
+        "//sw/device/lib/testing:isr_testutils",
+        "//sw/device/tests:test_dv_lib",
+        "@lowrisc_opentitan//hw/ip/lc_ctrl/data:lc_ctrl_regs",
+        "@lowrisc_opentitan//sw/device/lib/dif:i2c",
+        "@lowrisc_opentitan//sw/device/lib/testing:rand_testutils",
     ],
 )
 

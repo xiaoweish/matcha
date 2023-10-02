@@ -800,7 +800,7 @@
     {
       name: chip_sw_i2c_device_tx_rx
       uvm_test_seq: chip_sw_i2c_device_tx_rx_vseq
-      sw_images: ["//sw/device/tests/sim_dv:i2c_device_tx_rx_test:1"]
+      sw_images: ["//sw/device/tests/sim_dv:i2c_device_tx_rx_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
@@ -2059,6 +2059,7 @@
         "chip_sw_example_flash",
         "chip_sw_example_rom",
         "chip_sw_gpio",
+        "chip_sw_i2c_device_tx_rx",
         "chip_sw_i2c_host_tx_rx",
         "chip_sw_mem_test",
         "chip_sw_rom_ctrl_integrity_check",
@@ -2140,6 +2141,7 @@
         "chip_sw_gpio",
         "chip_sw_hmac_enc",
         "chip_sw_hmac_smoketest",
+        "chip_sw_i2c_device_tx_rx",
         "chip_sw_i2c_host_tx_rx",
         "chip_sw_mem_test",
         "chip_sw_keymgr_key_derivation",
@@ -2259,6 +2261,7 @@
         "chip_sw_gpio",
         "chip_sw_hmac_enc",
         "chip_sw_hmac_smoketest",
+        "chip_sw_i2c_device_tx_rx",
         "chip_sw_i2c_host_tx_rx",
         "chip_sw_mem_test",
         "chip_sw_keymgr_key_derivation",

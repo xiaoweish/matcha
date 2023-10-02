@@ -81,3 +81,18 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
     ],
 )
+
+cc_library(
+    name = "i2c_testutils",
+    srcs = ["i2c_testutils.c"],
+    hdrs = ["@lowrisc_opentitan//sw/device/lib/testing:i2c_testutils.h"],
+    target_compatible_with = [OPENTITAN_CPU],
+    deps = [
+        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/dif:pinmux",
+        "@lowrisc_opentitan//hw/ip/i2c/data:i2c_regs",
+        "@lowrisc_opentitan//sw/device/lib/dif:i2c",
+        "@lowrisc_opentitan//sw/device/lib/runtime:ibex",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
+    ],
+)
