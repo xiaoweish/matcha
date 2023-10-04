@@ -12,11 +12,19 @@ class chip_sw_base_vseq extends chip_base_vseq;
 
   `uvm_object_new
 
+  bit raw_otp_jtag;
+
   virtual task pre_start();
     super.pre_start();
     set_and_release_sw_strap_nonblocking();
     // Disable mem checks in scoreboard - it does not factor in memory scrambling.
     cfg.en_scb_mem_chk = 1'b0;
+
+    raw_otp_jtag = 1'b0;
+    void'($value$plusargs("raw_otp_jtag=%0d", raw_otp_jtag));
+    if (raw_otp_jtag) begin
+      cfg.chip_vif.tap_straps_if.drive(JtagTapLc);
+    end
 
     // Undriven gpio pins will cause x values in u_gpio.data_in when connected
     // with MIO pads in pinmux
@@ -234,10 +242,24 @@ class chip_sw_base_vseq extends chip_base_vseq;
     cfg.mem_bkdr_util_h[mem].write39integ(addr_scr & addr_mask, data_scr ^ flip_bits);
   endfunction
 
+  virtual task apply_reset(string kind = "HARD");
+    super.apply_reset();
+
+    if (raw_otp_jtag) begin
+      set_otp_creator_sw_cfg_rom_exec_en(1);
+    end
+  endtask
+
   virtual task body();
     cfg.sw_test_status_vif.set_num_iterations(num_trans);
     // Initialize the CPU to kick off the sw test. TODO: Should be called in pre_start() instead.
     cpu_init();
+
+    if (raw_otp_jtag) begin
+      wait_lc_ready(1);
+      jtag_lc_state_transition(DecLcStRaw, DecLcStTestUnlocked0);
+      apply_reset();
+    end
   endtask
 
   virtual task post_start();
