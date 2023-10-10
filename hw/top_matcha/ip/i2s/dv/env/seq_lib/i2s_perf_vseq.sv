@@ -13,35 +13,5 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-
-// performance test with 0 delay to access fifo, less delay to access interrupts
-class i2s_perf_vseq extends i2s_fifo_full_vseq;
-  `uvm_object_utils(i2s_perf_vseq)
-
-  `uvm_object_new
-
-  constraint dly_to_access_fifo_c {
-    dly_to_access_fifo == 0;
-  }
-
-  constraint dly_to_next_trans_c {
-    dly_to_next_trans == 0;
-  }
-
-  constraint wait_for_idle_c {
-    wait_for_idle == 0;
-  }
-
-  constraint dly_to_rx_read_c {
-    dly_to_rx_read == 0;
-  }
-
-  constraint dly_to_access_intr_c {
-    dly_to_access_intr dist {
-      0                   :/ 5,
-      [1      :100]       :/ 4,
-      [101    :10_000]    :/ 1
-    };
-  }
-
-endclass : i2s_perf_vseq
+// I2S DV not yet implemented. File structure based off UART left as placeholder
+// Reference file history for original content with all instances of uart replaced with i2s

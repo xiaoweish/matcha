@@ -13,6 +13,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// I2S DV not yet implemented. File structure based off UART left as placeholder
+// Reference file history for original content with all instances of uart replaced with i2s
+
 // Coverage exclusion file for i2s
 ANNOTATION: "[UNR] default branch"
 CHECKSUM: "2856317324 3065048585"

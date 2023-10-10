@@ -88,7 +88,7 @@ module i2s
     .intr_rx_overflow_o
   );
 
-  // always enable the driving oc sclk and ws TODO: add transmit data
+  // always enable the driving sclk, ws, and tx serial data
   assign cio_rx_ws_en_o      = 1'b1;
   assign cio_rx_sclk_en_o    = 1'b1;
   assign cio_tx_sd_en_o      = 1'b1;
@@ -96,4 +96,19 @@ module i2s
   assign cio_tx_sclk_en_o    = 1'b1;
 
   // Assert Known for outputs  TODO: set up asserts (see uart.sv in opentitan)
+  `ASSERT(RxWsIsOne_A,   cio_rx_ws_en_o   === 1'b1)
+  `ASSERT(RxSclkIsOne_A, cio_rx_sclk_en_o === 1'b1)
+  `ASSERT(TxSdIsOne_A,   cio_tx_sd_en_o   === 1'b1)
+  `ASSERT(TxWsIsOne_A,   cio_tx_ws_en_o   === 1'b1)
+  `ASSERT(TxSclkIsOne_A, cio_tx_sclk_en_o === 1'b1)
+
+  // Assert Known for alerts -- No alerts
+
+  // Assert Known for interrupts
+  `ASSERT_KNOWN(TxWatermarkKnown_A, intr_tx_watermark_o)
+  `ASSERT_KNOWN(RxWatermarkKnown_A, intr_rx_watermark_o)
+  `ASSERT_KNOWN(TxEmptyKnown_A,     intr_tx_empty_o)
+  `ASSERT_KNOWN(RxOverflowKnown_A,  intr_rx_overflow_o)
+
+
 endmodule

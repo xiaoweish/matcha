@@ -13,17 +13,5 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-
-class i2s_common_vseq extends i2s_base_vseq;
-  `uvm_object_utils(i2s_common_vseq)
-
-  constraint num_trans_c {
-    num_trans inside {[1:2]};
-  }
-  `uvm_object_new
-
-  virtual task body();
-    run_common_vseq_wrapper(num_trans);
-  endtask : body
-
-endclass
+// I2S DV not yet implemented. File structure based off UART left as placeholder
+// Reference file history for original content with all instances of uart replaced with i2s

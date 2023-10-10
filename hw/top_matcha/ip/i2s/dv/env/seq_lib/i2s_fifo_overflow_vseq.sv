@@ -13,18 +13,5 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-
-class i2s_fifo_overflow_vseq extends i2s_fifo_full_vseq;
-  `uvm_object_utils(i2s_fifo_overflow_vseq)
-
-  `uvm_object_new
-
-  // don't wait for fifo not full
-  virtual task wait_for_tx_fifo_not_full();
-  endtask : wait_for_tx_fifo_not_full
-
-  // don't wait for fifo not full
-  virtual task wait_for_rx_fifo_not_full();
-  endtask : wait_for_rx_fifo_not_full
-
-endclass : i2s_fifo_overflow_vseq
+// I2S DV not yet implemented. File structure based off UART left as placeholder
+// Reference file history for original content with all instances of uart replaced with i2s

@@ -13,13 +13,5 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-
-class i2s_virtual_sequencer extends cip_base_virtual_sequencer #(.CFG_T(i2s_env_cfg),
-                                                                  .COV_T(i2s_env_cov));
-  `uvm_component_utils(i2s_virtual_sequencer)
-
-  i2s_sequencer  i2s_sequencer_h;
-
-  `uvm_component_new
-
-endclass
+// I2S DV not yet implemented. File structure based off UART left as placeholder
+// Reference file history for original content with all instances of uart replaced with i2s

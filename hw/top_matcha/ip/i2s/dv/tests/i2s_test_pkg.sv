@@ -13,21 +13,5 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-
-package i2s_test_pkg;
-  // dep packages
-  import uvm_pkg::*;
-  import cip_base_pkg::*;
-  import i2s_env_pkg::*;
-
-  // macro includes
-  `include "uvm_macros.svh"
-  `include "dv_macros.svh"
-
-  // local types
-
-  // functions
-
-  // package sources
-  `include "i2s_base_test.sv"
-endpackage
+// I2S DV not yet implemented. File structure based off UART left as placeholder
+// Reference file history for original content with all instances of uart replaced with i2s

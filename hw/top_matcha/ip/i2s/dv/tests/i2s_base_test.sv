@@ -13,16 +13,5 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-
-class i2s_base_test extends cip_base_test #(.ENV_T(i2s_env), .CFG_T(i2s_env_cfg));
-  `uvm_component_utils(i2s_base_test)
-  `uvm_component_new
-
-  virtual function void build_phase(uvm_phase phase);
-    max_quit_count  = 50;
-    test_timeout_ns = 600_000_000; // 600ms
-    super.build_phase(phase);
-  endfunction : build_phase
-
-endclass : i2s_base_test
-
+// I2S DV not yet implemented. File structure based off UART left as placeholder
+// Reference file history for original content with all instances of uart replaced with i2s
