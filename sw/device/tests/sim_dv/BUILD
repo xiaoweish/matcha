@@ -396,6 +396,23 @@ matcha_dv_test(
     ],
 )
 
+matcha_dv_test(
+    name = "sram_ctrl_scrambled_access_test",
+    srcs = ["sram_ctrl_scrambled_access_test.c"],
+    deps = [
+        "//sw/device/lib/dif:rstmgr",
+        "//sw/device/tests:test_dv_lib",
+        "@lowrisc_opentitan//hw/ip/sram_ctrl/data:sram_ctrl_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+        "@lowrisc_opentitan//sw/device/lib/base:stdasm",
+        "@lowrisc_opentitan//sw/device/lib/dif:flash_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/testing:flash_ctrl_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:sram_ctrl_testutils",
+    ],
+)
+
 ################################################################################
 #  Place the Opentitan-sourced DV test below.                                  #
 #  Opentitan DV binary build flow does not support centOS7, so we pull the     #
@@ -545,21 +562,6 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/dif:sram_ctrl",
         "@lowrisc_opentitan//sw/device/lib/testing:lc_ctrl_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:otp_ctrl_testutils",
-        "@lowrisc_opentitan//sw/device/lib/testing:sram_ctrl_testutils",
-    ],
-)
-
-matcha_dv_test(
-    name = "sram_ctrl_scrambled_access_test",
-    srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:sram_ctrl_scrambled_access_test.c"],
-    deps = [
-        "//sw/device/lib/dif:rstmgr",
-        "//sw/device/tests:test_dv_lib_opentitan",
-        "@lowrisc_opentitan//hw/ip/sram_ctrl/data:sram_ctrl_regs",
-        "@lowrisc_opentitan//sw/device/lib/base:macros",
-        "@lowrisc_opentitan//sw/device/lib/base:multibits",
-        "@lowrisc_opentitan//sw/device/lib/base:stdasm",
-        "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
         "@lowrisc_opentitan//sw/device/lib/testing:sram_ctrl_testutils",
     ],
 )
