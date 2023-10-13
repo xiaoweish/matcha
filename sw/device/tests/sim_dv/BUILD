@@ -608,3 +608,32 @@ matcha_dv_test(
         "@lowrisc_opentitan//sw/device/lib/testing:rstmgr_testutils",
     ],
 )
+
+cc_library(
+    name = "lc_walkthrough_lib",
+    deps = [
+        "//sw/device/lib/dif:rstmgr",
+        "//sw/device/tests:test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/dif:lc_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/dif:otp_ctrl",
+        "@lowrisc_opentitan//sw/device/lib/testing:lc_ctrl_testutils",
+        "@lowrisc_opentitan//sw/device/lib/testing:otp_ctrl_testutils",
+    ],
+)
+
+matcha_dv_test(
+    name = "lc_walkthrough_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:lc_walkthrough_test.c"],
+    deps = [
+        ":lc_walkthrough_lib",
+        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_test_config",
+    ],
+)
+
+matcha_dv_test(
+    name = "lc_walkthrough_testunlocks_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:lc_walkthrough_testunlocks_test.c"],
+    deps = [
+        ":lc_walkthrough_lib",
+    ],
+)
