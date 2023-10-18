@@ -21,6 +21,7 @@
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_spi_host.h"
+#include "sw/device/lib/eflash.h"
 #include "sw/device/lib/tar.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 
@@ -40,11 +41,22 @@ dif_result_t spi_flash_read_page(uint32_t page, uint8_t* buf) {
                .mode = kDifSpiHostAddrMode4b,
                .address = page,
            }},
-      // Two RX segments, due to the RX fifo only being 256B.
       {.type = kDifSpiHostSegmentTypeRx,
        .rx = {.width = kDifSpiHostWidthStandard,
               .buf = buf,
               .length = SPI_PAGE_SIZE >> 1}},
+  };
+  dif_spi_host_segment_t segments2[] = {
+      {
+          .type = kDifSpiHostSegmentTypeOpcode,
+          .opcode = 0x13,  // Page Read, 4b Addr
+      },
+      {.type = kDifSpiHostSegmentTypeAddress,
+       .address = {
+               .width = kDifSpiHostWidthStandard,
+               .mode = kDifSpiHostAddrMode4b,
+               .address = page + (SPI_PAGE_SIZE >> 1),
+           }},
       {.type = kDifSpiHostSegmentTypeRx,
        .rx = {.width = kDifSpiHostWidthStandard,
               .buf = buf + (SPI_PAGE_SIZE >> 1),
@@ -53,6 +65,8 @@ dif_result_t spi_flash_read_page(uint32_t page, uint8_t* buf) {
   /* clang-format on */
   CHECK_DIF_OK(dif_spi_host_transaction(&spi_host0, /*csid=*/0, segments,
                                         ARRAYSIZE(segments)));
+  CHECK_DIF_OK(dif_spi_host_transaction(&spi_host0, /*csid=*/0, segments2,
+                                        ARRAYSIZE(segments2)));
   return kDifOk;
 }
 
@@ -65,6 +79,7 @@ dif_result_t spi_flash_init(void) {
   };
   CHECK_DIF_OK(dif_spi_host_configure(&spi_host0, config));
   CHECK_DIF_OK(dif_spi_host_output_set_enabled(&spi_host0, /*enabled=*/true));
+  CHECK_DIF_OK(eflash_init());
   return kDifOk;
 }
 
@@ -125,20 +140,40 @@ static size_t find_file_in_tar(const char* filename, size_t start_cursor,
   return 0;
 }
 
+// Copies data from SPI flash to a memory region.
+// If `addr` points to the region represented by the eFLASH,
+// special methods will be used to populate it.
+// Otherwise, `memcpy` is used.
 static dif_result_t copy_flash_to_mem(size_t bin_offset, size_t size,
                                       void* addr) {
   if (!addr) {
     return kDifBadArg;
   }
+  if (bin_offset & (SPI_PAGE_SIZE - 1)) {
+    return kDifBadArg;
+  }
   uint8_t page[SPI_PAGE_SIZE];
   size_t remaining = size;
+  bool eflash = false;
+  if ((uintptr_t)addr >= TOP_MATCHA_EFLASH_BASE_ADDR &&
+      (uintptr_t)addr <
+          TOP_MATCHA_EFLASH_BASE_ADDR + TOP_MATCHA_EFLASH_SIZE_BYTES) {
+    eflash = true;
+    CHECK_DIF_OK(eflash_chip_erase());
+  };
   while (remaining > 0) {
     size_t page_used = remaining >= SPI_PAGE_SIZE ? SPI_PAGE_SIZE : remaining;
     size_t offset = size - remaining;
     CHECK_DIF_OK(spi_flash_read_page(bin_offset + offset, page));
     void* dst = (uint8_t*)addr + offset;
-    if (memcpy(dst, page, page_used) != dst) {
-      return kDifError;
+    if (eflash) {
+      CHECK_DIF_OK(eflash_write_page(dst, page));
+      CHECK_DIF_OK(
+          eflash_write_page(dst + EFLASH_PAGE_SIZE, page + EFLASH_PAGE_SIZE));
+    } else {
+      if (memcpy(dst, page, page_used) != dst) {
+        return kDifError;
+      }
     }
     remaining -= page_used;
   }

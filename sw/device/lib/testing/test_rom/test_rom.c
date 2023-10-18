@@ -35,6 +35,7 @@
 #include "sw/device/lib/runtime/hart.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/runtime/print.h"
+#include "sw/device/lib/spi_flash.h"
 #include "sw/device/lib/testing/flash_ctrl_testutils.h"
 #include "sw/device/lib/testing/pinmux_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
@@ -234,6 +235,22 @@ bool rom_test_main(void) {
   // Always select slot a and enable address translation if manifest says to.
   const manifest_t *manifest = (const manifest_t *)TOP_MATCHA_EFLASH_BASE_ADDR;
   uintptr_t entry_point = manifest_entry_point_get(manifest);
+
+  if (entry_point < TOP_MATCHA_EFLASH_BASE_ADDR + sizeof(manifest_t) ||
+      entry_point >
+          TOP_MATCHA_EFLASH_BASE_ADDR + TOP_MATCHA_EFLASH_SIZE_BYTES) {
+    LOG_INFO("Attempting to load from external flash...");
+    spi_flash_init();
+    dif_result_t load_result = load_file_from_tar(
+        "matcha-tock-bundle.bin", (void *)TOP_MATCHA_EFLASH_BASE_ADDR,
+        TOP_MATCHA_EFLASH_BASE_ADDR + TOP_MATCHA_EFLASH_SIZE_BYTES);
+    if (load_result == kDifOk) {
+      entry_point = manifest_entry_point_get(manifest);
+    } else {
+      LOG_FATAL("Failed to load program from SPI flash!");
+      abort();
+    }
+  }
   if (manifest->address_translation == kHardenedBoolTrue) {
     dif_rv_core_ibex_addr_translation_mapping_t addr_map = {
         .matching_addr = (uintptr_t)_rom_ext_virtual_start_address,
