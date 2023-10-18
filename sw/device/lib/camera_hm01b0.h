@@ -29,6 +29,7 @@ typedef enum camera_hm01b0_streaming_mode {
 
 typedef enum camera_hm01b0_frame_rate {
   kCameraHm01b0FrameRate1Fps,
+  kCameraHm01b0FrameRate30Fps,
   kCameraHm01b0FrameRate60Fps,
 } camera_hm01b0_frame_rate_t;
 

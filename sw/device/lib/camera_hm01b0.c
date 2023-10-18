@@ -139,6 +139,12 @@ dif_result_t camera_hm01b0_set_default_registers(
       frame_length_h = 0x3E;
       frame_length_l = 0x5A;
       break;
+    case kCameraHm01b0FrameRate30Fps:
+      intg_h = 0x02;
+      intg_l = 0x14;
+      frame_length_h = 0x02;
+      frame_length_l = 0x16;
+      break;
     case kCameraHm01b0FrameRate60Fps:
       intg_h = 0x01;
       intg_l = 0x0A;
