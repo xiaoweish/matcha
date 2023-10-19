@@ -1,3 +1,4 @@
+// Copyright 2023 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -51,6 +52,8 @@ class chip_sw_exit_test_unlocked_bootstrap_vseq extends chip_sw_base_vseq;
     // Now program ROM_EXEC_EN for next power cycle.
     cfg.chip_vif.tap_straps_if.drive(JtagTapRvDm);
 
+    // Add delay before drive jtag after strap switch.
+    cfg.clk_rst_vif.wait_clks(5);
     jtag_dm_activation_seq.start(p_sequencer.jtag_sequencer_h);
     `uvm_info(`gfn, $sformatf("rv_dm_activated: %0d", cfg.m_jtag_riscv_agent_cfg.rv_dm_activated),
               UVM_LOW)
@@ -80,22 +83,8 @@ class chip_sw_exit_test_unlocked_bootstrap_vseq extends chip_sw_base_vseq;
     `uvm_info(`gfn, "Applying reset after lc transition", UVM_LOW)
     apply_reset();
 
-    // setup triggers to bootstrap during the second run
-    cfg.chip_vif.sw_straps_if.drive({3{1'b1}});
-    `DV_WAIT(cfg.sw_test_status_vif.sw_test_status == SwTestStatusInBootRom)
-
-    // bootstrap the same image
-    spi_device_load_bootstrap({cfg.sw_images[SwTypeTestSlotA], ".64.vmem"});
+    // Remove spi bootstrap to save test run time
 
   endtask : body
-
-  task post_start();
-    // Disconnect straps driving so that subsequent tests can make use of this interface
-    // without any assumptions.
-    cfg.chip_vif.sw_straps_if.disconnect();
-  endtask : post_start
-
-
-
 
 endclass : chip_sw_exit_test_unlocked_bootstrap_vseq

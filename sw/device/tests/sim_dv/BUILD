@@ -639,3 +639,15 @@ matcha_dv_test(
         ":lc_walkthrough_lib",
     ],
 )
+
+matcha_dv_test(
+    name = "exit_test_unlocked_bootstrap",
+    srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:exit_test_unlocked_bootstrap.c"],
+    deps = [
+        "//sw/device/lib/dif:rstmgr",
+        "//sw/device/tests:test_dv_lib_opentitan",
+        "@lowrisc_opentitan//hw/ip/otp_ctrl/data:otp_ctrl_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:abs_mmio",
+        "@lowrisc_opentitan//sw/device/lib/dif:lc_ctrl",
+    ],
+)
