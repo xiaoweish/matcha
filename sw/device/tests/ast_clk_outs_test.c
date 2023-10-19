@@ -110,9 +110,13 @@ bool test_main(void) {
     LOG_INFO("Check for all clock measurements disabled done");
 
     // Check we have a measurement error for the main clock.
+    // Opentitan checks io clock error recov but matcha checks audio clock error
+    // recov.
+    dif_clkmgr_recov_err_codes_t expected_err_codes =
+        kDifClkmgrRecovErrTypeMainMeas | kDifClkmgrRecovErrTypeAudioMeas;
     dif_clkmgr_recov_err_codes_t err_codes;
     CHECK_DIF_OK(dif_clkmgr_recov_err_code_get_codes(&clkmgr, &err_codes));
-    CHECK(err_codes & kDifClkmgrRecovErrTypeMainMeas,
+    CHECK(err_codes & expected_err_codes,
           "expected main clk measurement error, but got 0x%x", err_codes);
 
     // Clear measurement errors.

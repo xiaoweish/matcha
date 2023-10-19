@@ -13,11 +13,11 @@ static const char *measure_clock_names[kDifClkmgrMeasureClockVideo + 1] = {
     "smc_clk", "usb_clk", "video_clk"};
 
 // Clocks defined in Matcha
-const uint64_t kClockFreqSmcHz = 100 * 1000 * 1000;  // 100MHz
+const uint64_t kClockFreqSmcHz = 96 * 1000 * 1000;  // 96MHz
 
-const uint64_t kClockFreqMlHz = 100 * 1000 * 1000;  // 100MHz
+const uint64_t kClockFreqMlHz = 96 * 1000 * 1000;  // 96MHz
 
-const uint64_t kClockFreqVideoHz = 100 * 1000 * 1000;  // 100MHz
+const uint64_t kClockFreqVideoHz = 96 * 1000 * 1000;  // 100MHz
 
 const uint64_t kClockFreqAudioHz = 48 * 1000 * 1000;  // 48MHz
 
@@ -228,7 +228,7 @@ void clkmgr_testutils_enable_clock_counts_with_expected_thresholds(
 bool clkmgr_testutils_check_measurement_enables(const dif_clkmgr_t *clkmgr,
                                                 dif_toggle_t expected_status) {
   bool success = true;
-  for (int i = kDifClkmgrMeasureClockIo; i <= kDifClkmgrMeasureClockVideo; ++i) {
+  for (int i = 0; i <= kDifClkmgrMeasureClockVideo; ++i) {
     dif_clkmgr_measure_clock_t clock = (dif_clkmgr_measure_clock_t)i;
     dif_toggle_t actual_status;
     CHECK_DIF_OK(
