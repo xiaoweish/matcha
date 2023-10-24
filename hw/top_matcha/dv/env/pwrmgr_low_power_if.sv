@@ -1,19 +1,31 @@
-// Copyright lowRISC contributors.
-// Licensed under the Apache License, Version 2.0, see LICENSE for details.
-// SPDX-License-Identifier: Apache-2.0
+// Copyright 2023 Google LLC
+// Copyright lowRISC contributors
 //
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+
 // sample only pwrmgr.low_power_o
-//
+
 // Legacy pwrmgr_if.sv has import pwrmgr_env_pkg::*;
 // inside interface.
 // To avoid unnecessary compile overhead, create separte interface
 // probing low_power_o
+
 interface pwrmgr_low_power_if (
   input logic clk,
   input logic fast_clk,
   input logic rst_n
 );
-
   // low_power indicates the PWRMGR starts entering low power state. When the
   // signal is high, the chip does not yet complete the power down.
   logic low_power;

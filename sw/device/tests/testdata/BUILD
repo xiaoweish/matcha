@@ -1,4 +1,6 @@
-# Copyright 2022 Google contributors.
+# Copyright 2023 Google contributors.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
 
 load("//rules:matcha.bzl", "bin_to_c_file")
 

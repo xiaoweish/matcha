@@ -1,10 +1,21 @@
-// Copyright lowRISC contributors.
-// Licensed under the Apache License, Version 2.0, see LICENSE for details.
-// SPDX-License-Identifier: Apache-2.0
+// Copyright 2023 Google LLC
+// Copyright lowRISC contributors
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 //
 // Description: I2S Receive Module
 //
-// Module Notes
 // Module was written based on I2S spec and SPH0645LM4H datasheet. SPH0645LM4H will be referred to as reference mic.
 // The module may not perform well for all microphones.
 //
@@ -36,7 +47,7 @@ module i2s_rx
   localparam  int unsigned RxCyclesPerChannel = OVERSAMPLE_RATE / 2;
   localparam  int unsigned RxCyclesResetVal = RxCyclesPerChannel - 1;
 
-  //Total sclk_o Cycles Per Transaction Counter
+  // Total sclk_o Cycles Per Transaction Counter
   logic [$clog2(RxCyclesPerChannel):0] cycles_counter;
 
   logic word_sel, word_sel_lag;
@@ -79,7 +90,7 @@ module i2s_rx
     end
   end
 
-  //Our mic wants a negedge ws 1/2 cycle before it outputs data on the posedge
+  // Our mic wants a negedge ws 1/2 cycle before it outputs data on the posedge
   always_ff @(negedge sclk_o or negedge rst_ni) begin
     if (!rst_ni) begin
       word_sel_lag <= 1'b0;
@@ -88,7 +99,7 @@ module i2s_rx
     end
   end
 
-  // Clock in  data in on rising edge.
+  // Clock in data in on rising edge.
   always_ff @(posedge sclk_o or negedge rst_ni) begin
     if (!rst_ni) begin
       shift_reg <= '0;

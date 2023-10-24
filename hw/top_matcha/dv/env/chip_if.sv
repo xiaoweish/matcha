@@ -1,9 +1,21 @@
-// Copyright 2023 Google LLC.
-// Copyright lowRISC contributors.
-// Licensed under the Apache License, Version 2.0, see LICENSE for details.
-// SPDX-License-Identifier: Apache-2.0
-// One chip level interface to rule them all, and in the IOs, bind them...
+// Copyright 2023 Google LLC
+// Copyright lowRISC contributors
 //
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+
+// One chip level interface to rule them all, and in the IOs, bind them...
+
 // The top_matcha SoC provides a bunch of fixed-function and muxed IO pads. The interface serves
 // as the gateway connection between the chip IOs and ALL functions mapped to the fixed and muxed
 // IOs. It creates sub-interfaces for all functions and connects them all to the chip IOs together.
@@ -18,6 +30,7 @@
 //
 // This interface MUST be bound to the chip level DUT, since it references the DUT-internal signals
 // via partial hierarchical paths.
+
 interface chip_if;
 
   import chip_common_pkg::*;
