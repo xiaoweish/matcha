@@ -1513,14 +1513,14 @@
     {
       name: chip_sw_keymgr_key_derivation_prod
       uvm_test_seq: chip_sw_keymgr_key_derivation_vseq
-      sw_images: ["//sw/device/tests:keymgr_key_derivation_test:1"]
+      sw_images: ["//sw/device/tests:keymgr_key_derivation_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       run_opts: ["+lc_at_prod=1", "+sw_test_timeout_ns=20_000_000"]
     }
     {
       name: chip_sw_keymgr_key_derivation_jitter_en
       uvm_test_seq: chip_sw_keymgr_key_derivation_vseq
-      sw_images: ["//sw/device/tests:keymgr_key_derivation_test:1"]
+      sw_images: ["//sw/device/tests:keymgr_key_derivation_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       run_opts: ["+sw_test_timeout_ns=20_000_000", "+en_jitter=1"]
     }
@@ -1976,7 +1976,7 @@
     {
       name: chip_sw_keymgr_key_derivation_jitter_en_reduced_freq
       uvm_test_seq: chip_sw_keymgr_key_derivation_vseq
-      sw_images: ["//sw/device/tests:keymgr_key_derivation_test:1"]
+      sw_images: ["//sw/device/tests:keymgr_key_derivation_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       run_opts: ["+sw_test_timeout_ns=20_000_000", "+en_jitter=1", "+cal_sys_clk_70mhz=1"]
     }
@@ -2069,6 +2069,7 @@
         "chip_sw_gpio",
         "chip_sw_i2c_device_tx_rx",
         "chip_sw_i2c_host_tx_rx",
+        "chip_sw_keymgr_key_derivation",
         "chip_sw_mem_test",
         "chip_sw_rom_ctrl_integrity_check",
         "chip_sw_rstmgr_smoketest",
@@ -2158,6 +2159,8 @@
         "chip_sw_i2c_host_tx_rx",
         "chip_sw_mem_test",
         "chip_sw_keymgr_key_derivation",
+        "chip_sw_keymgr_key_derivation_jitter_en",
+        "chip_sw_keymgr_key_derivation_prod",
         "chip_sw_kmac_idle",
         "chip_sw_kmac_smoketest",
         "chip_sw_lc_ctrl_otp_hw_cfg",
@@ -2287,8 +2290,10 @@
         "chip_sw_hmac_smoketest",
         "chip_sw_i2c_device_tx_rx",
         "chip_sw_i2c_host_tx_rx",
-        "chip_sw_mem_test",
         "chip_sw_keymgr_key_derivation",
+        "chip_sw_keymgr_key_derivation_jitter_en",
+        "chip_sw_keymgr_key_derivation_jitter_en_reduced_freq",
+        "chip_sw_keymgr_key_derivation_prod",
         "chip_sw_kmac_idle",
         "chip_sw_kmac_smoketest",
         "chip_sw_lc_ctrl_otp_hw_cfg",
@@ -2298,6 +2303,7 @@
         "chip_sw_lc_walkthrough_prodend",
         "chip_sw_lc_walkthrough_rma",
         "chip_sw_lc_walkthrough_testunlocks",
+        "chip_sw_mem_test",
         "chip_sw_otbn_smoketest",
         "chip_sw_otp_ctrl_escalation",
         "chip_sw_otp_ctrl_smoketest",
