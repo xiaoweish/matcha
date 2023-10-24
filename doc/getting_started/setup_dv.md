@@ -15,6 +15,7 @@ At the root of shodan repo:
 
 ```
 export ROOTDIR=`pwd`
+export proj_root=$ROOTDir/hw/matcha
 export titan_root=$ROOTDIR/hw/opentitan-upstream
 export PYTHONPATH=$ROOTDIR/hw/matcha/util:$titan_root/util:$titan_root/util/dvsim:$PYTHONPATH
 ```
@@ -29,6 +30,14 @@ util/dvsim_match/dvsim.py \
     -i <test_name>
 ```
 
+### Generate Debug Messages
+Use `-v` option to dump out the debug messages from the simulation. For example:
+```
+util/dvsim_match/dvsim.py \
+    hw/top_matcha/dv/chip_sim_cfg.hjson \
+    -i <test_name>
+    -v d
+```
 
 ### Generate Waveform
 
@@ -45,10 +54,11 @@ util/dvsim_match/dvsim.py \
 
 To debug with Verdi:
 
-  1. Generate kdb of the current design with `-kdb[=only]` option in VCS runs
+  1. Generate the waveform
   2. Invoke Verdi with the following command:
   ```
-  	verdi -dbdir <path to simv.daidir>
+    cd ${proj_root}/scratch/<branch>/chip_matcha_asic-sim-vcs/default
+  	verdi -dbdir ./simv.daidir
   ```
   3. Load the waveform (fsdb, vcd, etc)
   4. Trace the signals with Verdi
@@ -78,8 +88,3 @@ bazel run //util/dvsim_matcha:dvsim.py \
   end
   ```
 
-2. Comment out lines 204-207 in
-  ```
-  hw/top_matcha/ip/smc/rtl/smc_controller.sv
-  ```
-  to avoid the unnecessary error messages
