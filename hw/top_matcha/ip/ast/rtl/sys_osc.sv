@@ -50,7 +50,7 @@ assign sys_jen = sys_jen_i && en_osc_re_buf && init_start;
 real CalSysClkPeriod, UncSysClkPeriod, SysClkPeriod, jitter;
 
 initial CalSysClkPeriod = cal_sys_clk_70mhz ? $itor( 14286 ) :    // 14286ps (70MHz)
-                                              $itor( 10000 );     // 10000ps (100MHz)
+                                              $itor( 10416 );     // 10416ps (96MHz)
 
 initial UncSysClkPeriod = $itor( $urandom_range(40000, 16667) );  // 40000-16667ps (25-60MHz)
 

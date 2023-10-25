@@ -15,7 +15,7 @@
 
 const device_type_t kDeviceType = kDeviceSimDV;
 
-const uint64_t kClockFreqCpuMhz = 100;
+const uint64_t kClockFreqCpuMhz = 96;
 
 const uint64_t kClockFreqCpuHz = kClockFreqCpuMhz * 1000 * 1000;
 
