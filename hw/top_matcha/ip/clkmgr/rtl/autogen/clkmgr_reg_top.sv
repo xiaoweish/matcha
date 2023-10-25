@@ -740,14 +740,14 @@ module clkmgr_reg_top (
   logic main_main_meas_ctrl_shadowed_regwen;
 
   always_comb begin
-    main_main_meas_ctrl_shadowed_qs = 20'h7a9fe;
+    main_main_meas_ctrl_shadowed_qs = 20'h759ea;
     main_main_meas_ctrl_shadowed_qs[9:0] = main_main_meas_ctrl_shadowed_hi_qs_int;
     main_main_meas_ctrl_shadowed_qs[19:10] = main_main_meas_ctrl_shadowed_lo_qs_int;
   end
 
   prim_reg_cdc #(
     .DataWidth(20),
-    .ResetVal(20'h7a9fe),
+    .ResetVal(20'h759ea),
     .BitMask(20'hfffff),
     .DstWrReq(0)
   ) u_main_meas_ctrl_shadowed_cdc (
@@ -826,14 +826,14 @@ module clkmgr_reg_top (
   logic ml_ml_meas_ctrl_shadowed_regwen;
 
   always_comb begin
-    ml_ml_meas_ctrl_shadowed_qs = 20'h7a9fe;
+    ml_ml_meas_ctrl_shadowed_qs = 20'h759ea;
     ml_ml_meas_ctrl_shadowed_qs[9:0] = ml_ml_meas_ctrl_shadowed_hi_qs_int;
     ml_ml_meas_ctrl_shadowed_qs[19:10] = ml_ml_meas_ctrl_shadowed_lo_qs_int;
   end
 
   prim_reg_cdc #(
     .DataWidth(20),
-    .ResetVal(20'h7a9fe),
+    .ResetVal(20'h759ea),
     .BitMask(20'hfffff),
     .DstWrReq(0)
   ) u_ml_meas_ctrl_shadowed_cdc (
@@ -912,14 +912,14 @@ module clkmgr_reg_top (
   logic smc_smc_meas_ctrl_shadowed_regwen;
 
   always_comb begin
-    smc_smc_meas_ctrl_shadowed_qs = 20'h7a9fe;
+    smc_smc_meas_ctrl_shadowed_qs = 20'h759ea;
     smc_smc_meas_ctrl_shadowed_qs[9:0] = smc_smc_meas_ctrl_shadowed_hi_qs_int;
     smc_smc_meas_ctrl_shadowed_qs[19:10] = smc_smc_meas_ctrl_shadowed_lo_qs_int;
   end
 
   prim_reg_cdc #(
     .DataWidth(20),
-    .ResetVal(20'h7a9fe),
+    .ResetVal(20'h759ea),
     .BitMask(20'hfffff),
     .DstWrReq(0)
   ) u_smc_meas_ctrl_shadowed_cdc (
@@ -1084,14 +1084,14 @@ module clkmgr_reg_top (
   logic video_video_meas_ctrl_shadowed_regwen;
 
   always_comb begin
-    video_video_meas_ctrl_shadowed_qs = 20'h7a9fe;
+    video_video_meas_ctrl_shadowed_qs = 20'h759ea;
     video_video_meas_ctrl_shadowed_qs[9:0] = video_video_meas_ctrl_shadowed_hi_qs_int;
     video_video_meas_ctrl_shadowed_qs[19:10] = video_video_meas_ctrl_shadowed_lo_qs_int;
   end
 
   prim_reg_cdc #(
     .DataWidth(20),
-    .ResetVal(20'h7a9fe),
+    .ResetVal(20'h759ea),
     .BitMask(20'hfffff),
     .DstWrReq(0)
   ) u_video_meas_ctrl_shadowed_cdc (
@@ -2441,7 +2441,7 @@ module clkmgr_reg_top (
   prim_subreg_shadow #(
     .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (10'h1fe)
+    .RESVAL  (10'h1ea)
   ) u_main_meas_ctrl_shadowed_hi (
     .clk_i   (clk_main_i),
     .rst_ni  (rst_main_ni),
@@ -2499,7 +2499,7 @@ module clkmgr_reg_top (
   prim_subreg_shadow #(
     .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (10'h1ea)
+    .RESVAL  (10'h1d6)
   ) u_main_meas_ctrl_shadowed_lo (
     .clk_i   (clk_main_i),
     .rst_ni  (rst_main_ni),
@@ -2595,7 +2595,7 @@ module clkmgr_reg_top (
   prim_subreg_shadow #(
     .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (10'h1fe)
+    .RESVAL  (10'h1ea)
   ) u_ml_meas_ctrl_shadowed_hi (
     .clk_i   (clk_ml_i),
     .rst_ni  (rst_ml_ni),
@@ -2653,7 +2653,7 @@ module clkmgr_reg_top (
   prim_subreg_shadow #(
     .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (10'h1ea)
+    .RESVAL  (10'h1d6)
   ) u_ml_meas_ctrl_shadowed_lo (
     .clk_i   (clk_ml_i),
     .rst_ni  (rst_ml_ni),
@@ -2749,7 +2749,7 @@ module clkmgr_reg_top (
   prim_subreg_shadow #(
     .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (10'h1fe)
+    .RESVAL  (10'h1ea)
   ) u_smc_meas_ctrl_shadowed_hi (
     .clk_i   (clk_smc_i),
     .rst_ni  (rst_smc_ni),
@@ -2807,7 +2807,7 @@ module clkmgr_reg_top (
   prim_subreg_shadow #(
     .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (10'h1ea)
+    .RESVAL  (10'h1d6)
   ) u_smc_meas_ctrl_shadowed_lo (
     .clk_i   (clk_smc_i),
     .rst_ni  (rst_smc_ni),
@@ -3058,7 +3058,7 @@ module clkmgr_reg_top (
   prim_subreg_shadow #(
     .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (10'h1fe)
+    .RESVAL  (10'h1ea)
   ) u_video_meas_ctrl_shadowed_hi (
     .clk_i   (clk_video_i),
     .rst_ni  (rst_video_ni),
@@ -3116,7 +3116,7 @@ module clkmgr_reg_top (
   prim_subreg_shadow #(
     .DW      (10),
     .SwAccess(prim_subreg_pkg::SwAccessRW),
-    .RESVAL  (10'h1ea)
+    .RESVAL  (10'h1d6)
   ) u_video_meas_ctrl_shadowed_lo (
     .clk_i   (clk_video_i),
     .rst_ni  (rst_video_ni),

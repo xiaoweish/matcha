@@ -858,14 +858,14 @@
           bits: "9:0",
           name: "HI",
           desc: "Max threshold for main measurement",
-          resval: "510"
+          resval: "490"
         },
 
         {
           bits: "19:10",
           name: "LO",
           desc: "Min threshold for main measurement",
-          resval: "490"
+          resval: "470"
         },
       ]
     },
@@ -912,14 +912,14 @@
           bits: "9:0",
           name: "HI",
           desc: "Max threshold for ml measurement",
-          resval: "510"
+          resval: "490"
         },
 
         {
           bits: "19:10",
           name: "LO",
           desc: "Min threshold for ml measurement",
-          resval: "490"
+          resval: "470"
         },
       ]
     },
@@ -966,14 +966,14 @@
           bits: "9:0",
           name: "HI",
           desc: "Max threshold for smc measurement",
-          resval: "510"
+          resval: "490"
         },
 
         {
           bits: "19:10",
           name: "LO",
           desc: "Min threshold for smc measurement",
-          resval: "490"
+          resval: "470"
         },
       ]
     },
@@ -1074,14 +1074,14 @@
           bits: "9:0",
           name: "HI",
           desc: "Max threshold for video measurement",
-          resval: "510"
+          resval: "490"
         },
 
         {
           bits: "19:10",
           name: "LO",
           desc: "Min threshold for video measurement",
-          resval: "490"
+          resval: "470"
         },
       ]
     },
