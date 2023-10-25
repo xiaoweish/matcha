@@ -750,6 +750,18 @@ matcha_dv_test(
 )
 
 matcha_dv_test(
+    name = "hmac_enc_idle_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:hmac_enc_idle_test.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "//sw/device/lib/dif:clkmgr",
+        "//sw/device/lib/testing:clkmgr_testutils",
+        "@lowrisc_opentitan//sw/device/lib/dif:hmac",
+        "@lowrisc_opentitan//sw/device/lib/testing:hmac_testutils",
+    ],
+)
+
+matcha_dv_test(
     name = "kmac_idle_test",
     srcs = ["@lowrisc_opentitan//sw/device/tests:kmac_idle_test.c"],
     deps = [
