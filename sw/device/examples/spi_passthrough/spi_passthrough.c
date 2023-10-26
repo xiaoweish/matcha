@@ -88,8 +88,8 @@ enum spi_device_page_part {
 void init_spi_host(dif_spi_host_t *spi_host,
                    uint32_t peripheral_clock_freq_hz) {
   dif_spi_host_config_t config = {
-      .spi_clock = 1000000,
-      .peripheral_clock_freq_hz = peripheral_clock_freq_hz,
+      .spi_clock = kClockFreqSpiPassthroughHz,
+      .peripheral_clock_freq_hz = kClockFreqCpuHz,
   };
   CHECK_DIF_OK(dif_spi_host_configure(spi_host, config));
   CHECK_DIF_OK(dif_spi_host_output_set_enabled(spi_host, /*enabled=*/true));

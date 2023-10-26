@@ -273,8 +273,8 @@ void _ottf_main(void) {
   CHECK_DIF_OK(dif_spi_host_init(
       mmio_region_from_addr(TOP_MATCHA_SPI_HOST2_BASE_ADDR), &spi_host2));
   dif_spi_host_config_t config = {
-      .spi_clock = 1000000,
-      .peripheral_clock_freq_hz = kClockFreqPeripheralHz,
+      .spi_clock = kClockFreqSpiDisplayHz,
+      .peripheral_clock_freq_hz = kClockFreqCpuHz,
   };
   CHECK_DIF_OK(dif_spi_host_configure(&spi_host2, config));
   CHECK_DIF_OK(dif_spi_host_output_set_enabled(&spi_host2, /*enabled=*/true));

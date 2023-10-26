@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
+#include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/dif/dif_spi_host.h"
 #include "sw/device/lib/tar.h"
 #include "sw/device/lib/testing/test_framework/check.h"
@@ -43,9 +44,8 @@ dif_result_t spi_flash_init(void) {
   CHECK_DIF_OK(dif_spi_host_init(
       mmio_region_from_addr(TOP_MATCHA_SPI_HOST0_BASE_ADDR), &spi_host0));
   dif_spi_host_config_t config = {
-      // TODO(atv): Add spi clock into arch definition
-      .spi_clock = 1000000,
-      .peripheral_clock_freq_hz = 25 * 100 * 1000,
+      .spi_clock = kClockFreqSpiFlashHz,
+      .peripheral_clock_freq_hz = kClockFreqCpuHz,
   };
   CHECK_DIF_OK(dif_spi_host_configure(&spi_host0, config));
   CHECK_DIF_OK(dif_spi_host_output_set_enabled(&spi_host0, /*enabled=*/true));

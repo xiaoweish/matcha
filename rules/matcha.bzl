@@ -34,7 +34,7 @@ SMC_PLATFORM = OPENTITAN_PLATFORM
 
 # List of supported riscv core targets.
 VERILATOR_CORE_TARGETS = {
-    "secure_core": "@lowrisc_opentitan//sw/device/lib/arch:sim_verilator",
+    "secure_core": "//sw/device/lib/arch:sim_verilator",
     "smc": "//sw/device/lib/arch:smc_sim_verilator",
 }
 

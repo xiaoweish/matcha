@@ -28,6 +28,10 @@ const uint64_t kClockFreqUsbHz = 48 * 1000 * 1000;  // 48MHz
 
 const uint64_t kClockFreqAonHz = 250 * 1000;  // 250kHz
 
+const uint64_t kClockFreqSpiFlashHz = 5 * 1000 * 1000; // 5MHz
+const uint64_t kClockFreqSpiDisplayHz = 5 * 1000 * 1000; // 5MHz
+const uint64_t kClockFreqSpiPassthroughHz = 5 * 1000 * 1000; // 5MHz
+
 const uint64_t kUartBaudrate = 115200;
 
 const uint32_t kUartNCOValue =

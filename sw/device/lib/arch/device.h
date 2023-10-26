@@ -86,6 +86,10 @@ extern const uint64_t kClockFreqUsbHz;
  */
 extern const uint64_t kClockFreqAonHz;
 
+extern const uint64_t kClockFreqSpiFlashHz;
+extern const uint64_t kClockFreqSpiDisplayHz;
+extern const uint64_t kClockFreqSpiPassthroughHz;
+
 /**
  * The baudrate of the UART peripheral (if such a thing is present).
  */

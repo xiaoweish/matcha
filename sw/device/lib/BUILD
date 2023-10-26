@@ -51,6 +51,7 @@ cc_library(
     deps = [
         ":tar_header",
         "//hw/top_matcha/sw/autogen:top_matcha",
+        "//sw/device/lib/arch:device",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
     ],
