@@ -1,3 +1,4 @@
+// Copyright 2023 Google LLC.
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -518,9 +519,9 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
       if (glitch_lockstep_core) begin
         // The path to the core unfortunately has to be duplicated for `$assertoff()` because that
         // system task only accepts literal strings.
-        $assertoff(0, "tb.dut.top_matcha.u_rv_core_ibex.u_core.gen_lockstep.u_ibex_lockstep");
+        $assertoff(0, "tb.dut.top_matcha.u_rv_core_ibex_sec.u_core.gen_lockstep.u_ibex_lockstep");
       end else begin
-        $assertoff(0, "tb.dut.top_matcha.u_rv_core_ibex.u_core.u_ibex_core");
+        $assertoff(0, "tb.dut.top_matcha.u_rv_core_ibex_sec.u_core.u_ibex_core");
       end
     end
 
@@ -572,7 +573,7 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
         // There are several SVAs inside ibex_top ensuring correct behavior of crash dump. When
         // glitching crash dump it's expected that one or multiple of these SVAs will fire.
         "crash_dump_o": begin
-          $assertoff(0, "tb.dut.top_matcha.u_rv_core_ibex.u_core");
+          $assertoff(0, "tb.dut.top_matcha.u_rv_core_ibex_sec.u_core");
         end
         default: ;
       endcase
@@ -709,7 +710,7 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     super.body();
 
     // Set paths to the core and the shadow core inside the lockstep instance.
-    ibex_top_path = "tb.dut.top_matcha.u_rv_core_ibex.u_core";
+    ibex_top_path = "tb.dut.top_matcha.u_rv_core_ibex_sec.u_core";
     core_path = $sformatf("%s.u_ibex_core", ibex_top_path);
     lockstep_path = $sformatf("%s.gen_lockstep.u_ibex_lockstep", ibex_top_path);
     lockstep_core_path = $sformatf("%s.u_shadow_core", lockstep_path);

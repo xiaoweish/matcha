@@ -1296,6 +1296,28 @@ matcha_dv_test(
     ],
 )
 
+matcha_dv_test(
+    name = "rv_core_ibex_address_translation_test",
+    srcs = [
+        "@lowrisc_opentitan//sw/device/tests:rv_core_ibex_address_translation_test.S",
+        "@lowrisc_opentitan//sw/device/tests:rv_core_ibex_address_translation_test.c",
+    ],
+    deps = [
+        ":test_dv_lib_opentitan",
+        "@lowrisc_opentitan//sw/device/lib/base:csr",
+        "@lowrisc_opentitan//sw/device/lib/dif:rv_core_ibex",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib:epmp_state",
+    ],
+)
+
+matcha_dv_test(
+    name = "rv_core_ibex_icache_invalidate_test",
+    srcs = ["@lowrisc_opentitan//sw/device/tests:rv_core_ibex_icache_invalidate_test.c"],
+    deps = [
+        ":test_dv_lib_opentitan",
+    ],
+)
+
 # Smoke tests
 matcha_dv_test(
     name = "aes_smoketest",
