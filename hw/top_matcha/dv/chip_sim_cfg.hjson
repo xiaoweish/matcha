@@ -1887,7 +1887,7 @@
     {
       name: chip_sw_rv_core_ibex_address_translation
       uvm_test_seq: chip_sw_base_vseq
-      sw_images: ["sw/device/tests:rv_core_ibex_address_translation_test:1"]
+      sw_images: ["sw/device/tests:rv_core_ibex_address_translation_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       // Timeout based on a ~7 minute dvsim runtime.
       run_opts: ["+sw_test_timeout_ns=7_000_000"]
@@ -1895,7 +1895,7 @@
     {
       name: chip_sw_rv_core_ibex_lockstep_glitch
       uvm_test_seq: chip_sw_rv_core_ibex_lockstep_glitch_vseq
-      sw_images: ["sw/device/tests:aes_smoketest:1"]
+      sw_images: ["sw/device/tests:aes_smoketest:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
       // This test currently stops without completing all transactions, so we
       // have to disable the final assertions.
@@ -1904,7 +1904,7 @@
     {
       name: chip_sw_rv_core_ibex_icache_invalidate
       uvm_test_seq: chip_sw_rv_core_ibex_icache_invalidate_vseq
-      sw_images: ["//sw/device/tests:rv_core_ibex_icache_invalidate_test:1"]
+      sw_images: ["//sw/device/tests:rv_core_ibex_icache_invalidate_test:1:matcha"]
       en_run_modes: ["sw_test_mode_test_rom"]
     }
     {
@@ -2076,6 +2076,7 @@
         "chip_sw_rstmgr_smoketest",
         "chip_sw_rstmgr_sw_req",
         "chip_sw_rstmgr_sw_rst",
+        "chip_sw_rv_core_ibex_rnd",
         "chip_sw_rv_plic_smoketest",
         "chip_sw_rv_timer_irq",
         "chip_sw_sensor_ctrl_status",
@@ -2190,6 +2191,9 @@
         "chip_sw_rstmgr_smoketest",
         "chip_sw_rstmgr_sw_req",
         "chip_sw_rstmgr_sw_rst",
+        "chip_sw_rv_core_ibex_address_translation",
+        "chip_sw_rv_core_ibex_icache_invalidate",
+        "chip_sw_rv_core_ibex_lockstep_glitch",
         "chip_sw_rv_core_ibex_nmi_irq",
         "chip_sw_rv_core_ibex_rnd",
         "chip_sw_rv_dm_access_after_escalation_reset",
@@ -2335,6 +2339,9 @@
         "chip_sw_rstmgr_smoketest",
         "chip_sw_rstmgr_sw_req",
         "chip_sw_rstmgr_sw_rst",
+        "chip_sw_rv_core_ibex_address_translation",
+        "chip_sw_rv_core_ibex_icache_invalidate",
+        "chip_sw_rv_core_ibex_lockstep_glitch",
         "chip_sw_rv_core_ibex_nmi_irq",
         "chip_sw_rv_core_ibex_rnd",
         "chip_sw_rv_dm_access_after_escalation_reset",
