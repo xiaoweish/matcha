@@ -29,7 +29,7 @@ module isp_wrapper_reg_top (
 
   import isp_wrapper_reg_pkg::* ;
 
-  localparam int AW = 12;
+  localparam int AW = 13;
   localparam int DW = 32;
   localparam int DBW = DW/8;                    // Byte Width
 
@@ -131,7 +131,7 @@ module isp_wrapper_reg_top (
   // Create steering logic
   always_comb begin
     reg_steer =
-        tl_i.a_address[AW-1:0] inside {[2048:4095]} ? 1'd0 :
+        tl_i.a_address[AW-1:0] inside {[4096:8191]} ? 1'd0 :
         // Default set to register
         1'd1;
 

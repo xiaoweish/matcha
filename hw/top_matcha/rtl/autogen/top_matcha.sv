@@ -737,6 +737,12 @@ module top_matcha #(
   logic [21:0] isp_wrapper_isp_caddr;
   logic [255:0] isp_wrapper_isp_wdata;
   logic [31:0] isp_wrapper_isp_wmask;
+  logic       isp_wrapper_isp_sp_cvalid;
+  logic       isp_wrapper_isp_sp_cready;
+  logic       isp_wrapper_isp_sp_cwrite;
+  logic [21:0] isp_wrapper_isp_sp_caddr;
+  logic [255:0] isp_wrapper_isp_sp_wdata;
+  logic [31:0] isp_wrapper_isp_sp_wmask;
   edn_pkg::edn_req_t [7:0] edn0_edn_req;
   edn_pkg::edn_rsp_t [7:0] edn0_edn_rsp;
   edn_pkg::edn_req_t [7:0] edn1_edn_req;
@@ -3181,6 +3187,12 @@ module top_matcha #(
       .isp_caddr_o(isp_wrapper_isp_caddr),
       .isp_wdata_o(isp_wrapper_isp_wdata),
       .isp_wmask_o(isp_wrapper_isp_wmask),
+      .isp_sp_cvalid_o(isp_wrapper_isp_sp_cvalid),
+      .isp_sp_cready_i(isp_wrapper_isp_sp_cready),
+      .isp_sp_cwrite_o(isp_wrapper_isp_sp_cwrite),
+      .isp_sp_caddr_o(isp_wrapper_isp_sp_caddr),
+      .isp_sp_wdata_o(isp_wrapper_isp_sp_wdata),
+      .isp_sp_wmask_o(isp_wrapper_isp_sp_wmask),
       .tl_i(isp_wrapper_tl_req),
       .tl_o(isp_wrapper_tl_rsp),
 
@@ -3266,6 +3278,12 @@ module top_matcha #(
       .isp_caddr_i(isp_wrapper_isp_caddr),
       .isp_wdata_i(isp_wrapper_isp_wdata),
       .isp_wmask_i(isp_wrapper_isp_wmask),
+      .isp_sp_cvalid_i(isp_wrapper_isp_sp_cvalid),
+      .isp_sp_cready_o(isp_wrapper_isp_sp_cready),
+      .isp_sp_cwrite_i(isp_wrapper_isp_sp_cwrite),
+      .isp_sp_caddr_i(isp_wrapper_isp_sp_caddr),
+      .isp_sp_wdata_i(isp_wrapper_isp_sp_wdata),
+      .isp_sp_wmask_i(isp_wrapper_isp_sp_wmask),
       .core_tl_i(ml_top_core_tl_req),
       .core_tl_o(ml_top_core_tl_rsp),
       .dmem_tl_i(ml_top_dmem_tl_req),

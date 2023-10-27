@@ -1061,7 +1061,7 @@ extern "C" {
  * address between #TOP_MATCHA_ISP_WRAPPER_BASE_ADDR and
  * `TOP_MATCHA_ISP_WRAPPER_BASE_ADDR + TOP_MATCHA_ISP_WRAPPER_SIZE_BYTES`.
  */
-#define TOP_MATCHA_ISP_WRAPPER_SIZE_BYTES 0x1000u
+#define TOP_MATCHA_ISP_WRAPPER_SIZE_BYTES 0x2000u
 
 /**
  * Peripheral base address for dma_smc in top matcha.

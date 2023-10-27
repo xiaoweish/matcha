@@ -578,7 +578,7 @@ package top_matcha_pkg;
   /**
    * Peripheral size in bytes for isp_wrapper in top matcha.
    */
-  parameter int unsigned TOP_MATCHA_ISP_WRAPPER_SIZE_BYTES = 32'h1000;
+  parameter int unsigned TOP_MATCHA_ISP_WRAPPER_SIZE_BYTES = 32'h2000;
 
   /**
    * Peripheral base address for dma_smc in top matcha.

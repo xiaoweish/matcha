@@ -75,6 +75,48 @@
         type:    "uni",
         width:   "32"
      },
+     { name:  "isp_sp_cvalid",
+        package: "",
+        struct:  "logic",
+        act:     "rcv",
+        type:    "uni",
+        width:   "1"
+     },
+     { name:  "isp_sp_cready",
+        package: "",
+        struct:  "logic",
+        act:     "req",
+        type:    "uni",
+        width:   "1"
+     },
+     { name:  "isp_sp_cwrite",
+        package: "",
+        struct:  "logic",
+        act:     "rcv",
+        type:    "uni",
+        width:   "1"
+     },
+     { name:  "isp_sp_caddr",
+        package: "",
+        struct:  "logic",
+        act:     "rcv",
+        type:    "uni",
+        width:   "22"
+     },
+     { name:  "isp_sp_wdata",
+        package: "",
+        struct:  "logic",
+        act:     "rcv",
+        type:    "uni",
+        width:   "256"
+     },
+     { name:  "isp_sp_wmask",
+        package: "",
+        struct:  "logic",
+        act:     "rcv",
+        type:    "uni",
+        width:   "32"
+     },
   ],
 
 

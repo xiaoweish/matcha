@@ -12,9 +12,9 @@ filesets:
       - google:axi:headers
       - google:ip:tlul2ahblite
       - lowrisc:constants:top_pkg
-      - lowrisc:ip:axi2sramcrs
-      - lowrisc:ip:isppico
       - lowrisc:tlul:headers
+      - vsi:ip:axi2sramcrs
+      - vsi:ip:isppico
     files:
       - rtl/isp_wrapper.sv
     file_type: systemVerilogSource
