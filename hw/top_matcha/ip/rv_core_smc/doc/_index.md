@@ -4,13 +4,12 @@ title: "SMC RISC-V Core Wrapper Technical Specification"
 
 # Overview
 
-This document specifies SMC CPU core wrapper functionality. The wrapper is a modified version of the Ibex RISC-V Wrapper, with much of the functionality remaining the same in addition
-to support for TLUH operations on the data port to support atomic operations on a TLUH SRAM Controller.
-
+The SMC wrapper is a modified version of the Ibex RISC-V Wrapper, with much of the functionality remaining the same in addition
+to support for TLUH operations on the data port to support atomic operations on a TLUH SRAM Controller. The original technical specification can
+be found below.
 
 ## Features
 
-* TODO(hoangm): Modify additional documentation when needed.
 * Instantiation of a [Ibex RV32 CPU Core](https://github.com/lowRISC/ibex).
 * TileLink Uncached Light (TL-UL) host interfaces for the instruction and data ports.
 * Simple address translation.

@@ -1008,7 +1008,6 @@ module chip_${top["name"]}_${target["name"]} #(
 // TODO: align this with ASIC version to minimize the duplication.
 // Also need to add AST simulation and FPGA emulation models for things like entropy source -
 // otherwise Verilator / FPGA will hang.
-// TODO(pbf): double check if any different setting needed for Nexus
   top_${top["name"]} #(
 % if target["name"] == "nexus":
     .SecAesMasking(1'b1),

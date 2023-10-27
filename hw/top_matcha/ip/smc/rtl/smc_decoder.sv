@@ -1412,6 +1412,4 @@ module smc_decoder #(
   `ASSERT(SmcRegImmAluOpKnown, (opcode == OPCODE_OP_IMM) |->
       !$isunknown(instr[14:12]))
 
-  //TODO(hoangm): Determine if assertion is neccessary for amo ops if RV32A bit enabled
-
 endmodule // controller

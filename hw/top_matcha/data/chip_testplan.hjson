@@ -2193,7 +2193,6 @@
 
     // DMA integration tests:
     {
-    // TODO(hoangm): Rename DMA test(s) once DMA is added to the SMC xbar
       name: chip_sw_dma_main_test
       desc: '''Verify that the DMA can perform a memory to memory transaction intiated
                by the secure core and propagate interrupts to the PLIC.

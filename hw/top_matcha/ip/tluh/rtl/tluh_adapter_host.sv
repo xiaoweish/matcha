@@ -32,12 +32,12 @@
 // way to determine this).
 
 
-/*
-  * TLUH Adapter originally lowRISC's TLUL adapter. Stripped down without CDC fifos,
-  * added opcodes, and intended to be used fully combinationally, hence recipient is
-  * tasked with burst transaction management.
-  *
-*/
+
+// Modified TLUL adapter from lowRISC to support TLUH. Stripped down without CDC fifos,
+// added opcodes, and intended to be used fully combinationally, hence recipient is
+// tasked with burst transaction management.
+
+
 `include "prim_assert.sv"
 
 module tluh_adapter_host
@@ -220,9 +220,6 @@ module tluh_adapter_host
 
   // Since we connect the tluh_adapter directly to SRAM, we  use
   // a rsp intg generator which will be checked immediately after.
-
-  // TODO(hoangm): Move SMC prim_ram_1p_adv into an sram_ctrl or instantiate
-  // tlul_rsp_intg_gen in top_matcha with note to layout near SRAM.
   tlul_rsp_intg_gen #(.EnableDataIntgGen (EnableDataIntgGen)) u_rsp_intg_gen (
     .tl_i,
     .tl_o(tl_in)

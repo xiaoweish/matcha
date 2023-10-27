@@ -2,7 +2,6 @@
 
 { name: "vc_top",
 
-  // To-do: add other clocks
   clocking: [
     {clock: "clk_i", reset: "rst_ni", primary: true},
   ],
@@ -35,130 +34,7 @@
       desc: "raised if windowMMU data memory access faults."
     }
   ],
-/*
-  scan: "true",       // Enable `scanmode_i` port
-  scan_reset: "true", // Enable `scan_rst_ni` port
 
-  alert_list: [
-    { name: "fatal_sw_err",
-      desc: "Software triggered alert for fatal faults",
-    },
-    { name: "recov_sw_err",
-      desc: "Software triggered Alert for recoverable faults",
-    },
-    { name: "fatal_hw_err",
-      desc: "Vector core triggered alert for fatal faults, including integrity faults",
-    },
-    { name: "recov_hw_err",
-      desc: "Vector core triggered alert for recoverable faults",
-    },
-  ],
-
-  inter_signal_list: [
-    { struct:  "logic",
-      type:    "uni",
-      name:    "rst_cpu_n",
-      act:     "req",
-      package: "",
-    },
-
-    { struct:  "ram_1p_cfg",
-      type:    "uni",
-      name:    "ram_cfg",
-      act:     "rcv",
-      package: "prim_ram_1p_pkg",
-    },
-
-    { struct:  "logic",
-      type:    "uni",
-      name:    "hart_id",
-      act:     "rcv",
-      package: "",
-      width:   "32",
-    },
-
-    { struct:  "logic",
-      type:    "uni",
-      name:    "boot_addr",
-      act:     "rcv",
-      package: "",
-      width:   "32",
-    },
-
-    { struct:  "logic",
-      type:    "uni",
-      name:    "irq_software",
-      act:     "rcv",
-      package: "",
-    },
-
-    { struct:  "logic",
-      type:    "uni",
-      name:    "irq_timer",
-      act:     "rcv",
-      package: "",
-    },
-
-    { struct:  "logic",
-      type:    "uni",
-      name:    "irq_external",
-      act:     "rcv",
-      package: "",
-    },
-
-    { struct:  "esc_tx",
-      type:    "uni",
-      name:    "esc_tx",
-      act:     "rcv",
-      package: "prim_esc_pkg",
-    },
-
-    { struct:  "esc_rx",
-      type:    "uni",
-      name:    "esc_rx",
-      act:     "req",
-      package: "prim_esc_pkg",
-    },
-
-    { struct:  "logic",
-      type:    "uni",
-      name:    "debug_req",
-      act:     "rcv",
-      package: "",
-    },
-
-    { struct:  "lc_tx",
-      type:    "uni",
-      name:    "lc_cpu_en",
-      act:     "rcv",
-      package: "lc_ctrl_pkg",
-    },
-
-    { struct:  "lc_tx",
-      type:    "uni",
-      name:    "pwrmgr_cpu_en",
-      act:     "rcv",
-      package: "lc_ctrl_pkg",
-    },
-
-    { struct:  "pwr_cpu",
-      type:    "uni",
-      name:    "pwrmgr",
-      act:     "req",
-      package: "pwrmgr_pkg",
-    },
-
-    { struct:  "logic",
-      type:    "uni",
-      name:    "nmi_wdog",
-      act:     "rcv",
-      package: "",
-    },
-
-  ],
-*/
-
-  // To-do: add parameter defintions here.
   param_list: [
   { name:    "vc_test_param",
       type:    "bit",

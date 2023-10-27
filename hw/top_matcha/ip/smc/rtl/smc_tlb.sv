@@ -176,13 +176,4 @@ module smc_tlb import smc_pkg::*; #(
     end
   end
 
-
-  ////////////////
-  // ASSERTIONS //
-  ////////////////
-
-
-  // TODO(hoangm)
-  // Unique ranks only
-
 endmodule

@@ -197,7 +197,6 @@ module smc_ptw import smc_pkg::*; #(
                 end
               end
 
-              // TODO(hoangm): Perform more tests with superpages
               // Check if there's a superpage
               if (ptw_lvl_q == LVL1) begin
                 if (instr_walk_q)

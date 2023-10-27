@@ -4,7 +4,6 @@
 
 { name: "ml_top",
 
-  // To-do: add other clocks
   clocking: [
     {clock: "clk_i", reset: "rst_ni", primary: true},
   ],

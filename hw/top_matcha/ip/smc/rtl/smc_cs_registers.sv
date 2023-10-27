@@ -807,7 +807,6 @@ module smc_cs_registers #(
            mie_d.irq_s_software = csr_wdata_int[CSR_SSIX_BIT] & mideleg_q[CSR_SSIX_BIT];
            mie_d.irq_s_timer    = csr_wdata_int[CSR_STIX_BIT] & mideleg_q[CSR_STIX_BIT];
            mie_d.irq_s_external = csr_wdata_int[CSR_SEIX_BIT] & mideleg_q[CSR_SEIX_BIT];
-          // TODO(hoangm): Determine smc-specific local interrupts in s-mode
           mie_d.irq_fast       = csr_wdata_int[CSR_MFIX_BIT_HIGH:CSR_MFIX_BIT_LOW];
         end
 

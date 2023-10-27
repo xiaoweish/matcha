@@ -41,11 +41,6 @@ module dma
   output  logic                 intr_reader_done_o,
   output  logic                 intr_writer_done_o
 
-
-  // TODO(hoangm): Determine if we want dft bypass
-  //input scan_rst_ni,
-  //input prim_mubi_pkg::mubi4_t scanmode_i,
-
 );
 
   import top_pkg::*;
@@ -252,9 +247,5 @@ module dma
     .tl_i (tl_d_i),
     .err_o (tl_err)
   );
-
-  // TODO(hoangm): Determine if we need add additional
-  // synchronization to prevent metastability.
-
 
 endmodule

@@ -98,9 +98,6 @@ module smc_mmu #(
     output logic                 load_page_fault_o,
     output logic                 store_page_fault_o
 
-    // TODO(hoangm): Determine if we want to extend tracer performance
-    // counting to MMU ops
-    // Performance Counters
 );
 
   import smc_pkg::*;
@@ -460,8 +457,6 @@ module smc_mmu #(
   // Assertions //
   ////////////////
 
-  // TODO(hoangm): Determine if we need to move below assertion elsewhere
-  // LSU request (regardless of Sv32) always takes more than one cycle
   `ASSERT(SmcDataAddressStable, lsu_req_i |=> $stable(data_addr_o));
 
   `ASSERT(SmcDataCmdValid, data_we_o inside {LOAD, STORE, AMO_RMW_SWAP,

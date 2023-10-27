@@ -957,7 +957,7 @@
     // ML/Vector Core
     { name: "ml_top",
       type: "ml_top",
-      clock_srcs: {clk_i: "ml"}, //To-do, use a different clock late.
+      clock_srcs: {clk_i: "ml"},
       clock_group: "peri",
       reset_connections: {rst_ni: "ml"}, // SW controlled reset for whole ml_top.
       base_addrs: {
@@ -1030,7 +1030,7 @@
                    DTLBEntries: "64",
                    ASIDWidth: "9"
                   },
-      clock_srcs: {clk_i: "smc", clk_esc_i: "io_div4"},  //To-do, use a different clock late.
+      clock_srcs: {clk_i: "smc", clk_esc_i: "io_div4"},
       clock_group: "peri",
       reset_connections: {rst_ni: "smc", rst_esc_ni: "lc_io_div4"},
       base_addr: "0x54030000",
@@ -1158,7 +1158,6 @@
                                    'lc_ctrl.esc_scrap_state1_tx',
                                    'pwrmgr_aon.esc_rst_tx'],
       'aon_timer_aon.nmi_wdog_timer_bark' : ['rv_core_ibex_sec.nmi_wdog']
-      //'smc_timer.nmi_wdog_timer_bark' : ['rv_core_ibex_smc.nmi_wdog']  //To-do
       'csrng.csrng_cmd'         : ['edn0.csrng_cmd', 'edn1.csrng_cmd'],
       'csrng.entropy_src_hw_if' : ['entropy_src.entropy_src_hw_if'],
       'csrng.cs_aes_halt'       : ['entropy_src.cs_aes_halt'],
@@ -1292,9 +1291,6 @@
       'rv_plic_smc.msip' : ['rv_core_ibex_smc.irq_software'],
       'rv_plic_smc.irq'  : ['rv_core_ibex_smc.irq_external'],
 
-      // rv_dm connections  TO-DO[pbf]: Currently wire the same debug_req to both cores.
-      // since OT's rv_dm IP doesn't support multiple-harts yet. Decide late to see if
-      // another dedicate rv_dm instantiation needed for SMC core.
        'rv_dm.debug_req': ['rv_core_ibex_sec.debug_req', 'rv_core_ibex_smc.debug_req'],
 
       // rv_timer connections
@@ -1656,13 +1652,6 @@
       { instance: 'spi_host0',       port: 'sd[1]',          connection: 'direct', pad: 'SPI_HOST_D1'  , desc: ''},
       { instance: 'spi_host0',       port: 'sd[2]',          connection: 'direct', pad: 'SPI_HOST_D2'  , desc: ''},
       { instance: 'spi_host0',       port: 'sd[3]',          connection: 'direct', pad: 'SPI_HOST_D3'  , desc: ''},
-      // SPI Host2 --moved to MIO by pbf on 6/20/23
-      //{ instance: 'spi_host2',       port: 'sck',            connection: 'direct', pad: 'SPI_HOST2_CLK' , desc: ''},
-      //{ instance: 'spi_host2',       port: 'csb',            connection: 'direct', pad: 'SPI_HOST2_CS_L', desc: ''},
-      //{ instance: 'spi_host2',       port: 'sd[0]',          connection: 'direct', pad: 'SPI_HOST2_D0'  , desc: ''},
-      //{ instance: 'spi_host2',       port: 'sd[1]',          connection: 'direct', pad: 'SPI_HOST2_D1'  , desc: ''},
-      //{ instance: 'spi_host2',       port: 'sd[2]',          connection: 'direct', pad: 'SPI_HOST2_D2'  , desc: ''},
-      //{ instance: 'spi_host2',       port: 'sd[3]',          connection: 'direct', pad: 'SPI_HOST2_D3'  , desc: ''},
       // SPI Device
       { instance: 'spi_device',      port: 'sck',            connection: 'direct', pad: 'SPI_DEV_CLK'  , desc: ''},
       { instance: 'spi_device',      port: 'csb',            connection: 'direct', pad: 'SPI_DEV_CS_L' , desc: ''},
@@ -1670,32 +1659,6 @@
       { instance: 'spi_device',      port: 'sd[1]',          connection: 'direct', pad: 'SPI_DEV_D1'   , desc: ''},
       { instance: 'spi_device',      port: 'sd[2]',          connection: 'direct', pad: 'SPI_DEV_D2'   , desc: ''},
       { instance: 'spi_device',      port: 'sd[3]',          connection: 'direct', pad: 'SPI_DEV_D3'   , desc: ''},
-      // ISP --moved to MIO by pbf on 6/20/23
-      //{ instance: 'isp_wrapper',     port: 's_pclk',         connection: 'direct', pad: 'ISP_DVP_PCLK'   , desc: ''},
-      //{ instance: 'isp_wrapper',     port: 's_data[0]',      connection: 'direct', pad: 'ISP_DVP_D0'    , desc: ''},
-      //{ instance: 'isp_wrapper',     port: 's_data[1]',      connection: 'direct', pad: 'ISP_DVP_D1'    , desc: ''},
-      //{ instance: 'isp_wrapper',     port: 's_data[2]',      connection: 'direct', pad: 'ISP_DVP_D2'    , desc: ''},
-      //{ instance: 'isp_wrapper',     port: 's_data[3]',      connection: 'direct', pad: 'ISP_DVP_D3'    , desc: ''},
-      //{ instance: 'isp_wrapper',     port: 's_data[4]',      connection: 'direct', pad: 'ISP_DVP_D4'    , desc: ''},
-      //{ instance: 'isp_wrapper',     port: 's_data[5]',      connection: 'direct', pad: 'ISP_DVP_D5'    , desc: ''},
-      //{ instance: 'isp_wrapper',     port: 's_data[6]',      connection: 'direct', pad: 'ISP_DVP_D6'    , desc: ''},
-      //{ instance: 'isp_wrapper',     port: 's_data[7]',      connection: 'direct', pad: 'ISP_DVP_D7'    , desc: ''},
-      //{ instance: 'isp_wrapper',     port: 's_hsync',        connection: 'direct', pad: 'ISP_DVP_HSYNC' , desc: ''},
-      //{ instance: 'isp_wrapper',     port: 's_vsync',        connection: 'direct', pad: 'ISP_DVP_VSYNC' , desc: ''},
-      // CAM Ctrl --moved to MIO by pbf on 6/20/23
-      //{ instance: "cam_ctrl",        port: 'cam_trig',       connection: 'direct' , pad: 'CAM_TRIG'    , desc: ''},
-      //{ instance: "cam_ctrl",        port: 'cam_int',        connection: 'direct' , pad: 'CAM_INT'     , desc: ''},
-      // Camera I2C -- TO-DO(pbf):  May swithc to use MIO/Muxed late for cam_i2c as same as other i2c bus.
-      // Currently use DIO/Manual for cam_i2c instead of MIO in order to shift the UART0 pin assignment from original opentitan.
-      // --moved to MIO by pbf on 6/20/23
-      //{ instance: "cam_i2c",         port: '',               connection: 'manual' , pad: ''     ,        desc: ''},
-      // I2S Host1 --moved to MIO by pbf on 6/20/23
-      //{ instance: 'i2s0',            port: 'rx_sclk',        connection: 'direct', pad: 'I2S0_RX_SCLK' , desc: ''},
-      //{ instance: 'i2s0',            port: 'rx_ws',          connection: 'direct', pad: 'I2S0_RX_WS'   , desc: ''},
-      //{ instance: 'i2s0',            port: 'rx_sd',          connection: 'direct', pad: 'I2S0_RX_SD'   , desc: ''},
-      //{ instance: 'i2s0',            port: 'tx_sclk',        connection: 'direct', pad: 'I2S0_TX_SCLK' , desc: ''},
-      //{ instance: 'i2s0',            port: 'tx_ws',          connection: 'direct', pad: 'I2S0_TX_WS'   , desc: ''},
-      //{ instance: 'i2s0',            port: 'tx_sd',          connection: 'direct', pad: 'I2S0_TX_SD'   , desc: ''},
 
       // MIOs
       { instance: "gpio",            port: '',               connection: 'muxed' , pad: ''             , desc: ''},
