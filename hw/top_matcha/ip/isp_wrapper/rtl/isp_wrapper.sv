@@ -23,13 +23,21 @@ module isp_wrapper #(
   //tlul bus
   input  tlul_pkg::tl_h2d_t tl_i,
   output tlul_pkg::tl_d2h_t tl_o,
-  //axi bus
+  //axi_mp->SRAM port
   output isp_cvalid_o,
   input  isp_cready_i,
   output isp_cwrite_o,
   output [21:0]  isp_caddr_o,
   output [255:0] isp_wdata_o,
   output [31:0]  isp_wmask_o,
+
+  //axi_sp->SRAM port
+  output isp_sp_cvalid_o,
+  input  isp_sp_cready_i,
+  output isp_sp_cwrite_o,
+  output [21:0]  isp_sp_caddr_o,
+  output [255:0] isp_sp_wdata_o,
+  output [31:0]  isp_sp_wmask_o,
 
   //sensor signal
   input  cio_s_pclk_i, //sensor clk
@@ -70,9 +78,15 @@ module isp_wrapper #(
   axi_pkg::axi_rsp_t axi_i;
   axi_pkg::axi_req_t axi_o;
 
+  axi_pkg::axi_rsp_t axi_sp_i;
+  axi_pkg::axi_req_t axi_sp_o;
+
   wire [2:0] tl_d_opcode;
   wire [31:0] isp_caddr_full;
   assign isp_caddr_o = {isp_caddr_full[21:5],5'b0};
+  wire [31:0] isp_sp_caddr_full;
+  assign isp_sp_caddr_o = {isp_sp_caddr_full[21:5],5'b0};
+
   tlul_rsp_intg_gen #(
   ) u_rsp_gen (
     .tl_i(tl_out),
@@ -120,9 +134,9 @@ module isp_wrapper #(
     .hresp             (ahb_d2h.hresp)
   );
 
-  VSISP_PICO_MARVIN_TOP_X u_isp
+  VSISP_MARVIN_TOP_X u_isp
   (/*AUTOINST*/
-    // Outputs
+    //MP Outputs
     .axi_m1_marvin_awvalid              (axi_o.awvalid),
     .axi_m1_marvin_awaddr               (axi_o.awaddr[31:3]),
     .axi_m1_marvin_awlen                (axi_o.awlen[3:0]),
@@ -138,6 +152,22 @@ module isp_wrapper #(
     .axi_m1_marvin_wstrb                (axi_o.wstrb[7:0]),
     .axi_m1_marvin_wid                  (axi_o.wid[3:0]),
     .axi_m1_marvin_bready               (axi_o.bready),
+    // SP Outputs
+    .axi_m2_marvin_awvalid              (axi_sp_o.awvalid),
+    .axi_m2_marvin_awaddr               (axi_sp_o.awaddr[31:3]),
+    .axi_m2_marvin_awlen                (axi_sp_o.awlen[3:0]),
+    .axi_m2_marvin_awsize               (axi_sp_o.awsize[2:0]),
+    .axi_m2_marvin_awburst              (axi_sp_o.awburst[1:0]),
+    .axi_m2_marvin_awlock               (axi_sp_o.awlock[1:0]),
+    .axi_m2_marvin_awcache              (axi_sp_o.awcache[3:0]),
+    .axi_m2_marvin_awprot               (axi_sp_o.awprot[2:0]),
+    .axi_m2_marvin_awid                 (axi_sp_o.awid[3:0]),
+    .axi_m2_marvin_wvalid               (axi_sp_o.wvalid),
+    .axi_m2_marvin_wlast                (axi_sp_o.wlast),
+    .axi_m2_marvin_wdata                (axi_sp_o.wdata[63:0]),
+    .axi_m2_marvin_wstrb                (axi_sp_o.wstrb[7:0]),
+    .axi_m2_marvin_wid                  (axi_sp_o.wid[3:0]),
+    .axi_m2_marvin_bready               (axi_sp_o.bready),
     .hrdata_s                           (ahb_d2h.hrdata),
     .hresp_s                            (ahb_d2h.hresp),
     .hready_s                           (ahb_d2h.hready),
@@ -172,6 +202,12 @@ module isp_wrapper #(
     .axi_m1_marvin_bvalid               (axi_i.bvalid),
     .axi_m1_marvin_bresp                (axi_i.bresp[1:0]),
     .axi_m1_marvin_bid                  (axi_i.bid[3:0]),
+    //SP
+    .axi_m2_marvin_awready              (axi_sp_i.awready),
+    .axi_m2_marvin_wready               (axi_sp_i.wready),
+    .axi_m2_marvin_bvalid               (axi_sp_i.bvalid),
+    .axi_m2_marvin_bresp                (axi_sp_i.bresp[1:0]),
+    .axi_m2_marvin_bid                  (axi_sp_i.bid[3:0]),
     .hsel_s                             (ahb_h2d.hsel),
     .haddr_s                            (ahb_h2d.haddr),
     .htrans_s                           (ahb_h2d.htrans),
@@ -223,6 +259,43 @@ axi2sramcrs u_axi2sramcrs (
     .sram_cid                           (),
     .sram_wdata                         (isp_wdata_o),
     .sram_wmask                         (isp_wmask_o)
+);
+
+axi2sramcrs u_axi2sramcrs_sp (
+    .aclk                               (clk_i),
+    .aresetn                            (rst_ni),
+    .awid_s                             (axi_sp_o.awid),
+    .awaddr_s                           ({axi_sp_o.awaddr[31:3],3'b0}),
+    .awlen_s                            (axi_sp_o.awlen),
+    .awsize_s                           (axi_sp_o.awsize),
+    .awburst_s                          (axi_sp_o.awburst),
+    .awlock_s                           (axi_sp_o.awlock),
+    .awcache_s                          (axi_sp_o.awcache),
+    .awprot_s                           (axi_sp_o.awprot),
+    .awvalid_s                          (axi_sp_o.awvalid),
+    .awready_s                          (axi_sp_i.awready),
+    .awuser_s                           (16'b0),
+    .awregion_s                         (4'b0),
+    .wdata_s                            (axi_sp_o.wdata),
+    .wstrb_s                            (axi_sp_o.wstrb),
+    .wlast_s                            (axi_sp_o.wlast),
+    .wvalid_s                           (axi_sp_o.wvalid),
+    .wready_s                           (axi_sp_i.wready),
+    .wid_s                              (axi_sp_o.wid),
+    .wuser_s                            (16'b0),
+    .bid_s                              (axi_sp_i.bid),
+    .bresp_s                            (axi_sp_i.bresp),
+    .bvalid_s                           (axi_sp_i.bvalid),
+    .bready_s                           (axi_sp_o.bready),
+    .buser_s                            (),
+    .awqos_s                            (4'b0),
+    .sram_cvalid                        (isp_sp_cvalid_o),
+    .sram_cready                        (isp_sp_cready_i),
+    .sram_cwrite                        (isp_sp_cwrite_o),
+    .sram_caddr                         (isp_sp_caddr_full),
+    .sram_cid                           (),
+    .sram_wdata                         (isp_sp_wdata_o),
+    .sram_wmask                         (isp_sp_wmask_o)
 );
 
 endmodule

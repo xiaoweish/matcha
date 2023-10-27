@@ -1203,6 +1203,13 @@
       'isp_wrapper.isp_wdata'   : ['ml_top.isp_wdata'],
       'isp_wrapper.isp_wmask'   : ['ml_top.isp_wmask'],
 
+      'isp_wrapper.isp_sp_cvalid'  : ['ml_top.isp_sp_cvalid'],
+      'isp_wrapper.isp_sp_cready'  : ['ml_top.isp_sp_cready'],
+      'isp_wrapper.isp_sp_cwrite'  : ['ml_top.isp_sp_cwrite'],
+      'isp_wrapper.isp_sp_caddr'   : ['ml_top.isp_sp_caddr'],
+      'isp_wrapper.isp_sp_wdata'   : ['ml_top.isp_sp_wdata'],
+      'isp_wrapper.isp_sp_wmask'   : ['ml_top.isp_sp_wmask'],
+
       // Edn connections
       'edn0.edn'              : ['keymgr.edn', 'otp_ctrl.edn', 'ast.edn', 'kmac.entropy',
                                  'alert_handler.edn', 'aes.edn', 'otbn.edn_urnd',

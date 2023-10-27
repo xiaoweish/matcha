@@ -47,6 +47,12 @@ module ml_top #(
   input   [255:0]            isp_wdata_i,
   input   [31:0]             isp_wmask_i,
 
+    input                      isp_sp_cvalid_i,
+    output logic               isp_sp_cready_o,
+    input                      isp_sp_cwrite_i,
+    input        [21:0]        isp_sp_caddr_i,
+    input        [255:0]       isp_sp_wdata_i,
+    input        [31:0]        isp_sp_wmask_i,
   // Interrupts
   output logic               intr_host_req_o,
   output logic               intr_finish_o,
@@ -185,14 +191,14 @@ module ml_top #(
     .core0_rvalid_o   (core0_rvalid),
     .core0_rid_o      (core0_rid),
     .core0_rdata_o    (core0_rdata),
-    // In Port 3 -- Unused
-    .core1_cvalid_i   (1'b0),
-    .core1_cready_o   (),
-    .core1_cwrite_i   (1'b0),
-    .core1_caddr_i    (22'b0),
+    // In Port 3 -- used for isp_sp port
+    .core1_cvalid_i   (isp_sp_cvalid_i),
+    .core1_cready_o   (isp_sp_cready_o),
+    .core1_cwrite_i   (isp_sp_cwrite_i),
+    .core1_caddr_i    (isp_sp_caddr_i),
     .core1_cid_i      (8'b0),
-    .core1_wdata_i    (256'b0),
-    .core1_wmask_i    (32'b0),
+    .core1_wdata_i    (isp_sp_wdata_i),
+    .core1_wmask_i    (isp_sp_wmask_i),
     .core1_rvalid_o   (),
     .core1_rid_o      (),
     .core1_rdata_o    ()
