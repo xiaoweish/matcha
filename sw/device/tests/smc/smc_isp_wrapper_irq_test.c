@@ -39,6 +39,7 @@ static dif_rv_plic_t plic_smc;
 
 uint32_t en_result;
 uint32_t mem_val;
+uint32_t mp_frame_end_mask = 0x1;
 
 // These flags are used in the test routine to verify that a corresponding
 // interrupt has elapsed, and has been serviced. These are declared as volatile
@@ -56,15 +57,23 @@ static void handle_isp_ctrl_isr(const dif_rv_plic_irq_id_t interrupt_id) {
     case kTopMatchaPlicIrqIdIspWrapperIsp:
       CHECK(!isp_wrapper_isp_handled,
             "ISP_WRAPPER isp IRQ asserted more than once");
-      isp_wrapper_isp_handled = true;
+      uint32_t isp_mis;
+      CHECK_DIF_OK(dif_isp_wrapper_read_isp_mis(&isp_wrapper, &isp_mis));
       CHECK_DIF_OK(dif_isp_wrapper_isp_irq_mask(&isp_wrapper));
+      CHECK_DIF_OK(dif_isp_wrapper_write_isp_icr(&isp_wrapper, isp_mis));
+      isp_wrapper_isp_handled = true;
       LOG_INFO("ISP Wrapper isp interrupt occurred!");
       break;
     case kTopMatchaPlicIrqIdIspWrapperMi:
       CHECK(!isp_wrapper_mi_handled,
             "ISP_WRAPPER mi IRQ asserted more than once");
-      isp_wrapper_mi_handled = true;
-      CHECK_DIF_OK(dif_isp_wrapper_mi_irq_mask(&isp_wrapper));
+      uint32_t mi_mis;
+      CHECK_DIF_OK(dif_isp_wrapper_read_mi_mis(&isp_wrapper, &mi_mis));
+      if(mi_mis & mp_frame_end_mask) {
+        CHECK_DIF_OK(dif_isp_wrapper_mi_irq_mask(&isp_wrapper));
+        isp_wrapper_mi_handled = true;
+      }
+      CHECK_DIF_OK(dif_isp_wrapper_write_mi_icr(&isp_wrapper, mi_mis));
       LOG_INFO("ISP Wrapper mi interrupt occurred!");
       break;
     default:
@@ -145,39 +154,37 @@ void _ottf_main(void) {
   plic_smc_configure_irqs(&plic_smc);
 
   while (isp_wrapper_isp_handled != true) {
-    busy_spin_micros(10);
+    asm volatile("wfi");
   }
 
   while (isp_wrapper_mi_handled != true) {
-    busy_spin_micros(10);
+    asm volatile("wfi");
   }
 
   mmio_region_t ml_dmem_base_addr =
       mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
 
-  mem_val = mmio_region_read32(ml_dmem_base_addr, 0x2000);
-
-  CHECK(mem_val == 0x80808080,
-        "ISP Write to ML_DMEM value offset 0x2000 - Expected: 0x80808080 | "
+  mem_val = mmio_region_read32(ml_dmem_base_addr, 0x200);
+  CHECK(mem_val == 0xfcfcfcfc,
+        "ISP Write to ML_DMEM value offset 0x200 - Expected: 0xfcfcfcfc | "
         "Actual: %x",
         mem_val);
 
-  mem_val = mmio_region_read32(ml_dmem_base_addr, 0x203C);
-
-  CHECK(mem_val == 0xEEC7C374,
-        "ISP Write to ML_DMEM value offset 0x203C - Expected: 0xEEC7C374 | "
+  mem_val = mmio_region_read32(ml_dmem_base_addr, 0x23C);
+  CHECK(mem_val == 0x90909090,
+        "ISP Write to ML_DMEM value offset 0x23C - Expected: 0x90909090 | "
         "Actual: %x",
         mem_val);
 
-  mem_val = mmio_region_read32(ml_dmem_base_addr, 0x0000);
-  CHECK(mem_val == 0xFFFFFFFF,
-        "ISP Write to ML_DMEM value offset 0x0000 - Expected: 0xFFFFFFFF | "
+  mem_val = mmio_region_read32(ml_dmem_base_addr, 0x0010);
+  CHECK(mem_val == 0xd8d8d8d8,
+        "ISP Write to ML_DMEM value offset 0x0010 - Expected: 0xd8d8d8d8 | "
         "Actual: %x",
         mem_val);
 
-  mem_val = mmio_region_read32(ml_dmem_base_addr, 0x000C);
-  CHECK(mem_val == 0xE1E9FDF8,
-        "ISP Write to ML_DMEM value offset 0x000C - Expected: 0xE1E9FDF8 | "
+  mem_val = mmio_region_read32(ml_dmem_base_addr, 0x0030);
+  CHECK(mem_val == 0x90909090,
+        "ISP Write to ML_DMEM value offset 0x0030 - Expected: 0x90909090 | "
         "Actual: %x",
         mem_val);
 

@@ -9,11 +9,16 @@ local_repository(
     path = "../opentitan-upstream",
 )
 
-# TODO(b/248356571): Replace isp with vendor.
 new_local_repository(
-    name = "isp",
+    name = "isp_yocto",
     build_file = "third_party/vendor/BUILD",
-    path = "../../hw/ip/isp",
+    path = "../../hw/ip/isp/ispyocto",
+)
+
+new_local_repository(
+    name = "axi2sramcrs",
+    build_file = "third_party/vendor/BUILD",
+    path = "../../hw/ip/isp/axi2sramcrs",
 )
 
 new_local_repository(

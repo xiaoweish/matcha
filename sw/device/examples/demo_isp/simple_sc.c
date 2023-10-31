@@ -25,8 +25,8 @@
 
 #if defined(ISP_WRAPPER_IRQ)
 #include "sw/device/tests/smc/smc_isp_wrapper_irq_test_fpga_nexus_bin_c.h"
-#elif defined(ISP_WRAPPER_TPG_64_64)
-#include "sw/device/tests/smc/smc_isp_wrapper_tpg_64_64_test_fpga_nexus_bin_c.h"
+#elif defined(ISP_WRAPPER_TPG_128_64)
+#include "sw/device/tests/smc/smc_isp_wrapper_tpg_128_64_test_fpga_nexus_bin_c.h"
 #elif defined(ISP_LIVE_CAM)
 #include "sw/device/examples/demo_isp/isp_live_cam_test_smc_fpga_nexus_bin_c.h"
 #endif

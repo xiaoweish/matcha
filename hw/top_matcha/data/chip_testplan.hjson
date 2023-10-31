@@ -3923,7 +3923,7 @@
             - SW check back data and compare with the golden pattern.
              '''
       stage: V2
-      tests: ["chip_sw_smc_isp_wrapper_tpg_64_64_test"]
+      tests: ["chip_sw_smc_isp_wrapper_tpg_128_64_test"]
     }
     {
       name: chip_sw_smc_isp_dma_smoketest

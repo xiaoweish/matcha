@@ -17,7 +17,7 @@
 // ISP TPG mode with user defined resolution: 120x64, which covers the reg
 // access, two interrupts, dma to dl_mem path.
 
-#include "external/isp/isppico/simulator_linux/code_sample/includeISP/isp_wrapper_register_address.h"
+#include "external/isp_yocto/include/yocto_isp_register_address.h"
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/camera_hm01b0.h"
@@ -72,7 +72,7 @@ static void handle_isp_wrapper_isrs(const dif_rv_plic_irq_id_t interrupt_id) {
   //  dif_isp_wrapper_irq_t isp_ctrl_irq = 0;
   uint32_t isp_status = mmio_region_read32(isp_wrapper.base_addr, ISP_MIS);
   uint32_t mi_status =
-      mmio_region_read32(isp_wrapper.base_addr, ISP_MI_MIS_ADDR);
+      mmio_region_read32(isp_wrapper.base_addr, MI_MIS);
 
   switch (interrupt_id) {
     case kTopMatchaPlicIrqIdIspWrapperIsp:

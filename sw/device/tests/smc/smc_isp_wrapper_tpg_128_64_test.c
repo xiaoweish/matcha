@@ -33,16 +33,13 @@ void _ottf_main(void) {
   dif_uart_t smc_uart;
   dif_isp_wrapper_t isp_wrapper;
   uint32_t en_result = 0x0;
+  uint32_t mp_frame_end_mask = 0x1;
 
-  uint32_t golden_data[32] = {
-      0xffffffff, 0xfaffffff, 0xe1e1e1e5, 0xc1dee1e1, 0xb3b3b1a9, 0xabb2b3b3,
-      0x95959597, 0xa7a99595, 0x6a6a6a63, 0x696a6a6a, 0x4c4c4f58, 0x394e4c4c,
-      0x1e1e1e1f, 0x1c1e1e1e, 0x209,      0x0,        0x80808080, 0x82728080,
-      0x94009113, 0x780f9400, 0xac0b82,   0x49200ac,  0x142c1239, 0x6738162c,
-      0xecd4e3b7, 0xedcaecd4, 0xff57fa78, 0xd28cff57, 0x6cff70fa, 0x6ef16cff,
-      0x80807c96, 0x80808080};
+  uint32_t golden_data[8] = {
+      0xfcfcfcfc, 0xd8d8d8d8, 0xb4b4b4b4, 0x90909090, 0x6c6c6c6c, 0x48484848,
+      0x24242424, 0x0};
 
-  uint32_t golden_data_mask = 0xf;
+  uint32_t golden_data_mask = 0x7;
   uint32_t golden_data_size = 0x2000;
 
   test_status_set(kTestStatusInTest);
@@ -59,11 +56,12 @@ void _ottf_main(void) {
                    &isp_wrapper),
                "isp_wrapper failed to start");
 
-  CHECK_DIF_OK(dif_isp_wrapper_set_tpg_64_64_en(&isp_wrapper),
-               "isp_wrapper failed to set to 64*64 TPG mode");
+  CHECK_DIF_OK(dif_isp_wrapper_set_en(&isp_wrapper),
+               "isp_wrapper failed to set to 128*64 TPG mode");
 
-  while (en_result != 0x3D) {
+  while ((en_result & mp_frame_end_mask) == 0) {
     CHECK_DIF_OK(dif_isp_wrapper_read_en(&isp_wrapper, &en_result));
+    busy_spin_micros(200);
   }
 
   mmio_region_t ml_dmem_base_addr =
@@ -74,11 +72,11 @@ void _ottf_main(void) {
 
   // Compare memory data
   // Y data resides in 0x0-0xfff. Cb data resides in 0x1000-0x1fff
-  for (uint32_t offset = 0, idx = 0; offset < golden_data_size;
-       offset = offset + 4, idx = (idx + 1) & golden_data_mask) {
-    uint32_t blk_offset = (offset >> 12) << 4;
+  for (uint32_t offset = 0; offset < golden_data_size; offset = offset + 4) {
+    uint32_t idx = (offset >> 4) & golden_data_mask;
+
     mem_val = mmio_region_read32(ml_dmem_base_addr, offset);
-    golden_val = golden_data[blk_offset + idx];
+    golden_val = golden_data[idx];
     CHECK(mem_val == golden_val,
           "Mismatch data at offset %h - Expected: %h | Actual: %h", offset,
           golden_val, mem_val);

@@ -386,17 +386,17 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
-    name = "isp_wrapper_tpg_64_64_test",
+    name = "isp_wrapper_tpg_128_64_test",
     srcs = [
         "simple_sec.c",
-        "//sw/device/tests/smc:smc_isp_wrapper_tpg_64_64_test_fpga_nexus_bin_c.h",
+        "//sw/device/tests/smc:smc_isp_wrapper_tpg_128_64_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
     ],
     defines = [
-        "ISP_TPG_64_64_TEST",
+        "ISP_TPG_128_64_TEST",
         "HAS_SMC_BIN",
     ],
     per_device_deps = sec_fpga_device,
@@ -703,7 +703,7 @@ test_suite(
         "//sw/device/tests/smc:verilator_ml_top_irq_test",
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_irq_test",
         "//sw/device/tests/smc:verilator_smc_isp_wrapper_test",
-        "//sw/device/tests/smc:verilator_smc_isp_wrapper_tpg_64_64_test",
+        "//sw/device/tests/smc:verilator_smc_isp_wrapper_tpg_128_64_test",
     ],
 )
 
