@@ -594,7 +594,6 @@ module chip_${top["name"]}_${target["name"]} #(
     .info_o(fpga_info)
   );
 
-  // TO-DO(pbf): fix the new 4 clock sources: smc, ml, video, audio
   // Currently use te same clk_main for smc, ml and video, while 48mhz for audio.
   ast_pkg::clks_osc_byp_t clks_osc_byp;
   assign clks_osc_byp = '{

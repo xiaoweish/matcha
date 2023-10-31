@@ -63,9 +63,9 @@
       { name: "usb",  aon: "no",  freq: "48000000" }
       { name: "aon",  aon: "yes", freq: "200000", ref: true}
       { name: "smc",  aon: "no",  freq: "96000000" }
-      { name: "ml",   aon: "no",  freq: "96000000" } //TO-DO(pbf): Change to 250Mhz to match ASIC late,
-      { name: "video",aon: "no",  freq: "96000000" } //TO-DO(pbf): Change to 192Mhz to match ASIC late,
-      { name: "audio",aon: "no",  freq: "48000000" }  //TO-DO(pbf): Change to 12.288Mhz to match ASIC late,
+      { name: "ml",   aon: "no",  freq: "96000000" }
+      { name: "video",aon: "no",  freq: "96000000" }
+      { name: "audio",aon: "no",  freq: "48000000" }  // TODO: Change to 12.288Mhz later to match ASIC
     ],
 
     // Derived clock source attributes
@@ -966,7 +966,6 @@
                   },
       // Memory regions must be associated with a dedicated
       // TL-UL device interface.
-      // TODO(pbf): Shrink memory size late. Currently use 4MB to match simulator setting.
       memory: {
         dmem: {
             label:    "ram_ml_dmem",
@@ -995,7 +994,7 @@
       base_addr: "0x54011000",
       intr_to: "smc",
     },
-    { name: "i2s0", //TODO Waiting on audio clock to be ready. USB clk used temporarily.
+    { name: "i2s0", // TODO: Waiting on audio clock to be ready. USB clk used temporarily.
       type: "i2s",
       clock_srcs: {clk_i: "io_div4", clk_audio_i: "audio"},
       clock_group: "peri",

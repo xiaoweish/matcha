@@ -54,7 +54,6 @@ module cam_ctrl
   );
 
 
-// TO-DO(pbf): Double check if needed to add debounce logic or edge detection logic for cam_int.
  prim_intr_hw #(.Width(1)) intr_hw_motion_detect (
     .clk_i,
     .rst_ni,

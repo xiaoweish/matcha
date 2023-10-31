@@ -166,10 +166,10 @@
     },
   ],
   connections: {
-    // TO-DO(pbf): the connection from main(security core) to some of SMC subsystem peripheral,
-    //             such as smc_uart, rv_timer_smc, cam_i2c, cam_ctrl, isp_wrapper are
-    //             optional to allow software test running from security core, they may be removed
-    //             in the final silicon netlist.
+    // TODO: connections from main xbar (security core) to some of the SMC subsystem peripherals,
+    //       such as smc_uart, rv_timer_smc, cam_i2c, cam_ctrl, isp_wrapper are optional to
+    //       allow software tests to run from the security core. They may be removed
+    //       in the final silicon netlist.
     main:  ["ram_smc", "smc_ctrl", "smc_uart", "rv_timer_smc", "cam_i2c", "cam_ctrl",
              "ml_top.dmem","ml_top.core", "isp_wrapper", "dma_smc", "spi_host2", "rv_timer_smc2", "i2s0"],
 

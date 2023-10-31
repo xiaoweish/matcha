@@ -807,7 +807,8 @@ module smc_cs_registers #(
            mie_d.irq_s_software = csr_wdata_int[CSR_SSIX_BIT] & mideleg_q[CSR_SSIX_BIT];
            mie_d.irq_s_timer    = csr_wdata_int[CSR_STIX_BIT] & mideleg_q[CSR_STIX_BIT];
            mie_d.irq_s_external = csr_wdata_int[CSR_SEIX_BIT] & mideleg_q[CSR_SEIX_BIT];
-          mie_d.irq_fast       = csr_wdata_int[CSR_MFIX_BIT_HIGH:CSR_MFIX_BIT_LOW];
+           // TODO: Determine fast IRQ delegation behavior
+           mie_d.irq_fast       = csr_wdata_int[CSR_MFIX_BIT_HIGH:CSR_MFIX_BIT_LOW];
         end
 
         CSR_SCOUNTEREN: begin
@@ -860,7 +861,7 @@ module smc_cs_registers #(
             // ASID value itself
             if (satp_d.asid == 9'b111111111) begin
               satp_d.asid = satp_q.asid;
-              // TODO(hoangm): Temporarily disable implemented ASIDLEN read
+              // TODO: Temporarily disable implemented ASIDLEN read
               // feature due to multiple driver conflct. This feature is
               // optional in S-mode - determine if we want to remove or refactor.
               //asid_width_read_d = 1'b1;

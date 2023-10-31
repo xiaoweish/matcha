@@ -519,7 +519,6 @@ module pwrmgr_fsm import pwrmgr_pkg::*; import pwrmgr_reg_pkg::*;(
   // power sequence
   assign ips_clk_en_o.main_ip_clk_en = ip_clk_en_q;
   assign ips_clk_en_o.io_ip_clk_en = ip_clk_en_q;
-  // TO-DO(pbf): double check if this is ok:
   assign ips_clk_en_o.smc_ip_clk_en = ip_clk_en_q;
   assign ips_clk_en_o.ml_ip_clk_en = ip_clk_en_q;
   assign ips_clk_en_o.video_ip_clk_en = ip_clk_en_q;

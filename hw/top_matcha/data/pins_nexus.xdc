@@ -17,7 +17,6 @@
 ## Nexus FPGA Board.
 
 ## Clock Signal: 100Mhz REFCLK (Pin U13 and T13 at Bank 72)
-## TODO(pbf): Nexus board routed as diff-pair. Use LVDS or DIFF-SSTL18?
 set_property -dict { PACKAGE_PIN U13 IOSTANDARD DIFF_SSTL18_I } [get_ports { IO_CLK }]; # CK_100M00_FPGA_1_P
 set_property -dict { PACKAGE_PIN T13 IOSTANDARD DIFF_SSTL18_I } [get_ports { IO_CLK_N }]; # CK_100M00_FPGA_1_N
 
@@ -34,7 +33,7 @@ set_property -dict { PACKAGE_PIN T13 IOSTANDARD DIFF_SSTL18_I } [get_ports { IO_
 
 ## LEDs in Bank 68 LVCMOS12
 set_property -dict { PACKAGE_PIN R36  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOA8 }]; #LED_B_0
-# 6/23/23. pbf comment out following LEDs pins, re-cycled IOB0-6 for Camera interface
+# Commented out following LEDs pins, re-cycled IOB0-6 for camera interface. Keeping for reference.
 #set_property -dict { PACKAGE_PIN T31  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOB0 }]; #LED_B_1
 #set_property -dict { PACKAGE_PIN P31  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOB1 }]; #LED_B_2
 #set_property -dict { PACKAGE_PIN N37  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOB2 }]; #LED_B_3
@@ -50,7 +49,7 @@ set_property -dict { PACKAGE_PIN R36  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports {
 set_property -dict { PACKAGE_PIN AT30 IOSTANDARD LVCMOS18 }  [get_ports { IOC8 }]; #FPGA_SW0  #tap0
 set_property -dict { PACKAGE_PIN AT31 IOSTANDARD LVCMOS18 }  [get_ports { IOC5 }]; #FPGA_SW1  #tap1
 
-# 6/23/23. pbf comment out following SW pins, re-cycled IOA2-7 for Camera interface
+# Removed following SW pins, re-cycled IOA2-7 for camera interface. Keeping for reference.
 #set_property -dict { PACKAGE_PIN AR32 IOSTANDARD LVCMOS18 }  [get_ports { IOA2 }]; #FPGA_SW2
 #set_property -dict { PACKAGE_PIN AR33 IOSTANDARD LVCMOS18 }  [get_ports { IOA3 }]; #FPGA_SW3
 ## Switches (another 4 in Bank66 for Nexus: FPGA_SW[4-7] LVCMOS18, to both DIP switch SW47 and debug header J259)
@@ -80,7 +79,6 @@ set_property -dict { PACKAGE_PIN AW20 IOSTANDARD LVCMOS18 } [get_ports { SPI_DEV
 ## JTAG (Dedicate JTAG pin header for ARM/RISC-V, connected to header J291 through level shifter U291)
 ## in bank 65 and 66 LVCMOS18
 ## This is different from CW310 in which JTAG and SPI_Device are overlaid.
-## TODO(pbf): Check PULLUP/DN for JTAG signals
 set_property -dict { PACKAGE_PIN BE18 IOSTANDARD LVCMOS18 PULLTYPE PULLDOWN } [get_ports { IOR0 }]; #JTAG TMS (FPGA_ARM_TMS)
 set_property -dict { PACKAGE_PIN BE17 IOSTANDARD LVCMOS18 PULLTYPE PULLDOWN } [get_ports { IOR1 }]; #JTAG TDO (FPGA_ARM_TDO)
 set_property -dict { PACKAGE_PIN BB19 IOSTANDARD LVCMOS18 PULLTYPE PULLDOWN } [get_ports { IOR2 }]; #JTAG TDI (FPGA_ARM_TDI)
@@ -95,7 +93,6 @@ set_property -dict { PACKAGE_PIN C13 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_
 set_property -dict { PACKAGE_PIN C12 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D2 }]; #SD2 (FLASH1_D2)
 set_property -dict { PACKAGE_PIN H15 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [get_ports { SPI_HOST_D3 }]; #SD3 (FLASH1_D3)
 set_property -dict { PACKAGE_PIN A14 IOSTANDARD LVCMOS18 } [get_ports { SPI_HOST_CS_L }]; #CSB (FLASH1_CSB)
-## TODO(pbf): assign reset pin for external Flash.
 set_property -dict { PACKAGE_PIN C15 IOSTANDARD LVCMOS18 PULLTYPE PULLUP } [ get_ports { IOC12 }]; #RSTB (FLASH1_RSTB)
 
 ## Nexus PMOD3 connect to interace Connector (J263, 3.3V through level shifter), Bank62 LVCMOS18
@@ -130,7 +127,6 @@ set_property -dict { PACKAGE_PIN AV39  IOSTANDARD LVCMOS18 } [get_ports { IOD5 }
 
 
 ### Nexus PMOD1 and 2 for Valiant camera parallel interace Connector (J255), Bank63 LVCMOS18
-### 6/23/23. pbf changed Cam interface (ISP_DVP_*, CAM_SCL, CAM_SDA CAM_INT, CAM_TRIG) from DIO to MIO.
 set_property -dict { PACKAGE_PIN AK29  IOSTANDARD LVCMOS18 } [get_ports { IOB0 }];   #PMOD1_7_FPGA -ISP_DVP_D0
 set_property -dict { PACKAGE_PIN AL29  IOSTANDARD LVCMOS18 } [get_ports { IOB1 }];   #PMOD1_1_FPGA -ISP_DVP_D1
 set_property -dict { PACKAGE_PIN AL31  IOSTANDARD LVCMOS18 } [get_ports { IOB2 }];   #PMOD1_8_FPGA -ISP_DVP_D2
@@ -151,7 +147,6 @@ set_property -dict { PACKAGE_PIN AT37  IOSTANDARD LVCMOS18 } [get_ports { IOA7 }
 
 
 # PMOD4: (Bank62) Temporarily repurposed for demo display. SPI + 2x (incl CS) + 2x GPIO Required.
-# 6/23/23. pbf changed SPI_HOST2 interface from DIO to MIO.
 set_property -dict { PACKAGE_PIN AY38 IOSTANDARD LVCMOS18 } [get_ports { IOB10 }];      #PMOD4_1_FPGA -SPI_HOST2_D0
 set_property -dict { PACKAGE_PIN BA39 IOSTANDARD LVCMOS18 } [get_ports { IOB11 }];      #PMOD4_2_FPGA -SPI_HOST2_D1
 set_property -dict { PACKAGE_PIN AW35 IOSTANDARD LVCMOS18 } [get_ports { IOB12 }];      #PMOD4_3_FPGA -SPI_HOST2_D2
@@ -160,7 +155,7 @@ set_property -dict { PACKAGE_PIN AY40 IOSTANDARD LVCMOS18 } [get_ports { IOR12 }
 set_property -dict { PACKAGE_PIN BA40 IOSTANDARD LVCMOS18 } [get_ports { IOR13 }];      #PMOD4_8_FPGA -SPI_HOST2_CS_L
 #set_property -dict { PACKAGE_PIN AW36 IOSTANDARD LVCMOS18 } [get_ports { IOB7 }];      #PMOD4_9_FPGA
 #set_property -dict { PACKAGE_PIN BC40 IOSTANDARD LVCMOS18 } [get_ports { IOB8 }];      #PMOD4_10_FPGA
- 
+
 ##OLD## J271 pins for prototyping. Bank 63 -- IOB7/8 previously for display control moved. IOD0/1 will be used for display control signals for demo.
 # set_property -dict { PACKAGE_PIN AK30 IOSTANDARD LVCMOS18 } [get_ports { xx }];       #EXP1x10_J271_P1
 # set_property -dict { PACKAGE_PIN AJ30 IOSTANDARD LVCMOS18 } [get_ports { xx }];       #EXP1x10_J271_P3
@@ -201,7 +196,6 @@ set_property -dict { PACKAGE_PIN BC15  IOSTANDARD LVCMOS18 } [get_ports { IOC9 }
 #set_property -dict { PACKAGE_PIN AY17   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_SENSE }]; #USB0_VBUS_SENSEB
 #set_property -dict { PACKAGE_PIN AU21  IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_OE_N }]; #USB0_OEB
 #set_property -dict { PACKAGE_PIN AV21   IOSTANDARD LVCMOS18 } [get_ports { IO_UPHY_D_RX }]; #USB0_RCV
-## TODO(pbf): Re-use port IO_UPHY_SPD/SUS for MODE/CFG of TI USB1T1105A tranciver. Need to tie either high or low with logic.
 #set_property -dict { PACKAGE_PIN BA21  IOSTANDARD LVCMOS18 PULLTYPE PULLUP} [get_ports { IO_UPHY_SPD }]; #USB0_MODE
 #set_property -dict { PACKAGE_PIN AT21  IOSTANDARD LVCMOS18 PULLTYPE PULLUP} [get_ports { IO_UPHY_SUS }]; #USB0_CFG
 
@@ -242,11 +236,6 @@ set_property -dict { PACKAGE_PIN W32  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports {
 #set_property -dict { PACKAGE_PIN V30  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOR11 }]; #PBB2  BUTTON MOVED TO SPI
 #set_property -dict { PACKAGE_PIN T36  DRIVE 8 IOSTANDARD LVCMOS12 } [get_ports { IOR12 }]; #PBB3  BUTTON MOVED TO SPI
 
-## # 6/23/23. pbf comment out following two placeholder bank assignment and reuse the IOB/IORs for SPI_host2
-# Placeholder 1.8V BANK63 GPIO  J2611
-#set_property -dict { PACKAGE_PIN AL36 IOSTANDARD LVCMOS18 } [get_ports { IOB10 }]; #FPGA_EXP6X1_1_P2
-#set_property -dict { PACKAGE_PIN AM34 IOSTANDARD LVCMOS18 } [get_ports { IOB11 }]; #FPGA_EXP6X1_1_P3
-#set_property -dict { PACKAGE_PIN AM36 IOSTANDARD LVCMOS18 } [get_ports { IOB12 }]; #FPGA_EXP6X1_1_P4
 # Placeholder 1.8V BANK63 GPIO  J2612
 set_property -dict { PACKAGE_PIN AJ33 IOSTANDARD LVCMOS18 } [get_ports { IOR8 }]; #FPGA_EXP6X1_2_P4 DIRECT ec_rst_l
 set_property -dict { PACKAGE_PIN AJ32 IOSTANDARD LVCMOS18 } [get_ports { IOR9 }]; #FPGA_EXP6X1_2_P5 DIRECT flash_wp_l

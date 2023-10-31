@@ -33,7 +33,6 @@ package ml_pkg;
   parameter int DMemAw = $clog2(DMemSize);  // Width of address bus
 
   // Physical Macro related parameters
-  // TO-DO (pbf): DMemMacroDepth to be decided.
   parameter int DMemMacroDepth = 8 * KB;
 
   parameter int DMemMacroWidth = 32;

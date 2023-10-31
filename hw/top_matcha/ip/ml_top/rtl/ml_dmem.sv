@@ -224,8 +224,6 @@ module ml_dmem
     .io_out_rdata    (dmem_rdata)
   );
 
-  // TODO(pbf): Currently is just for FPGA utilization exercise, will change
-  // the Width/Depth after adding xbar_sram.
   prim_ram_1p_adv #(
     .Width(256),
     .Depth(131072),

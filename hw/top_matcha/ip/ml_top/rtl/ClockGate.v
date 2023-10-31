@@ -17,8 +17,8 @@ module ClockGate(
   input         enable,  // '1' passthrough, '0' disable.
   output        clk_o
 );
-// TO-DO(pbf): Bypass clock gate for now. It cause FPGA build failure and
-// simulation issue
+// Note: Bypass clock gate for now. It causes FPGA build failures and
+// simulation issues
 assign clk_o = clk_i;
 /*
 reg clk_en;

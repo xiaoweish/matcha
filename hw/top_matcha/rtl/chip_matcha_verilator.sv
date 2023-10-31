@@ -297,7 +297,6 @@ module chip_matcha_verilator (
     .clk_o(clk_aon)
   );
 
-  // TODO(pbf): assign different frequency for new clocks: smc, ml,video,audio
   ast_pkg::clks_osc_byp_t clks_osc_byp;
   assign clks_osc_byp = '{
     usb: clk_i,
