@@ -197,15 +197,14 @@
   num_cores: "2",
 
   // `module` defines the peripherals.
-  // Details are coming from each modules' config file `ip.hjson`
-  // Define parameter here
+  // Details come from each modules' config file `ip.hjson`:
   // attr: There are a few types of modules supported
      //   normal(default): Normal, non-templated modules that will be instantiated
      //   templated:   These modules are templated and must be run through topgen
      //   ipgen:       These modules are the same as templated but use the new ipgen flow
      //   reggen_top:  These modules are not templated, but need to have reggen run
-     //                because they live exclusively in hw/top_* instead of hw/ip_*.
-     //                These modules are also instantiated in the top level.
+     //                because they live exclusively in hw/top_* (Matcha) instead of
+     //                hw/ip_* (OpenTitan). These modules are also instantiated in the top level.
      //   reggen_only: Similar to reggen_top, but are not instantiated in the top level.
      // intr_to:
      //   smc:         These modules with this parameter will send interrupt to smc core.
