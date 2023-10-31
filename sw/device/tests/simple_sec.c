@@ -50,8 +50,8 @@
 #include "sw/device/tests/smc/smc_atomics_test_fpga_nexus_bin_c.h"
 #elif defined(ISP_IRQ_TEST)
 #include "sw/device/tests/smc/smc_isp_wrapper_irq_test_fpga_nexus_bin_c.h"
-#elif defined(ISP_TPG_64_64_TEST)
-#include "sw/device/tests/smc/smc_isp_wrapper_tpg_64_64_test_fpga_nexus_bin_c.h"
+#elif defined(ISP_TPG_128_64_TEST)
+#include "sw/device/tests/smc/smc_isp_wrapper_tpg_128_64_test_fpga_nexus_bin_c.h"
 #elif defined(ML_TOP_IRQ_TEST)
 #include "sw/device/tests/smc/smc_ml_top_irq_test_fpga_nexus_bin_c.h"
 #endif
@@ -84,7 +84,7 @@ void _ottf_main(void) {
 #endif
 
 #if defined(CAM_I2C_TEST) || defined(ISP_IRQ_TEST) || \
-    defined(ISP_TPG_64_64_TEST)
+    defined(ISP_TPG_128_64_TEST)
   CHECK_DIF_OK(pinmux_testutils_configure_isp_wrapper(&pinmux));
 #endif
 

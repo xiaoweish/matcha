@@ -39,17 +39,17 @@ sec_flash_binary(
 )
 
 sec_flash_binary(
-    name = "isp_tpg_64_64_test",
+    name = "isp_tpg_128_64_test",
     srcs = [
         "simple_sc.c",
-        "//sw/device/tests/smc:smc_isp_wrapper_tpg_64_64_test_fpga_nexus_bin_c.h",
+        "//sw/device/tests/smc:smc_isp_wrapper_tpg_128_64_test_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
         "-ffreestanding",
     ],
     defines = [
-        "ISP_WRAPPER_TPG_64_64",
+        "ISP_WRAPPER_TPG_128_64",
     ],
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],

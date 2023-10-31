@@ -249,9 +249,9 @@ smc_flash_binary(
 )
 
 smc_flash_binary(
-    name = "smc_isp_wrapper_tpg_64_64_test",
+    name = "smc_isp_wrapper_tpg_128_64_test",
     srcs = [
-        "smc_isp_wrapper_tpg_64_64_test.c",
+        "smc_isp_wrapper_tpg_128_64_test.c",
     ],
     copts = [
         "-nostdlib",
@@ -396,10 +396,10 @@ matcha_verilator_test(
 )
 
 matcha_verilator_test(
-    name = "verilator_smc_isp_wrapper_tpg_64_64_test",
+    name = "verilator_smc_isp_wrapper_tpg_128_64_test",
     timeout = "long",
     sec_flash_binary = "//sw/device/tests:simple_sec",
-    smc_flash_binary = ":smc_isp_wrapper_tpg_64_64_test",
+    smc_flash_binary = ":smc_isp_wrapper_tpg_128_64_test",
 )
 
 matcha_verilator_test(

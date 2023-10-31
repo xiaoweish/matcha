@@ -15,7 +15,7 @@ filegroup(
         "@lowrisc_opentitan//hw/vendor:BUILD",
         # Place the following file to make compilation works
         "//hw:check_tool_requirements.core",
-        # TODO(b/248356571): Replace with @vendor//:BUILD
-        "@isp//:BUILD",
+        "@axi2sramcrs//:BUILD",
+        "@isp_yocto//:BUILD",
     ],
 )
