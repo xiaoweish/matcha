@@ -2,24 +2,22 @@
 
 ## About the project
 
-[Matcha] will be an open source SOC(system on chip) project.
-<!-- TODO(pbf): Will add more project description when ready.-->
+Matcha is an open-source reference hardware implementation for Project Open Se Cura,
+a low-power, secure embedded platform for ambient ML applications.
 
 ## About this repository
 
-This repository contains hardware, software and utilities written as part of the
-Matcha project. Plus it leverages the Opentitan Repository for its HW IPs,
-templates and utilities.
+This repository contains hardware (RTL), software, and utilities written as part of
+the Matcha project.
 
 ## Documentation
 
-The project contains comprehensive documentation of all IPs and tools. You can
-access it.
-<!-- TODO(pbf): Add link to documents -->.
+The project contains comprehensive documentation of the SOC, all IPs, and tools.
+<!-- TODO: Add link to documents -->.
 
 ## How to contribute
 
-Have a look at our [GettingStarted Guide](https://spacebeaker.googlesource.com/shodan/docs/+/refs/heads/master/GettingStarted.md#developing-in-this-codebase)
+Have a look at our [GettingStarted Guide](https://opensecura.googlesource.com/docs/+/refs/heads/master/GettingStarted.md)
 for guidelines on how to contribute code to this repository.
 
 ## Licensing
@@ -30,7 +28,7 @@ License, Version 2.0 (see [LICENSE](./LICENSE) for full text).
 ## Prerequisites
 
 Development for matcha requires that the necessary tools and prerequisites be
-installed.  See [GettingStarted Guide](https://spacebeaker.googlesource.com/shodan/docs/+/refs/heads/master/GettingStarted.md#developing-in-this-codebase)
+installed.  See [GettingStarted Guide](https://opensecura.googlesource.com/docs/+/refs/heads/master/GettingStarted.md)
 
 To setup the build system, run following steps at root of repo:
 
@@ -56,13 +54,14 @@ m tools
 <root_dir>/hw/matcha/
     hw/top_matcha/
         BUILD
+        cdc/
         data/
         dv/
         formal/
         ip/
         ip_autogen/
-        ip_templates/
         lint/
+        rdc/
         rtl/
         sw/
         syn/
@@ -73,12 +72,12 @@ m tools
     sw/
         BUILD
         device/
-        hw_tests/
-        Maefile
     util/
         BUILD
-        topgen/
-        topgen_util
+        dvsim_matcha/
+        make_new_dif/
+        openocd/
+        topgen_util/
         topgen_matcha.py
 
 <root_dir>/hw/opentitan_upstream/
@@ -170,4 +169,4 @@ item.*
 
 ## DV flow
 
- [Setup DV flow](doc/getting_started/setup_dv.md)
+ [Setup DV flow](./doc/getting_started/setup_dv.md)
