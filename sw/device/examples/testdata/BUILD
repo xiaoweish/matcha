@@ -1,4 +1,4 @@
-# Copyright 2023 Google contributors.
+# Copyright 2023 Google LLC
 
 load("//rules:matcha.bzl", "bin_to_c_file")
 

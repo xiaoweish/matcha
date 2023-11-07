@@ -1,5 +1,5 @@
 // Copyright 2023 Google LLC
-// Copyright 2023 lowRISC contributors
+// Copyright lowRISC contributors.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -13,18 +13,17 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//
+
 // This file is the top level for the AI/ML Core. It instantiates the
 // following units:
-//   TLUL:      2 independent TLUL target ports to access core_crtl and D-Mem
+//   TLUL:      2 independent TLUL target ports to access core_ctrl and D-Mem
 //   AXI4:      AXI2_SRAM_Adapter for ISP interface
-//   XBAR_SRAM: SRAM Corssbar (To-be-added)
-//   Kelvin :   RISC-V Vector Core Implementation (To-be-added)
+//   Kelvin:    RISC-V Vector Core Implementation
 //   D-Mem:     Data memory
-//   CORE_CTRL: Control/Status registers for controlling this design. This is not the same
+//   Core_Ctrl: Control/Status registers for controlling this design. This is not the same
 //              as CSR implemented inside RV32IV as part of the RISC-V
 //              definitions
-//
+
 module ml_top #(
 ) (
   input logic       rst_ni,
@@ -40,18 +39,18 @@ module ml_top #(
   input  tlul_pkg::tl_h2d_t  core_tl_i,
   output tlul_pkg::tl_d2h_t  core_tl_o,
 
-  // ISP Memory Interfaces (Only reserve write channel)
-    input                      isp_cvalid_i,
-    output logic               isp_cready_o,
-    input                      isp_cwrite_i,
-    input        [21:0]        isp_caddr_i,
-    input        [255:0]       isp_wdata_i,
-    input        [31:0]        isp_wmask_i,
+  // ISP Memory Interfaces (only reserve write channel)
+  input                      isp_cvalid_i,
+  output logic               isp_cready_o,
+  input                      isp_cwrite_i,
+  input   [21:0]             isp_caddr_i,
+  input   [255:0]            isp_wdata_i,
+  input   [31:0]             isp_wmask_i,
 
   // Interrupts
-  output logic  intr_host_req_o,
-  output logic  intr_finish_o,
-  output logic  intr_fault_o
+  output logic               intr_host_req_o,
+  output logic               intr_finish_o,
+  output logic               intr_fault_o
 
 );
 
@@ -72,12 +71,12 @@ module ml_top #(
 
   logic              core0_host_req, core0_finish, core0_fault;
 
-  // CSR Registers
+  // CSRs
   ml_top_reg_pkg::ml_top_core_reg2hw_t                      reg2hw;
   ml_top_reg_pkg::ml_top_core_hw2reg_t                      hw2reg;
   ml_top_reg_pkg::ml_top_reg2hw_ctrl_reg_t                  ctrl;
 
-  // Interrupt event, to be wired to correct source
+  // Interrupt events
   logic event_host_req;
   logic event_finish;
   logic event_fault;

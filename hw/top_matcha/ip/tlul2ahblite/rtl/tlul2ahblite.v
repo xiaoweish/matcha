@@ -14,14 +14,14 @@
 
 module tlul2ahblite #(
   parameter  TlulDataWidth    = 32,
-  parameter  AhbLiteDataWidth     = 32,
+  parameter  AhbLiteDataWidth = 32,
   parameter  IdWidth          = 8,
   parameter  TimeoutLimit     = 16'hffff,
   parameter  SizeWidth        = 2
 ) (
     clk,
     rstn,
-  //TL-UL interface
+    // TL-UL interface
     a_opcode,
     a_size,
     a_source,
@@ -39,7 +39,7 @@ module tlul2ahblite #(
     d_valid,
     d_data,
 
-  //AhbLite signals	
+    // AhbLite signals
     haddr,
     hburst,
     hsize,
@@ -50,7 +50,7 @@ module tlul2ahblite #(
     hreadyout,
     hresp,
     hsel,
-    hready  
+    hready
 );
 
 localparam TlulStrbWidth    = TlulDataWidth>>3;
@@ -77,18 +77,18 @@ output [SizeWidth-1:0]      d_size;
 output                      d_valid;
 output [TlulDataWidth-1:0]  d_data;
 
-//AHB Lite interface
-output [31:0]			haddr;			
-output [2:0]			hburst;			
-output				hready;			
-output				hsel;			
-output [2:0]			hsize;			
-output [1:0]			htrans;			
-output [AhbLiteDataWidth-1:0] 	hwdata;		
-output				hwrite;	
+// AHB Lite interface
+output [31:0]			haddr;
+output [2:0]			hburst;
+output				hready;
+output				hsel;
+output [2:0]			hsize;
+output [1:0]			htrans;
+output [AhbLiteDataWidth-1:0] 	hwdata;
+output				hwrite;
 input  [AhbLiteDataWidth-1:0] 	hrdata;
 input 				hreadyout;
-input				hresp;		
+input				hresp;
 
 
 
@@ -111,7 +111,7 @@ wire [SizeWidth-1:0] 	size;			// From u_tlul_dec of tlul_dec.v
 wire			wen;			// From u_tlul_dec of tlul_dec.v
 wire			wvalid_internal;			// From u_tlul_dec of tlul_dec.v
 // End of automatics
-tlul_dec #(   
+tlul_dec #(
            .TlulDataWidth  (TlulDataWidth),
            .IdWidth        (IdWidth),
            .TimeoutLimit   (TimeoutLimit)
@@ -153,7 +153,7 @@ tlul_dec #(
 
 
 
-ahblite_enc  #(   
+ahblite_enc  #(
            .AhbLiteDataWidth  (AhbLiteDataWidth),
            .TlulDataWidth (TlulDataWidth)
           ) u_ahblite_enc  (/*AUTOINST*/

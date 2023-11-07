@@ -1,4 +1,5 @@
 CAPI=2:
+# Copyright 2023 Google LLC
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
@@ -7,15 +8,22 @@ description: "Technology-independent Matcha toplevel"
 filesets:
   files_rtl_generic:
     depend:
+      - google:ahb:headers
+      - google:axi:headers
+      - google:ip:cam_ctrl
+      - google:ip:dma
+      - google:ip:isp_wrapper
+      - google:ip:i2s
+      - google:ip:ml_top
+      - google:ip:rv_core_smc
+      - google:ip:smc_ctrl
+      - google:ip:tlul_mailbox
+      - google:ip:tluh_adapter_sram
+      - google:systems:pwrmgr
       - lowrisc:ip:uart:0.1
       - lowrisc:opentitan:top_matcha_alert_handler
       - lowrisc:ip:gpio
-      - google:ip:smc_ctrl
-      - google:ip:cam_ctrl
-      - google:ip:dma
-      - google:ip:i2s
       - lowrisc:ip:rv_core_ibex
-      - google:ip:rv_core_smc
       - lowrisc:ip:rv_dm
       - lowrisc:opentitan:top_matcha_rv_plic
       - lowrisc:opentitan:top_matcha_rv_plic_smc
@@ -46,29 +54,22 @@ filesets:
       - lowrisc:ip:otp_ctrl
       - lowrisc:ip:lc_ctrl
       - lowrisc:ip:usbdev
-      - lowrisc:ip:ml_top
       - lowrisc:top_matcha:xbar_main
       - lowrisc:top_matcha:xbar_peri
       - lowrisc:top_matcha:xbar_smc
       - lowrisc:top_matcha:xbar_dbg
       - lowrisc:ip:rstmgr
-      - google:systems:pwrmgr
       - lowrisc:ip:aon_timer
       - lowrisc:ip:adc_ctrl
       - lowrisc:ip:sysrst_ctrl
       - lowrisc:ip:rom_ctrl
       - lowrisc:systems:clkmgr
       - lowrisc:systems:sensor_ctrl
-      - google:ip:tlul_mailbox
       - lowrisc:tlul:headers
-      - lowrisc:ahb:headers
-      - lowrisc:axi:headers
-      - lowrisc:ip:isp_wrapper
       - lowrisc:prim:all
       - lowrisc:prim:usb_diff_rx
       - lowrisc:prim:mubi
       - lowrisc:systems:top_matcha_pkg
-      - google:shodan:tluh_adapter_sram
       - "fileset_partner  ? (partner:systems:ast_pkg)"
       - "!fileset_partner ? (lowrisc:systems:ast_pkg)"
     files:

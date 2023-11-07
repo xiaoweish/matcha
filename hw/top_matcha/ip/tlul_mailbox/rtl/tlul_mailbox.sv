@@ -65,7 +65,7 @@ module tlul_mailbox
   logic   [1:0] w_mbox_flush, r_mbox_flush; // index is port
   data_t  [1:0] mbox_w_data,  mbox_r_data;  // index is port
   usage_t [1:0] mbox_usage;                 // index is the instantiated tlul_mailbox FIFO
-  // interrupt request from this slave port, level triggered, active high --> convert
+  // interrupt request from this device port, level triggered, active high --> convert
   logic   [1:0] slv_irq;
   logic   [1:0] clear_irq;
 

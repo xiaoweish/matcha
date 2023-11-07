@@ -30,7 +30,7 @@ module isp_wrapper #(
   output [21:0]  isp_caddr_o,
   output [255:0] isp_wdata_o,
   output [31:0]  isp_wmask_o,
-  
+
   //sensor signal
   input  cio_s_pclk_i, //sensor clk
   input  [7:0] cio_s_data_i,
@@ -190,7 +190,7 @@ module isp_wrapper #(
 
 axi2sramcrs u_axi2sramcrs (
     .aclk                               (clk_i),
-    .aresetn                            (rst_ni), 
+    .aresetn                            (rst_ni),
     .awid_s                             (axi_o.awid),
     .awaddr_s                           ({axi_o.awaddr[31:3],3'b0}),
     .awlen_s                            (axi_o.awlen),
@@ -214,7 +214,7 @@ axi2sramcrs u_axi2sramcrs (
     .bresp_s                            (axi_i.bresp),
     .bvalid_s                           (axi_i.bvalid),
     .bready_s                           (axi_o.bready),
-    .buser_s                            (),                             
+    .buser_s                            (),
     .awqos_s                            (4'b0),
     .sram_cvalid                        (isp_cvalid_o),
     .sram_cready                        (isp_cready_i),

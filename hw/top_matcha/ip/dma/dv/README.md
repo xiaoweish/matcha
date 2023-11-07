@@ -1,4 +1,4 @@
-**Copyright 2023 Google LLC.**
+**Copyright 2023 Google LLC**
 
 1. Set up environment:
 

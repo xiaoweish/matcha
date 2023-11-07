@@ -1,14 +1,14 @@
 CAPI=2:
-# Copyright 2023 Google LLC.
+# Copyright 2023 Google LLC
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
-name: "google:shodan:tluh_adapter_sram"
+name: "google:ip:tluh_adapter_sram"
 description: "TLUH SRAM Memory Controller"
 
 filesets:
   files_bridge_sv:
     depend:
-      - google:shodan:tluh_adapter_sram_pkg
+      - google:ip:tluh_adapter_sram_pkg
       - lowrisc:constants:top_pkg
       - lowrisc:tlul:headers
     files:

@@ -40,7 +40,7 @@ The code can be found in the `dv/uvm/core_ibex/common/ibex_mem_intf_agent
 <https://github.com/lowRISC/ibex/tree/master/dv/uvm/core_ibex/common/ibex_mem_intf_agent>`_ directory.
 Two of these agents are instantiated within the testbench, one for the instruction fetch interface,
 and the second for the LSU interface.
-These agents run slave sequences that wait for memory requests from the core, and then grant the
+These agents run device sequences that wait for memory requests from the core, and then grant the
 requests for instructions or for data.
 
 Interrupt Interface Agent
@@ -68,7 +68,7 @@ Test and Sequence Library
 The code can be found in the
 `dv/uvm/core_ibex/tests <https://github.com/lowRISC/ibex/tree/master/dv/uvm/core_ibex/tests>`_ directory.
 The tests here are the main sources of external stimulus generation and checking for this testbench,
-as the memory interface slave sequences simply serve the core's memory requests.
+as the memory interface device sequences simply serve the core's memory requests.
 The tests here are all extended from ``core_ibex_base_test``, and coordinate the entire flow for a
 single test, from loading the compiled assembly binary program into the testbench memory model, to
 checking the Ibex core status during the test and dealing with test timeouts.

@@ -1,6 +1,6 @@
 CAPI=2:
 # Copyright lowRISC contributors.
-# Copyright 2023 Google LLC.
+# Copyright 2023 Google LLC
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 name: "google:ip:rv_core_smc_pkg:0.1"

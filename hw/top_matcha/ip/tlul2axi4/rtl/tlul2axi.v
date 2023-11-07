@@ -16,7 +16,7 @@ module tlul2axi #(
   parameter  TlulDataWidth    = 32,
   parameter  AxiDataWidth     = 32,
   parameter  IdWidth          = 8,
-  parameter  TimeoutLimit     = 16'hffff 
+  parameter  TimeoutLimit     = 16'hffff
 ) (
     clk,
     rstn,
@@ -67,7 +67,7 @@ module tlul2axi #(
     rresp,
     rlast,
     rready,
-    rvalid 
+    rvalid
 );
 
 localparam TlulStrbWidth    = TlulDataWidth>>3;
@@ -147,7 +147,7 @@ wire [TlulDataWidth-1:0] wdata_internal;        // From u_tlul_dec of tlul_dec.v
 wire                    wen;                    // From u_tlul_dec of tlul_dec.v
 wire                    wvalid_internal;        // From u_tlul_dec of tlul_dec.v
 // End of automatics
-tlul_dec #(   
+tlul_dec #(
            .TlulDataWidth  (TlulDataWidth),
            .IdWidth        (IdWidth),
            .TimeoutLimit   (TimeoutLimit)
@@ -187,7 +187,7 @@ tlul_dec #(
                         .resp_id        (resp_id[IdWidth-1:0]),
                         .resp           (resp[1:0]));
 
-axi_enc  #(   
+axi_enc  #(
            .AxiDataWidth  (AxiDataWidth),
            .TlulDataWidth (TlulDataWidth),
            .IdWidth       (IdWidth)

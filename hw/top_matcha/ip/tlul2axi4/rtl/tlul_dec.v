@@ -15,12 +15,12 @@
 module tlul_dec #(
   parameter  TlulDataWidth  = 32,
   parameter  IdWidth        = 8,
-  parameter  SlaveType      = 1,  //1:AXI 0:AHB 
+  parameter  DeviceType      = 1,  //1:AXI 0:AHB
   parameter  TimeoutLimit   = 16'hffff
 ) (
     clk,
     rstn,
-  //TL-UL interface
+    // TL-UL interface
     a_opcode,
     a_size,
     a_source,
@@ -36,7 +36,7 @@ module tlul_dec #(
     d_size,
     d_valid ,
     d_data,
-  //internal signals
+    // internal signals
     size,
     req_id,
     strb_internal,
@@ -61,7 +61,7 @@ localparam TlulSizeWidth  = $clog2($clog2(TlulDBWidth))+1;
 input                                 clk;
 input                                 rstn;
 
-//TL-UL interface
+// TL-UL interface
 input         [2:0]                   a_opcode;
 input         [TlulSizeWidth-1:0]     a_size;
 input         [IdWidth-1:0]           a_source;
@@ -79,7 +79,7 @@ output        [TlulSizeWidth-1:0]     d_size;
 output                                d_valid ;
 output        [TlulDataWidth-1:0]     d_data;
 
-//internal signals
+// internal signals
 output        [TlulSizeWidth-1:0]     size;
 output        [IdWidth-1:0]           req_id;
 output        [TlulStrbWidth-1:0]     strb_internal;
@@ -96,13 +96,9 @@ input                                 resp_valid;
 input         [IdWidth-1:0]           resp_id;
 input         [1:0]                   resp;
 
-//reg                                   a_ready;
-//reg           [2:0]                   d_opcode;
 reg           [TlulSizeWidth-1:0]     size;
 reg           [IdWidth-1:0]           req_id;
 reg           [TlulStrbWidth-1:0]     strb_internal;
-//reg                                   rvalid_internal;
-//reg                                   wvalid_internal;
 reg                                   ren;
 reg                                   wen;
 reg           [31:0]                  addr;
@@ -195,7 +191,7 @@ always @(*) begin
     ERROR_HANDLER: begin
       if(d_ready)
         next_state    = IDLE;
-      else  
+      else
         next_state    = ERROR_HANDLER;
     end
     default:begin
@@ -245,62 +241,6 @@ assign a_ready = (current_state == READ || current_state == WRITE || current_sta
 assign rvalid_internal = (current_state == READ)  ? 1'b1:1'b0;
 assign wvalid_internal = (current_state == WRITE) ? 1'b1:1'b0;
 assign d_opcode        = (error|wen)? AccessAck : AccessAckData;
-/*
-always @(posedge clk or negedge rstn) begin
-  if (!rstn) begin
-    a_ready           <= 1'b1;
-    inter_resp_valid  <= 1'b0;
-    error             <= 1'b0;
-    d_opcode          <= AccessAck;
-    rvalid_internal              <= 1'b0;
-    wvalid_internal              <= 1'b0;
-    ren               <= 1'b0;
-    wen               <= 1'b0;
-  end
-  else begin
-    case (next_state)
-      IDLE: begin
-        a_ready           <= 1'b1;
-        inter_resp_valid  <= 1'b0;
-        error             <= 1'b0;
-        ren               <= 1'b0;
-        wen               <= 1'b0;
-      end
-      READ: begin
-        a_ready           <= 1'b0;
-        rvalid_internal              <= 1'b1;
-        ren               <= 1'b1;
-        d_opcode          <= AccessAckData;
-      end
-      WRITE:begin
-        a_ready           <= 1'b0;
-        wvalid_internal              <= 1'b1;
-        wen               <= 1'b1;
-        d_opcode          <= AccessAck;
-      end
-      WAIT_RESP:begin
-        rvalid_internal              <= 1'b0;
-        wvalid_internal              <= 1'b0;
-      end
-      ERROR_HANDLER:begin
-        a_ready           <= 1'b0;
-        inter_resp_valid  <= 1'b1;
-        error             <= 1'b1;
-        rvalid_internal              <= 1'b0;
-        wvalid_internal              <= 1'b0;
-        d_opcode          <= AccessAck;
-      end
-      default: begin
-        a_ready           <= 1'b1;
-        inter_resp_valid  <= 1'b0;
-        error             <= 1'b0;
-        rvalid_internal              <= 1'b0;
-        wvalid_internal              <= 1'b0;
-      end
-    endcase
-  end
-end
-*/
 
 /*************************************************************************************/
 //Time Counter
@@ -308,7 +248,7 @@ end
 
 always @(posedge clk or negedge rstn) begin
   if (!rstn)
-    counter <= TimeoutLimit - 3; 
+    counter <= TimeoutLimit - 3;
   else if (d_ack)
     counter <= TimeoutLimit - 3;
   else if (counter == {CounterWidth{1'b0}})
@@ -323,7 +263,7 @@ always @(posedge clk or negedge rstn) begin
   else if (d_ack)
     timeout <= 1'b0;
   else if (counter == {CounterWidth{1'b0}})
-    timeout <= 1'b1; 
+    timeout <= 1'b1;
 end
 
 /*************************************************************************************
@@ -333,7 +273,7 @@ assign err_internal = ~(opcode_allowed & a_config_allowed);
 
 // opcode check
 generate
-  if(SlaveType == 1)   //1: AXI
+  if(DeviceType == 1)   //1: AXI
     assign opcode_allowed = (a_opcode == PutFullData)
                             | (a_opcode == PutPartialData)
                             | (a_opcode == Get);
@@ -342,8 +282,8 @@ generate
                             | (a_opcode == Get);
 endgenerate
 
-//addr/mask/size chheck
-assign a_config_allowed = addr_sz_chk 
+//addr/mask/size check
+assign a_config_allowed = addr_sz_chk
                           & mask_chk
                           & (a_opcode == Get | a_opcode == PutPartialData | fulldata_chk);
 assign mask = (1'b1 << a_address[TlulSizeWidth-1:0]);

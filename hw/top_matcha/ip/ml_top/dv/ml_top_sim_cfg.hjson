@@ -1,3 +1,4 @@
+// Copyright 2023 Google LLC
 // Copyright lowRISC contributors.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
@@ -15,7 +16,7 @@
   tool: vcs
 
   // Fusesoc core file used for building the file list.
-  fusesoc_core: lowrisc:dv:ml_top_sim:0.1
+  fusesoc_core: google:dv:ml_top_sim:0.1
 
   // Testplan hjson file.
   testplan: "{proj_root}/hw/ip/ml_top/data/ml_top_testplan.hjson"

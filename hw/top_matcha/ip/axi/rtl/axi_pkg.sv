@@ -48,12 +48,12 @@ localparam int AXI_DBW=(AXI_DW>>3);
     logic                  [2:0]  arprot;
     logic                         rready;
   } axi_req_t;
-  
-  //default value of axi_req_t
+
+  // default value of axi_req_t
   parameter axi_req_t AXI_REQ_DEFAULT = '{
     awvalid:               1'b0,
     awid:                  {AXI_IW{1'b0}},
-    awaddr:                {AXI_AW{1'b0}}, 
+    awaddr:                {AXI_AW{1'b0}},
     awlen:                 8'b0,
     awsize:                3'b0,
     awburst:               2'b0,
@@ -67,7 +67,7 @@ localparam int AXI_DBW=(AXI_DW>>3);
     wlast:                 1'b0,
     bready:                1'b0,
     //
-    arvalid:               1'b0, 
+    arvalid:               1'b0,
     arid:                  {AXI_IW{1'b0}},
     araddr:                {AXI_AW{1'b0}},
     arlen:                 8'b0,
@@ -92,8 +92,8 @@ localparam int AXI_DBW=(AXI_DW>>3);
     logic                  [1:0]  bresp;
     logic  [AXI_IW-1:0]  bid;
   } axi_rsp_t;
-  
-  //defaule value of axi_rsp_t
+
+  // default value of axi_rsp_t
   parameter axi_rsp_t AXI_RSP_DEFAULT = '{
     awready:               1'b0,
     wready:                1'b0,

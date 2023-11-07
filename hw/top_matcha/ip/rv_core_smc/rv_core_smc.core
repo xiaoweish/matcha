@@ -1,6 +1,6 @@
 CAPI=2:
 # Copyright lowRISC contributors.
-# Copyright 2023 Google LLC.
+# Copyright 2023 Google LLC
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 name: "google:ip:rv_core_smc:0.1"
@@ -8,11 +8,12 @@ description: "Wrapper around ibex with TL-UL ports"
 filesets:
   files_rtl:
     depend:
+      - google:ip:rv_core_smc_pkg
+      - google:ip:tluh_adapter_host
       - google:smc:smc_top
       - lowrisc:ip:lc_ctrl_pkg
       - lowrisc:ip:otp_ctrl_pkg
       - lowrisc:ip:pwrmgr_pkg
-      - google:ip:rv_core_smc_pkg
       - lowrisc:ip:tlul
       - lowrisc:ip_interfaces:alert_handler_reg
       - lowrisc:prim:all
@@ -23,7 +24,6 @@ filesets:
       - lowrisc:prim:lc_sender
       - lowrisc:prim:mubi
       - lowrisc:tlul:adapter_host
-      - google:shodan:tluh_adapter_host
 
     files:
       - rtl/rv_core_smc_reg_pkg.sv

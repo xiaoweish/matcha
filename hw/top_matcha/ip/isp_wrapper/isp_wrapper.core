@@ -1,20 +1,20 @@
 CAPI=2:
+# Copyright 2023 Google LLC
 # Copyright lowRISC contributors.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
-name: "lowrisc:ip:isp_wrapper:0.1"
+name: "google:ip:isp_wrapper:0.1"
 description: "isp wrapper"
 filesets:
   files_rtl:
     depend:
-      ##TODO(Ray): isppico, axi2sramcrs, tlul2ahblite core name need be updated(not from lowrisc)
+      - google:ahb:headers
+      - google:axi:headers
+      - google:ip:tlul2ahblite
       - lowrisc:constants:top_pkg
-      - lowrisc:tlul:headers
-      - lowrisc:ahb:headers
-      - lowrisc:axi:headers
-      - lowrisc:ip:isppico
-      - lowrisc:ip:tlul2ahblite
       - lowrisc:ip:axi2sramcrs
+      - lowrisc:ip:isppico
+      - lowrisc:tlul:headers
     files:
       - rtl/isp_wrapper.sv
     file_type: systemVerilogSource

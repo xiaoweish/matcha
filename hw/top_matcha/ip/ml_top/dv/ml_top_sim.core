@@ -1,17 +1,17 @@
 CAPI=2:
-# Copyright 2023 Google LLC.
+# Copyright 2023 Google LLC
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
-name: "lowrisc:dv:ml_top_sim:0.1"
+name: "google:dv:ml_top_sim:0.1"
 description: "VC_TOP DV sim target"
 filesets:
   files_rtl:
     depend:
-      - lowrisc:ip:ml_top
+      - google:ip:ml_top
 
   files_dv:
     depend:
-      - lowrisc:dv:ml_top_test
+      - google:dv:ml_top_test
     files:
       - tb.sv
     file_type: systemVerilogSource

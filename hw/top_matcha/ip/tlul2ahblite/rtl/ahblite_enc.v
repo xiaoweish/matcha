@@ -14,6 +14,7 @@
 
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
+
 module ahblite_enc #(
   parameter  AhbLiteDataWidth  = 32,
   parameter  TlulDataWidth = 32,
@@ -21,7 +22,7 @@ module ahblite_enc #(
 ) (
    clk,
    rstn,
-   //AHB Lite signals
+   // AHB Lite signals
    haddr,
    hburst,
    hsize,
@@ -33,7 +34,7 @@ module ahblite_enc #(
    hresp,
    hsel,
    hready,
-   //internal signals
+   // internal signals
    size,
    req_id,
    strb_internal,
@@ -58,8 +59,8 @@ localparam  TlulSizeWidth = $clog2($clog2(TlulDBWidth))+1;
 
 input                        clk;
 input                        rstn;
-//AHB Lite signals
 
+// AHB Lite signals
 output [31:0]				haddr;
 output [2:0]				hburst;
 output [2:0]				hsize;
@@ -72,7 +73,7 @@ input					hresp;
 output					hsel;
 output					hready;
 
-//internal signals
+// internal signals
 input  [TlulSizeWidth-1:0]   size;
 input  [IdWidth-1:0]         req_id;
 input  [TlulStrbWidth-1:0]   strb_internal;
@@ -88,14 +89,14 @@ output                       busy;
 output                       resp_valid;
 output [IdWidth-1:0]         resp_id;
 output [1:0]                 resp;
-  
+
 localparam NONSEQ = 2'b10;
 localparam IDLE = 2'b00;
 localparam SINGLE = 3'b000;
 
 
 
-//directly 
+// directly
 assign hwrite = wvalid_internal;
 assign htrans = (wvalid_internal|rvalid_internal) ? NONSEQ : IDLE;
 assign haddr = (wvalid_internal|rvalid_internal) ? addr : 32'b0;
@@ -107,14 +108,14 @@ assign hready = hreadyout;
 assign hsel = 1'b1;
 
 
-//Req Handler
+// Req Handler
 assign hwdata = (wen & (~wvalid_internal)) ? wdata_internal : 32'b0;
 assign resp_valid = hreadyout & ((wen & (~wvalid_internal)) | (ren & (~rvalid_internal))) ;
 assign rdata_internal = (ren & resp_valid) ? hrdata : 32'b0;
 
 
 
-//resp error check
+// resp error check
 reg hresp_reg;
 reg hreadyout_reg;
 reg hresp_error;
@@ -124,14 +125,14 @@ wire hreadyout_flag;
 always @(posedge clk or negedge rstn) begin
   if (!rstn)
 	hresp_reg <= 1'b0;
-  else 
+  else
 	hresp_reg <= hresp;
   end
 
 always @(posedge clk or negedge rstn) begin
   if (!rstn)
 	hreadyout_reg <= 1'b0;
-  else 
+  else
 	hreadyout_reg <= hreadyout;
   end
 
@@ -146,7 +147,7 @@ always @(posedge clk or negedge rstn) begin
 	hresp_error <= 1'b0;
   else if (hreadyout_flag & hresp_flag)
 	hresp_error <= 1'b1;
-  else 
+  else
 	hresp_error <= hresp_error;
   end
 

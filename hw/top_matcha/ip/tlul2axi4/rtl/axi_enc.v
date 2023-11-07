@@ -130,14 +130,14 @@ wire                         wvalid_internal_fall;
 wire                         wvalid_internal_rise;
 //Req Handler
 assign arvalid = rvalid_internal;
-assign busy    = ren ? ~arready : 
-                 wen ? ( awvalid&(~awready) | wvalid&(~wready) )  : 1'b0;//during write operation, busy is low when data/cmd channels are all accepted
+assign busy    = ren ? ~arready :
+                 wen ? ( awvalid&(~awready) | wvalid&(~wready) )  : 1'b0; // during write operation, busy is low when data/cmd channels are all accepted
 
 assign wvalid_internal_rise  = wvalid_internal & ~wvalid_internal_d;
 assign wvalid_internal_fall  = ~wvalid_internal & wvalid_internal_d;
 
-assign awvalid = wvalid_internal_rise    ? 1 : 
-                    wvalid_internal_fall ? 0 : awvalid_d; //wvalid_internal_fall to deassert VALID when timeout
+assign awvalid = wvalid_internal_rise    ? 1 :
+                    wvalid_internal_fall ? 0 : awvalid_d; // wvalid_internal_fall to deassert VALID when timeout
 assign wvalid  = wvalid_internal_rise    ? 1 :
                     wvalid_internal_fall ? 0 : wvalid_d;
 
@@ -171,10 +171,10 @@ always @(posedge clk or negedge rstn) begin
   end
 end
 
-//directly 
-assign resp_id    = (ren & rvalid) ? rid : 
+//directly
+assign resp_id    = (ren & rvalid) ? rid :
                     (wen & bvalid) ? bid : {IdWidth{1'b0}};
-assign resp_valid = (ren & rvalid) ? rvalid : 
+assign resp_valid = (ren & rvalid) ? rvalid :
                     (wen & bvalid) ? bvalid : 1'b0;
 assign resp       = (ren & rvalid) ? rresp :
                     (wen & bvalid) ? bresp : 2'h0;

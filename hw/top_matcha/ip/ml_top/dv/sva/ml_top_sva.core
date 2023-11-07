@@ -1,8 +1,8 @@
 CAPI=2:
-# Copyright 2023 Google LLC.
+# Copyright 2023 Google LLC
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
-name: "lowrisc:dv:ml_top_sva:0.1"
+name: "google:dv:ml_top_sva:0.1"
 description: "VC_TOP assertion modules and bind file."
 filesets:
   files_dv:
@@ -15,14 +15,14 @@ filesets:
 
   files_formal:
     depend:
-      - lowrisc:ip:ml_top
+      - google:ip:ml_top
 
 generate:
   csr_assert_gen:
     generator: csr_assert_gen
     parameters:
       spec: ../../data/ml_top.hjson
-      depend: lowrisc:ip:ml_top
+      depend: google:ip:ml_top
 
 targets:
   default: &default_target

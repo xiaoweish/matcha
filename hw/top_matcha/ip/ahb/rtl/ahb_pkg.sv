@@ -23,7 +23,7 @@ package ahb_pkg;
       logic                  [1:0]  htrans;
       logic                         hwrite;
       logic                         hsel;
-      logic                         hready;//as hready_in for ahb slave
+      logic                         hready; // as hready_in for ahb device
     } ahb_h2d_t;
 
   typedef struct packed {

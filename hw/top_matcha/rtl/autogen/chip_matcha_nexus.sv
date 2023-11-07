@@ -732,7 +732,6 @@ module chip_matcha_nexus #(
     .info_o(fpga_info)
   );
 
-  // TO-DO(pbf): fix the new 4 clock sources: smc, ml, video, audio
   // Currently use te same clk_main for smc, ml and video, while 48mhz for audio.
   ast_pkg::clks_osc_byp_t clks_osc_byp;
   assign clks_osc_byp = '{
@@ -930,7 +929,6 @@ module chip_matcha_nexus #(
 // TODO: align this with ASIC version to minimize the duplication.
 // Also need to add AST simulation and FPGA emulation models for things like entropy source -
 // otherwise Verilator / FPGA will hang.
-// TODO(pbf): double check if any different setting needed for Nexus
   top_matcha #(
     .SecAesMasking(1'b1),
     .SecAesSBoxImpl(aes_pkg::SBoxImplDom),
