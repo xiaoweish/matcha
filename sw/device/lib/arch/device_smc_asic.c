@@ -40,7 +40,7 @@ const uint64_t kClockFreqUsbHz = 48 * 1000 * 1000;  // 48MHz
 
 const uint64_t kClockFreqAonHz = 200 * 1000;  // 200kHz
 
-const uint64_t kClockFreqSpiFlashHz = 5 * 1000 * 1000; // 5MHz
+const uint64_t kClockFreqSpiFlashHz = 24 * 1000 * 1000; // 24MHz
 const uint64_t kClockFreqSpiDisplayHz = 5 * 1000 * 1000; // 5MHz
 const uint64_t kClockFreqSpiPassthroughHz = 5 * 1000 * 1000; // 5MHz
 
