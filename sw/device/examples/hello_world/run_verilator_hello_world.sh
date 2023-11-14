@@ -37,7 +37,7 @@ fi
 
 # This cycle count is tuned so we don't need to wait too long for the test to
 # finish.
-TEST_CYCLES=700000
+TEST_CYCLES=730000
 
 GPIO_TEST=0
 

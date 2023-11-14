@@ -10,6 +10,7 @@ filesets:
       - lowrisc:prim:all
       - lowrisc:ip:tlul
       - lowrisc:prim:mubi
+      - google:ip:kelvin
 
     files:
       - rtl/ml_pkg.sv
@@ -18,10 +19,6 @@ filesets:
       - rtl/ml_dmem.sv
       - rtl/ml_top.sv
       - rtl/xbar_sram.v
-      - rtl/kelvin.v
-      - rtl/Sram_1rw_256x256.v
-      - rtl/Sram_1rwm_256x288.v
-      - rtl/ClockGate.v
     file_type: systemVerilogSource
 
   files_verilator_waiver:
@@ -73,6 +70,3 @@ targets:
         mode: lint-only
         verilator_options:
           - "-Wall"
-
-
-

@@ -21,6 +21,11 @@ new_local_repository(
     path = "../../hw/ip/isp/axi2sramcrs",
 )
 
+local_repository(
+    name = "kelvin_hw",
+    path = "../kelvin",
+)
+
 new_local_repository(
     name = "kelvin-gcc",
     build_file = "third_party/kelvin-gcc/BUILD",
@@ -110,8 +115,6 @@ load("@lowrisc_opentitan//third_party/freertos:repos.bzl", "freertos_repos")
 
 freertos_repos()
 
-load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
-
 # Binary firmware image for HyperDebug
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
 
@@ -120,3 +123,22 @@ http_file(
     sha256 = "e9c93d2935b9b6a571b547f20fe6177c48a909535d87533b7a0c64fb049bd643",
     urls = ["https://storage.googleapis.com/aoa-recovery-test-images/hyperdebug_v2.0.20491-956ccf530.bin"],
 )
+
+# kelvin verilog dependencies
+load("@kelvin_hw//rules:repos.bzl", "kelvin_repos")
+kelvin_repos()
+
+# Scala setup
+load("@io_bazel_rules_scala//:scala_config.bzl", "scala_config")
+scala_config(scala_version = "2.13.6")
+load("@io_bazel_rules_scala//scala:scala.bzl", "rules_scala_setup", "rules_scala_toolchain_deps_repositories")
+rules_scala_setup()
+rules_scala_toolchain_deps_repositories(fetch_sources = True)
+load("@io_bazel_rules_scala//scala:toolchains.bzl", "scala_register_toolchains")
+scala_register_toolchains()
+load("@rules_proto//proto:repositories.bzl", "rules_proto_dependencies", "rules_proto_toolchains")
+rules_proto_dependencies()
+rules_proto_toolchains()
+
+load("@kelvin_hw//rules:deps.bzl", "kelvin_chisel_deps")
+kelvin_chisel_deps()

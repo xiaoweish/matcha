@@ -11,6 +11,7 @@ filegroup(
         # Add a file from each directory and let fusesoc to pick the directory.
         "@lowrisc_opentitan//hw/dv:BUILD",
         "@lowrisc_opentitan//hw/ip:BUILD",
+        "@kelvin_hw//hdl/chisel:kelvin.core",
         "@lowrisc_opentitan//hw/lint:BUILD",
         "@lowrisc_opentitan//hw/vendor:BUILD",
         # Place the following file to make compilation works
