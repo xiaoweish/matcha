@@ -11,13 +11,15 @@
                        "--target=sim",
                        "--build-root={build_dir}",
                        "--setup {fusesoc_core}"]
-  fusesoc_cores_root_dirs: ["--cores-root {titan_root}/hw/ip", 
-			    "--cores-root {titan_root}/hw/dv/sv",
-			    "--cores-root {titan_root}/hw/dv/verilator",
-			    "--cores-root {titan_root}/hw/formal",
-			    "--cores-root {titan_root}/hw/vendor",
-			    "--cores-root {proj_root}/../ip/isp",
-			    "--cores-root {proj_root}"]
+  fusesoc_cores_root_dirs: ["--cores-root {titan_root}/hw/ip",
+          "--cores-root {proj_root}/bazel-bin/external/kelvin_hw/hdl/chisel",
+          "--cores-root {titan_root}/hw/dv/sv",
+          "--cores-root {titan_root}/hw/dv/verilator",
+          "--cores-root {titan_root}/hw/formal",
+          "--cores-root {titan_root}/hw/vendor",
+          "--cores-root {proj_root}/../ip/isp/ispyocto",
+          "--cores-root {proj_root}/../ip/isp/axi2sramcrs",
+          "--cores-root {proj_root}/hw"]
   sv_flist_gen_dir:   "{build_dir}/sim-vcs"
   sv_flist:           "{sv_flist_gen_dir}/{fusesoc_core_}.scr"
   sv_flist_gen_flags: ["--flag=fileset_{design_level}"]

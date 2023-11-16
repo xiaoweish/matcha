@@ -7,7 +7,7 @@
 
 [Design Verification Methodology in Opentitan](https://docs.opentitan.org/doc/ug/dv_methodology/) has been followed in matcha.
 
-Currently, [VCS](https://www.synopsys.com/verification/simulation/vcs.html) is used as the major simulator for running DV tests in matcha. 
+Currently, [VCS](https://www.synopsys.com/verification/simulation/vcs.html) is used as the major simulator for running DV tests in matcha.
 
 ### DV Settings
 
@@ -25,6 +25,7 @@ export PYTHONPATH=$ROOTDIR/hw/matcha/util:$titan_root/util:$titan_root/util/dvsi
 
 ```
 cd $ROOTDIR/hw/matcha
+bazel build @kelvin_hw//hdl/chisel:kelvin.core  # build kelvin RTL
 util/dvsim_match/dvsim.py \
     hw/top_matcha/dv/chip_sim_cfg.hjson \
     -i <test_name>
@@ -88,3 +89,13 @@ bazel run //util/dvsim_matcha:dvsim.py \
   end
   ```
 
+2. Add the following lines:
+  ```
+  `define STOP_COND 0
+  `define PRINTF_COND 0
+  ```
+  at the top of the files:
+  ```
+  hw/top_matcha/ip/ml_top/rtl/xbar_sram.v
+  ```
+  to turn off the $fatal statements and the unwanted debug messages

@@ -82,6 +82,8 @@ filegroup(
     name = "all_files",
     srcs = glob(["**"]) + [
         "//hw/top_matcha:all_files",
+        "@kelvin_hw//hdl/chisel:matcha_kelvin_verilog",
+        "@kelvin_hw//hdl/chisel:kelvin.core",
         "@lowrisc_opentitan//hw/dv:all_files",
     ],
 )
