@@ -40,6 +40,27 @@ static dif_uart_t smc_uart;
 
 static volatile bool isp_frame_done_irq_seen = false;
 
+static void handle_isp_wrapper_isrs(const dif_rv_plic_irq_id_t interrupt_id) {
+  // NOTE: This initialization is superfluous, since the `default` case below
+  // is effectively noreturn, but the compiler is unable to prove this.
+  const uint32_t mp_frame_end_mask = 0x1;
+  uint32_t mi_mis;
+  switch (interrupt_id) {
+    case kTopMatchaPlicIrqIdIspWrapperIsp:
+      CHECK_DIF_OK(dif_isp_wrapper_isp_irq_done(&isp_wrapper));
+      break;
+    case kTopMatchaPlicIrqIdIspWrapperMi:
+      CHECK_DIF_OK(dif_isp_wrapper_read_mi_mis(&isp_wrapper, &mi_mis));
+      if (mi_mis & mp_frame_end_mask) {
+        isp_frame_done_irq_seen = true;
+      }
+      CHECK_DIF_OK(dif_isp_wrapper_mi_irq_done(&isp_wrapper));
+      break;
+    default:
+      LOG_FATAL("ISR is not implemented!");
+  }
+}
+
 void ottf_external_isr(void) {
   dif_rv_plic_irq_id_t interrupt_id;
   CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic, kTopMatchaPlicTargetIbex0Smc,
@@ -56,17 +77,7 @@ void ottf_external_isr(void) {
       break;
     }
     case kTopMatchaPlicPeripheralIspWrapper: {
-      uint32_t mi_mis, isp_mis;
-      CHECK_DIF_OK(dif_isp_wrapper_read_mi_mis(&isp_wrapper, &mi_mis));
-      CHECK_DIF_OK(dif_isp_wrapper_read_isp_mis(&isp_wrapper, &isp_mis));
-      CHECK_DIF_OK(dif_isp_wrapper_write_isp_icr(&isp_wrapper, isp_mis));
-      CHECK_DIF_OK(dif_isp_wrapper_write_mi_icr(&isp_wrapper, mi_mis));
-      CHECK_DIF_OK(dif_isp_wrapper_irq_acknowledge_all(&isp_wrapper));
-
-      if (isp_mis & (1 << 5)) {
-        isp_frame_done_irq_seen = true;
-      }
-
+      handle_isp_wrapper_isrs(interrupt_id);
       break;
     }
     default:
@@ -91,16 +102,18 @@ void _ottf_main(void) {
 
   // Configure interrupts for camera and ISP.
   CHECK_DIF_OK(camera_hm01b0_irq_init(&plic, kTopMatchaPlicTargetIbex0Smc));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
+      &plic, kTopMatchaPlicIrqIdIspWrapperIsp, kDifRvPlicMaxPriority));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
+      &plic, kTopMatchaPlicIrqIdIspWrapperMi, kDifRvPlicMaxPriority));
+  CHECK_DIF_OK(dif_rv_plic_target_set_threshold(
+      &plic, kTopMatchaPlicTargetIbex0Smc, kDifRvPlicMinPriority));
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       &plic, kTopMatchaPlicIrqIdIspWrapperIsp, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       &plic, kTopMatchaPlicIrqIdIspWrapperMi, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
-  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
-      &plic, kTopMatchaPlicIrqIdIspWrapperIsp, kDifRvPlicMaxPriority));
-  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
-      &plic, kTopMatchaPlicIrqIdIspWrapperMi, kDifRvPlicMaxPriority));
   irq_global_ctrl(true);
   irq_external_ctrl(true);
 
