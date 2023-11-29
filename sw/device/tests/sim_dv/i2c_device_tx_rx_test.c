@@ -127,8 +127,6 @@ const i2c_conf_t i2c_configuration[] = {
  * This function overrides the default OTTF external ISR.
  */
 void ottf_external_isr(void) {
-  uint32_t i2c_irq_fmt_threshold_id;
-
   plic_isr_ctx_t plic_ctx = {.rv_plic = &plic,
                              .hart_id = kTopMatchaPlicTargetIbex0};
 

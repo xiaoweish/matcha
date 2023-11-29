@@ -82,12 +82,6 @@ enum spi_device_command_slot {
   kSpiDeviceWriteCommandSlotBase = 11,
 };
 
-static dif_irq_type_t irq_types[] = {
-    kDifIrqTypeEvent, kDifIrqTypeEvent, kDifIrqTypeEvent, kDifIrqTypeEvent,
-    kDifIrqTypeEvent, kDifIrqTypeEvent, kDifIrqTypeEvent, kDifIrqTypeEvent,
-    kDifIrqTypeEvent, kDifIrqTypeEvent, kDifIrqTypeEvent, kDifIrqTypeStatus,
-};
-
 #define FULL_PAGE_SIZE 512
 static const int kHalfPageSize = 256;
 static const int kFullPageSize = FULL_PAGE_SIZE;
@@ -391,7 +385,6 @@ void handle_page_program(void) {
     memcpy(full_page + kHalfPageSize, payload, kHalfPageSize);
   }
 
-  uint32_t *full_page_u32 = (uint32_t *)full_page;
   dif_toggle_t addr4b_enabled;
   CHECK_DIF_OK(
       dif_spi_device_get_4b_address_mode(&spi_device, &addr4b_enabled));

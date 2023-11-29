@@ -481,9 +481,6 @@ static void prgm_alert_handler_round3(void) {
  */
 
 static void prgm_alert_handler_round4(void) {
-  dif_alert_handler_alert_t alerts[ALERT_HANDLER_PARAM_N_ALERTS];
-  dif_alert_handler_class_t alert_classes[ALERT_HANDLER_PARAM_N_ALERTS];
-
   // Enable all alerts to enable ping associate with them.
   for (int i = 0; i < ALERT_HANDLER_PARAM_N_ALERTS; ++i) {
     CHECK_DIF_OK(dif_alert_handler_configure_alert(

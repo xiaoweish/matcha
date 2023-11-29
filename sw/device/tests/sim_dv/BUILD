@@ -363,6 +363,10 @@ matcha_dv_test(
 matcha_dv_test(
     name = "data_integrity_escalation_reset_test",
     srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:data_integrity_escalation_reset_test.c"],
+    copts = [
+        # Mask the code error from OT source
+        "-Wno-unused-variable",
+    ],
     deps = [
         "//sw/device/lib/dif:alert_handler",
         "//sw/device/lib/dif:rstmgr",
@@ -447,6 +451,10 @@ matcha_dv_test(
 matcha_dv_test(
     name = "alert_handler_escalation_test",
     srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:alert_handler_escalation.c"],
+    copts = [
+        # Mask the code error from OT source
+        "-Wno-unused-variable",
+    ],
     deps = [
         "//hw/top_matcha:alert_handler_regs",
         "//sw/device/lib/arch:device",
@@ -489,6 +497,10 @@ matcha_dv_test(
 matcha_dv_test(
     name = "all_escalation_resets_test",
     srcs = ["@lowrisc_opentitan//sw/device/tests/sim_dv:all_escalation_resets_test.c"],
+    copts = [
+        # Mask the code error from OT source
+        "-Wno-unused-variable",
+    ],
     deps = [
         "//sw/device/lib/dif:alert_handler",
         "//sw/device/lib/dif:clkmgr",

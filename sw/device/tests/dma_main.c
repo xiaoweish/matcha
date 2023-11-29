@@ -54,11 +54,10 @@ const uint32_t data[LINE_COUNT] = {0xcafeb0ba, 0xdeadbeef, 0xdeadb0ba,
 void ottf_external_isr(void) {
   LOG_INFO("Writer interrupt received!");
 
-  uint32_t ram_main_data[LINE_COUNT], ram_smc_data[LINE_COUNT];
+  uint32_t ram_smc_data[LINE_COUNT];
   dif_rv_plic_irq_id_t plic_irq_id;
   dif_dma_irq_state_snapshot_t intr_state;
 
-  mmio_region_t reader_start_addr = mmio_region_from_addr(READER_START_ADDR);
   mmio_region_t writer_start_addr = mmio_region_from_addr(WRITER_START_ADDR);
 
   // Claim PLIC IRQ, perform DMA interrupt reg checks after

@@ -48,9 +48,6 @@ static volatile uint32_t isp_wrapper_isp_handled;
 static volatile uint32_t isp_wrapper_mi_handled;
 
 static void handle_isp_wrapper_isp_irq() {
-  mmio_region_t ml_dmem_base_addr =
-      mmio_region_from_addr(TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR);
-  uint32_t mem_val;
   LOG_INFO("Start of a frame.");
   // Print the frame to uart.
   size_t bytes_remaining = 320 * 240;
@@ -69,11 +66,6 @@ static void handle_isp_wrapper_isp_irq() {
 static void handle_isp_wrapper_isrs(const dif_rv_plic_irq_id_t interrupt_id) {
   // NOTE: This initialization is superfluous, since the `default` case below
   // is effectively noreturn, but the compiler is unable to prove this.
-  //  dif_isp_wrapper_irq_t isp_ctrl_irq = 0;
-  uint32_t isp_status = mmio_region_read32(isp_wrapper.base_addr, ISP_MIS);
-  uint32_t mi_status =
-      mmio_region_read32(isp_wrapper.base_addr, MI_MIS);
-
   switch (interrupt_id) {
     case kTopMatchaPlicIrqIdIspWrapperIsp:
       isp_wrapper_isp_handled++;

@@ -35,7 +35,6 @@ static dif_isp_wrapper_t isp_wrapper;
 static dif_rv_plic_t plic_smc;
 
 void ottf_external_isr(void) {
-  uint32_t tx, rx;
   dif_rv_plic_irq_id_t plic_irq_id;
 
   CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_smc, kTopMatchaPlicTargetIbex0Smc,

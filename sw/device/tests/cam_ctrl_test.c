@@ -33,7 +33,7 @@ static dif_uart_t uart;
 static dif_cam_ctrl_t cam_ctrl;
 
 void _ottf_main(void) {
-  uint32_t en_result, regwen_result;
+  uint32_t en_result;
 
   // Initialize the UART to enable logging for non-DV simulation platforms.
   if (kDeviceType != kDeviceSimDV) {

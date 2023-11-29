@@ -41,7 +41,6 @@ static dif_uart_t smc_uart;
 static volatile bool isp_frame_done_irq_seen = false;
 
 void ottf_external_isr(void) {
-  top_matcha_plic_peripheral_smc_t peripheral;
   dif_rv_plic_irq_id_t interrupt_id;
   CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic, kTopMatchaPlicTargetIbex0Smc,
                                      &interrupt_id));

@@ -41,12 +41,6 @@ static dif_i2c_t i2c;
 static dif_pinmux_t pinmux;
 static dif_rv_plic_t plic;
 
-static const dif_i2c_fmt_flags_t default_flags = {.start = false,
-                                                  .stop = false,
-                                                  .read = false,
-                                                  .read_cont = false,
-                                                  .suppress_nak_irq = false};
-
 OTTF_DEFINE_TEST_CONFIG();
 
 /**

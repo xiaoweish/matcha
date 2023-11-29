@@ -114,9 +114,8 @@ static void handle_isp_wrapper_isp_irq() {
   // Render an RGB565 buffer with the score text.
   memset(paint_ctx.Image, 0, LCD_WIDTH * font->Height * sizeof(uint16_t));
   memset(paint_str, 0, sizeof(paint_str));
-  size_t len =
-      base_snprintf(paint_str, sizeof(paint_str), "Score 0: %d, Score 1: %d",
-                    model_out_val0, model_out_val1);
+  base_snprintf(paint_str, sizeof(paint_str), "Score 0: %d, Score 1: %d",
+                model_out_val0, model_out_val1);
   Paint_DrawString_EN(&paint_ctx, 0, 0, paint_str, font, BLACK, WHITE);
   LCD_ClearToBufferWindow(&spi_display, paint_ctx.Image, 0, 0, LCD_WIDTH,
                           font->Height);

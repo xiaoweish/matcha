@@ -220,8 +220,8 @@ bool test_main(void) {
 
   // Setup spi host configuration
   LOG_INFO("Testing spi_host%0d", kSPIHostIdx);
-  uintptr_t base_addr;
-  uint64_t clkHz;
+  uintptr_t base_addr = 0;
+  uint64_t clkHz = 0;
   switch (kSPIHostIdx) {
     case 0: {
       base_addr = TOP_MATCHA_SPI_HOST0_BASE_ADDR;
@@ -235,6 +235,7 @@ bool test_main(void) {
     }
     default:
       LOG_FATAL("Invalid kSPIHostIdx: %d", kSPIHostIdx);
+      abort();
   }
   CHECK_DIF_OK(dif_spi_host_init(mmio_region_from_addr(base_addr), &spi_host));
   init_spi_host(&spi_host, (uint32_t)clkHz);

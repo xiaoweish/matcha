@@ -52,11 +52,6 @@ static pwrmgr_isr_ctx_t pwrmgr_isr_ctx = {
 // variable via backdoor_overwrite.
 static volatile const uint8_t kRounds = 2;
 
-// SW testcode randomly chooses the value for 8 GPIO pins (pins are fixed) then
-// invert the value for retention. SW will sends the value to SV testbench via
-// LOG_INFO().
-static const uint8_t kGpioVal = 0x00;
-
 // To wakeup and maintain GPIO, for now test enters to normal sleep only.
 static const bool deepPowerdown = false;
 
@@ -171,7 +166,6 @@ void gpio_init(const dif_pinmux_t *pinmux, const dif_gpio_t *gpio) {
 bool test_main(void) {
   bool result = true;
 
-  dif_pinmux_index_t detector;
   dif_pinmux_wakeup_config_t wakeup_cfg;
 
   // Default Deep Power Down

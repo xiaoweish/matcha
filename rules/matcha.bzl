@@ -53,6 +53,12 @@ ASIC_CORE_TARGETS = {
     "smc": "//sw/device/lib/arch:smc_asic",
 }
 
+MATCHA_COPTS = [
+    "-Werror",
+    "-Wall",
+    "-Wno-unused-function",
+]
+
 # This helper function generates a dictionary of per-device dependencies which is used to
 # generate slightly different binaries for each hardware target, including two
 # simulation platforms (DV and Verilator), and one FPGA platform (Nexus),
@@ -142,6 +148,11 @@ def opentitan_rom_binary(
           Containing all targets across all devices for the above generated rules.
     """
     deps = kwargs.pop("deps", [])
+
+    # Place the default copts first to allow per-target override.
+    copts = MATCHA_COPTS + kwargs.pop("copts", [])
+    kwargs.update({"copts": copts})
+
     all_targets = []
     for (device, dev_deps) in per_device_deps.items():
         if device not in device_deps("secure_core"):
@@ -249,6 +260,10 @@ def flash_binary(
           Containing all targets across all devices for the above generated rules.
     """
     deps = kwargs.pop("deps", [])
+
+    # Place the default copts first to allow per-target override.
+    copts = MATCHA_COPTS + kwargs.pop("copts", [])
+    kwargs.update({"copts": copts})
     all_targets = []
     for (device, dev_deps) in per_device_deps.items():
         if device not in device_deps("secure_core"):

@@ -49,7 +49,6 @@ static PAINT paint_ctx;
 static volatile bool isp_frame_done_irq_seen = false;
 
 void ottf_external_isr(void) {
-  uint32_t tx, rx;
   dif_rv_plic_irq_id_t plic_irq_id;
 
   // Clear IRQ from the tlul_mailbox and claim it from the PLIC.

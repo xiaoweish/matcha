@@ -44,7 +44,6 @@ static spi_to_host_t spi_to_host;
 #define kSwStrap0Pin (22)
 
 void ottf_external_isr(void) {
-  uint32_t rx;
   dif_rv_plic_irq_id_t plic_irq_id;
 
   CHECK_DIF_OK(dif_rv_plic_irq_claim(&plic_sec, kTopMatchaPlicTargetIbex0,

@@ -61,8 +61,6 @@ static volatile const uint8_t kChannel1MaxHighByte;
 static volatile const uint8_t kChannel1MinLowByte;
 static volatile const uint8_t kChannel1MinHighByte;
 
-static const uint32_t kPlicTarget = kTopMatchaPlicTargetIbex0;
-
 static dif_sensor_ctrl_t sensor_ctrl;
 static dif_alert_handler_t alert_handler;
 static dif_aon_timer_t aon_timer;
@@ -71,22 +69,12 @@ static dif_rv_plic_t plic;
 static dif_pwrmgr_t pwrmgr;
 static dif_rstmgr_t rstmgr;
 static dif_entropy_src_t entropy_src;
-static dif_pwrmgr_wakeup_reason_t wakeup_reason;
 
 static dif_clkmgr_t clkmgr;
 static dif_adc_ctrl_t adc_ctrl;
 
 static volatile bool interrupt_serviced = false;
 static bool first_adc_setup = true;
-
-static plic_isr_ctx_t plic_ctx = {.rv_plic = &plic,
-                                  .hart_id = kTopMatchaPlicTargetIbex0};
-
-static pwrmgr_isr_ctx_t pwrmgr_isr_ctx = {
-    .pwrmgr = &pwrmgr,
-    .plic_pwrmgr_start_irq_id = kTopMatchaPlicIrqIdPwrmgrAonWakeup,
-    .expected_irq = kDifPwrmgrIrqWakeup,
-    .is_only_irq = true};
 
 enum {
   /**
@@ -326,7 +314,6 @@ void ast_enter_sleep_states_and_check_functionality(
     dif_entropy_src_config_t entropy_src_config, uint32_t alert_idx) {
   bool deepsleep;
   int read_fifo_depth_val;
-  bool clock_check_status;
   uint32_t unhealthy_fifos, errors, alerts;
 
   const dif_edn_t edn0 = {.base_addr =
@@ -535,11 +522,6 @@ void ottf_external_isr(void) {
 }
 
 bool test_main() {
-  uint32_t event_idx;
-  int idx = 1;
-  int read_fifo_depth_val;
-
-  bool deepsleep;
   dif_pwrmgr_domain_config_t pwrmgr_config;
 
   const dif_entropy_src_config_t entropy_src_config = {

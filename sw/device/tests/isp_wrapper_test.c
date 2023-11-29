@@ -33,8 +33,6 @@ static dif_uart_t uart;
 static dif_isp_wrapper_t isp_wrapper;
 
 void _ottf_main(void) {
-  uint32_t en_result, regwen_result;
-
   // Initialize the UART to enable logging for non-DV simulation platforms.
   if (kDeviceType != kDeviceSimDV) {
     init_uart(TOP_MATCHA_UART0_BASE_ADDR, &uart);
