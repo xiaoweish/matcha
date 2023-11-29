@@ -45,6 +45,19 @@ dif_result_t dif_ml_top_release_ctrl_en(const dif_ml_top_t *ml_top) {
   return kDifOk;
 }
 
+dif_result_t dif_ml_top_resume_ctrl_en(const dif_ml_top_t *ml_top, uint32_t pc) {
+  if (ml_top == NULL) {
+    return kDifBadArg;
+  }
+  if (pc >= 0x400000) {
+    return kDifBadArg;
+  }
+  uint32_t ctrl_en = 0;
+  ctrl_en = bitfield_field32_write(ctrl_en, ML_TOP_CTRL_PC_START_FIELD, pc);
+  mmio_region_write32(ml_top->base_addr, ML_TOP_CTRL_REG_OFFSET, ctrl_en);
+  return kDifOk;
+}
+
 dif_result_t dif_ml_top_read_ctrl_en(const dif_ml_top_t *ml_top, uint32_t *result) {
   if (ml_top == NULL) {
     return kDifBadArg;
