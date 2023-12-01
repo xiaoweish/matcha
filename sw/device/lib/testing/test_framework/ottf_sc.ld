@@ -9,7 +9,7 @@
  *
  * This linker script generates a binary to run rom.
  */
-
+SEARCH_DIR ( external/matcha )
 INCLUDE hw/top_matcha/sw/autogen/top_matcha_memory.ld
 
 /**
