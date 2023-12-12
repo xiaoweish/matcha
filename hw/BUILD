@@ -3,8 +3,8 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("@lowrisc_opentitan//rules:fusesoc.bzl", "fusesoc_build")
 load("@bazel_skylib//rules:common_settings.bzl", "string_list_flag")
+load("@lowrisc_opentitan//rules:fusesoc.bzl", "fusesoc_build")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -82,8 +82,15 @@ filegroup(
     name = "all_files",
     srcs = glob(["**"]) + [
         "//hw/top_matcha:all_files",
-        "@kelvin_hw//hdl/chisel:matcha_kelvin_verilog",
-        "@kelvin_hw//hdl/chisel:kelvin.core",
         "@lowrisc_opentitan//hw/dv:all_files",
-    ],
+    ] + select({
+        "//rules:airgapped_env": [
+            "@fastvdma_core//:all_files",
+            "@kelvin_core//:all_files",
+        ],
+        "//conditions:default": [
+            "//hw/top_matcha/ip/dma/chisel:fastvdma_core",
+            "@kelvin_hw//hdl/chisel:kelvin_core",
+        ],
+    }),
 )

@@ -11,13 +11,20 @@ filegroup(
         # Add a file from each directory and let fusesoc to pick the directory.
         "@lowrisc_opentitan//hw/dv:BUILD",
         "@lowrisc_opentitan//hw/ip:BUILD",
-        "@kelvin_hw//hdl/chisel:kelvin.core",
-        "//hw/top_matcha/ip/dma/chisel:fastvdma.core",
         "@lowrisc_opentitan//hw/lint:BUILD",
         "@lowrisc_opentitan//hw/vendor:BUILD",
         # Place the following file to make compilation works
         "//hw:check_tool_requirements.core",
         "@axi2sramcrs//:BUILD",
         "@isp_yocto//:BUILD",
-    ],
+    ] + select({
+        "//rules:airgapped_env": [
+            "@fastvdma_core//:fastvdma.core",
+            "@kelvin_core//:kelvin.core",
+        ],
+        "//conditions:default": [
+            "//hw/top_matcha/ip/dma/chisel:fastvdma.core",
+            "@kelvin_hw//hdl/chisel:kelvin.core",
+        ],
+    }),
 )

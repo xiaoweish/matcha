@@ -38,6 +38,35 @@ new_local_repository(
     path = "../../out/kelvin/sw/bazel_out",
 )
 
+# Used by airgapped environment
+new_local_repository(
+    name = "kelvin_core",
+    build_file_content = """
+exports_files(glob(["**"]))
+
+filegroup(
+    name = "all_files",
+    srcs = glob(["*.*"]),
+    visibility = ["//visibility:public"],
+)
+    """,
+    path = "../../out/kelvin/hw/kelvin_core",
+)
+
+# Used by airgapped environment
+new_local_repository(
+    name = "fastvdma_core",
+    build_file_content = """
+exports_files(glob(["**"]))
+filegroup(
+    name = "all_files",
+    srcs = glob(["*.*"]),
+    visibility = ["//visibility:public"],
+)
+    """,
+    path = "../../out/matcha/hw/fastvdma_core",
+)
+
 # CRT is the Compiler Repository Toolkit.  It contains the configuration for
 # the windows compiler.
 load("@lowrisc_opentitan//third_party/crt:repos.bzl", "crt_repos")
