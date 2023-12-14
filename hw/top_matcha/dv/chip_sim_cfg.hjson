@@ -586,6 +586,14 @@
       run_opts:["+sw_test_timeout_ns=40_000_000"]
     }
     {
+      name: chip_sw_smc_kelvin_model_test
+      uvm_test_seq: chip_sw_base_vseq
+      sw_images: ["//sw/device/tests/smc:smc_kelvin_model_test:6:matcha",
+                  "//sw/device/examples/testdata:kelvin_model_ml:7:matcha"]
+      en_run_modes: ["sw_test_mode_test_simple_sec"]
+      run_opts:["+sw_test_timeout_ns=160_000_000"]
+    }
+    {
       name: chip_sw_smc_isp_wrapper_test
       uvm_test_seq: chip_sw_base_vseq
       sw_images: ["//sw/device/tests/smc:smc_isp_wrapper_test:6:matcha"]
@@ -2218,6 +2226,7 @@
         "chip_sw_smc_isp_wrapper_tpg_128_64_test",
         "chip_sw_smc_kelvin_checksum_test",
         "chip_sw_smc_kelvin_hello_test",
+        "chip_sw_smc_kelvin_model_test",
         "chip_sw_smc_lsu_interrupt_boundary_test",
         "chip_sw_smc_lsu_page_boundary_test",
         "chip_sw_smc_ml_sram_smoketest",
@@ -2367,6 +2376,7 @@
         "chip_sw_smc_isp_wrapper_tpg_128_64_test",
         "chip_sw_smc_kelvin_checksum_test",
         "chip_sw_smc_kelvin_hello_test",
+        "chip_sw_smc_kelvin_model_test",
         "chip_sw_smc_lsu_interrupt_boundary_test",
         "chip_sw_smc_lsu_page_boundary_test",
         "chip_sw_smc_ml_sram_smoketest",
