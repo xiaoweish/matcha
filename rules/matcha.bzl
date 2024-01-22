@@ -34,23 +34,23 @@ SMC_PLATFORM = OPENTITAN_PLATFORM
 
 # List of supported riscv core targets.
 VERILATOR_CORE_TARGETS = {
-    "secure_core": "//sw/device/lib/arch:sim_verilator",
-    "smc": "//sw/device/lib/arch:smc_sim_verilator",
+    "secure_core": "@matcha//sw/device/lib/arch:sim_verilator",
+    "smc": "@matcha//sw/device/lib/arch:smc_sim_verilator",
 }
 
 DV_CORE_TARGETS = {
-    "secure_core": "//sw/device/lib/arch:sim_dv",
-    "smc": "//sw/device/lib/arch:smc_sim_dv",
+    "secure_core": "@matcha//sw/device/lib/arch:sim_dv",
+    "smc": "@matcha//sw/device/lib/arch:smc_sim_dv",
 }
 
 NEXUS_CORE_TARGETS = {
-    "secure_core": "//sw/device/lib/arch:sc_fpga_nexus",
-    "smc": "//sw/device/lib/arch:smc_fpga_nexus",
+    "secure_core": "@matcha//sw/device/lib/arch:sc_fpga_nexus",
+    "smc": "@matcha//sw/device/lib/arch:smc_fpga_nexus",
 }
 
 ASIC_CORE_TARGETS = {
-    "secure_core": "//sw/device/lib/arch:sc_asic",
-    "smc": "//sw/device/lib/arch:smc_asic",
+    "secure_core": "@matcha//sw/device/lib/arch:sc_asic",
+    "smc": "@matcha//sw/device/lib/arch:smc_asic",
 }
 
 MATCHA_COPTS = [

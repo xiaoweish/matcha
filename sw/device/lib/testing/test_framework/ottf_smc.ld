@@ -10,6 +10,7 @@
  * This linker script generates a binary to run rom.
  */
 
+SEARCH_DIR ( external/matcha )
 INCLUDE hw/top_matcha/sw/autogen/top_matcha_memory.ld
 MEMORY {
   virtual(rx): ORIGIN = 0x10000, LENGTH = 0x400000

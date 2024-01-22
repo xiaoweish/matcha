@@ -34,6 +34,7 @@ extern "C" {
 // ML_Top Control Register
 dif_result_t dif_ml_top_reset_ctrl_en(const dif_ml_top_t *ml_top);
 dif_result_t dif_ml_top_release_ctrl_en(const dif_ml_top_t *ml_top);
+dif_result_t dif_ml_top_resume_ctrl_en(const dif_ml_top_t *ml_top, uint32_t pc);
 dif_result_t dif_ml_top_read_ctrl_en(const dif_ml_top_t *ml_top,
                                      uint32_t *result);
 
