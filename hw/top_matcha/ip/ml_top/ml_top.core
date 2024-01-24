@@ -11,6 +11,7 @@ filesets:
       - lowrisc:ip:tlul
       - lowrisc:prim:mubi
       - google:ip:kelvin
+      - google:ip:crossbar
 
     files:
       - rtl/ml_pkg.sv
@@ -18,7 +19,6 @@ filesets:
       - rtl/ml_top_core_reg_top.sv
       - rtl/ml_dmem.sv
       - rtl/ml_top.sv
-      - rtl/xbar_sram.v
     file_type: systemVerilogSource
 
   files_verilator_waiver:

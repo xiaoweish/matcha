@@ -16,7 +16,7 @@
 
 // This module implements the D-Mem inside the Vector Core Top Level
 //
-// This memory can be accessed either by TLUL or ML cores through xbar_sram
+// This memory can be accessed either by TLUL or ML cores through Crossbar
 
 module ml_dmem
   import ml_pkg::*;
@@ -97,7 +97,7 @@ module ml_dmem
   assign ram_cfg.ram_cfg = { 3'b0, volt_sel_i, 1'b0 };
   assign ram_cfg.rf_cfg = 5'b0;
 
-  // xbar_sram only support Byte-Mask for now. i.e 8 data bits per mask bit.
+  // Crossbar only support Byte-Mask for now. i.e 8 data bits per mask bit.
   assign xbar_wmask_b = {xbar_wmask[248], xbar_wmask[240], xbar_wmask[232], xbar_wmask[224],
                          xbar_wmask[216], xbar_wmask[208], xbar_wmask[200], xbar_wmask[192],
                          xbar_wmask[184], xbar_wmask[176], xbar_wmask[168], xbar_wmask[160],
@@ -168,7 +168,7 @@ module ml_dmem
 
 
   // crossbar
-  xbar_sram u_xbar_sram(
+  Crossbar u_crossbar(
     .clock            (clk_i),
     .reset            (~rst_ni),
     // In Port 0 -- TLUL-SRAM Adatper

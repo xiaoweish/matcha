@@ -158,7 +158,7 @@ module ml_top #(
   );
 
 
-  // Memory Block (inlcude xbar_sram and SRAM banks)
+  // Memory Block (inlcude Crossbar and SRAM banks)
   ml_dmem  u_ml_dmem (
     .rst_ni        ( rst_ni ),
     .clk_i         ( clk_i ),
