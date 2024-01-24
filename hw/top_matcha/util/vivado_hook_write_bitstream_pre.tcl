@@ -27,6 +27,10 @@ if {
         send_msg "Designcheck 1-3" ERROR "Timing failed. Slack is ${slack_ns} ns."
     }
 }
+# Write additional reports
+report_utilization -cells [get_cells top_matcha/u_ml_top/u_kelvin] -file utilization_kelvin.rpt
+
+
 # Enable bitstream identification via USR_ACCESS register.
 set_property BITSTREAM.CONFIG.USR_ACCESS TIMESTAMP [current_design]
 
