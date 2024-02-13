@@ -136,16 +136,16 @@ module ml_top #(
     .volt_sel     (ctrl.volt_sel), // Default 0 for 0.8V memory macros, write 1 for 0.65V.
 
     // SRAM Interface
-    .cvalid       (core0_cvalid),
-    .cready       (core0_cready),
-    .cwrite       (core0_cwrite),
-    .caddr        (core0_caddr),
-    .cid          (core0_cid[6:0]),
-    .wdata        (core0_wdata),
-    .wmask        (core0_wmask),
-    .rvalid       (core0_rvalid),
-    .rid          (core0_rid[6:0]),
-    .rdata        (core0_rdata),
+    .mem_cvalid       (core0_cvalid),
+    .mem_cready       (core0_cready),
+    .mem_cwrite       (core0_cwrite),
+    .mem_caddr        (core0_caddr),
+    .mem_cid          (core0_cid[6:0]),
+    .mem_wdata        (core0_wdata),
+    .mem_wmask        (core0_wmask),
+    .mem_rvalid       (core0_rvalid),
+    .mem_rid          (core0_rid[6:0]),
+    .mem_rdata        (core0_rdata),
 
     .slog_valid   (),
     .slog_addr    (),
