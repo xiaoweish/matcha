@@ -47,16 +47,19 @@ module ml_top #(
   input   [255:0]            isp_wdata_i,
   input   [31:0]             isp_wmask_i,
 
-    input                      isp_sp_cvalid_i,
-    output logic               isp_sp_cready_o,
-    input                      isp_sp_cwrite_i,
-    input        [21:0]        isp_sp_caddr_i,
-    input        [255:0]       isp_sp_wdata_i,
-    input        [31:0]        isp_sp_wmask_i,
+  input                      isp_sp_cvalid_i,
+  output logic               isp_sp_cready_o,
+  input                      isp_sp_cwrite_i,
+  input   [21:0]             isp_sp_caddr_i,
+  input   [255:0]            isp_sp_wdata_i,
+  input   [31:0]             isp_sp_wmask_i,
+
   // Interrupts
   output logic               intr_host_req_o,
   output logic               intr_finish_o,
-  output logic               intr_fault_o
+  output logic               intr_fault_o,
+
+  input logic                debug_req_i
 
 );
 
@@ -154,7 +157,9 @@ module ml_top #(
     // Interrupt
     .fault        (core0_fault),
     .host_req     (core0_host_req), // raised if the kelvin core need to interrupt the host
-    .finish       (core0_finish)    // raised if the kelvin finish the task
+    .finish       (core0_finish),    // raised if the kelvin finish the task
+
+    .debug_req    (debug_req_i)
   );
 
 

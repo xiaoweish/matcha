@@ -1297,7 +1297,8 @@
       'rv_plic_smc.msip' : ['rv_core_ibex_smc.irq_software'],
       'rv_plic_smc.irq'  : ['rv_core_ibex_smc.irq_external'],
 
-       'rv_dm.debug_req': ['rv_core_ibex_sec.debug_req', 'rv_core_ibex_smc.debug_req'],
+       'rv_dm.debug_req': ['rv_core_ibex_sec.debug_req', 'rv_core_ibex_smc.debug_req',
+                            'ml_top.debug_req'],
 
       // rv_timer connections
 

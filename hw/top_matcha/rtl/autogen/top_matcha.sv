@@ -786,7 +786,7 @@ module top_matcha #(
   logic [1:0] rv_plic_irq;
   logic       rv_plic_smc_msip;
   logic       rv_plic_smc_irq;
-  logic [1:0] rv_dm_debug_req;
+  logic [2:0] rv_dm_debug_req;
   rv_core_ibex_pkg::cpu_crash_dump_t       rv_core_ibex_sec_crash_dump;
   pwrmgr_pkg::pwr_cpu_t       rv_core_ibex_sec_pwrmgr;
   lc_ctrl_pkg::lc_tx_t       rv_core_ibex_smc_pwrmgr_cpu_en;
@@ -3284,6 +3284,7 @@ module top_matcha #(
       .isp_sp_caddr_i(isp_wrapper_isp_sp_caddr),
       .isp_sp_wdata_i(isp_wrapper_isp_sp_wdata),
       .isp_sp_wmask_i(isp_wrapper_isp_sp_wmask),
+      .debug_req_i(rv_dm_debug_req[2]),
       .core_tl_i(ml_top_core_tl_req),
       .core_tl_o(ml_top_core_tl_rsp),
       .dmem_tl_i(ml_top_dmem_tl_req),

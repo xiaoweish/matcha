@@ -117,6 +117,13 @@
         type:    "uni",
         width:   "32"
      },
+     { name:  "debug_req",
+        package: "",
+        struct:  "logic",
+        act:     "rcv",
+        type:    "uni",
+        width:   "1"
+     },
   ],
 
 
