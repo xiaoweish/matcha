@@ -39,6 +39,8 @@ dif_result_t dif_tlul_mailbox_send_message(const dif_tlul_mailbox_t *tlul_mailbo
 dif_result_t dif_tlul_mailbox_read_message(const dif_tlul_mailbox_t *tlul_mailbox, uint32_t *buf);
 
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wextern-c-compat"
 /**
  * Runtime configuration for tlul_mailbox for SC<->SMC communication.
  *
@@ -62,6 +64,7 @@ typedef struct dif_tlul_mailbox_transaction {
 typedef struct dif_tlul_mailbox_output {
   // Your fields here.
 } dif_tlul_mailbox_output_t;
+#pragma clang diagnostic pop
 
 /**
  * Configures tlul_mailbox for SC<->SMC communication with runtime information.

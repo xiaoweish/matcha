@@ -48,6 +48,8 @@ dif_result_t dif_ml_top_read_intr_en(const dif_ml_top_t *ml_top,
  */
 
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wextern-c-compat"
 /**
  * Runtime configuration for ML_Top.
  *
@@ -72,6 +74,7 @@ typedef struct dif_ml_top_transaction {
 typedef struct dif_ml_top_output {
   // Your fields here.
 } dif_ml_top_output_t;
+#pragma clang diagnostic pop
 
 /**
  * Configures ML_Top with runtime information.

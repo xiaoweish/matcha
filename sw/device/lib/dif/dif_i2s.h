@@ -16,8 +16,6 @@
  */
 
 
-
-
 #ifndef OPENTITAN_SW_DEVICE_LIB_DIF_DIF_I2S_H_
 #define OPENTITAN_SW_DEVICE_LIB_DIF_DIF_I2S_H_
 
@@ -36,6 +34,8 @@
 extern "C" {
 #endif  // __cplusplus
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wextern-c-compat"
 /**
  * Runtime configuration for I2S Audio.
  *
@@ -60,6 +60,7 @@ typedef struct dif_i2s_transaction {
 typedef struct dif_i2s_output {
   // Your fields here.
 } dif_i2s_output_t;
+#pragma clang diagnostic pop
 
 /**
  * Configures I2S Audio with runtime information.
