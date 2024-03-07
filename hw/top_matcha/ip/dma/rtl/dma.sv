@@ -135,7 +135,7 @@ module dma
   };
 
 
-  DMATopTL_TL_TL u_fastvdma (
+  DMATop u_fastvdma (
 
     .clock                 (  clk_i                        ),
     .reset                 (  ~rst_ni                      ),
