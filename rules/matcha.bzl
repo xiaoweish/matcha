@@ -719,8 +719,7 @@ def kelvin_binary(name, srcs, **kwargs):
         srcs = [vmem_32_name],
         outs = [vmem_256_name],
         cmd = cmd,
-        tools = ["@matcha//util:gen_vmem_256"],
-        **kwargs
+        tools = ["@matcha//util:gen_vmem_256"]
     )
     native.filegroup(
         name = name,
