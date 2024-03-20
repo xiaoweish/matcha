@@ -18,14 +18,12 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <stdio.h>
 
 const uint32_t kDataInput = 0x100000;
 const uint32_t kDataSize = 0x1000;
 
 int main(int argc, char *argv[]) {
   uint32_t *data = (uint32_t *)kDataInput;
-  printf("hello world!!\n");
   for (uint32_t i = 0; i < kDataSize / sizeof(uint32_t); ++i) {
     data[i] += 1;
   }
