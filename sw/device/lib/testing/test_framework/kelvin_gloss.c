@@ -17,6 +17,7 @@
 /* Syscall stubs for newlib on Kelvin */
 #include <errno.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 int _close(int file) { return -1; }
 
@@ -34,33 +35,79 @@ int _read(int file, char* ptr, int len) {
   return -1;
 }
 
-int _write(int file, char* ptr, int len) {
-  errno = EBADF;
-  return -1;
+#ifndef LOG_MAX_SZ
+#define LOG_MAX_SZ 256
+#endif
+// TODO(lundong): Handle stdout and stderr separately
+int _write(int file, char* buf, int nbytes) {
+  static int _write_line_buffer_len = 0;
+  static char _write_line_buffer[LOG_MAX_SZ];
+
+  if (file != STDOUT_FILENO && file != STDERR_FILENO) {
+    errno = EBADF;
+    return -1;
+  }
+
+  if (nbytes <= 0) {
+    return 0;
+  }
+
+  if (buf == NULL) {
+    errno = EFAULT;
+    return -1;
+  }
+
+  int bytes_read = 0;
+  char c;
+  do {
+    int len = _write_line_buffer_len;
+    c = *(buf++);
+    bytes_read++;
+
+    _write_line_buffer[len++] = c;
+    if (len == LOG_MAX_SZ - 1 || c == '\n') {
+      _write_line_buffer[len] = '\0';
+    }
+    if ((_write_line_buffer[len] == '\0')) {
+      asm volatile("flog %0" : : "r"(_write_line_buffer));
+      len = 0;
+    }
+    _write_line_buffer_len = len;
+  } while (bytes_read < nbytes);
+
+  return bytes_read;
 }
 
 int _open(const char* path, int flags, ...) { return -1; }
 
 void _exit(int status) {
+  asm volatile("ebreak");
   while (1) {
   }
 }
 
-int _kill(int pid, int sig) { return -1; }
+int _kill(int pid, int sig) {
+  asm volatile("ebreak");
+  return -1;
+}
 
-int _getpid(void) { return -1; }
+int _getpid(void) {
+  asm volatile("ebreak");
+  return -1;
+}
 
+char* _heap_ptr;  // Set to __heap_start__ in kelvin_start.S
 // Based on newlib's nosys sbrk
 void* _sbrk(int bytes) {
   extern char __heap_end__;
-  static char* heap_end;
   char* prev_heap_end;
-
-  if (heap_end == 0) {
-    heap_end = &__heap_end__;
+  if ((bytes < 0) || (_heap_ptr + bytes > &__heap_end__)) {
+    errno = ENOMEM;
+    return (void*)-1;
   }
-  prev_heap_end = heap_end;
-  heap_end += bytes;
+
+  prev_heap_end = _heap_ptr;
+  _heap_ptr += bytes;
 
   return (void*)prev_heap_end;
 }

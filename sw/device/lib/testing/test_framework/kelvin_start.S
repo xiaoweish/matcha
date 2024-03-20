@@ -25,7 +25,7 @@ _start:
         ###############################################
         # Put all scalar registers into a known state #
         ###############################################
-        la   sp, _stack_end
+        la   sp, __stack_end__
         la   gp, _global_pointer
         mv   tp, zero
         mv   t1, zero
@@ -58,6 +58,10 @@ _start:
         la   a0, __bss_start__
         la   a1, __bss_end__
         call crt_section_clear
+
+        # Initialize the heap ptr after clearing BSS
+        la   s0, __heap_start__
+        sw   s0, _heap_ptr, s1
 
         # Initialize arrays
         la   s0, __init_array_start
