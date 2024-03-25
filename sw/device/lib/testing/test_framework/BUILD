@@ -35,9 +35,10 @@ ld_library(
 cc_library(
     name = "ottf_start",
     srcs = [
+        ":fix_kelvin.c",
+        "//sw/device/lib/testing/test_framework:ottf_start.S",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_isrs.S",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_isrs.c",
-        "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_start.S",
     ],
     hdrs = [
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:ottf_isrs.h",
@@ -46,6 +47,9 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         ":linker_script",
+        "//hw/top_matcha/sw:top_matcha",
+        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rv_plic_sec",
         "@lowrisc_opentitan//sw/device/lib/base:csr",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
