@@ -1,3 +1,5 @@
+#include <cstdio>
+
 #include "sw/device/tests/kelvin/hps-c-port/model/inc/layers.h"
 
 int8_t buffer_000[120 * 160 * 16] __aligned__ __noinit__;

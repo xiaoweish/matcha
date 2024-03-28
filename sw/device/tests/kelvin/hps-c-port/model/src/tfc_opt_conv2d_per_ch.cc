@@ -1,5 +1,10 @@
 #include "sw/device/tests/kelvin/hps-c-port/model/inc/tfc_conv2d_per_ch.h"
+
+#include <algorithm>
+
 #include "sw/device/tests/kelvin/hps-c-port/model/inc/tfc_opt_util.h"
+
+#define fence()           __asm__ __volatile_always__("fence")
 
 namespace opt {
 
