@@ -15,10 +15,11 @@ INCLUDE hw/top_matcha/sw/autogen/top_matcha_memory.ld
  */
 
 MEMORY {
-  TCM(rwx): ORIGIN = 0x00000000, LENGTH = LENGTH(ram_ml_dmem)
+  TCM(rwx): ORIGIN = 0x00000000, LENGTH = 3M
+  MODEL_DATA(rw): ORIGIN = LENGTH(TCM), LENGTH = LENGTH(ram_ml_dmem) - LENGTH(TCM)
 }
 
-_stack_size = 0x4000;
+STACK_SIZE = DEFINED(__stack_size__) ? __stack_size__ : 0x4000;
 __heap_size__ = 0x1000;
 
 ENTRY(_start)
@@ -85,7 +86,26 @@ SECTIONS {
 
   .stack : ALIGN(4) {
     __stack_start__ = .;
-    . += _stack_size;
+    . += STACK_SIZE;
     __stack_end__ = .;
   } > TCM
+}
+
+SECTIONS {
+  . = ORIGIN(MODEL_DATA);
+  .model_data (NOLOAD) : ALIGN(4) {
+    __model_data_start__ = .;
+    *(.model_data)
+    __model_data_end__ = .;
+  } > MODEL_DATA
+
+  /*
+   * Model header information (model input/output addresses) is
+   * always at the end of DMEM.
+   */
+  .model_header LENGTH(ram_ml_dmem) - 4096 (NOLOAD) : ALIGN(4) {
+    __model_header_start__ = .;
+    *(.model_header*)
+    __model_header_end__ = .;
+  } > MODEL_DATA
 }

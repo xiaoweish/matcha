@@ -57,4 +57,7 @@ kelvin_binary(
         "//sw/device/tests/kelvin/hps-c-port/model/inc:tfc_opt_util.h",
         "//sw/device/tests/kelvin/hps-c-port/model/inc:tfc_reshape.h",
     ],
+    linkopts = [
+        "-Wl,--defsym,__stack_size__=256k",
+    ],
 )
