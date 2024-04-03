@@ -7,3 +7,11 @@ platform(
         "@platforms//os:none",
     ],
 )
+
+platform(
+    name = "sparrow",
+    constraint_values = [
+        "@platforms//cpu:riscv32",
+        "@platforms//os:none",
+    ],
+)

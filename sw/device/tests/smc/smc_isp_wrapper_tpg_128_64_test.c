@@ -51,10 +51,17 @@ void _ottf_main(void) {
 
   LOG_INFO("Hello from the SMC!");
 
+#if defined(MATCHA_SPARROW)
+  CHECK_DIF_OK(dif_isp_wrapper_init(
+                   mmio_region_from_addr(TOP_MATCHA_VIDEO_AUDIO_WRAPPER_ISP_BASE_ADDR),
+                   &isp_wrapper),
+               "isp_wrapper failed to start");
+#else
   CHECK_DIF_OK(dif_isp_wrapper_init(
                    mmio_region_from_addr(TOP_MATCHA_ISP_WRAPPER_BASE_ADDR),
                    &isp_wrapper),
                "isp_wrapper failed to start");
+#endif
 
   CHECK_DIF_OK(dif_isp_wrapper_set_en(&isp_wrapper),
                "isp_wrapper failed to set to 128*64 TPG mode");

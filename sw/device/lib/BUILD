@@ -51,7 +51,7 @@ cc_library(
     deps = [
         ":eflash",
         ":tar_header",
-        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//hw/top_matcha/sw:top_matcha",
         "//sw/device/lib/arch:device",
         "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",
@@ -68,7 +68,7 @@ cc_library(
     ],
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
-        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//hw/top_matcha/sw:top_matcha",
         "@lowrisc_opentitan//sw/device/lib/dif:flash_ctrl",
         "@lowrisc_opentitan//sw/device/lib/testing:flash_ctrl_testutils",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib/drivers:flash_ctrl",
@@ -86,7 +86,7 @@ cc_library(
     ],
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
-        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//hw/top_matcha/sw:top_matcha",
         "//sw/device/lib/dif:rv_plic_smc",
         "@lowrisc_opentitan//sw/device/lib/dif:i2c",
         "@lowrisc_opentitan//sw/device/lib/testing/test_framework:check",

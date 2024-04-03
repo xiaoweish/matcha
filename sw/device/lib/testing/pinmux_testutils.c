@@ -184,7 +184,41 @@ dif_result_t pinmux_testutils_configure_isp_wrapper(
   if (pinmux == NULL) {
     return kDifBadArg;
   }
-  // Mux ISP wrapper
+#if defined(MATCHA_SPARROW)
+  CHECK_DIF_OK(dif_pinmux_input_select(
+      pinmux, kTopMatchaPinmuxPeripheralInVideoAudioWrapperSData0,
+      kTopMatchaPinmuxInselIob0));
+  CHECK_DIF_OK(dif_pinmux_input_select(
+      pinmux, kTopMatchaPinmuxPeripheralInVideoAudioWrapperSData1,
+      kTopMatchaPinmuxInselIob1));
+  CHECK_DIF_OK(dif_pinmux_input_select(
+      pinmux, kTopMatchaPinmuxPeripheralInVideoAudioWrapperSData2,
+      kTopMatchaPinmuxInselIob2));
+  CHECK_DIF_OK(dif_pinmux_input_select(
+      pinmux, kTopMatchaPinmuxPeripheralInVideoAudioWrapperSData3,
+      kTopMatchaPinmuxInselIob3));
+  CHECK_DIF_OK(dif_pinmux_input_select(
+      pinmux, kTopMatchaPinmuxPeripheralInVideoAudioWrapperSData4,
+      kTopMatchaPinmuxInselIob4));
+  CHECK_DIF_OK(dif_pinmux_input_select(
+      pinmux, kTopMatchaPinmuxPeripheralInVideoAudioWrapperSData5,
+      kTopMatchaPinmuxInselIob5));
+  CHECK_DIF_OK(dif_pinmux_input_select(
+      pinmux, kTopMatchaPinmuxPeripheralInVideoAudioWrapperSData6,
+      kTopMatchaPinmuxInselIob6));
+  CHECK_DIF_OK(dif_pinmux_input_select(
+      pinmux, kTopMatchaPinmuxPeripheralInVideoAudioWrapperSData7,
+      kTopMatchaPinmuxInselIob7));
+  CHECK_DIF_OK(dif_pinmux_input_select(
+      pinmux, kTopMatchaPinmuxPeripheralInVideoAudioWrapperSVsync,
+      kTopMatchaPinmuxInselIob9));
+  CHECK_DIF_OK(dif_pinmux_input_select(
+      pinmux, kTopMatchaPinmuxPeripheralInVideoAudioWrapperSHsync,
+      kTopMatchaPinmuxInselIob8));
+  CHECK_DIF_OK(dif_pinmux_input_select(
+      pinmux, kTopMatchaPinmuxPeripheralInVsiCtlWrapperIspSclk,
+      kTopMatchaPinmuxInselIob10));
+#else
   CHECK_DIF_OK(dif_pinmux_input_select(
       pinmux, kTopMatchaPinmuxPeripheralInIspWrapperSData0,
       kTopMatchaPinmuxInselIob0));
@@ -218,6 +252,7 @@ dif_result_t pinmux_testutils_configure_isp_wrapper(
   CHECK_DIF_OK(dif_pinmux_input_select(
       pinmux, kTopMatchaPinmuxPeripheralInIspWrapperSPclk,
       kTopMatchaPinmuxInselIob8));
+#endif
 
   CHECK_DIF_OK(dif_pinmux_output_select(pinmux, kTopMatchaPinmuxMioOutIoa2,
                                         kTopMatchaPinmuxOutselConstantHighZ));

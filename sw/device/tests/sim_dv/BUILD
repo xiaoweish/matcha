@@ -388,7 +388,7 @@ matcha_dv_test(
     name = "i2c_device_tx_rx_test",
     srcs = ["i2c_device_tx_rx_test.c"],
     deps = [
-        "//hw/top_matcha/ip/clkmgr/data/autogen:clkmgr_regs",
+        "//hw/top_matcha:clkmgr_regs",
         "//sw/device/lib/dif:pinmux",
         "//sw/device/lib/dif:rv_plic_sec",
         "//sw/device/lib/testing:i2c_testutils",
@@ -456,7 +456,7 @@ matcha_dv_test(
         "-Wno-unused-variable",
     ],
     deps = [
-        "//hw/top_matcha:alert_handler_regs",
+        "//hw/top_matcha:alert_handler_regs_h",
         "//sw/device/lib/arch:device",
         "//sw/device/lib/dif:alert_handler",
         "//sw/device/lib/dif:clkmgr",

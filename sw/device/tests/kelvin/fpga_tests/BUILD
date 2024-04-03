@@ -21,7 +21,6 @@ sec_flash_binary(
     },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib:spi_flash",
         "//sw/device/lib/dif:rv_plic_sec",
         "//sw/device/lib/dif:smc_ctrl",
@@ -44,7 +43,6 @@ smc_flash_binary(
     },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/lib/dif:tlul_mailbox",

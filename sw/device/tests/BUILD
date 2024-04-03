@@ -468,7 +468,6 @@ cc_library(
     name = "test_lib_base",
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/arch:device",
         "//sw/device/lib/dif:pinmux",
         "//sw/device/lib/testing:pinmux_testutils",
@@ -507,7 +506,6 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         ":test_dv_lib_base",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/arch:device",
     ],
 )
@@ -863,7 +861,7 @@ matcha_dv_test(
     srcs = ["@lowrisc_opentitan//sw/device/tests:alert_handler_ping_timeout_test.c"],
     deps = [
         ":test_dv_lib_opentitan",
-        "//hw/top_matcha:alert_handler_regs",
+        "//hw/top_matcha:alert_handler_regs_h",
         "//sw/device/lib/dif:alert_handler",
         "//sw/device/lib/testing:alert_handler_testutils",
         "@lowrisc_opentitan//sw/device/lib/base:math",

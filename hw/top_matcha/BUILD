@@ -57,3 +57,141 @@ filegroup(
         "//hw/top_matcha/ip:all_hjson_files",
     ],
 )
+
+cc_library(
+    name = "alert_handler_regs_h",
+    hdrs = select({
+        "//rules:sparrow_platform": [
+            "//hw/top_matcha/sparrow/hw/top_matcha:alert_handler_regs.h",
+        ],
+        "//conditions:default": [],
+    }),
+    includes = select({
+        "//rules:sparrow_platform": [
+            "sparrow/hw/top_matcha",
+        ],
+        "//conditions:default": [],
+    }),
+    deps = select({
+        "//rules:sparrow_platform": [
+        ],
+        "//conditions:default": [
+            "//hw/top_matcha:alert_handler_regs",
+        ],
+    }),
+)
+
+cc_library(
+    name = "ast_regs",
+    hdrs = select({
+        "//rules:sparrow_platform": [
+            "//hw/top_matcha/sparrow/hw/top_matcha:ip/ast/data/ast_regs.h",
+        ],
+        "//conditions:default": [],
+    }),
+    includes = select({
+        "//rules:sparrow_platform": [
+            "sparrow/hw/top_matcha/ip/ast/data",
+        ],
+        "//conditions:default": [],
+    }),
+    deps = select({
+        "//rules:sparrow_platform": [
+        ],
+        "//conditions:default": [
+            "//hw/top_matcha/ip/ast/data:ast_regs",
+        ],
+    }),
+)
+
+cc_library(
+    name = "clkmgr_regs",
+    hdrs = select({
+        "//rules:sparrow_platform": [
+            "//hw/top_matcha/sparrow/hw/top_matcha:ip/clkmgr/data/autogen/clkmgr_regs.h",
+        ],
+        "//conditions:default": [],
+    }),
+    includes = select({
+        "//rules:sparrow_platform": [
+            "sparrow/hw/top_matcha/ip/clkmgr/data/autogen",
+        ],
+        "//conditions:default": [],
+    }),
+    deps = select({
+        "//rules:sparrow_platform": [
+        ],
+        "//conditions:default": [
+            "//hw/top_matcha/ip/clkmgr/data/autogen:clkmgr_regs",
+        ],
+    }),
+)
+
+cc_library(
+    name = "pinmux_regs",
+    hdrs = select({
+        "//rules:sparrow_platform": [
+            "//hw/top_matcha/sparrow/hw/top_matcha:ip/pinmux/data/autogen/pinmux_regs.h",
+        ],
+        "//conditions:default": [],
+    }),
+    includes = select({
+        "//rules:sparrow_platform": [
+            "sparrow/hw/top_matcha/ip/pinmux/data/autogen",
+        ],
+        "//conditions:default": [],
+    }),
+    deps = select({
+        "//rules:sparrow_platform": [
+        ],
+        "//conditions:default": [
+            "//hw/top_matcha/ip/pinmux/data/autogen:pinmux_regs",
+        ],
+    }),
+)
+
+cc_library(
+    name = "rv_plic_regs_h",
+    hdrs = select({
+        "//rules:sparrow_platform": [
+            "//hw/top_matcha/sparrow/hw/top_matcha:rv_plic_regs.h",
+        ],
+        "//conditions:default": [],
+    }),
+    includes = select({
+        "//rules:sparrow_platform": [
+            "sparrow/hw/top_matcha",
+        ],
+        "//conditions:default": [],
+    }),
+    deps = select({
+        "//rules:sparrow_platform": [
+        ],
+        "//conditions:default": [
+            "//hw/top_matcha:rv_plic_regs",
+        ],
+    }),
+)
+
+cc_library(
+    name = "rv_plic_smc_regs_h",
+    hdrs = select({
+        "//rules:sparrow_platform": [
+            "//hw/top_matcha/sparrow/hw/top_matcha:rv_plic_smc_regs.h",
+        ],
+        "//conditions:default": [],
+    }),
+    includes = select({
+        "//rules:sparrow_platform": [
+            "sparrow/hw/top_matcha",
+        ],
+        "//conditions:default": [],
+    }),
+    deps = select({
+        "//rules:sparrow_platform": [
+        ],
+        "//conditions:default": [
+            "//hw/top_matcha:rv_plic_smc_regs",
+        ],
+    }),
+)

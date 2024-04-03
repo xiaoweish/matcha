@@ -8,3 +8,16 @@ filegroup(
     name = "all_files",
     srcs = glob(["**"]),
 )
+
+cc_library(
+    name = "top_matcha",
+    deps = select({
+        "//rules:sparrow_platform": [
+            "//hw/top_matcha/sparrow:top_matcha",
+        ],
+        "//conditions:default": [
+            "//hw/top_matcha/sw/autogen:top_matcha",
+        ],
+    }),
+)
+

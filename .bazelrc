@@ -26,6 +26,7 @@ build --workspace_status_command=util/get_matcha_workspace_status.sh
 # --config=riscv32
 build:riscv32 --platforms=@crt//platforms/riscv32:opentitan
 build:kelvin --platforms=//platforms/riscv32:kelvin
+build:sparrow --platforms=@matcha//platforms/riscv32:sparrow
 
 # Shared configuration for clang's source-based coverage instrumentation.
 # Bazel seems to support this only partially, thus we have to perform some

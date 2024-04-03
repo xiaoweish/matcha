@@ -5,6 +5,7 @@
 
 load(
     "//rules:matcha.bzl",
+    "ASIC_CORE_TARGETS",
     "NEXUS_CORE_TARGETS",
     "sec_flash_binary",
     "smc_flash_binary",
@@ -28,8 +29,8 @@ sec_flash_binary(
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
     },
     deps = [
+        "//hw/top_matcha/sw:top_matcha",
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/testing/test_framework:ottf_start",
         "//sw/device/lib/testing/test_framework:test_util",
@@ -56,8 +57,8 @@ sec_flash_binary(
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
     },
     deps = [
+        "//hw/top_matcha/sw:top_matcha",
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/testing/test_framework:ottf_start",
         "//sw/device/lib/testing/test_framework:test_util",
@@ -84,8 +85,8 @@ sec_flash_binary(
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
     },
     deps = [
+        "//hw/top_matcha/sw:top_matcha",
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/testing/test_framework:ottf_start",
         "//sw/device/lib/testing/test_framework:test_util",
@@ -109,7 +110,6 @@ smc_flash_binary(
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("smc")],
     },
     deps = [
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
@@ -128,10 +128,11 @@ smc_flash_binary(
     ],
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("smc")],
+        "asic": [ASIC_CORE_TARGETS.get("smc")],
     },
     deps = [
+        "//hw/top_matcha/sw:top_matcha",
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/tests:test_lib_smc",
@@ -155,7 +156,6 @@ smc_flash_binary(
     },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/tests:test_lib_smc",

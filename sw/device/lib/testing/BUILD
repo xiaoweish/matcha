@@ -12,7 +12,7 @@ cc_library(
     hdrs = ["autogen/isr_testutils.h"],
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
-        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//hw/top_matcha/sw:top_matcha",
         "@lowrisc_opentitan//sw/device/lib/dif:adc_ctrl",
         "@lowrisc_opentitan//sw/device/lib/dif:alert_handler",
         "@lowrisc_opentitan//sw/device/lib/dif:aon_timer",
@@ -47,7 +47,7 @@ cc_library(
     hdrs = ["pinmux_testutils.h"],
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
-        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//hw/top_matcha/sw:top_matcha",
         "//sw/device/lib/arch:device",
         "//sw/device/lib/dif:pinmux",
         "@lowrisc_opentitan//sw/device/lib/dif:base",
@@ -88,7 +88,7 @@ cc_library(
     hdrs = ["@lowrisc_opentitan//sw/device/lib/testing:i2c_testutils.h"],
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
-        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//hw/top_matcha/sw:top_matcha",
         "//sw/device/lib/dif:pinmux",
         "@lowrisc_opentitan//hw/ip/i2c/data:i2c_regs",
         "@lowrisc_opentitan//sw/device/lib/dif:i2c",

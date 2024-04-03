@@ -77,7 +77,7 @@ cc_library(
         "dif_rv_plic.h",
     ],
     deps = [
-        "//hw/top_matcha:rv_plic_regs",
+        "//hw/top_matcha:rv_plic_regs_h",
         "@lowrisc_opentitan//sw/device/lib/base:bitfield",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
@@ -98,7 +98,7 @@ cc_library(
         "dif_rv_plic.h",
     ],
     deps = [
-        "//hw/top_matcha:rv_plic_smc_regs",
+        "//hw/top_matcha:rv_plic_smc_regs_h",
         "@lowrisc_opentitan//sw/device/lib/base:bitfield",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
@@ -179,7 +179,7 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/dif:dif_pinmux.h",
     ],
     deps = [
-        "//hw/top_matcha/ip/pinmux/data/autogen:pinmux_regs",
+        "//hw/top_matcha:pinmux_regs",
         "@lowrisc_opentitan//sw/device/lib/base:bitfield",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
@@ -216,7 +216,7 @@ cc_library(
     ],
     hdrs = ["dif_clkmgr.h"],
     deps = [
-        "//hw/top_matcha/ip/clkmgr/data/autogen:clkmgr_regs",
+        "//hw/top_matcha:clkmgr_regs",
         "@lowrisc_opentitan//sw/device/lib/base:bitfield",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
@@ -257,7 +257,7 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/dif:dif_alert_handler.h",
     ],
     deps = [
-        "//hw/top_matcha:alert_handler_regs",
+        "//hw/top_matcha:alert_handler_regs_h",
         "@lowrisc_opentitan//sw/device/lib/base:bitfield",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",

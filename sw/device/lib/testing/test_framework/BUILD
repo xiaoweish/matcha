@@ -46,7 +46,6 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         ":linker_script",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/dif:rv_plic_sec",
         "@lowrisc_opentitan//sw/device/lib/base:csr",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
@@ -76,7 +75,7 @@ cc_library(
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         ":linker_script_smc",
-        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//hw/top_matcha/sw:top_matcha",
         "//sw/device/lib/dif:rv_plic_smc",
         "@lowrisc_opentitan//sw/device/lib/base:csr",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
@@ -116,7 +115,6 @@ cc_library(
     deps = [
         ":freertos_port",
         ":ottf_start",
-        "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/arch:device",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_core_ibex",
@@ -149,7 +147,7 @@ cc_library(
     ],
     deps = [
         ":ottf_start",
-        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//hw/top_matcha/sw:top_matcha",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
         "@lowrisc_opentitan//sw/device/lib/dif:uart",
         "@lowrisc_opentitan//sw/device/lib/runtime:hart",

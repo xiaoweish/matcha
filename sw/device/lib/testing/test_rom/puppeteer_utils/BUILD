@@ -32,8 +32,8 @@ cc_library(
     ],
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
-        "//hw/top_matcha/ip/pinmux/data/autogen:pinmux_regs",
-        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//hw/top_matcha:pinmux_regs",
+        "//hw/top_matcha/sw:top_matcha",
         "//sw/device/lib:tar_header",
         "@lowrisc_opentitan//hw/ip/hmac/data:hmac_regs",
         "@lowrisc_opentitan//hw/ip/uart/data:uart_regs",

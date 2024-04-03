@@ -81,8 +81,15 @@ void ottf_external_isr(void) {
   // Check if the interrupted peripheral is UART.
   top_matcha_plic_peripheral_smc_t peripheral_id =
       top_matcha_plic_interrupt_for_peripheral_smc[interrupt_id];
+  top_matcha_plic_peripheral_smc_t expected_isp_peripheral_id =
+#if defined(MATCHA_SPARROW)
+    kTopMatchaPlicPeripheralVideoAudioWrapper
+#else
+    kTopMatchaPlicPeripheralIspWrapper
+#endif
+    ;
   CHECK(peripheral_id == kTopMatchaPlicPeripheralCamCtrl ||
-            peripheral_id == kTopMatchaPlicPeripheralIspWrapper,
+            peripheral_id == expected_isp_peripheral_id,
         "ISR interrupted peripheral is not CAM_CTRL or ISP_WRAPPER!");
   switch (peripheral_id) {
     case kTopMatchaPlicPeripheralCamCtrl:
@@ -113,10 +120,17 @@ static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
   // Set IRQ priorities to MAX
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
       plic, kTopMatchaPlicIrqIdCamCtrlCamMotionDetect, kDifRvPlicMaxPriority));
+#if defined(MATCHA_SPARROW)
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
+      plic, kTopMatchaPlicIrqIdVideoAudioWrapperIsp, kDifRvPlicMaxPriority));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
+      plic, kTopMatchaPlicIrqIdVideoAudioWrapperMi, kDifRvPlicMaxPriority));
+#else
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
       plic, kTopMatchaPlicIrqIdIspWrapperIsp, kDifRvPlicMaxPriority));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
       plic, kTopMatchaPlicIrqIdIspWrapperMi, kDifRvPlicMaxPriority));
+#endif
 
   // Set Ibex IRQ priority threshold level
   CHECK_DIF_OK(dif_rv_plic_target_set_threshold(
@@ -126,12 +140,21 @@ static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       plic, kTopMatchaPlicIrqIdCamCtrlCamMotionDetect,
       kTopMatchaPlicTargetIbex0Smc, kDifToggleEnabled));
+#if defined(MATCHA_SPARROW)
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
+      plic, kTopMatchaPlicIrqIdVideoAudioWrapperIsp, kTopMatchaPlicTargetIbex0Smc,
+      kDifToggleEnabled));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
+      plic, kTopMatchaPlicIrqIdVideoAudioWrapperMi, kTopMatchaPlicTargetIbex0Smc,
+      kDifToggleEnabled));
+#else
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       plic, kTopMatchaPlicIrqIdIspWrapperIsp, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       plic, kTopMatchaPlicIrqIdIspWrapperMi, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
+#endif
 }
 
 static void execute_test() {

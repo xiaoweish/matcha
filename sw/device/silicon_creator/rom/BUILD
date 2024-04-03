@@ -6,7 +6,7 @@
 package(default_visibility = ["//visibility:public"])
 
 BOOTSTRAP_DEPS = [
-        "//hw/top_matcha/sw/autogen:top_matcha",
+        "//hw/top_matcha/sw:top_matcha",
         "//hw/top_matcha/ip/flash_ctrl/data/autogen:flash_ctrl_regs",
         "@lowrisc_opentitan//hw/ip/gpio/data:gpio_regs",
         "@lowrisc_opentitan//hw/ip/otp_ctrl/data:otp_ctrl_regs",

@@ -54,7 +54,11 @@ static void handle_isp_ctrl_isr(const dif_rv_plic_irq_id_t interrupt_id) {
   //  dif_isp_wrapper_irq_t isp_ctrl_irq = 0;
 
   switch (interrupt_id) {
+#if defined(MATCHA_SPARROW)
+    case kTopMatchaPlicIrqIdVideoAudioWrapperIsp:
+#else
     case kTopMatchaPlicIrqIdIspWrapperIsp:
+#endif
       CHECK(!isp_wrapper_isp_handled,
             "ISP_WRAPPER isp IRQ asserted more than once");
       uint32_t isp_mis;
@@ -64,7 +68,11 @@ static void handle_isp_ctrl_isr(const dif_rv_plic_irq_id_t interrupt_id) {
       isp_wrapper_isp_handled = true;
       LOG_INFO("ISP Wrapper isp interrupt occurred!");
       break;
+#if defined(MATCHA_SPARROW)
+    case kTopMatchaPlicIrqIdVideoAudioWrapperMi:
+#else
     case kTopMatchaPlicIrqIdIspWrapperMi:
+#endif
       CHECK(!isp_wrapper_mi_handled,
             "ISP_WRAPPER mi IRQ asserted more than once");
       uint32_t mi_mis;
@@ -92,10 +100,21 @@ void ottf_external_isr(void) {
   // Check if the interrupted peripheral is ISP WRAPPER.
   top_matcha_plic_peripheral_smc_t peripheral_id =
       top_matcha_plic_interrupt_for_peripheral_smc[interrupt_id];
-  CHECK(peripheral_id == kTopMatchaPlicPeripheralIspWrapper,
+  top_matcha_plic_peripheral_smc_t expected_peripheral_id =
+#if defined(MATCHA_SPARROW)
+    kTopMatchaPlicPeripheralVideoAudioWrapper
+#else
+    kTopMatchaPlicPeripheralIspWrapper
+#endif
+  ;
+  CHECK(peripheral_id == expected_peripheral_id,
         "ISR interrupted peripheral is ISP_WRAPPER!");
   switch (peripheral_id) {
+#if defined(MATCHA_SPARROW)
+    case kTopMatchaPlicPeripheralVideoAudioWrapper:
+#else
     case kTopMatchaPlicPeripheralIspWrapper:
+#endif
       handle_isp_ctrl_isr(interrupt_id);
       break;
     default:
@@ -113,22 +132,38 @@ void ottf_external_isr(void) {
  */
 static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
   // Set IRQ priorities to MAX
+#if defined(MATCHA_SPARROW)
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
+      plic, kTopMatchaPlicIrqIdVideoAudioWrapperIsp, kDifRvPlicMaxPriority));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
+      plic, kTopMatchaPlicIrqIdVideoAudioWrapperMi, kDifRvPlicMaxPriority));
+#else
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
       plic, kTopMatchaPlicIrqIdIspWrapperIsp, kDifRvPlicMaxPriority));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
       plic, kTopMatchaPlicIrqIdIspWrapperMi, kDifRvPlicMaxPriority));
+#endif
 
   // Set Ibex IRQ priority threshold level
   CHECK_DIF_OK(dif_rv_plic_target_set_threshold(
       plic, kTopMatchaPlicTargetIbex0Smc, kDifRvPlicMinPriority));
 
   // Enable IRQs in PLIC
+#if defined(MATCHA_SPARROW)
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
+      plic, kTopMatchaPlicIrqIdVideoAudioWrapperIsp, kTopMatchaPlicTargetIbex0Smc,
+      kDifToggleEnabled));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
+      plic, kTopMatchaPlicIrqIdVideoAudioWrapperMi, kTopMatchaPlicTargetIbex0Smc,
+      kDifToggleEnabled));
+#else
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       plic, kTopMatchaPlicIrqIdIspWrapperIsp, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       plic, kTopMatchaPlicIrqIdIspWrapperMi, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
+#endif
 }
 
 void _ottf_main(void) {
@@ -144,8 +179,13 @@ void _ottf_main(void) {
     init_uart(TOP_MATCHA_SMC_UART_BASE_ADDR, &smc_uart);
   }
   LOG_INFO("Hello from the SMC!");
+#if defined(MATCHA_SPARROW)
+  CHECK_DIF_OK(dif_isp_wrapper_init(
+      mmio_region_from_addr(TOP_MATCHA_VIDEO_AUDIO_WRAPPER_ISP_BASE_ADDR), &isp_wrapper));
+#else
   CHECK_DIF_OK(dif_isp_wrapper_init(
       mmio_region_from_addr(TOP_MATCHA_ISP_WRAPPER_BASE_ADDR), &isp_wrapper));
+#endif
   CHECK_DIF_OK(dif_isp_wrapper_set_en(&isp_wrapper),
                "isp_wrapper failed to be set in TPG mode");
 

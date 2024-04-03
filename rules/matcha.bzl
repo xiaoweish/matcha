@@ -16,7 +16,6 @@ load(
     "@lowrisc_opentitan//rules:opentitan.bzl",
     "bin_to_vmem",
     "opentitan_binary",
-    "pick_correct_archive_for_device",
     "scramble_flash_vmem",
     "sign_bin",
 )
@@ -117,6 +116,31 @@ elf_to_scrambled_rom_vmem = rv_rule(
             allow_single_file = True,
         ),
     },
+)
+
+ArchiveInfo = provider(fields = ["archive_infos"])
+def _pick_correct_archive_for_device(ctx):
+    cc_infos = []
+    for dep in ctx.attr.deps:
+        if CcInfo in dep:
+            cc_info = dep[CcInfo]
+        elif ArchiveInfo in dep:
+            cc_info = dep[ArchiveInfo].archive_infos[ctx.attr.device]
+        else:
+            fail("Expected either a CcInfo or an ArchiveInfo")
+        cc_infos.append(cc_info)
+    return [cc_common.merge_cc_infos(cc_infos = cc_infos)]
+
+pick_correct_archive_for_device = rv_rule(
+    implementation = _pick_correct_archive_for_device,
+    attrs = {
+        "deps": attr.label_list(allow_files = True),
+        "device": attr.string(),
+        "platform": attr.string(),
+    },
+    fragments = ["cpp"],
+    toolchains = ["@rules_cc//cc:toolchain_type"],
+
 )
 
 def opentitan_rom_binary(
@@ -272,8 +296,10 @@ def flash_binary(
         dev_targets = []
 
         depname = "{}_deps".format(devname)
+        _platform = "@matcha//platforms/riscv32:sparrow" if device == "asic" else platform
         pick_correct_archive_for_device(
             name = depname,
+            platform = _platform,
             deps = deps + dev_deps,
             device = device,
             testonly = testonly,
@@ -359,7 +385,7 @@ def flash_binary(
                 platform = platform,
                 testonly = testonly,
             )
-        if device == "fpga_nexus" and var_name:
+        if (device == "fpga_nexus" or device == "asic") and var_name:
             # Generate c header based on the bin file
             bin_c_header = "{}_bin_c".format(devname)
             dev_targets.append(":" + bin_c_header)
