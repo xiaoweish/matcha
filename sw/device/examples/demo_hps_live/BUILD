@@ -5,6 +5,7 @@
 
 load(
     "//rules:matcha.bzl",
+    "ASIC_CORE_TARGETS",
     "NEXUS_CORE_TARGETS",
     "sec_flash_binary",
     "smc_flash_binary",
@@ -15,7 +16,6 @@ sec_flash_binary(
     name = "hps_demo",
     srcs = [
         "hps_demo_sc.c",
-        "hps_demo_smc_fpga_nexus_bin_c.h",
     ],
     copts = [
         "-nostdlib",
@@ -23,8 +23,10 @@ sec_flash_binary(
     ],
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
+        "asic": [ASIC_CORE_TARGETS.get("secure_core")],
     },
     deps = [
+        ":hps_demo_smc_h",
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//sw/device/lib/dif:rv_plic_sec",
         "//sw/device/lib/dif:smc_ctrl",
@@ -46,6 +48,7 @@ smc_flash_binary(
     ],
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("smc")],
+        "asic": [ASIC_CORE_TARGETS.get("smc")],
     },
     deps = [
         "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
@@ -57,4 +60,16 @@ smc_flash_binary(
         "//sw/device/tests:test_lib_smc",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
     ],
+)
+
+cc_library(
+    name = "hps_demo_smc_h",
+    hdrs = select({
+        "//rules:sparrow_platform": [
+            "hps_demo_smc_asic_bin_c.h",
+        ],
+        "//conditions:default": [
+            "hps_demo_smc_fpga_nexus_bin_c.h",
+        ],
+    }),
 )

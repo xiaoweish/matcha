@@ -17,6 +17,7 @@
 #include "sw/device/lib/camera_hm01b0.h"
 
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
+#include "sw/device/lib/base/math.h"
 #include "sw/device/lib/camera_hm01b0_regs.h"
 #include "sw/device/lib/dif/dif_base.h"
 #include "sw/device/lib/dif/dif_i2c.h"
@@ -100,12 +101,13 @@ static dif_result_t camera_hm01b0_read_reg(uint16_t reg, uint8_t* val_out) {
 }
 
 dif_result_t camera_hm01b0_init(void) {
+  uint64_t i2cclk = udiv64_slow(1000000000U, 24000000, NULL);
   CHECK_DIF_OK(dif_i2c_init(mmio_region_from_addr(TOP_MATCHA_CAM_I2C_BASE_ADDR),
                             &cam_i2c));
   dif_i2c_config_t cam_i2c_config;
   dif_i2c_timing_config_t cam_i2c_timing_config = {
       .lowest_target_device_speed = kDifI2cSpeedStandard,
-      .clock_period_nanos = 400,
+      .clock_period_nanos = i2cclk,
       .sda_rise_nanos = 800,
       .sda_fall_nanos = 600,
       .scl_period_nanos = 1000000 / 100000,
@@ -173,7 +175,11 @@ dif_result_t camera_hm01b0_set_default_registers(
 
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_SW_RESET, 0x00));
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_MODE_SELECT, 0x00));
+#if defined(MATCHA_SPARROW)
+  CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_IMAGE_ORIENTATION, 0x00));
+#else
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_IMAGE_ORIENTATION, 0x03));
+#endif
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_BLC_TGT, 0x08));
   CHECK_DIF_OK(camera_hm01b0_write_reg(HM01B0_BLC2_TGT, 0x08));
   CHECK_DIF_OK(camera_hm01b0_write_reg(0x3044, 0x0A));

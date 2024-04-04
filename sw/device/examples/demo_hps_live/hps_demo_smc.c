@@ -20,6 +20,7 @@
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/examples/testdata/kelvin_model_ml_bin.h"  // Generated.
 #include "sw/device/lib/arch/device.h"
+#include "sw/device/lib/base/math.h"
 #include "sw/device/lib/camera_hm01b0.h"
 #include "sw/device/lib/dif/dif_isp_wrapper.h"
 #include "sw/device/lib/dif/dif_ml_top.h"
@@ -41,6 +42,14 @@
 #define TOP_MATCHA_RAM_ML_DMEM_OUT_OFFSET_ADDR 0x00380000
 #define TOP_MATCHA_RAM_ML_DMEM_CMD_OFFSET_ADDR 0x003FF000
 #define IMAGE_FRAME_SIZE 320 * 240
+
+#if defined(MATCHA_SPARROW)
+#define COUNTER_FREQ 1000000
+#else
+#define COUNTER_FREQ 1000
+#endif
+
+#define COUNTER_SCALE (COUNTER_FREQ / 1000)
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -127,11 +136,19 @@ static void handle_isp_wrapper_isrs(const dif_rv_plic_irq_id_t interrupt_id) {
   // NOTE: This initialization is superfluous, since the `default` case below
   // is effectively noreturn, but the compiler is unable to prove this.
   switch (interrupt_id) {
+#if defined(MATCHA_SPARROW)
+    case kTopMatchaPlicIrqIdVideoAudioWrapperIsp:
+#else
     case kTopMatchaPlicIrqIdIspWrapperIsp:
+#endif
       isp_frame_done = true;
       CHECK_DIF_OK(dif_isp_wrapper_isp_irq_done(&isp_wrapper));
       break;
+#if defined(MATCHA_SPARROW)
+    case kTopMatchaPlicIrqIdVideoAudioWrapperMi:
+#else
     case kTopMatchaPlicIrqIdIspWrapperMi:
+#endif
       CHECK_DIF_OK(dif_isp_wrapper_mi_irq_done(&isp_wrapper));
       break;
     default:
@@ -165,18 +182,31 @@ void ottf_external_isr(void) {
   // Check if the interrupted peripheral is ISP WRAPPER.
   top_matcha_plic_peripheral_smc_t peripheral_id =
       top_matcha_plic_interrupt_for_peripheral_smc[interrupt_id];
+#if defined(MATCHA_SPARROW)
+  CHECK(peripheral_id == kTopMatchaPlicPeripheralVideoAudioWrapper ||
+            peripheral_id == kTopMatchaPlicPeripheralCamI2c ||
+            peripheral_id == kTopMatchaPlicPeripheralSpiHost2 ||
+            peripheral_id == kTopMatchaPlicPeripheralTlulMailboxSmc ||
+            peripheral_id == kTopMatchaPlicPeripheralMlTop,
+        "Unexpected peripheral in ISR: %d", peripheral_id);
+#else
   CHECK(peripheral_id == kTopMatchaPlicPeripheralIspWrapper ||
             peripheral_id == kTopMatchaPlicPeripheralCamI2c ||
             peripheral_id == kTopMatchaPlicPeripheralSpiHost2 ||
             peripheral_id == kTopMatchaPlicPeripheralTlulMailboxSmc ||
             peripheral_id == kTopMatchaPlicPeripheralMlTop,
         "Unexpected peripheral in ISR: %d", peripheral_id);
+#endif
   switch (peripheral_id) {
     case kTopMatchaPlicPeripheralCamI2c: {
       CHECK_DIF_OK(camera_hm01b0_irq_handler(interrupt_id));
       break;
     }
+#if defined(MATCHA_SPARROW)
+    case kTopMatchaPlicPeripheralVideoAudioWrapper:
+#else
     case kTopMatchaPlicPeripheralIspWrapper:
+#endif
       handle_isp_wrapper_isrs(interrupt_id);
       break;
     case kTopMatchaPlicPeripheralTlulMailboxSmc: {
@@ -207,10 +237,17 @@ void ottf_external_isr(void) {
 static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
   CHECK_DIF_OK(camera_hm01b0_irq_init(plic, kTopMatchaPlicTargetIbex0Smc));
   // Set IRQ priorities to MAX
+#if defined(MATCHA_SPARROW)
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
+      plic, kTopMatchaPlicIrqIdVideoAudioWrapperIsp, kDifRvPlicMaxPriority));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
+      plic, kTopMatchaPlicIrqIdVideoAudioWrapperMi, kDifRvPlicMaxPriority));
+#else
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
       plic, kTopMatchaPlicIrqIdIspWrapperIsp, kDifRvPlicMaxPriority));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
       plic, kTopMatchaPlicIrqIdIspWrapperMi, kDifRvPlicMaxPriority));
+#endif
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(
       plic, kTopMatchaPlicIrqIdMlTopFinish, kDifRvPlicMaxPriority));
   CHECK_DIF_OK(dif_rv_plic_irq_set_priority(plic, kTopMatchaPlicIrqIdMlTopFault,
@@ -222,12 +259,21 @@ static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
 
   // Enable IRQs in PLIC
   // Enable ISP IRQs
+#if defined(MATCHA_SPARROW)
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
+      plic, kTopMatchaPlicIrqIdVideoAudioWrapperIsp, kTopMatchaPlicTargetIbex0Smc,
+      kDifToggleEnabled));
+  CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
+      plic, kTopMatchaPlicIrqIdVideoAudioWrapperMi, kTopMatchaPlicTargetIbex0Smc,
+      kDifToggleEnabled));
+#else
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       plic, kTopMatchaPlicIrqIdIspWrapperIsp, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       plic, kTopMatchaPlicIrqIdIspWrapperMi, kTopMatchaPlicTargetIbex0Smc,
       kDifToggleEnabled));
+#endif
   // Enable Mailbox IRQs
   CHECK_DIF_OK(dif_rv_plic_irq_set_enabled(
       plic, kTopMatchaPlicIrqIdTlulMailboxSmcRtirq,
@@ -246,8 +292,13 @@ static void plic_smc_configure_irqs(dif_rv_plic_t *plic) {
 void _ottf_main(void) {
   test_status_set(kTestStatusInTest);
 
+#if defined(MATCHA_SPARROW)
+  CHECK_DIF_OK(dif_isp_wrapper_init(
+      mmio_region_from_addr(TOP_MATCHA_VIDEO_AUDIO_WRAPPER_ISP_BASE_ADDR), &isp_wrapper));
+#else
   CHECK_DIF_OK(dif_isp_wrapper_init(
       mmio_region_from_addr(TOP_MATCHA_ISP_WRAPPER_BASE_ADDR), &isp_wrapper));
+#endif
   CHECK_DIF_OK(dif_rv_plic_init(
       mmio_region_from_addr(TOP_MATCHA_RV_PLIC_SMC_BASE_ADDR), &plic_smc));
   LOG_INFO("Configure isp into CAM live mode.");
@@ -350,7 +401,7 @@ void _ottf_main(void) {
   CHECK_DIF_OK(dif_rv_timer_init(
       mmio_region_from_addr(TOP_MATCHA_RV_TIMER_SMC_BASE_ADDR), &rv_timer));
   CHECK_DIF_OK(dif_rv_timer_approximate_tick_params(kClockFreqPeripheralHz,
-                                                    1000, &tick_params));
+                                                    COUNTER_FREQ, &tick_params));
   CHECK_DIF_OK(dif_rv_timer_set_tick_params(&rv_timer, 0, tick_params));
   CHECK_DIF_OK(
       dif_rv_timer_counter_set_enabled(&rv_timer, 0, kDifToggleEnabled));
@@ -367,6 +418,6 @@ void _ottf_main(void) {
     handle_isp_wrapper_isp_irq();
     CHECK_DIF_OK(dif_rv_timer_counter_read(&rv_timer, 0, &counter_end));
     LOG_INFO("Capture + eval + render took %d ms",
-             (uint32_t)(counter_end - counter_start));
+             (uint32_t)udiv64_slow(counter_end - counter_start, COUNTER_SCALE, NULL));
   }
 }

@@ -50,8 +50,14 @@ cc_library(
     srcs = [
         "autogen/dif_isp_wrapper_autogen.c",
         "autogen/dif_isp_wrapper_autogen.h",
-        "dif_isp_wrapper.c",
-    ],
+    ] + select({
+        "//rules:sparrow_platform": [
+            "dif_isp_wrapper_pico.c",
+        ],
+        "//conditions:default": [
+            "dif_isp_wrapper.c",
+        ],
+    }),
     hdrs = [
         "dif_isp_wrapper.h",
         "@isp_yocto//include:yocto_isp_register_address.h",
