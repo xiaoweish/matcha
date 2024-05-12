@@ -54,7 +54,7 @@ void i2s_init(void) {
   semaphore_put(&startup);
 }
 
-// NB: could be atomic but not needed for our ussage.
+// NB: could be atomic but not needed for our usage.
 volatile bool rx_watermark_seen = false;
 
 void i2s_isr(void) {

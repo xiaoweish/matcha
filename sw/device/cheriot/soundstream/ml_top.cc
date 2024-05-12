@@ -60,7 +60,7 @@ void ml_top_init(void) {
   semaphore_put(&startup);
 }
 
-// NB: could be atomic but not needed for our ussage.
+// NB: could be atomic but not needed for our usage.
 volatile bool finish_done = false;
 
 void ml_top_isr(void) {

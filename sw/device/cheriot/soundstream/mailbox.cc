@@ -57,7 +57,7 @@ void mailbox_init(void) {
   semaphore_put(&startup);
 }
 
-// NB: could be atomic but not needed for our ussage.
+// NB: could be atomic but not needed for our usage.
 volatile bool button_pressed = false;
 
 void mailbox_isr(void) {
