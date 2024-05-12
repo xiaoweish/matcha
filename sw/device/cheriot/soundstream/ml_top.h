@@ -22,7 +22,8 @@
 #include "sw/device/lib/dif/dif_ml_top.h"
 
 typedef dif_ml_top_irq_t ml_top_irq_t;
-const uint32_t kMlTopIrqFinish = kDifMlTopIrqFinish;
+const ml_top_irq_t kMlTopIrqFinish = kDifMlTopIrqFinish;
+const ml_top_irq_t kMlTopIrqFault = kDifMlTopIrqFault;
 
 struct output_header {
   uint32_t return_code;  // Populated in kelvin_start
