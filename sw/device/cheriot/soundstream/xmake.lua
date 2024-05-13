@@ -68,6 +68,7 @@ compartment("soundstream")
     add_files("soundstream.cc", "encode.cc")
     add_files(path.join(matcha_dir, "hw/top_matcha/sw/autogen/top_matcha.c"));
     add_includedirs(matcha_dir, matcha_gen_dir, opentitan_dir)
+    add_defines("CHERIOT_NO_AMBIENT_MALLOC")
 
 -- Firmware image.
 firmware("soundstream-firmware")
