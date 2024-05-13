@@ -89,9 +89,7 @@ void __cheri_compartment("soundstream") entry(void) {
 
     // Wait until the record switch is pushed
     Debug::log("Wait for button press...");
-    while (!mailbox_button_pressed()) {
-      wait_for_interrupt();
-    }
+    mailbox_wait_for_button_pressed();
 
     mailbox_set_led(/*enabled=*/true);
     Debug::log("Start recording (max {} samples)...", kSamples);
@@ -101,9 +99,8 @@ void __cheri_compartment("soundstream") entry(void) {
     int sample = 0;
     while (sample < kSamples && mailbox_button_pressed()) {
       i2s_irq_set_enabled(kI2sIrqRxWatermark, /*enabled=*/true);
-      while (!i2s_rx_watermark_seen()) {
-        wait_for_interrupt();
-      }
+
+      i2s_wait_for_rx_watermark();
 
       while (!i2s_rxfifo_is_empty()) {
         uint32_t reg_val = i2s_get_rdata();
@@ -190,10 +187,7 @@ void __cheri_compartment("soundstream") entry(void) {
       (void) ml_top_finish_done();  // NB: reset state
       ml_top_resume_ctrl_en(header.resume_pc);
 
-      // wfi
-      while (!ml_top_finish_done()) {
-        wait_for_interrupt();
-      }
+      ml_top_wait_for_finish();
 
       ml_top_get_output_header(&header);
       CHECK(header.length == sizeof(result_buffer), "Unexpected ML result size");

@@ -32,6 +32,7 @@ void __cheri_compartment("i2s") i2s_irq_acknowledge_all(void);
 void __cheri_compartment("i2s")
     i2s_irq_set_enabled(i2s_irq_t irq_id, bool enabled);
 bool __cheri_compartment("i2s") i2s_rx_watermark_seen(void);
+void __cheri_compartment("i2s") i2s_wait_for_rx_watermark(void);
 void __cheri_compartment("i2s") i2s_rxfifo_clear(void);
 bool __cheri_compartment("i2s") i2s_rxfifo_is_empty(void);
 void __cheri_compartment("i2s") i2s_record_begin(void);

@@ -111,6 +111,16 @@ bool ml_top_finish_done(void) {
   return was_done;
 }
 
+void ml_top_wait_for_finish(void) {
+  const uint32_t* mlTopFinishFutex =
+      interrupt_futex_get(STATIC_SEALED_VALUE(mlTopFinishInterruptCapability));
+  uint32_t last = *mlTopFinishFutex;
+  while (!ml_top_finish_done()) {
+    Debug::Assert(futex_wait(mlTopFinishFutex, last) == 0, "futex_wait");
+    last = *mlTopFinishFutex;
+  }
+}
+
 void ml_top_irq_acknowledge_all() {
   CHECK_INIT();
   CHECK_DIF_OK(dif_ml_top_irq_acknowledge_all(&ml_top));

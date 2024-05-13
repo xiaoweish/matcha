@@ -38,6 +38,7 @@ void __cheri_compartment("ml_top") ml_top_irq_acknowledge_all(void);
 void __cheri_compartment("ml_top")
     ml_top_irq_set_enabled(ml_top_irq_t irq_id, bool enabled);
 bool __cheri_compartment("ml_top") ml_top_finish_done(void);
+void __cheri_compartment("ml_top") ml_top_wait_for_finish(void);
 void __cheri_compartment("ml_top") ml_top_resume_ctrl_en(uint32_t resume_pc);
 void __cheri_compartment("ml_top")
     ml_top_set_input(void* const data, size_t data_len_bytes);

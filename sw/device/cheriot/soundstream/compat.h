@@ -83,7 +83,4 @@
     }                                                                \
   } while (false)
 
-// TODO(sleffler): need a scheduler yield kinda call
-inline void wait_for_interrupt(void) { asm volatile("wfi"); }
-
 #endif  // EXAMPLES_SOUNDSTREAM_COMPAT_H_

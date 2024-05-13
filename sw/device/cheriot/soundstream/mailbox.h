@@ -27,6 +27,7 @@ const mailbox_irq_t kMboxIrqRtIrq = kDifTlulMailboxIrqRtirq;
 void __cheri_compartment("mailbox") mailbox_init(void);
 void __cheri_compartment("mailbox") mailbox_isr(void);
 bool __cheri_compartment("mailbox") mailbox_button_pressed(void);
+void __cheri_compartment("mailbox") mailbox_wait_for_button_pressed(void);
 // XXX temp
 void __cheri_compartment("mailbox") mailbox_set_button_pressed(bool);
 void __cheri_compartment("mailbox") mailbox_set_led(bool enabled);

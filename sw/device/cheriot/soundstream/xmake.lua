@@ -88,21 +88,21 @@ firmware("soundstream-firmware")
             -- NB: stack sizes bumped for logging
             {
                 compartment = "i2s",
-                priority = 1,
+                priority = 10,
                 entry_point = "i2s_isr",
                 stack_size = 0x400, -- 512B
                 trusted_stack_frames = 3
             },
             {
                 compartment = "ml_top",
-                priority = 1,
+                priority = 10,
                 entry_point = "ml_top_isr",
                 stack_size = 0x400, -- 512B
                 trusted_stack_frames = 3
             },
             {
                 compartment = "mailbox",
-                priority = 1,
+                priority = 10,
                 entry_point = "mailbox_isr",
                 stack_size = 0x400, -- 512B
                 trusted_stack_frames = 3

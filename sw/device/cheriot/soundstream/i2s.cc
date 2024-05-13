@@ -87,6 +87,16 @@ bool i2s_rx_watermark_seen(void) {
   return was_seen;
 }
 
+void i2s_wait_for_rx_watermark(void) {
+  const uint32_t *rxWatermarkFutex = interrupt_futex_get(
+      STATIC_SEALED_VALUE(i2sRxWatermarkInterruptCapability));
+  uint32_t last = *rxWatermarkFutex;
+  while (!i2s_rx_watermark_seen()) {
+    Debug::Assert(futex_wait(rxWatermarkFutex, last) == 0, "futex_wait");
+    last = *rxWatermarkFutex;
+  }
+}
+
 static void i2s_irq_acknowledge(i2s_irq_t irq_id) {
   CHECK_INIT();
   CHECK_DIF_OK(dif_i2s_irq_acknowledge(&i2s, irq_id));

@@ -93,6 +93,17 @@ bool mailbox_button_pressed(void) { return button_pressed; }
 // XXX temp until gpio's on the SEC can be used (either in simulation or for real)
 void mailbox_set_button_pressed(bool pressed) { button_pressed = pressed; }
 
+// Wait until the record switch is pushed
+void mailbox_wait_for_button_pressed(void) {
+  const uint32_t *mailboxRtFutex =
+      interrupt_futex_get(STATIC_SEALED_VALUE(mailboxRtInterruptCapability));
+  uint32_t last = *mailboxRtFutex;
+  while (!mailbox_button_pressed()) {
+    Debug::Assert(futex_wait(mailboxRtFutex, last) == 0, "futex_wait");
+    last = *mailboxRtFutex;
+  }
+}
+
 void mailbox_set_led(bool enabled) {
   CHECK_INIT();
   // NB: this is not the TockOS mailbox protocol.
