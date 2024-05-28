@@ -7,6 +7,7 @@ load(
     "//rules:matcha.bzl",
     "ASIC_CORE_TARGETS",
     "NEXUS_CORE_TARGETS",
+    "matcha_extflash_tar",
     "sec_flash_binary",
     "smc_flash_binary",
 )
@@ -73,3 +74,14 @@ cc_library(
         ],
     }),
 )
+
+matcha_extflash_tar(
+    name = "hps_demo_asic_extflash",
+    sc_binary = ":hps_demo_asic_bin",
+)
+
+matcha_extflash_tar(
+    name = "hps_demo_fpga_nexus_extflash",
+    sc_binary = ":hps_demo_fpga_nexus_bin",
+)
+
