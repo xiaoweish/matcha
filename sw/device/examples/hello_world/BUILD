@@ -63,6 +63,7 @@ sh_test(
     tags = [
         "verilator",
     ],
+    visibility = ["//sw/device/tests:sw_device_test_group"],
 )
 
 sh_test(

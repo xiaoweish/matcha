@@ -3,10 +3,15 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//rules:matcha_test.bzl", "matcha_dv_test", "matcha_verilator_test")
 load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "sec_flash_binary")
+load("//rules:matcha_test.bzl", "matcha_dv_test", "matcha_verilator_test")
 
 package(default_visibility = ["//visibility:public"])
+
+package_group(
+    name = "sw_device_test_group",
+    packages = ["//sw/device/tests/..."],
+)
 
 sec_fpga_device = {
     "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
