@@ -10,7 +10,7 @@ struct command_t {
   uint32_t padding[1024 - 2];
 };
 
-static int8_t input_[kImageLen] __aligned__ __noinit__;
+static int8_t input_[kImageLen] __aligned__ = {0};
 
 // .model_header is at the DMEM - 4KB
 command_t command __attribute__((section(".model_header")));
