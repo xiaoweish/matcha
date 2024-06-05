@@ -46,7 +46,7 @@ set -euo pipefail
 
 : "${BAZEL_VERSION:=$(cat ${REPO_TOP}/.bazelversion)}"
 
-: "${BAZEL_AIRGAPPED_DIR:=bazel-airgapped_ot9d059106}"
+: "${BAZEL_AIRGAPPED_DIR:=bazel-airgapped-ot9d059106}"
 : "${BAZEL_DISTDIR:=bazel-distdir}"
 : "${BAZEL_CACHEDIR:=bazel-cache}"
 : "${BAZEL_PYTHON_WHEEL_REPO:=ot_python_wheels}"
@@ -95,6 +95,11 @@ while getopts ':c:f' flag; do
   esac
 done
 shift $((OPTIND - 1))
+
+if [[ -z ${ROOTDIR} ]]; then
+  echo "source build/setup.sh first"
+  exit 1
+fi
 
 # We do not accept additional arguments.
 if [[ "$#" -gt 0 ]]; then
@@ -155,7 +160,7 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" || \
   ../bazel build @additional_distfiles//:archives.tar
   tar xvf bazel-bin/external/additional_distfiles/archives.tar \
     -C "../${BAZEL_DISTDIR}" \
-    --strip-components=3
+    --strip-components=2
   cd ..
   rm -rf bazel-repo
   echo "Done."
@@ -170,6 +175,18 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" || \
   echo "Preparing bazel offline cachedir ..."
   cd ${REPO_TOP}
   mkdir -p ${BAZEL_AIRGAPPED_DIR}/${BAZEL_CACHEDIR}
+
+  # Prepare airgap offline built cores
+  if [[ ! -f "${ROOTDIR}/out/matcha/hw/fastvdma_core/fastvdma.core" ]]; then
+    mkdir -p ${ROOTDIR}/out/matcha/hw/fastvdma_core
+    touch ${ROOTDIR}/out/matcha/hw/fastvdma_core/fastvdma.core
+  fi
+  if [[ ! -f "${ROOTDIR}/out/kelvin/hw/kelvin_core/kelvin.core" ]]; then
+    mkdir -p ${ROOTDIR}/out/kelvin/hw/kelvin_core
+    touch ${ROOTDIR}/out/kelvin/hw/kelvin_core/kelvin.core
+  fi
+  # Patch airgap build environment
+  git apply util/bazel_airgapped.patch
   # Make bazel forget everything it knows, then download everything.
   ${BAZEL_AIRGAPPED_DIR}/bazel clean --expunge
   # Only pick up the packages required by matcha
@@ -186,10 +203,13 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" || \
     @remotejdk11_linux//... \
     @rules_foreign_cc//toolchains/... \
     @rust_analyzer_1.67.0_tools//... \
-    @rust_linux_x86_64__x86_64-unknown-linux-gnu__nightly_tools//...
+    @rust_linux_x86_64__x86_64-unknown-linux-gnu__nightly_tools//... \
+    @org_chipsalliance_chisel_plugin//... \
+    @kelvin_hw//lib:chisel_lib
   cp -R $(${BAZEL_AIRGAPPED_DIR}/bazel info output_base)/external/${BAZEL_PYTHON_WHEEL_REPO} \
     ${BAZEL_AIRGAPPED_DIR}/
   echo "Done."
+  git reset --hard
 fi
 
 ################################################################################
