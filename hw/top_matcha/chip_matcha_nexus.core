@@ -22,6 +22,7 @@ filesets:
       - data/clocks_nexus.xdc
       - data/pins_nexus.xdc
       - data/placement.xdc
+      - data/synth.xdc
     file_type: xdc
 
   files_tcl:
