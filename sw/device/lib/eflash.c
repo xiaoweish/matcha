@@ -25,10 +25,9 @@
 
 static dif_flash_ctrl_state_t flash_ctrl;
 
-dif_result_t eflash_init(void) {
-  CHECK_DIF_OK(dif_flash_ctrl_init_state(
-      &flash_ctrl,
-      mmio_region_from_addr(TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR)));
+dif_result_t eflash_init(mmio_region_t base_addr, mmio_region_t otp_addr) {
+  CHECK_DIF_OK(dif_flash_ctrl_init_state(&flash_ctrl, base_addr));
+  flash_ctrl_init(base_addr, otp_addr);
   return kDifOk;
 }
 

@@ -346,12 +346,13 @@ static rom_error_t bootstrap_handle_program(bootstrap_state_t *state) {
   return error;
 }
 
-hardened_bool_t bootstrap_requested(void) {
+hardened_bool_t bootstrap_requested(mmio_region_t otp_addr,
+                                    mmio_region_t gpio_addr) {
 #if defined(OTP_IS_RAM)
   uint32_t res = kHardenedBoolTrue;
 #else
   uint32_t res =
-      otp_read32(OTP_CTRL_PARAM_OWNER_SW_CFG_ROM_BOOTSTRAP_EN_OFFSET);
+      otp_read32(otp_addr, OTP_CTRL_PARAM_OWNER_SW_CFG_ROM_BOOTSTRAP_EN_OFFSET);
 #endif
   if (launder32(res) != kHardenedBoolTrue) {
     return kHardenedBoolFalse;
@@ -361,9 +362,7 @@ hardened_bool_t bootstrap_requested(void) {
   // A single read is sufficient since we expect strong pull-ups on the strap
   // pins.
   res ^= SW_STRAP_BOOTSTRAP;
-  res ^=
-      abs_mmio_read32(TOP_MATCHA_GPIO_BASE_ADDR + GPIO_DATA_IN_REG_OFFSET) &
-      SW_STRAP_MASK;
+  res ^= mmio_region_read32(gpio_addr, GPIO_DATA_IN_REG_OFFSET) & SW_STRAP_MASK;
   if (launder32(res) != kHardenedBoolTrue) {
     return kHardenedBoolFalse;
   }
@@ -371,14 +370,16 @@ hardened_bool_t bootstrap_requested(void) {
   return res;
 }
 
-rom_error_t bootstrap(void) {
-  hardened_bool_t requested = bootstrap_requested();
+// NB: assumes flash_ctrl_init is already called
+rom_error_t bootstrap(mmio_region_t otp_addr, mmio_region_t gpio_addr,
+                      mmio_region_t spi_device_addr) {
+  hardened_bool_t requested = bootstrap_requested(otp_addr, gpio_addr);
   if (launder32(requested) != kHardenedBoolTrue) {
     return kErrorBootstrapNotRequested;
   }
   HARDENED_CHECK_EQ(requested, kHardenedBoolTrue);
 
-  spi_device_init();
+  spi_device_init(spi_device_addr);
 
   // Bootstrap event loop.
   bootstrap_state_t state = kBootstrapStateErase;

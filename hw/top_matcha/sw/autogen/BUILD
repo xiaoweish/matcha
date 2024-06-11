@@ -22,6 +22,11 @@ ld_library(
     includes = ["top_matcha_memory.ld"],
 )
 
+ld_library(
+    name = "top_matcha_memory_cheri",
+    includes = ["top_matcha_memory_cheri.ld"],
+)
+
 filegroup(
     name = "all_files",
     srcs = glob(["**"]),

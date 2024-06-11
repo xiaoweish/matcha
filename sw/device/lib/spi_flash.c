@@ -70,16 +70,16 @@ dif_result_t spi_flash_read_page(uint32_t page, uint8_t* buf) {
   return kDifOk;
 }
 
-dif_result_t spi_flash_init(void) {
-  CHECK_DIF_OK(dif_spi_host_init(
-      mmio_region_from_addr(TOP_MATCHA_SPI_HOST0_BASE_ADDR), &spi_host0));
+dif_result_t spi_flash_init(mmio_region_t spi_host_addr,
+                            mmio_region_t eflash_addr, mmio_region_t otp_addr) {
+  CHECK_DIF_OK(dif_spi_host_init(spi_host_addr, &spi_host0));
   dif_spi_host_config_t config = {
       .spi_clock = kClockFreqSpiFlashHz,
       .peripheral_clock_freq_hz = kClockFreqCpuHz,
   };
   CHECK_DIF_OK(dif_spi_host_configure(&spi_host0, config));
   CHECK_DIF_OK(dif_spi_host_output_set_enabled(&spi_host0, /*enabled=*/true));
-  CHECK_DIF_OK(eflash_init());
+  CHECK_DIF_OK(eflash_init(eflash_addr, otp_addr));
   return kDifOk;
 }
 

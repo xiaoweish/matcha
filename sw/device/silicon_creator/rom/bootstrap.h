@@ -20,6 +20,7 @@
 #define SW_DEVICE_SILICON_CREATOR_ROM_BOOTSTRAP_H_
 
 #include "sw/device/lib/base/hardened.h"
+#include "sw/device/lib/base/mmio.h"
 #include "sw/device/silicon_creator/lib/error.h"
 
 #ifdef __cplusplus
@@ -34,7 +35,8 @@ extern "C" {
  *
  * @return Whether bootstrap is requested.
  */
-hardened_bool_t bootstrap_requested(void);
+hardened_bool_t bootstrap_requested(mmio_region_t otp_addr,
+                                    mmio_region_t gpio_addr);
 
 /**
  * Bootstraps the data partition of the embedded flash with data received by the
@@ -52,7 +54,8 @@ hardened_bool_t bootstrap_requested(void);
  *
  * @return Result of the operation.
  */
-rom_error_t bootstrap(void);
+rom_error_t bootstrap(mmio_region_t otp_addr, mmio_region_t gpio_addr,
+                      mmio_region_t spi_device_addr);
 
 #ifdef __cplusplus
 }

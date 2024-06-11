@@ -42,6 +42,7 @@ opentitan_rom_binary(
     deps = [
         ":linker_script",
         ":test_rom_lib",
+        "@lowrisc_opentitan//sw/device/lib/crt",
         "//sw/device/silicon_creator/rom:bootstrap_no_otp",
     ],
 )
@@ -54,6 +55,7 @@ cc_library(
     ],
     deps = [
         ":test_rom_lib",
+        "@lowrisc_opentitan//sw/device/lib/crt",
         "//sw/device/silicon_creator/rom:bootstrap",
     ],
 )
@@ -82,7 +84,6 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/base:abs_mmio",
         "@lowrisc_opentitan//sw/device/lib/base:bitfield",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
-        "@lowrisc_opentitan//sw/device/lib/crt",
         "@lowrisc_opentitan//sw/device/lib/dif:clkmgr",
         "@lowrisc_opentitan//sw/device/lib/dif:flash_ctrl",
         "@lowrisc_opentitan//sw/device/lib/dif:gpio",
@@ -161,5 +162,54 @@ cc_library(
         "@lowrisc_opentitan//sw/device/lib/dif:spi_host",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib/drivers:flash_ctrl",
+    ],
+)
+
+# Only build for CHERIoT targets. Requires that bazel be invoked with
+# --config=cheriot-baremetal --copt=-D_CHERIOT_BAREMETAL_=1
+# so that all dependencies use those options.
+opentitan_rom_binary(
+    name = "test_rom_no_otp_cheri",
+    visibility = ["//visibility:private"],
+    # NB: fpga_nexus is used for renode sims
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
+    },
+    srcs = [
+        "test_rom_cheri.c",
+        "test_rom_start_cheri.S",
+        # XXX move to opentitan/sw/device/lib/crt?
+        "crt_cheri.S",
+    ],
+    defines = ["OTP_IS_RAM"],
+    deps = [
+        ":linker_script_cheri",
+        ":baremetal_lib",
+        ":test_rom_lib",
+        "//sw/device/silicon_creator/rom:bootstrap_no_otp",
+    ],
+    tags = [
+        "cheri",
+    ],
+)
+
+cc_library(
+    name = "baremetal_lib",
+    hdrs = [
+        "cheriot-baremetal.h",
+    ],
+)
+
+ld_library(
+    name = "linker_script_cheri",
+    visibility = ["//visibility:private"],
+    script = "test_rom_cheri.ld",
+    deps = [
+        "//hw/top_matcha/sw/autogen:top_matcha_memory_cheri",
+        "@lowrisc_opentitan//sw/device:info_sections",
+        "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_sections",
+    ],
+    tags = [
+        "cheri",
     ],
 )

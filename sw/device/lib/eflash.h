@@ -20,6 +20,7 @@
 #include <stdint.h>
 
 #include "sw/device/lib/base/macros.h"
+#include "sw/device/lib/base/mmio.h"
 #include "sw/device/lib/dif/dif_base.h"
 
 #define EFLASH_PAGE_SIZE (256)
@@ -28,7 +29,8 @@
 extern "C" {
 #endif
 
-OT_WARN_UNUSED_RESULT dif_result_t eflash_init(void);
+OT_WARN_UNUSED_RESULT dif_result_t eflash_init(mmio_region_t base_addr,
+                                               mmio_region_t otp_addr);
 OT_WARN_UNUSED_RESULT dif_result_t eflash_chip_erase(void);
 OT_WARN_UNUSED_RESULT dif_result_t eflash_write_page(const void* dst,
                                                      uint8_t* src);

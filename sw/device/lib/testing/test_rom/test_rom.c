@@ -162,7 +162,8 @@ bool rom_test_main(void) {
   CHECK_DIF_OK(dif_rstmgr_reset_info_get(&rstmgr, &reset_reasons));
 
   // Store the reset reason in retention RAM and clear the register.
-  volatile retention_sram_t *ret_ram = retention_sram_get();
+  volatile retention_sram_t *ret_ram =
+      (volatile retention_sram_t *)TOP_MATCHA_RAM_RET_AON_BASE_ADDR;
   ret_ram->reset_reasons = reset_reasons;
   CHECK_DIF_OK(dif_rstmgr_reset_info_clear(&rstmgr));
 
@@ -216,12 +217,18 @@ bool rom_test_main(void) {
     CHECK_DIF_OK(dif_flash_ctrl_set_default_region_properties(
         &flash_ctrl, default_properties));
   }
-  if (bootstrap_requested() == kHardenedBoolTrue) {
+  const mmio_region_t otp_addr =
+      mmio_region_from_addr(TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR);
+  const mmio_region_t gpio_addr =
+      mmio_region_from_addr(TOP_MATCHA_GPIO_BASE_ADDR);
+  if (bootstrap_requested(otp_addr, gpio_addr) == kHardenedBoolTrue) {
     // This log statement is used to synchronize the rom and DV testbench
     // for specific test cases.
     LOG_INFO("Boot strap requested");
 
-    rom_error_t bootstrap_err = bootstrap();
+    const mmio_region_t spi_device_addr =
+        mmio_region_from_addr(TOP_MATCHA_SPI_DEVICE_BASE_ADDR);
+    rom_error_t bootstrap_err = bootstrap(otp_addr, gpio_addr, spi_device_addr);
     if (bootstrap_err != kErrorOk) {
       LOG_ERROR("Bootstrap failed with status code: %08x",
                 (uint32_t)bootstrap_err);
@@ -240,7 +247,11 @@ bool rom_test_main(void) {
       entry_point >
           TOP_MATCHA_EFLASH_BASE_ADDR + TOP_MATCHA_EFLASH_SIZE_BYTES) {
     LOG_INFO("Attempting to load from external flash...");
-    spi_flash_init();
+    const mmio_region_t spi_host_addr =
+        mmio_region_from_addr(TOP_MATCHA_SPI_HOST0_BASE_ADDR);
+    const mmio_region_t eflash_addr =
+        mmio_region_from_addr(TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR);
+    spi_flash_init(spi_host_addr, eflash_addr, otp_addr);
     dif_result_t load_result = load_file_from_tar(
         "matcha-tock-bundle.bin", (void *)TOP_MATCHA_EFLASH_BASE_ADDR,
         TOP_MATCHA_EFLASH_BASE_ADDR + TOP_MATCHA_EFLASH_SIZE_BYTES);

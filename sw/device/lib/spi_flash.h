@@ -20,6 +20,7 @@
 
 #include <stdint.h>
 
+#include "sw/device/lib/base/mmio.h"
 #include "sw/device/lib/dif/dif_base.h"
 
 #define SPI_PAGE_SIZE (512)
@@ -29,7 +30,8 @@ extern "C" {
 #endif
 
 /* General SPI flash related methods */
-dif_result_t spi_flash_init(void);
+dif_result_t spi_flash_init(mmio_region_t spi_host_addr,
+                            mmio_region_t eflash_addr, mmio_region_t otp_addr);
 dif_result_t spi_flash_read_page(uint32_t page, uint8_t* buf);
 
 /* Tar filesystem related methods */
