@@ -1,0 +1,9 @@
+package(default_visibility = ["//visibility:public"])
+
+platform(
+    name = "cheriot",
+    constraint_values = [
+        "@platforms//cpu:riscv32",
+        "//constraints/extension:cheri",
+    ],
+)
