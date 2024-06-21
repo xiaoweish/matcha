@@ -7,6 +7,6 @@ package(default_visibility = ["//visibility:public"])
 filegroup(
     name = "all_files",
     srcs = glob(["**"]) + [
-        "//hw/top_matcha/ip/smc_ctrl/data:all_files",
+        "//hw/ip/smc_ctrl/data:all_files",
     ],
 )

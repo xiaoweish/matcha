@@ -13,7 +13,7 @@
                        "--setup {fusesoc_core}"]
   fusesoc_cores_root_dirs: ["--cores-root {titan_root}/hw/ip",
           "--cores-root {proj_root}/bazel-bin/external/kelvin_hw/hdl/chisel",
-          "--cores-root {proj_root}/bazel-bin/hw/top_matcha/ip/dma/chisel",
+          "--cores-root {proj_root}/bazel-bin/hw/ip/dma/chisel",
           "--cores-root {proj_root}/../../out/kelvin/hw/kelvin_core",
           "--cores-root {proj_root}/../../out/matcha/hw/fastvdma_core",
           "--cores-root {titan_root}/hw/dv/sv",

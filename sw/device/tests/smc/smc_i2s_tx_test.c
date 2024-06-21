@@ -18,7 +18,7 @@
 // Simple SMC program that prints over UART and confirms OTTF testing
 // capabilities.
 
-#include "hw/top_matcha/ip/i2s/data/i2s_regs.h"
+#include "hw/ip/i2s/data/i2s_regs.h"
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/lib/dif/dif_i2s.h"
 #include "sw/device/lib/dif/dif_rv_plic.h"

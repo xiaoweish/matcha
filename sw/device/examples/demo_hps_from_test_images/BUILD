@@ -29,8 +29,8 @@ sec_flash_binary(
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
     },
     deps = [
+        "//hw/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw:top_matcha",
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/testing/test_framework:ottf_start",
         "//sw/device/lib/testing/test_framework:test_util",
@@ -57,8 +57,8 @@ sec_flash_binary(
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
     },
     deps = [
+        "//hw/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw:top_matcha",
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/testing/test_framework:ottf_start",
         "//sw/device/lib/testing/test_framework:test_util",
@@ -85,8 +85,8 @@ sec_flash_binary(
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
     },
     deps = [
+        "//hw/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw:top_matcha",
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/testing/test_framework:ottf_start",
         "//sw/device/lib/testing/test_framework:test_util",
@@ -131,8 +131,8 @@ smc_flash_binary(
         "asic": [ASIC_CORE_TARGETS.get("smc")],
     },
     deps = [
+        "//hw/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw:top_matcha",
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/tests:test_lib_smc",
@@ -155,7 +155,7 @@ smc_flash_binary(
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("smc")],
     },
     deps = [
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/ip/ml_top/data:ml_top_regs",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/tests:test_lib_smc",

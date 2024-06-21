@@ -105,6 +105,10 @@ BUFFER_SIZE = 20000
 
 PATH_TO_BUFFER = "entropy_buffer.txt"
 
+# These modules are NOT generated, are NOT a part of OT/hw/ip
+# but are a part of matcha/hw/ip and still marked as reggen_top
+SHODAN_COMMON_IP = [x.stem for x in search_ips(SRCTREE_TOP / "hw/ip")]
+
 
 def is_intr_to_smc(module):
     """Return whether a particular module whose interrupt to SMC core.
@@ -699,16 +703,24 @@ def generate_top_only(top_only_dict, out_path, topname, alt_hjson_path):
         if reggen_only and alt_hjson_path is not None:
             hjson_dir = Path(alt_hjson_path)
         else:
-            hjson_dir = Path(__file__).resolve(
-            ).parent / f"../hw/top_{topname}/ip/{ip}/data/"
+            if ip in SHODAN_COMMON_IP:
+              hjson_dir = Path(__file__).resolve(
+              ).parent / f"../hw//ip/{ip}/data/"
+            else:
+              hjson_dir = Path(__file__).resolve(
+              ).parent / f"../hw/top_{topname}/ip/{ip}/data/"
 
         hjson_path = hjson_dir / f"{ip}.hjson"
 
         genrtl_dir = out_path / "ip/{}/rtl".format(ip)
         genrtl_dir.mkdir(parents=True, exist_ok=True)
 
-        orig_rtl_path = Path(__file__).resolve(
-        ).parent / f"../hw/top_{topname}/ip/{ip}/rtl"
+        if ip in SHODAN_COMMON_IP:
+          orig_rtl_path = Path(__file__).resolve(
+          ).parent / f"../hw/ip/{ip}/rtl"
+        else:
+          orig_rtl_path = Path(__file__).resolve(
+          ).parent / f"../hw/top_{topname}/ip/{ip}/rtl"
 
         log.info("Generating top modules {}, hjson: {}, output: {}".format(
             ip, hjson_path, genrtl_dir))
@@ -844,8 +856,9 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
     topname = topcfg["name"]
 
     # Sweep the IP directory and gather the config files
-    ip_dir = OPENTITAN_TOP / "hw/ip"
-    ips = search_ips(ip_dir)
+    ot_ip_dir = OPENTITAN_TOP / "hw/ip"
+    common_ip_dir = SRCTREE_TOP / "hw/ip"
+    ips = search_ips(common_ip_dir) + search_ips(ot_ip_dir)
 
     # exclude filtered IPs (to use top_${topname} one) and
     exclude_list = generated_list + list(top_only_dict.keys())
@@ -892,7 +905,10 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
         if reggen_only and args.hjson_path:
             ip_hjson = Path(args.hjson_path) / f"{ip}.hjson"
         else:
-            ip_hjson = hjson_dir.parent / f"ip/{ip}/data/{ip}.hjson"
+            if ip in SHODAN_COMMON_IP:
+              ip_hjson = SRCTREE_TOP / f"hw/ip/{ip}/data/{ip}.hjson"
+            else:
+              ip_hjson = hjson_dir.parent / f"ip/{ip}/data/{ip}.hjson"
 
         ips.append(ip_hjson)
 
@@ -937,7 +953,7 @@ def _process_top(topcfg, args, cfg_path, out_path, pass_idx):
                 else:
                     # TODO: Remove this block as soon as all IP templates use
                     # ipgen.
-                    template_hjson_file = ip_dir / "{}/data/{}.hjson".format(
+                    template_hjson_file = ot_ip_dir / "{}/data/{}.hjson".format(
                         ip_name, ip_name)
                     log.info(
                         "To-be-auto-generated Hjson %s does not yet exist. "

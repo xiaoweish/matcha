@@ -2,8 +2,8 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("@rules_python//python:defs.bzl", "py_binary")
 load("@ot_python_deps//:requirements.bzl", "requirement")
+load("@rules_python//python:defs.bzl", "py_binary")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -28,6 +28,7 @@ py_binary(
     # The goal is to generate the rtl, dv, reg files.
     data = [
         ":topgen_tpl_files",
+        "//hw/ip:all_hjson_files",
         "//hw/top_matcha/ip:all_hjson_files",
         "@lowrisc_opentitan//hw/ip:all_files",
         "@lowrisc_opentitan//util:BUILD",

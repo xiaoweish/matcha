@@ -17,7 +17,7 @@
 
 #include <limits.h>
 
-#include "hw/top_matcha/ip/i2s/data/i2s_regs.h"
+#include "hw/ip/i2s/data/i2s_regs.h"
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "sw/device/examples/i2s_record_playback/i2s_record_playback.h"
 #include "sw/device/lib/dif/dif_i2s.h"

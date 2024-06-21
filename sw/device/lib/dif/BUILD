@@ -16,7 +16,7 @@ cc_library(
         "dif_smc_ctrl.h",
     ],
     deps = [
-        "//hw/top_matcha/ip/smc_ctrl/data:smc_ctrl_regs",
+        "//hw/ip/smc_ctrl/data:smc_ctrl_regs",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
@@ -36,7 +36,7 @@ cc_library(
         "dif_cam_ctrl.h",
     ],
     deps = [
-        "//hw/top_matcha/ip/cam_ctrl/data:cam_ctrl_regs",
+        "//hw/ip/cam_ctrl/data:cam_ctrl_regs",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
@@ -125,7 +125,7 @@ cc_library(
         "dif_tlul_mailbox.h",
     ],
     deps = [
-        "//hw/top_matcha/ip/tlul_mailbox/data:tlul_mailbox_regs",
+        "//hw/ip/tlul_mailbox/data:tlul_mailbox_regs",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
@@ -145,7 +145,7 @@ cc_library(
         "dif_ml_top.h",
     ],
     deps = [
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/ip/ml_top/data:ml_top_regs",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
@@ -165,7 +165,7 @@ cc_library(
         "dif_dma.h",
     ],
     deps = [
-        "//hw/top_matcha/ip/dma/data:dma_regs",
+        "//hw/ip/dma/data:dma_regs",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
@@ -243,7 +243,7 @@ cc_library(
         "dif_i2s.h",
     ],
     deps = [
-        "//hw/top_matcha/ip/i2s/data:i2s_regs",
+        "//hw/ip/i2s/data:i2s_regs",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",

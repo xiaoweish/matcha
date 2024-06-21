@@ -80,7 +80,7 @@ smc_flash_binary(
     },
     var_name = "hello_world_multicore_smc_fpga_nexus_bin",
     deps = [
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/ip/ml_top/data:ml_top_regs",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/testing/test_framework:ottf_start_smc",
         "//sw/device/lib/testing/test_framework:test_util",

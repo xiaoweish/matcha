@@ -15,14 +15,14 @@
 genrule(
     name = "fastvdma_verilog",
     srcs = [
-        "//hw/top_matcha/ip/dma/chisel/src:DMATop.sv"
+        "//hw/ip/dma/chisel/src:DMATop.sv"
     ],
     outs = [
         "fastvdma.sv",
     ],
 
     cmd = """
-    cat $(location //hw/top_matcha/ip/dma/chisel/src:DMATop.sv) >> $(location fastvdma.sv)
+    cat $(location //hw/ip/dma/chisel/src:DMATop.sv) >> $(location fastvdma.sv)
     """,
     visibility = ["//visibility:public"],
 )

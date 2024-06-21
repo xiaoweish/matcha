@@ -48,7 +48,7 @@ cc_library(
     deps = [
         ":linker_script",
         "//hw/top_matcha/sw:top_matcha",
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/ip/ml_top/data:ml_top_regs",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rv_plic_sec",
         "@lowrisc_opentitan//sw/device/lib/base:csr",

@@ -277,7 +277,7 @@ smc_flash_binary(
         "sim_dv": ["//sw/device/lib/arch:smc_sim_dv"],
     },
     deps = [
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/ip/ml_top/data:ml_top_regs",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/tests:test_lib_smc",
@@ -299,7 +299,7 @@ smc_flash_binary(
         "sim_dv": ["//sw/device/lib/arch:smc_sim_dv"],
     },
     deps = [
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/ip/ml_top/data:ml_top_regs",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rv_plic_smc",
         "//sw/device/tests:test_lib_smc",
@@ -322,7 +322,7 @@ smc_flash_binary(
         "sim_dv": ["//sw/device/lib/arch:smc_sim_dv"],
     },
     deps = [
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/ip/ml_top/data:ml_top_regs",
         "//hw/top_matcha/sw/autogen:top_matcha",
         "//sw/device/lib/dif:ml_top",
         "//sw/device/lib/dif:rv_plic_smc",

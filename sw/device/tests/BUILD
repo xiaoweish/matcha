@@ -443,7 +443,7 @@ sec_flash_binary(
     ],
     deps = [
         ":test_lib",
-        "//hw/top_matcha/ip/dma/data:dma_regs",
+        "//hw/ip/dma/data:dma_regs",
         "//sw/device/lib/dif:dma",
     ],
 )

@@ -81,6 +81,7 @@ alias(
 filegroup(
     name = "all_files",
     srcs = glob(["**"]) + [
+        "//hw/ip:all_files",
         "//hw/top_matcha:all_files",
         "@lowrisc_opentitan//hw/dv:all_files",
     ] + select({
@@ -89,7 +90,7 @@ filegroup(
             "@kelvin_core//:all_files",
         ],
         "//conditions:default": [
-            "//hw/top_matcha/ip/dma/chisel:fastvdma_core",
+            "//hw/ip/dma/chisel:fastvdma_core",
             "@kelvin_hw//hdl/chisel:kelvin_core",
         ],
     }),

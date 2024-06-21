@@ -901,8 +901,8 @@
       clock_group: "peri",
       reset_connections: {rst_ni: "lc_io_div4"},
       base_addr: "0x54050000",
-      attr: "reggen_top",
       intr_to: "smc",
+      attr: "reggen_top",
     },
     { name: "isp_wrapper",
       type: "isp_wrapper",
@@ -920,8 +920,8 @@
       clock_group: "infra",
       reset_connections: {rst_ni: "smc"},
       base_addr: "0x54070000",
-      attr: "reggen_top",
       intr_to: "smc",
+      attr: "reggen_top",
     },
     { name: "rv_plic_smc",
       type: "rv_plic_smc",
@@ -952,6 +952,7 @@
       base_addr: "0x540F1000",
       //size:     "0x1000",
       intr_to: "smc",
+      attr: "reggen_top",
     },
 
     // ML/Vector Core
@@ -975,8 +976,8 @@
             size:     "0x400000"
           }
         }
-      attr: "reggen_top",
       intr_to: "smc",
+      attr: "reggen_top",
     },
     { name: "spi_host2",
       type: "spi_host",
@@ -1000,8 +1001,8 @@
       clock_group: "peri",
       reset_connections: {rst_ni: "sys_io_div4"},
       base_addr: "0x54100000",
-      attr: "reggen_top",
       intr_to: "smc",
+      attr: "reggen_top",
     },
     { name: "rv_core_ibex_smc",
       type: "rv_core_smc",

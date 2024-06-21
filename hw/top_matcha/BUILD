@@ -43,6 +43,7 @@ autogen_top_gen_hjson(
 filegroup(
     name = "all_files",
     srcs = glob(["**"]) + [
+        "//hw/ip:all_files",
         "//hw/top_matcha/data:all_files",
         "//hw/top_matcha/dv:all_files",
         "//hw/top_matcha/ip:all_files",
@@ -53,6 +54,7 @@ filegroup(
 filegroup(
     name = "all_hjson_files",
     srcs = glob(["ip_autogen/**/*.hjson"]) + [
+        "//hw/ip:all_hjson_files",
         "//hw/top_matcha/data:all_hjson_files",
         "//hw/top_matcha/ip:all_hjson_files",
     ],

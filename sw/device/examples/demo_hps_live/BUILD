@@ -28,7 +28,7 @@ sec_flash_binary(
     },
     deps = [
         ":hps_demo_smc_h",
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/ip/ml_top/data:ml_top_regs",
         "//sw/device/lib/dif:rv_plic_sec",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/dif:tlul_mailbox",
@@ -52,7 +52,7 @@ smc_flash_binary(
         "asic": [ASIC_CORE_TARGETS.get("smc")],
     },
     deps = [
-        "//hw/top_matcha/ip/ml_top/data:ml_top_regs",
+        "//hw/ip/ml_top/data:ml_top_regs",
         "//sw/device/lib:camera_hm01b0",
         "//sw/device/lib/dif:isp_wrapper",
         "//sw/device/lib/dif:ml_top",

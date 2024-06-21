@@ -23,7 +23,7 @@ filegroup(
             "@kelvin_core//:kelvin.core",
         ],
         "//conditions:default": [
-            "//hw/top_matcha/ip/dma/chisel:fastvdma.core",
+            "//hw/ip/dma/chisel:fastvdma.core",
             "@kelvin_hw//hdl/chisel:kelvin.core",
         ],
     }),
