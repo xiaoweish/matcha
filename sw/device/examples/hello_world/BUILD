@@ -48,7 +48,7 @@ sh_test(
     timeout = "long",
     srcs = [":run_verilator_hello_world.sh"],
     args = [
-        "$(location //hw:verilator)",
+        "$(location //hw:matcha_verilator)",
         "$(location //sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem)",
         "$(location :hello_world_sim_verilator_vmem)",
         "$(location //hw/top_matcha/data:otp_img_rma)",
@@ -56,7 +56,7 @@ sh_test(
     data = [
         ":hello_world_sim_verilator_vmem",
         ":hello_world_test_expected_gpio.txt",
-        "//hw:verilator",
+        "//hw:matcha_verilator",
         "//hw/top_matcha/data:otp_img_rma",
         "//sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem",
     ],
@@ -71,7 +71,7 @@ sh_test(
     timeout = "long",
     srcs = [":run_verilator_hello_world.sh"],
     args = [
-        "$(location //hw:verilator)",
+        "$(location //hw:matcha_verilator)",
         "$(location //sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem)",
         "$(location :hello_world_sim_verilator_vmem)",
         "$(location //hw/top_matcha/data:otp_img_rma)",
@@ -79,7 +79,7 @@ sh_test(
     ],
     data = [
         ":hello_world_sim_verilator_vmem",
-        "//hw:verilator",
+        "//hw:matcha_verilator",
         "//hw/top_matcha/data:otp_img_rma",
         "//sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem",
     ],

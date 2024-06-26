@@ -1,4 +1,4 @@
-// Copyright 2023 Google LLC
+// Copyright ${helper.date} Google LLC
 // Copyright lowRISC contributors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -38,7 +38,7 @@ alert_peripheral_names = sorted({p.name for p in helper.alert_peripherals if p.i
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 
 #include "alert_handler_regs.h"  // Generated.
-#include "hw/top_matcha/sw/autogen/top_matcha.h"
+#include "hw/top_${top["name"]}/sw/autogen/top_${top["name"]}.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -54,7 +54,7 @@ static dif_${p.name}_t ${p.inst_name};
  */
 static void init_peripherals(void) {
   mmio_region_t base_addr;
-  base_addr = mmio_region_from_addr(TOP_MATCHA_ALERT_HANDLER_BASE_ADDR);
+  base_addr = mmio_region_from_addr(TOP_${top["name"].upper()}_ALERT_HANDLER_BASE_ADDR);
   CHECK_DIF_OK(dif_alert_handler_init(base_addr, &alert_handler));
 
   % for p in helper.alert_peripherals:

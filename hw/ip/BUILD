@@ -12,6 +12,7 @@ filegroup(
     srcs = glob(["**"]) + [
         "//hw/ip/dma:all_files",
         "//hw/ip/i2s:all_files",
+        "//hw/ip/isp_wrapper/data:all_files",
         "//hw/ip/ml_top/data:all_files",
         "//hw/ip/rv_core_smc:all_files",
         "//hw/ip/smc_ctrl:all_files",
@@ -25,6 +26,7 @@ filegroup(
         "//hw/ip/cam_ctrl/data:cam_ctrl.hjson",
         "//hw/ip/dma/data:dma.hjson",
         "//hw/ip/i2s/data:i2s.hjson",
+        "//hw/ip/isp_wrapper/data:isp_wrapper.hjson",
         "//hw/ip/ml_top/data:ml_top.hjson",
         "//hw/ip/rv_core_smc/data:rv_core_smc.hjson",
         "//hw/ip/smc_ctrl/data:smc_ctrl.hjson",

@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("@bazel_skylib//rules:common_settings.bzl", "string_list_flag")
-load("@lowrisc_opentitan//rules:fusesoc.bzl", "fusesoc_build")
+load("//rules:matcha.bzl", "target_fusesoc_build")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -18,31 +18,29 @@ string_list_flag(
     ],
 )
 
-fusesoc_build(
-    name = "verilator_real",
-    srcs = [
-        ":all_files",
-        "//hw/top_matcha/dv/verilator:all_files",
-    ],
-    cores = [
-        "//:cores",
-    ],
-    data = ["@lowrisc_opentitan//hw/ip/otbn:all_files"],
-    make_options = ":make_options",
+target_fusesoc_build(
+    name = "matcha",
     output_groups = {
         "binary": ["sim-verilator/Vchip_sim_tb"],
     },
-    systems = ["lowrisc:dv:chip_verilator_sim"],
-    tags = [
-        "manual",
-        "verilator",
-    ],
-    target = "sim",
+)
+
+target_fusesoc_build(
+    name = "sencha",
+    output_groups = {
+        "binary": ["sim-verilator/Vsencha_sim_tb"],
+    },
 )
 
 filegroup(
-    name = "verilator_bin",
-    srcs = [":verilator_real"],
+    name = "matcha_verilator_bin",
+    srcs = [":matcha_verilator_real"],
+    output_group = "binary",
+)
+
+filegroup(
+    name = "sencha_verilator_bin",
+    srcs = [":sencha_verilator_real"],
     output_group = "binary",
 )
 
@@ -69,10 +67,20 @@ genrule(
 )
 
 alias(
-    name = "verilator",
+    name = "matcha_verilator",
     actual = select({
         ":disable_verilator_build": ":verilator_stub",
-        "//conditions:default": ":verilator_bin",
+        "//conditions:default": ":matcha_verilator_bin",
+    }),
+    tags = ["verilator"],
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "sencha_verilator",
+    actual = select({
+        ":disable_verilator_build": ":verilator_stub",
+        "//conditions:default": ":sencha_verilator_bin",
     }),
     tags = ["verilator"],
     visibility = ["//visibility:public"],
@@ -82,7 +90,6 @@ filegroup(
     name = "all_files",
     srcs = glob(["**"]) + [
         "//hw/ip:all_files",
-        "//hw/top_matcha:all_files",
         "@lowrisc_opentitan//hw/dv:all_files",
     ] + select({
         "//rules:airgapped_env": [

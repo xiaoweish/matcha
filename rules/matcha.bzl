@@ -4,13 +4,9 @@
 
 """Rules to build Matcha for the RiscV target"""
 
-load("@rules_pkg//:pkg.bzl", "pkg_tar")
 load(
-    "@lowrisc_opentitan//rules:rv.bzl",
-    "rv_rule",
-    _OPENTITAN_CPU = "OPENTITAN_CPU",
-    _OPENTITAN_PLATFORM = "OPENTITAN_PLATFORM",
-    _opentitan_transition = "opentitan_transition",
+    "@lowrisc_opentitan//rules:fusesoc.bzl",
+    "fusesoc_build",
 )
 load(
     "@lowrisc_opentitan//rules:opentitan.bzl",
@@ -19,7 +15,15 @@ load(
     "scramble_flash_vmem",
     "sign_bin",
 )
+load(
+    "@lowrisc_opentitan//rules:rv.bzl",
+    "rv_rule",
+    _OPENTITAN_CPU = "OPENTITAN_CPU",
+    _OPENTITAN_PLATFORM = "OPENTITAN_PLATFORM",
+    _opentitan_transition = "opentitan_transition",
+)
 load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain")
+load("@rules_pkg//:pkg.bzl", "pkg_tar")
 
 # Re-exports of names from transition.bzl; many files in the repo use opentitan.bzl
 # to get to them.
@@ -119,6 +123,7 @@ elf_to_scrambled_rom_vmem = rv_rule(
 )
 
 ArchiveInfo = provider(fields = ["archive_infos"])
+
 def _pick_correct_archive_for_device(ctx):
     cc_infos = []
     for dep in ctx.attr.deps:
@@ -140,7 +145,6 @@ pick_correct_archive_for_device = rv_rule(
     },
     fragments = ["cpp"],
     toolchains = ["@rules_cc//cc:toolchain_type"],
-
 )
 
 def opentitan_rom_binary(
@@ -745,7 +749,7 @@ def kelvin_binary(name, srcs, **kwargs):
         srcs = [vmem_32_name],
         outs = [vmem_256_name],
         cmd = cmd,
-        tools = ["@matcha//util:gen_vmem_256"]
+        tools = ["@matcha//util:gen_vmem_256"],
     )
     native.filegroup(
         name = name,
@@ -754,4 +758,35 @@ def kelvin_binary(name, srcs, **kwargs):
             elf_name,
             vmem_name,
         ],
+    )
+
+def target_fusesoc_build(name, output_groups):
+    """A helper macro for building verilator targets.
+
+    Args:
+      name: The name of the top level target.
+      output_groups: Verilator testbench passed to fusesoc_build.
+    """
+
+    fusesoc_build(
+        name = "{}_verilator_real".format(name),
+        srcs = [
+            ":all_files",
+            "//hw/top_{}:all_files".format(name),
+            "//hw/top_{}/dv/verilator:all_files".format(name),
+        ],
+        cores = [
+            "//:cores",
+            "//hw/ip:BUILD",
+            "//hw/top_{}:BUILD".format(name),
+        ],
+        data = ["@lowrisc_opentitan//hw/ip/otbn:all_files"],
+        make_options = ":make_options",
+        output_groups = output_groups,
+        systems = ["lowrisc:dv:{}_verilator_sim".format(name)],
+        tags = [
+            "manual",
+            "verilator",
+        ],
+        target = "sim",
     )

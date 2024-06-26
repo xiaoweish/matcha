@@ -63,7 +63,7 @@ cc_library(
         "@isp_yocto//include:yocto_isp_register_address.h",
     ],
     deps = [
-        "//hw/top_matcha/ip/isp_wrapper/data:isp_wrapper_regs",
+        "//hw/ip/isp_wrapper/data:isp_wrapper_regs",
         "@lowrisc_opentitan//sw/device/lib/base:macros",
         "@lowrisc_opentitan//sw/device/lib/base:memory",
         "@lowrisc_opentitan//sw/device/lib/base:mmio",

@@ -1,9 +1,9 @@
 diff --git a/BUILD.bazel b/BUILD.bazel
-index b131709..b297981 100644
+index e9d9ac9..2118808 100644
 --- a/BUILD.bazel
 +++ b/BUILD.bazel
-@@ -17,14 +17,7 @@ filegroup(
-         "//hw:check_tool_requirements.core",
+@@ -15,14 +15,7 @@ filegroup(
+         "@lowrisc_opentitan//hw/vendor:BUILD",
          "@axi2sramcrs//:BUILD",
          "@isp_yocto//:BUILD",
 -    ] + select({
@@ -21,12 +21,12 @@ index b131709..b297981 100644
 +    ],
  )
 diff --git a/hw/BUILD b/hw/BUILD
-index cd7f31a..13d43fa 100644
+index 392bca0..657fbd7 100644
 --- a/hw/BUILD
 +++ b/hw/BUILD
-@@ -84,14 +84,7 @@ filegroup(
+@@ -127,14 +127,7 @@ filegroup(
+     srcs = glob(["**"]) + [
          "//hw/ip:all_files",
-         "//hw/top_matcha:all_files",
          "@lowrisc_opentitan//hw/dv:all_files",
 -    ] + select({
 -        "//rules:airgapped_env": [
@@ -44,7 +44,7 @@ index cd7f31a..13d43fa 100644
  )
 diff --git a/hw/ip/dma/chisel/BUILD b/hw/ip/dma/chisel/BUILD
 deleted file mode 100644
-index 2a102ea..0000000
+index 1272457..0000000
 --- a/hw/ip/dma/chisel/BUILD
 +++ /dev/null
 @@ -1,45 +0,0 @@

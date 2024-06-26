@@ -1,4 +1,4 @@
-// Copyright 2023 Google LLC
+// Copyright ${helper.date} Google LLC
 // Copyright lowRISC contributors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -479,7 +479,7 @@ for rst in output_rsts:
 % for m in top["module"]:
 <%
 ## Hacked here to skip the second tlul_mailbox ip instantiation.
-## In the top_matcha.hjson, we instantiated two modules of tlul_mailbox from the same IP,
+## In the top_{target}.hjson, we instantiated two modules of tlul_mailbox from the same IP,
 ## only to generate two separate interrupt, tlul and registers of tlul_mailbox to two different
 ## cores (security and smc). However only one IP in the RTL top level need to be instantiated.
 if (not lib.is_inst(m)) or (m["name"] == "tlul_mailbox_smc") :

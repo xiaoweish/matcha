@@ -37,7 +37,11 @@ fusesoc_build(
         _FPGA_NEXUS_TESTROM,
         _FPGA_NEXUS_OTP_RMA,
     ],
-    cores = ["//:cores"],
+    cores = [
+        "//:cores",
+        "//hw/ip:BUILD",
+        "//hw/top_matcha:BUILD"
+    ],
     data = ["@lowrisc_opentitan//hw/ip/otbn:all_files"],
     flags = [
         "--BootRomInitFile=" + _FPGA_NEXUS_TESTROM_PATH,

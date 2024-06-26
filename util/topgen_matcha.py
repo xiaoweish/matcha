@@ -24,7 +24,8 @@ import random
 import shutil
 import sys
 import tempfile
-from collections import OrderedDict
+import datetime
+from collections import OrderedDict, defaultdict
 from copy import deepcopy
 from io import StringIO
 from pathlib import Path
@@ -65,7 +66,7 @@ warnhdr = """//
 // ------------------- W A R N I N G: A U T O - G E N E R A T E D   C O D E !! -------------------//
 // PLEASE DO NOT HAND-EDIT THIS FILE. IT HAS BEEN AUTO-GENERATED WITH THE FOLLOWING COMMAND:
 """
-genhdr = """// Copyright 2023 Google LLC
+genhdr = """// Copyright {} Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -108,6 +109,11 @@ PATH_TO_BUFFER = "entropy_buffer.txt"
 # These modules are NOT generated, are NOT a part of OT/hw/ip
 # but are a part of matcha/hw/ip and still marked as reggen_top
 SHODAN_COMMON_IP = [x.stem for x in search_ips(SRCTREE_TOP / "hw/ip")]
+
+
+COPYRIGHT_YEAR = defaultdict(lambda: str(datetime.date.today().year))
+COPYRIGHT_YEAR["matcha"] = "2023"
+COPYRIGHT_YEAR["sencha"] = "2024"
 
 
 def is_intr_to_smc(module):
@@ -174,7 +180,7 @@ def generate_xbars(top, out_path):
 
         # Generate output of crossbar with complete fields
         xbar_hjson_path = xbar_path / "xbar_{}.gen.hjson".format(xbar.name)
-        xbar_hjson_path.write_text(genhdr + gencmd +
+        xbar_hjson_path.write_text(genhdr.format(COPYRIGHT_YEAR[topname]) + gencmd +
                                    hjson.dumps(obj, for_json=True) + '\n')
 
         if not tlgen.elaborate(xbar):
@@ -434,7 +440,7 @@ def generate_pinmux(top, out_path):
         return
 
     with hjson_gen_path.open(mode="w", encoding="UTF-8") as fout:
-        fout.write(genhdr + gencmd + out)
+        fout.write(genhdr.format(COPYRIGHT_YEAR[topname]) + gencmd + out)
 
     # Generate reg file
     generate_regfile_from_path(hjson_gen_path, rtl_path, original_rtl_path)
@@ -485,7 +491,7 @@ def generate_clkmgr(top, cfg_path, out_path):
             return
 
         with outputs[idx].open(mode="w", encoding="UTF-8") as fout:
-            fout.write(genhdr + out)
+            fout.write(genhdr.format(COPYRIGHT_YEAR[top["name"]]) + out)
 
     # Generate reg files
     generate_regfile_from_path(hjson_out, rtl_path, original_rtl_path)
@@ -544,7 +550,7 @@ def generate_pwrmgr(top, out_path):
 
     hjson_path = doc_path / "pwrmgr.hjson"
     with hjson_path.open(mode="w", encoding="UTF-8") as fout:
-        fout.write(genhdr + out)
+        fout.write(genhdr.format(COPYRIGHT_YEAR[top["name"]]) + out)
 
     # Generate reg files
     generate_regfile_from_path(hjson_path, rtl_path, original_rtl_path)
@@ -628,7 +634,7 @@ def generate_rstmgr(topcfg, out_path):
             return
 
         with outputs[idx].open(mode="w", encoding="UTF-8") as fout:
-            fout.write(genhdr + out)
+            fout.write(genhdr.format(COPYRIGHT_YEAR[topcfg["name"]]) + out)
 
     # Generate reg files
     hjson_path = outputs[0]
@@ -688,7 +694,7 @@ def generate_flash(topcfg, out_path):
             return
 
         with outputs[idx].open(mode="w", encoding="UTF-8") as fout:
-            fout.write(genhdr + out)
+            fout.write(genhdr.format(COPYRIGHT_YEAR[topcfg["name"]]) + out)
 
     # Generate reg files
     hjson_path = outputs[0]
@@ -712,15 +718,19 @@ def generate_top_only(top_only_dict, out_path, topname, alt_hjson_path):
 
         hjson_path = hjson_dir / f"{ip}.hjson"
 
-        genrtl_dir = out_path / "ip/{}/rtl".format(ip)
-        genrtl_dir.mkdir(parents=True, exist_ok=True)
-
         if ip in SHODAN_COMMON_IP:
           orig_rtl_path = Path(__file__).resolve(
           ).parent / f"../hw/ip/{ip}/rtl"
+          # Common IPs should not generate new reg tops for different targets.
+          # The line below is added to indicate if a shodan IP should be moved
+          # to a top-level target.
+          genrtl_dir = SRCTREE_TOP / "hw/ip/{}/rtl".format(ip)
         else:
           orig_rtl_path = Path(__file__).resolve(
           ).parent / f"../hw/top_{topname}/ip/{ip}/rtl"
+          genrtl_dir = out_path / "ip/{}/rtl".format(ip)
+
+        genrtl_dir.mkdir(parents=True, exist_ok=True)
 
         log.info("Generating top modules {}, hjson: {}, output: {}".format(
             ip, hjson_path, genrtl_dir))
@@ -1323,13 +1333,13 @@ def main():
 //                --hjson-only \\
 //                --rnd_cnst_seed {completecfg["rnd_cnst_seed"]}
 """
-        genhjson_path.write_text(genhdr + gencmd +
+        genhjson_path.write_text(genhdr.format(COPYRIGHT_YEAR[topname]) + gencmd +
                                  hjson.dumps(rom_ctrl_cfg, for_json=True) +
                                  '\n')
         # Generate top.gen.hjson right before rendering
         genhjson_path = genhjson_dir / ("top_%s.gen.hjson" %
                                         completecfg["name"])
-        genhjson_path.write_text(genhdr + gencmd +
+        genhjson_path.write_text(genhdr.format(COPYRIGHT_YEAR[topcfg["name"]]) + gencmd +
                                  hjson.dumps(completecfg, for_json=True) + '\n')
 
     if not args.no_top or args.top_only:
@@ -1360,20 +1370,6 @@ def main():
 """.format(topname=topname, seed=completecfg["rnd_cnst_seed"],
            out_path=os.path.relpath(out_path, SRCTREE_TOP))
 
-        # SystemVerilog Top:
-        # "toplevel.sv.tpl" -> "rtl/autogen/top_{topname}.sv"
-        render_template(TOPGEN_TEMPLATE_MATCHA_PATH / "toplevel.sv.tpl",
-                        out_path / f"rtl/autogen/top_{topname}.sv",
-                        gencmd=gencmd)
-
-        # Multiple chip-levels (ASIC, FPGA, Verilator, etc)
-        for target in topcfg["targets"]:
-            target_name = target["name"]
-            render_template(TOPGEN_TEMPLATE_MATCHA_PATH / "chiplevel.sv.tpl",
-                            out_path /
-                            f"rtl/autogen/chip_{topname}_{target_name}.sv",
-                            gencmd=gencmd,
-                            target=target)
 
         # The C / SV file needs some complex information, so we initialize this
         # object to store it.
@@ -1383,6 +1379,24 @@ def main():
             completecfg)
         c_helper = TopGenCTest(sec_topcfg, name_to_block)
         c_helper = create_smc_c_helper(c_helper, smc_topcfg, name_to_block)
+        c_helper.date = COPYRIGHT_YEAR[topname]
+
+        # SystemVerilog Top:
+        # "toplevel.sv.tpl" -> "rtl/autogen/top_{topname}.sv"
+        render_template(TOPGEN_TEMPLATE_MATCHA_PATH / "toplevel.sv.tpl",
+                        out_path / f"rtl/autogen/top_{topname}.sv",
+                        helper=c_helper,
+                        gencmd=gencmd)
+
+        # Multiple chip-levels (ASIC, FPGA, Verilator, etc)
+        for target in topcfg["targets"]:
+            target_name = target["name"]
+            render_template(TOPGEN_TEMPLATE_MATCHA_PATH / "chiplevel.sv.tpl",
+                            out_path /
+                            f"rtl/autogen/chip_{topname}_{target_name}.sv",
+                            helper=c_helper,
+                            gencmd=gencmd,
+                            target=target)
 
         # The Rust file needs some complex information, so we initialize this
         # object to store it.
@@ -1470,7 +1484,9 @@ def main():
             if fname == "tb__xbar_connect.sv":
                 xbar_chip_data_path = TOPGEN_TEMPLATE_MATCHA_PATH / tpl_fname
             template_contents = generate_top(completecfg, name_to_block,
-                                             str(xbar_chip_data_path), gencmd=gencmd)
+                                             str(xbar_chip_data_path),
+                                             helper=c_helper,
+                                             gencmd=gencmd)
 
             rendered_dir = out_path / "dv/autogen"
             rendered_dir.mkdir(parents=True, exist_ok=True)

@@ -52,7 +52,7 @@ FLASH_BIN=$3
 OTP_BIN=$4
 
 if [[ ! -f $(realpath ${VCHIP_TB}) ]]; then
-  echo "Verilator testbench not found. Please make sure //hw:verilator is in data."
+  echo "Verilator testbench not found. Please make sure //hw:{target}_verilator is in data."
   exit 1
 fi
 

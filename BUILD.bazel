@@ -13,8 +13,6 @@ filegroup(
         "@lowrisc_opentitan//hw/ip:BUILD",
         "@lowrisc_opentitan//hw/lint:BUILD",
         "@lowrisc_opentitan//hw/vendor:BUILD",
-        # Place the following file to make compilation works
-        "//hw:check_tool_requirements.core",
         "@axi2sramcrs//:BUILD",
         "@isp_yocto//:BUILD",
     ] + select({

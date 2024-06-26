@@ -28,7 +28,7 @@ def matcha_verilator_test(
         ml_flash_binary = None,
         rom_img = "@//sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem",
         otp_img = "@//hw/top_matcha/data:otp_img_rma",
-        verilator_testbench = "@//hw:verilator",
+        verilator_testbench = "@//hw:matcha_verilator",
         timeout = "moderate",
         tags = [],
         **kwargs):
