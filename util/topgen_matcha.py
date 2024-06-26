@@ -1501,7 +1501,7 @@ def main():
                                          out_path=os.path.relpath(out_path,
                                                                   SRCTREE_TOP))
         for fname in ["alert_test.c", "plic_all_irqs_test.c"]:
-            outfile = SRCTREE_TOP / "sw/device/tests/autogen" / fname
+            outfile = SRCTREE_TOP / f"sw/device/tests/autogen/{topname}" / fname
             render_template(TOPGEN_TEMPLATE_MATCHA_PATH / f"{fname}.tpl",
                             outfile,
                             helper=c_helper,

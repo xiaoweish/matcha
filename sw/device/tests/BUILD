@@ -821,7 +821,7 @@ matcha_dv_test(
 
 matcha_dv_test(
     name = "alert_test",
-    srcs = ["autogen/alert_test.c"],
+    srcs = ["autogen/matcha/alert_test.c"],
     deps = [
         ":test_dv_lib",
         "//sw/device/lib/dif:alert_handler",
@@ -879,7 +879,7 @@ matcha_dv_test(
 
 matcha_dv_test(
     name = "plic_all_irqs_test",
-    srcs = ["autogen/plic_all_irqs_test.c"],
+    srcs = ["autogen/matcha/plic_all_irqs_test.c"],
     deps = [
         ":test_dv_lib",
         "//sw/device/lib/dif:alert_handler",
