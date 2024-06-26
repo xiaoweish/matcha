@@ -25,6 +25,6 @@ targets:
       - files_dv
     default_tool: vcs
 
-  # TODO: add a lint check cfg in `hw/top_matcha/lint/top_matcha_dv_lint_cfgs.hjson`
+  # TODO: add a lint check cfg in `hw/lint/top_matcha_dv_lint_cfgs.hjson`
   lint:
     <<: *sim_target

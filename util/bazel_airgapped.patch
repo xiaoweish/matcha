@@ -12,7 +12,7 @@ index b131709..b297981 100644
 -            "@kelvin_core//:kelvin.core",
 -        ],
 -        "//conditions:default": [
--            "//hw/top_matcha/ip/dma/chisel:fastvdma.core",
+-            "//hw/ip/dma/chisel:fastvdma.core",
 -            "@kelvin_hw//hdl/chisel:kelvin.core",
 -        ],
 -    }),
@@ -21,11 +21,11 @@ index b131709..b297981 100644
 +    ],
  )
 diff --git a/hw/BUILD b/hw/BUILD
-index ec4c0d3..56ce85c 100644
+index cd7f31a..13d43fa 100644
 --- a/hw/BUILD
 +++ b/hw/BUILD
-@@ -83,14 +83,7 @@ filegroup(
-     srcs = glob(["**"]) + [
+@@ -84,14 +84,7 @@ filegroup(
+         "//hw/ip:all_files",
          "//hw/top_matcha:all_files",
          "@lowrisc_opentitan//hw/dv:all_files",
 -    ] + select({
@@ -34,7 +34,7 @@ index ec4c0d3..56ce85c 100644
 -            "@kelvin_core//:all_files",
 -        ],
 -        "//conditions:default": [
--            "//hw/top_matcha/ip/dma/chisel:fastvdma_core",
+-            "//hw/ip/dma/chisel:fastvdma_core",
 -            "@kelvin_hw//hdl/chisel:kelvin_core",
 -        ],
 -    }),
@@ -42,10 +42,10 @@ index ec4c0d3..56ce85c 100644
 +        "@kelvin_core//:all_files",
 +    ],
  )
-diff --git a/hw/top_matcha/ip/dma/chisel/BUILD b/hw/top_matcha/ip/dma/chisel/BUILD
+diff --git a/hw/ip/dma/chisel/BUILD b/hw/ip/dma/chisel/BUILD
 deleted file mode 100644
 index 2a102ea..0000000
---- a/hw/top_matcha/ip/dma/chisel/BUILD
+--- a/hw/ip/dma/chisel/BUILD
 +++ /dev/null
 @@ -1,45 +0,0 @@
 -# Copyright 2023 Google LLC
@@ -65,14 +65,14 @@ index 2a102ea..0000000
 -genrule(
 -    name = "fastvdma_verilog",
 -    srcs = [
--        "//hw/top_matcha/ip/dma/chisel/src:DMATop.sv"
+-        "//hw/ip/dma/chisel/src:DMATop.sv"
 -    ],
 -    outs = [
 -        "fastvdma.sv",
 -    ],
 -
 -    cmd = """
--    cat $(location //hw/top_matcha/ip/dma/chisel/src:DMATop.sv) >> $(location fastvdma.sv)
+-    cat $(location //hw/ip/dma/chisel/src:DMATop.sv) >> $(location fastvdma.sv)
 -    """,
 -    visibility = ["//visibility:public"],
 -)
@@ -93,10 +93,10 @@ index 2a102ea..0000000
 -    """,
 -    visibility = ["//visibility:public"],
 -)
-diff --git a/hw/top_matcha/ip/dma/chisel/src/BUILD b/hw/top_matcha/ip/dma/chisel/src/BUILD
+diff --git a/hw/ip/dma/chisel/src/BUILD b/hw/ip/dma/chisel/src/BUILD
 deleted file mode 100644
 index 745cb3f..0000000
---- a/hw/top_matcha/ip/dma/chisel/src/BUILD
+--- a/hw/ip/dma/chisel/src/BUILD
 +++ /dev/null
 @@ -1,54 +0,0 @@
 -# Copyright 2024 Google LLC

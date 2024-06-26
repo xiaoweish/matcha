@@ -57,7 +57,7 @@ Main configuration for Top_Matcha is in `data/top_matcha.hjson`. Users must spec
 the list of peripherals, memories, crossbars, and interrupts in the configuration
 file. The tool then reads relevant information from the configuration of each
 peripheral block. For example, if the `dma` module is used, the tool reads
- `hw/matcha/hw/top_matcha/ip/dma/data/dma.hjson` and parses information such as
+ `hw/matcha/hw/ip/dma/data/dma.hjson` and parses information such as
  input/output, the size of its register space, and interrupts.
 
 The peripherals can be instantiated by `module` which is defined with multiple parameters.
