@@ -43,7 +43,9 @@ void __cheri_compartment("soundstream") entry(void) {
 
   i2s_init();
   ml_top_init();
+#if DEVICE_EXISTS_mailbox
   mailbox_init();
+#endif
 
   i2s_rxfifo_clear();
   i2s_irq_acknowledge_all();
@@ -69,6 +71,7 @@ void __cheri_compartment("soundstream") entry(void) {
 #else
   {
 #endif
+#if DEVICE_EXISTS_mailbox
     // TODO(sleffler): need custom security core code running and
     //   a way to toggle the gpio associated with the button; for now
     //   just force it to appear as though the button has been pressed.
@@ -79,12 +82,19 @@ void __cheri_compartment("soundstream") entry(void) {
     mailbox_wait_for_button_pressed();
 
     mailbox_set_led(/*enabled=*/true);
+#else
+#endif
     Debug::log("Start recording (max {} samples)...", kSamples);
     i2s_record_begin();
 
     // Record until our buffer is full or the switch is released.
     int sample = 0;
-    while (sample < kSamples && mailbox_button_pressed()) {
+    while (sample < kSamples
+#if DEVICE_EXISTS_mailbox
+           && mailbox_button_pressed()
+#else
+#endif
+    ) {
       i2s_irq_set_enabled(kI2sIrqRxWatermark, /*enabled=*/true);
 
       i2s_wait_for_rx_watermark();
@@ -111,14 +121,22 @@ void __cheri_compartment("soundstream") entry(void) {
         uint32_t offset_reg_val = (((left - mean_left) & 0xFFFF) << 16) |
                                   ((right - mean_right) & 0xFFFF);
         samples[sample++] = offset_reg_val;
-        if (sample == kSamples || !mailbox_button_pressed()) {
+        if (sample == kSamples
+#if DEVICE_EXISTS_mailbox
+            || !mailbox_button_pressed()
+#else
+#endif
+        ) {
           break;
         }
       }
     }
 
     i2s_record_end();
+#if DEVICE_EXISTS_mailbox
     mailbox_set_led(/*enabled=*/false);
+#else
+#endif
 
     Debug::log("Done recording {} samples", sample);
     int samples_captured = sample;

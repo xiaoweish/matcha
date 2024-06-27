@@ -41,6 +41,10 @@ local matcha_gen_dir = path.join(cheriot_out_dir, "opentitan-gen/include/opentit
 includes(path.join(sdkdir, "lib"))
 includes(path.join(sdkdir, "lib/freestanding"))
 
+local function is_sencha()
+    return is_config("board", "sencha")
+end
+
 -- Each driver operates in a compartment.
 compartment("i2s")
     add_files("i2s.cc")
@@ -49,12 +53,14 @@ compartment("i2s")
     add_includedirs(matcha_dir, matcha_gen_dir, opentitan_dir)
     add_defines("CHERIOT_NO_AMBIENT_MALLOC")
 
+if is_sencha() then
 compartment("mailbox")
     add_files("mailbox.cc")
     add_files(path.join(dif_dir, "dif_tlul_mailbox.c"),
               path.join(dif_autogen_dir, "dif_tlul_mailbox_autogen.c"))
     add_includedirs(matcha_dir, matcha_gen_dir, opentitan_dir)
     add_defines("CHERIOT_NO_AMBIENT_MALLOC")
+end
 
 compartment("ml_top")
     add_files("ml_top.cc")
@@ -72,13 +78,17 @@ compartment("soundstream")
 
 -- Firmware image.
 firmware("soundstream-firmware")
-    add_deps("freestanding")
-    add_deps("debug", "i2s", "ml_top", "mailbox", "soundstream")
+    add_deps("i2s", "ml_top")
+    if is_sencha() then
+        add_deps("mailbox")
+    end
+    add_deps("soundstream")
+    add_deps("freestanding", "debug")
     on_load(function(target)
         target:values_set("board", "$(board)")
         -- NB: trusted_stack_frames is a guess; +1'd for any
         --     compartment error handler usage?
-        target:values_set("threads", {
+        local threads = {
             {
                 compartment = "soundstream",
                 priority = 1,
@@ -101,12 +111,15 @@ firmware("soundstream-firmware")
                 stack_size = 0x400, -- 512B
                 trusted_stack_frames = 3
             },
-            {
+        }
+        if is_sencha() then
+            table.insert(threads, {
                 compartment = "mailbox",
                 priority = 10,
                 entry_point = "mailbox_isr",
                 stack_size = 0x400, -- 512B
                 trusted_stack_frames = 3
-            }
-        }, {expand = false})
+            })
+        end
+        target:values_set("threads", threads, {expand = false})
     end)
