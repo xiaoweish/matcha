@@ -1,0 +1,32 @@
+// Copyright 2024 Google LLC
+// Copyright lowRISC contributors
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+
+class pwrmgr_base_test extends cip_base_test #(
+  .CFG_T(pwrmgr_env_cfg),
+  .ENV_T(pwrmgr_env)
+);
+
+  `uvm_component_utils(pwrmgr_base_test)
+  `uvm_component_new
+
+  // the base class dv_base_test creates the following instances:
+  // pwrmgr_env_cfg: cfg
+  // pwrmgr_env:     env
+
+  // the base class also looks up UVM_TEST_SEQ plusarg to create and run that seq in
+  // the run_phase; as such, nothing more needs to be done
+
+endclass : pwrmgr_base_test

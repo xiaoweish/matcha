@@ -1,0 +1,47 @@
+CAPI=2:
+# Copyright 2024 Google LLC.
+# Copyright lowRISC contributors.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+name: "lowrisc:systems:chip_sencha_verilator:0.1"
+description: "Sencha top level for simulation with verilator"
+filesets:
+  files_sim_verilator:
+    depend:
+      - lowrisc:systems:top_sencha:0.1
+      - lowrisc:systems:top_sencha_pkg
+      - lowrisc:smc:smc_tracer
+      - lowrisc:ibex:ibex_tracer
+      - lowrisc:prim:clock_div
+      - google:systems:ast
+      - lowrisc:systems:scan_role_pkg
+
+    files:
+      - rtl/chip_sencha_verilator.sv: { file_type: systemVerilogSource }
+
+parameters:
+  AST_BYPASS_CLK:
+    datatype: bool
+    paramtype: vlogdefine
+  IBEX_CUSTOM_PMP_RESET_VALUES:
+    datatype: bool
+    default: true
+    paramtype: vlogdefine
+
+targets:
+  default: &default_target
+    filesets:
+      - files_sim_verilator
+    parameters:
+      - IBEX_CUSTOM_PMP_RESET_VALUES
+      - AST_BYPASS_CLK=true
+    toplevel: chip_sencha_verilator
+
+  lint:
+    <<: *default_target
+    default_tool: verilator
+    tools:
+      verilator:
+        mode: lint-only
+        verilator_options:
+          - "-Wall"

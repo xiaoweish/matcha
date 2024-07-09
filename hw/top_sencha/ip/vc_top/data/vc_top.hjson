@@ -1,0 +1,178 @@
+// Opensource headers go here
+
+{ name: "vc_top",
+
+  clocking: [
+    {clock: "clk_i", reset: "rst_ni", primary: true},
+  ],
+  bus_interfaces: [
+
+    { protocol: "tlul", direction: "device", name: "core" }, // rename csr to core due to new check.
+    { protocol: "tlul", direction: "device", name: "imem" },
+    { protocol: "tlul", direction: "device", name: "dmem" }
+  ],
+
+  // As current opentitan build script, the registers set (state/enable/test) for each of interrupt
+  // added in below interrupt_list will only be added in the first tlul device defined in
+  // above bus_interface, i.e., "core".
+
+  interrupt_list: [
+    {
+      name: "host_req"
+      desc: "raised if the vc_top need to interrupt host."
+    }
+    {
+      name: "finish"
+      desc: "raised if the vc_top finishes task."
+    }
+    {
+      name: "instruction_fault"
+      desc: "raised if windowMMU instruction fetch faults."
+    }
+    {
+      name: "data_fault"
+      desc: "raised if windowMMU data memory access faults."
+    }
+  ],
+
+  param_list: [
+  { name:    "vc_test_param",
+      type:    "bit",
+      default: "0",
+      desc:    "Test Param for VC_TOP"
+      local:   "false",
+      expose:  "true"
+    },
+  ],
+
+
+  regwidth: "32",
+
+  registers: {
+
+    core: [
+      { name: "CTRL",
+        desc: "Vector Core Top Control register",
+        swaccess: "rw",
+        hwaccess: "hro",
+        fields: [
+          { bits: "0",
+            name: "freeze",
+            resval: 0x0
+            desc: "Writing a 1 will freeze the vector core clock"
+          }
+          { bits: "1",
+            name: "vc_reset",
+            resval: 0x0
+            desc: "Writing a 1 will reset the vector core. Writing a 0 will take it out of reset"
+          }
+          { bits: "18:2",
+            name: "pc_start",
+            resval: 0x0
+            desc: "Starting address for the PC when RV32IV is taken out of reset"
+          }
+        ]
+      },
+
+      { name:     "MEMORY_BANK_CTRL"
+        desc:     "Control register for the memory banks"
+        swaccess: "ro"
+        hwaccess: "hro"
+        fields: [
+          { bits: "3:0"
+            name: "i_mem_enable"
+            resval: 0xf
+            desc: "A value of 1 enables the specified imem bank"
+          }
+          { bits: "11:4"
+            name: "d_mem_enable"
+            resval: 0xff
+            desc: "A value of 1 enables the specified dmem bank"
+          }
+        ]
+      }
+
+      { name: "ERROR_STATUS",
+        desc: "Vector Core Top Error Status register",
+        swaccess: "rc",
+        hwaccess: "hrw",
+        fields: [
+          { bits: "0",
+            name: "i_mem_out_of_range",
+            resval: 0x0
+            desc: "A value of 1 indicates an out of IMEM range access"
+          }
+          { bits: "1",
+            name: "d_mem_out_of_range",
+            resval: 0x0
+            desc: "A value of 1 indicates an out of DMEM range access"
+          }
+          { bits: "5:2",
+            name: "i_mem_disable_access",
+            resval: 0x0
+            desc: "A value of 1 indicates an access to a disabled IMEM bank"
+          }
+          { bits: "13:6",
+            name: "d_mem_disable_access",
+            resval: 0x0
+            desc: "A value of 1 indicates an access to a disabled DMEM bank"
+          }
+        ]
+      }
+
+      { name: "INIT_START",
+        desc: "Memory Initialization Start Address",
+        swaccess: "rw",
+        hwaccess: "hro",
+        fields: [
+          { bits: "21:0",
+            name: "address",
+            desc: "Starting Address for initialization."
+            resval: 0x0
+          }
+          { bits: "22",
+            name: "imem_dmem_sel"
+            desc: Specifies if IMem (0) or DMem (1) has to be initialized
+            resval: 0x0
+          }
+        ]
+      }
+
+      { name: "INIT_END",
+        desc: "Memory Initialization End Address",
+        swaccess: "rw",
+        hwaccess: "hrw",
+        fields: [
+          { bits: "21:0",
+            name: "address",
+            desc: "Ending Address for initialization."
+          }
+          { bits: "22",
+            name: "valid"
+            desc: Writing a 1 triggers the initialization to start. HW clears this bit on completion
+          }
+        ]
+      }
+
+      { name: "INIT_STATUS",
+        desc: "Memory Initialization End Address",
+        swaccess: "rc",
+        hwaccess: "hrw",
+        fields: [
+          { bits: "0",
+            name: "init_pending",
+            desc: "A value of 1 indicates an ongoing initialization operation"
+          }
+          { bits: "1",
+            name: "init_done"
+            //swaccess: rc
+            desc: Indicates init operation has completed
+          }
+        ]
+      }
+    ]
+
+    imem: []
+    dmem: []
+  }
+}
