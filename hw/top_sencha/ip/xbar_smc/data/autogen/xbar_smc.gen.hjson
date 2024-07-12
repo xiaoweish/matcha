@@ -1,0 +1,519 @@
+// Copyright 2024 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+// ------------------- W A R N I N G: A U T O - G E N E R A T E D   C O D E !! -------------------//
+// PLEASE DO NOT HAND-EDIT THIS FILE. IT HAS BEEN AUTO-GENERATED WITH THE FOLLOWING COMMAND:
+// util/topgen_matcha.py -t hw/top_sencha/data/top_sencha.hjson -o hw/top_sencha/
+
+{
+  name: smc
+  clock_srcs:
+  {
+    clk_smc_i: smc
+    clk_peri_i: io_div4
+    clk_spi_host2_i: io
+    clk_ml_i: ml
+    clk_video_i: video
+    clk_audio_i: audio
+    clk_main_i: main
+  }
+  clock_group: infra
+  reset: rst_smc_ni
+  reset_connections:
+  {
+    rst_smc_ni:
+    {
+      name: smc
+      domain: "0"
+    }
+    rst_peri_ni:
+    {
+      name: lc_io_div4
+      domain: "0"
+    }
+    rst_spi_host2_ni:
+    {
+      name: lc_io
+      domain: "0"
+    }
+    rst_ml_ni:
+    {
+      name: ml
+      domain: "0"
+    }
+    rst_video_ni:
+    {
+      name: video
+      domain: "0"
+    }
+    rst_audio_ni:
+    {
+      name: audio
+      domain: "0"
+    }
+    rst_main_ni:
+    {
+      name: lc
+      domain: "0"
+    }
+  }
+  clock_connections:
+  {
+    clk_smc_i: clkmgr_aon_clocks.clk_smc_infra
+    clk_peri_i: clkmgr_aon_clocks.clk_io_div4_infra
+    clk_spi_host2_i: clkmgr_aon_clocks.clk_io_infra
+    clk_ml_i: clkmgr_aon_clocks.clk_ml_infra
+    clk_video_i: clkmgr_aon_clocks.clk_video_infra
+    clk_audio_i: clkmgr_aon_clocks.clk_audio_infra
+    clk_main_i: clkmgr_aon_clocks.clk_main_infra
+  }
+  domain:
+  [
+    "0"
+  ]
+  connections:
+  {
+    main:
+    [
+      ram_smc
+      smc_ctrl
+      smc_uart
+      rv_timer_smc
+      cam_i2c
+      cam_ctrl
+      ml_top.dmem
+      ml_top.core
+      isp_wrapper
+      dma_smc
+      spi_host2
+      rv_timer_smc2
+      i2s0
+    ]
+    rv_core_ibex_smc.corei:
+    [
+      ram_smc
+      dbg
+    ]
+    rv_core_ibex_smc.cored:
+    [
+      ram_smc
+      rv_core_ibex_smc.cfg
+      smc_uart
+      rv_timer_smc
+      rv_plic_smc
+      tlul_mailbox_smc
+      cam_i2c
+      cam_ctrl
+      ml_top.dmem
+      ml_top.core
+      isp_wrapper
+      dma_smc
+      spi_host2
+      dbg
+      rv_timer_smc2
+      i2s0
+    ]
+    dma_smc.reader:
+    [
+      ram_smc
+      ml_top.dmem
+    ]
+    dma_smc.writer:
+    [
+      ram_smc
+      ml_top.dmem
+    ]
+  }
+  nodes:
+  [
+    {
+      name: main
+      type: host
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      xbar: true
+      pipeline: "false"
+      stub: false
+      inst_type: ""
+      req_fifo_pass: true
+      rsp_fifo_pass: true
+    }
+    {
+      name: rv_core_ibex_smc.corei
+      type: host
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      xbar: false
+      stub: false
+      inst_type: ""
+      req_fifo_pass: true
+      rsp_fifo_pass: true
+    }
+    {
+      name: rv_core_ibex_smc.cored
+      type: host
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      xbar: false
+      stub: false
+      inst_type: ""
+      req_fifo_pass: true
+      rsp_fifo_pass: true
+    }
+    {
+      name: dma_smc.reader
+      type: host
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      xbar: false
+      stub: false
+      inst_type: ""
+      req_fifo_pass: true
+      rsp_fifo_pass: true
+    }
+    {
+      name: dma_smc.writer
+      type: host
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      xbar: false
+      stub: false
+      inst_type: ""
+      req_fifo_pass: true
+      rsp_fifo_pass: true
+    }
+    {
+      name: rv_plic_smc
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      inst_type: rv_plic_smc
+      pipeline_byp: "false"
+      addr_range:
+      [
+        {
+          base_addr: 0x60000000
+          size_byte: 0x8000000
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+      req_fifo_pass: true
+    }
+    {
+      name: rv_core_ibex_smc.cfg
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline_byp: "false"
+      inst_type: rv_core_smc
+      addr_range:
+      [
+        {
+          base_addr: 0x54030000
+          size_byte: 0x100
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+      req_fifo_pass: true
+    }
+    {
+      name: ram_smc
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      inst_type: ram_1p
+      addr_range:
+      [
+        {
+          base_addr: 0x50000000
+          size_byte: 0x400000
+        }
+      ]
+      xbar: false
+      stub: false
+      req_fifo_pass: true
+    }
+    {
+      name: smc_uart
+      type: device
+      clock: clk_peri_i
+      reset: rst_peri_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: uart
+      addr_range:
+      [
+        {
+          base_addr: 0x54000000
+          size_byte: 0x40
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+    {
+      name: rv_timer_smc
+      type: device
+      clock: clk_peri_i
+      reset: rst_peri_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: rv_timer
+      addr_range:
+      [
+        {
+          base_addr: 0x54010000
+          size_byte: 0x200
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+    {
+      name: tlul_mailbox_smc
+      type: device
+      clock: clk_main_i
+      reset: rst_main_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: tlul_mailbox
+      addr_range:
+      [
+        {
+          base_addr: 0x540f1000
+          size_byte: 0x40
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+    {
+      name: smc_ctrl
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: smc_ctrl
+      addr_range:
+      [
+        {
+          base_addr: 0x54020000
+          size_byte: 0x8
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+    {
+      name: cam_i2c
+      type: device
+      clock: clk_peri_i
+      reset: rst_peri_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: i2c
+      addr_range:
+      [
+        {
+          base_addr: 0x54040000
+          size_byte: 0x80
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+    {
+      name: cam_ctrl
+      type: device
+      clock: clk_peri_i
+      reset: rst_peri_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: cam_ctrl
+      addr_range:
+      [
+        {
+          base_addr: 0x54050000
+          size_byte: 0x10
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+    {
+      name: ml_top.dmem
+      type: device
+      clock: clk_ml_i
+      reset: rst_ml_ni
+      pipeline: "false"
+      inst_type: ml_top
+      addr_range:
+      [
+        {
+          base_addr: 0x5a000000
+          size_byte: 0x400000
+        }
+      ]
+      xbar: false
+      stub: false
+      req_fifo_pass: true
+    }
+    {
+      name: ml_top.core
+      type: device
+      clock: clk_ml_i
+      reset: rst_ml_ni
+      pipeline: "false"
+      inst_type: ml_top
+      addr_range:
+      [
+        {
+          base_addr: 0x5c000000
+          size_byte: 0x40
+        }
+      ]
+      xbar: false
+      stub: false
+      req_fifo_pass: true
+    }
+    {
+      name: isp_wrapper
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      inst_type: isp_wrapper
+      addr_range:
+      [
+        {
+          base_addr: 0x54060000
+          size_byte: 0x2000
+        }
+      ]
+      xbar: false
+      stub: false
+      req_fifo_pass: true
+    }
+    {
+      name: dma_smc
+      type: device
+      clock: clk_smc_i
+      reset: rst_smc_ni
+      pipeline: "false"
+      inst_type: dma
+      addr_range:
+      [
+        {
+          base_addr: 0x54070000
+          size_byte: 0x40
+        }
+      ]
+      xbar: false
+      stub: false
+      req_fifo_pass: true
+    }
+    {
+      name: spi_host2
+      type: device
+      clock: clk_spi_host2_i
+      reset: rst_spi_host2_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: spi_host
+      addr_range:
+      [
+        {
+          base_addr: 0x54090000
+          size_byte: 0x40
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+    {
+      name: dbg
+      type: device
+      clock: clk_main_i
+      reset: rst_main_ni
+      xbar: true
+      pipeline: "false"
+      stub: false
+      req_fifo_pass: true
+      addr_range:
+      [
+        {
+          base_addr: 0x4000
+          size_byte: 0x4000
+        }
+      ]
+    }
+    {
+      name: rv_timer_smc2
+      type: device
+      clock: clk_peri_i
+      reset: rst_peri_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: rv_timer
+      addr_range:
+      [
+        {
+          base_addr: 0x54011000
+          size_byte: 0x200
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+    {
+      name: i2s0
+      type: device
+      clock: clk_peri_i
+      reset: rst_peri_ni
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: i2s
+      addr_range:
+      [
+        {
+          base_addr: 0x54100000
+          size_byte: 0x40
+        }
+      ]
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+  ]
+  clock: clk_smc_i
+  type: xbar
+}

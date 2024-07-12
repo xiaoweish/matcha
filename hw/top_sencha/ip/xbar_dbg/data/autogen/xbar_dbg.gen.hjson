@@ -1,0 +1,123 @@
+// Copyright 2024 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+// ------------------- W A R N I N G: A U T O - G E N E R A T E D   C O D E !! -------------------//
+// PLEASE DO NOT HAND-EDIT THIS FILE. IT HAS BEEN AUTO-GENERATED WITH THE FOLLOWING COMMAND:
+// util/topgen_matcha.py -t hw/top_sencha/data/top_sencha.hjson -o hw/top_sencha/
+
+{
+  name: dbg
+  clock_srcs:
+  {
+    clk_main_i: main
+  }
+  clock_group: infra
+  reset: rst_main_ni
+  reset_connections:
+  {
+    rst_main_ni:
+    {
+      name: lc
+      domain: "0"
+    }
+  }
+  clock_connections:
+  {
+    clk_main_i: clkmgr_aon_clocks.clk_main_infra
+  }
+  domain:
+  [
+    "0"
+  ]
+  connections:
+  {
+    main:
+    [
+      rv_dm.regs
+      rv_dm.mem
+    ]
+    smc:
+    [
+      rv_dm.regs
+      rv_dm.mem
+    ]
+  }
+  nodes:
+  [
+    {
+      name: main
+      type: host
+      clock: clk_main_i
+      reset: rst_main_ni
+      xbar: true
+      pipeline: true
+      stub: false
+      inst_type: ""
+      req_fifo_pass: true
+      rsp_fifo_pass: true
+    }
+    {
+      name: smc
+      type: host
+      clock: clk_main_i
+      reset: rst_main_ni
+      xbar: true
+      pipeline: true
+      stub: false
+      inst_type: ""
+      req_fifo_pass: true
+      rsp_fifo_pass: true
+    }
+    {
+      name: rv_dm.regs
+      type: device
+      clock: clk_main_i
+      reset: rst_main_ni
+      addr_range:
+      [
+        {
+          base_addr: 0x6000
+          size_byte: 0x4
+        }
+      ]
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: rv_dm
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+    {
+      name: rv_dm.mem
+      type: device
+      clock: clk_main_i
+      reset: rst_main_ni
+      addr_range:
+      [
+        {
+          base_addr: 0x4000
+          size_byte: 0x1000
+        }
+      ]
+      req_fifo_pass: false
+      rsp_fifo_pass: false
+      inst_type: rv_dm
+      xbar: false
+      stub: false
+      pipeline: true
+    }
+  ]
+  clock: clk_main_i
+  type: xbar
+}
