@@ -1041,7 +1041,6 @@
   // Memories (ROM, RAM, eFlash) are defined at the top.
   // It utilizes the primitive cells but configurable
   // All memories wrapped up in relevant controllers
-  // ram_smc returned to 4MB
   memory: [
     { name: "ram_smc",
       clock_srcs: {clk_i: "smc"},
@@ -1055,7 +1054,7 @@
       }
       type: "ram_1p",
       base_addr: "0x50000000",
-      size: "0x400000",
+      size: "0x80000",
       inter_signal_list: [
         { struct: "tl"
           package: "tlul_pkg"

@@ -80,7 +80,7 @@
 /**
  * Memory size for ram_smc in top sencha.
  */
-#define TOP_SENCHA_RAM_SMC_SIZE_BYTES 0x400000
+#define TOP_SENCHA_RAM_SMC_SIZE_BYTES 0x80000
 
 
 /**

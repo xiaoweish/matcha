@@ -54,7 +54,7 @@ int main(int argc, char **argv) {
                   ram1p_adv_scope,
               0x4000 / 4, 4);
   MemArea ram_smc(top_scope + ".u_ram1p_ram_smc.u_mem.gen_generic.u_impl_generic",
-              0x400000 / 4, 4);
+              0x80000 / 4, 4);
   MemArea ml_dmem(top_scope + ".u_ml_top.u_ml_dmem.u_ram1p_dmem.u_mem.gen_generic.u_impl_generic",
               0x400000 / 32, 32);
 

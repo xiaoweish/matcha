@@ -1063,7 +1063,7 @@ module top_sencha #(
   // sram device
   logic        ram_smc_req;
   logic        ram_smc_we;
-  logic [19:0] ram_smc_addr;
+  logic [16:0] ram_smc_addr;
   logic [31:0] ram_smc_wdata;
   logic [31:0] ram_smc_wmask;
   logic [31:0] ram_smc_rdata;
@@ -1092,7 +1092,7 @@ module top_sencha #(
 
   prim_ram_1p_adv #(
     .Width(32),
-    .Depth(1048576),
+    .Depth(131072),
     .DataBitsPerMask(8),
     // TODO: enable parity once supported by the simulation infrastructure
     .EnableParity(0)

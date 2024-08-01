@@ -1252,7 +1252,7 @@ extern "C" {
 /**
  * Memory size for ram_smc in top sencha.
  */
-#define TOP_SENCHA_RAM_SMC_SIZE_BYTES 0x400000u
+#define TOP_SENCHA_RAM_SMC_SIZE_BYTES 0x80000u
 
 /**
  * Memory base address for ram_ret_aon in top sencha.

@@ -688,7 +688,7 @@ package top_sencha_pkg;
   /**
    * Memory size for ram_smc in top sencha.
    */
-  parameter int unsigned TOP_SENCHA_RAM_SMC_SIZE_BYTES = 32'h400000;
+  parameter int unsigned TOP_SENCHA_RAM_SMC_SIZE_BYTES = 32'h80000;
 
   /**
    * Memory base address for ram_ret_aon in top sencha.
