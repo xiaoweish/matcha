@@ -69,7 +69,7 @@
 /**
  * Memory size for ml_top_ram_ml_dmem in top sencha.
  */
-#define TOP_SENCHA_RAM_ML_DMEM_SIZE_BYTES 0x400000
+#define TOP_SENCHA_RAM_ML_DMEM_SIZE_BYTES 0x200000
 
 
 /**
@@ -1153,7 +1153,7 @@
  * address between #TOP_SENCHA_ML_TOP_DMEM_BASE_ADDR and
  * `TOP_SENCHA_ML_TOP_DMEM_BASE_ADDR + TOP_SENCHA_ML_TOP_DMEM_SIZE_BYTES`.
  */
-#define TOP_SENCHA_ML_TOP_DMEM_SIZE_BYTES 0x400000
+#define TOP_SENCHA_ML_TOP_DMEM_SIZE_BYTES 0x200000
 /**
  * Peripheral base address for spi_host2 in top sencha.
  *

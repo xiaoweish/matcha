@@ -638,7 +638,7 @@ package top_sencha_pkg;
   /**
    * Peripheral size in bytes for dmem device on ml_top in top sencha.
    */
-  parameter int unsigned TOP_SENCHA_ML_TOP_DMEM_SIZE_BYTES = 32'h400000;
+  parameter int unsigned TOP_SENCHA_ML_TOP_DMEM_SIZE_BYTES = 32'h200000;
 
   /**
    * Peripheral base address for spi_host2 in top sencha.
@@ -738,7 +738,7 @@ package top_sencha_pkg;
   /**
    * Memory size for ram_ml_dmem in top sencha.
    */
-  parameter int unsigned TOP_SENCHA_RAM_ML_DMEM_SIZE_BYTES = 32'h400000;
+  parameter int unsigned TOP_SENCHA_RAM_ML_DMEM_SIZE_BYTES = 32'h200000;
 
 
   // Enumeration of alert modules

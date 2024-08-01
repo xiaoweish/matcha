@@ -1169,7 +1169,7 @@ extern "C" {
  * address between #TOP_SENCHA_ML_TOP_DMEM_BASE_ADDR and
  * `TOP_SENCHA_ML_TOP_DMEM_BASE_ADDR + TOP_SENCHA_ML_TOP_DMEM_SIZE_BYTES`.
  */
-#define TOP_SENCHA_ML_TOP_DMEM_SIZE_BYTES 0x400000u
+#define TOP_SENCHA_ML_TOP_DMEM_SIZE_BYTES 0x200000u
 
 /**
  * Peripheral base address for spi_host2 in top sencha.
@@ -1302,7 +1302,7 @@ extern "C" {
 /**
  * Memory size for ram_ml_dmem in top sencha.
  */
-#define TOP_SENCHA_RAM_ML_DMEM_SIZE_BYTES 0x400000u
+#define TOP_SENCHA_RAM_ML_DMEM_SIZE_BYTES 0x200000u
 
 
 /**

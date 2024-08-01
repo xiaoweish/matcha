@@ -185,7 +185,7 @@ tl_device_t xbar_devices[$] = '{
         '{32'h54050000, 32'h5405000f}
     }},
     '{"ml_top__dmem", '{
-        '{32'h5a000000, 32'h5a3fffff}
+        '{32'h5a000000, 32'h5a1fffff}
     }},
     '{"ml_top__core", '{
         '{32'h5c000000, 32'h5c00003f}

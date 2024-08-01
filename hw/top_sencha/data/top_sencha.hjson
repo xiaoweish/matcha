@@ -973,7 +973,7 @@
             swaccess:   "rw",
             exec:       "True",
             byte_write: "True",
-            size:     "0x400000"
+            size:     "0x200000"
           }
         }
       intr_to: "smc",

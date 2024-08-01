@@ -35,7 +35,7 @@ package tl_smc_pkg;
   localparam logic [31:0] ADDR_MASK_SMC_CTRL              = 32'h 00000007;
   localparam logic [31:0] ADDR_MASK_CAM_I2C               = 32'h 0000007f;
   localparam logic [31:0] ADDR_MASK_CAM_CTRL              = 32'h 0000000f;
-  localparam logic [31:0] ADDR_MASK_ML_TOP__DMEM          = 32'h 003fffff;
+  localparam logic [31:0] ADDR_MASK_ML_TOP__DMEM          = 32'h 001fffff;
   localparam logic [31:0] ADDR_MASK_ML_TOP__CORE          = 32'h 0000003f;
   localparam logic [31:0] ADDR_MASK_ISP_WRAPPER           = 32'h 00001fff;
   localparam logic [31:0] ADDR_MASK_DMA_SMC               = 32'h 0000003f;
