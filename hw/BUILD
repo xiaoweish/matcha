@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("@bazel_skylib//rules:common_settings.bzl", "string_list_flag")
-load("//rules:matcha.bzl", "target_fusesoc_build")
+load("//rules:verilator.bzl", "target_fusesoc_build")
 
 package(default_visibility = ["//visibility:public"])
 
