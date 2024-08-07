@@ -6,3 +6,7 @@ constraint_value(
     name = "cheri",
     constraint_setting = ":extension",
 )
+constraint_value(
+    name = "cheri-baremetal",
+    constraint_setting = ":extension",
+)

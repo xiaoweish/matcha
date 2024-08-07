@@ -7,3 +7,10 @@ platform(
         "//constraints/extension:cheri",
     ],
 )
+platform(
+    name = "cheriot-baremetal",
+    constraint_values = [
+        "@platforms//cpu:riscv32",
+        "//constraints/extension:cheri-baremetal",
+    ],
+)
