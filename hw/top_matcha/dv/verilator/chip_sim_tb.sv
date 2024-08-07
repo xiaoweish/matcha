@@ -13,7 +13,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-module chip_sim_tb (
+module matcha_sim_tb (
   // Clock and Reset
   input clk_i,
   input rst_ni
@@ -324,4 +324,4 @@ module chip_sim_tb (
   `undef TEST_DONE_SEC
 
 
-endmodule // chip_sim_tb
+endmodule // matcha_sim_tb

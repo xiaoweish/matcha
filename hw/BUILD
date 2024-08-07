@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("@bazel_skylib//rules:common_settings.bzl", "string_list_flag")
-load("//rules:verilator.bzl", "target_fusesoc_build")
+load("@lowrisc_opentitan//rules:fusesoc.bzl", "fusesoc_build")
+load("//rules:targets.bzl", "get_targets")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -18,31 +19,38 @@ string_list_flag(
     ],
 )
 
-target_fusesoc_build(
-    name = "matcha",
+TARGETS = get_targets()
+
+[fusesoc_build(
+    name = "{}_verilator_real".format(target),
+    srcs = [
+        ":all_files",
+        "//hw/top_{}:all_files".format(target),
+        "//hw/top_{}/dv/verilator:all_files".format(target),
+    ],
+    cores = [
+        "//:cores",
+        "//hw/ip:BUILD",
+        "//hw/top_{}:BUILD".format(target),
+    ],
+    data = ["@lowrisc_opentitan//hw/ip/otbn:all_files"],
+    make_options = ":make_options",
     output_groups = {
-        "binary": ["sim-verilator/Vchip_sim_tb"],
+        "binary": ["sim-verilator/V{}_sim_tb".format(target)],
     },
-)
+    systems = ["lowrisc:dv:chip_{}_verilator_sim".format(target)],
+    tags = [
+        "manual",
+        "verilator",
+    ],
+    target = "sim",
+) for target in TARGETS]
 
-target_fusesoc_build(
-    name = "sencha",
-    output_groups = {
-        "binary": ["sim-verilator/Vsencha_sim_tb"],
-    },
-)
-
-filegroup(
-    name = "matcha_verilator_bin",
-    srcs = [":matcha_verilator_real"],
+[filegroup(
+    name = "{}_verilator_bin".format(target),
+    srcs = [":{}_verilator_real".format(target)],
     output_group = "binary",
-)
-
-filegroup(
-    name = "sencha_verilator_bin",
-    srcs = [":sencha_verilator_real"],
-    output_group = "binary",
-)
+) for target in TARGETS]
 
 # This is used in CI steps that do not want to run Verilator tests, and thus
 # do not want to accidentally build the Verilator model. This causes the
@@ -66,25 +74,15 @@ genrule(
     """,
 )
 
-alias(
-    name = "matcha_verilator",
+[alias(
+    name = "{}_verilator".format(target),
     actual = select({
         ":disable_verilator_build": ":verilator_stub",
-        "//conditions:default": ":matcha_verilator_bin",
+        "//conditions:default": ":{}_verilator_bin".format(target),
     }),
     tags = ["verilator"],
     visibility = ["//visibility:public"],
-)
-
-alias(
-    name = "sencha_verilator",
-    actual = select({
-        ":disable_verilator_build": ":verilator_stub",
-        "//conditions:default": ":sencha_verilator_bin",
-    }),
-    tags = ["verilator"],
-    visibility = ["//visibility:public"],
-)
+) for target in TARGETS]
 
 filegroup(
     name = "all_files",
