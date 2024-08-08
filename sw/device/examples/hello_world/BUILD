@@ -3,6 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("//rules:matcha.bzl", "OPENTITAN_CPU", "sec_flash_binary")
+load("//rules:targets.bzl", "get_targets")
+
+TARGETS = get_targets()
 
 sec_flash_binary(
     name = "hello_world",
@@ -43,47 +46,47 @@ cc_library(
 )
 
 # Use shell test to run the interactive verilator test on UART and GPIO
-sh_test(
-    name = "verilator_hello_world_test",
+[sh_test(
+    name = "{}_verilator_hello_world_test".format(target),
     timeout = "long",
     srcs = [":run_verilator_hello_world.sh"],
     args = [
-        "$(location //hw:matcha_verilator)",
-        "$(location //sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem)",
+        "$(location //hw:{}_verilator)".format(target),
+        "$(location //sw/device/lib/testing/test_rom:{}_test_rom_sim_verilator_scr_vmem)".format(target),
         "$(location :hello_world_sim_verilator_vmem)",
-        "$(location //hw/top_matcha/data:otp_img_rma)",
+        "$(location //hw/top_{}/data:otp_img_rma)".format(target),
     ],
     data = [
         ":hello_world_sim_verilator_vmem",
         ":hello_world_test_expected_gpio.txt",
-        "//hw:matcha_verilator",
-        "//hw/top_matcha/data:otp_img_rma",
-        "//sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem",
+        "//hw:{}_verilator".format(target),
+        "//hw/top_{}/data:otp_img_rma".format(target),
+        "//sw/device/lib/testing/test_rom:{}_test_rom_sim_verilator_scr_vmem".format(target),
     ],
     tags = [
         "verilator",
     ],
     visibility = ["//sw/device/tests:sw_device_test_group"],
-)
+) for target in TARGETS]
 
-sh_test(
-    name = "verilator_hello_world_gpio_test",
+[sh_test(
+    name = "{}_verilator_hello_world_gpio_test".format(target),
     timeout = "long",
     srcs = [":run_verilator_hello_world.sh"],
     args = [
-        "$(location //hw:matcha_verilator)",
-        "$(location //sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem)",
+        "$(location //hw:{}_verilator)".format(target),
+        "$(location //sw/device/lib/testing/test_rom:{}_test_rom_sim_verilator_scr_vmem)".format(target),
         "$(location :hello_world_sim_verilator_vmem)",
-        "$(location //hw/top_matcha/data:otp_img_rma)",
+        "$(location //hw/top_{}/data:otp_img_rma)".format(target),
         "gpio_test",
     ],
     data = [
         ":hello_world_sim_verilator_vmem",
-        "//hw:matcha_verilator",
-        "//hw/top_matcha/data:otp_img_rma",
-        "//sw/device/lib/testing/test_rom:test_rom_sim_verilator_scr_vmem",
+        "//hw:{}_verilator".format(target),
+        "//hw/top_{}/data:otp_img_rma".format(target),
+        "//sw/device/lib/testing/test_rom:{}_test_rom_sim_verilator_scr_vmem".format(target),
     ],
     tags = [
         "verilator",
     ],
-)
+) for target in TARGETS]

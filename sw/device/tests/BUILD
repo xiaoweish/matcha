@@ -700,7 +700,7 @@ test_suite(
         "verilator_supervisor_mode_test",
         "verilator_tlul_mailbox_test",
         "verilator_virtual_memory_test",
-        "//sw/device/examples/hello_world:verilator_hello_world_test",
+        "//sw/device/examples/hello_world:matcha_verilator_hello_world_test",
         "//sw/device/tests/smc:verilator_kelvin_checksum_test",
         "//sw/device/tests/smc:verilator_kelvin_hello_test",
         "//sw/device/tests/smc:verilator_ml_top_irq_test",
@@ -735,8 +735,8 @@ matcha_dv_test(
     test_in_rom = True,
     deps = [
         ":test_lib_base",
-        "//sw/device/lib/testing/test_rom:linker_script",
-        "//sw/device/lib/testing/test_rom:test_rom_otp_lib",
+        "//sw/device/lib/testing/test_rom:matcha_linker_script",
+        "//sw/device/lib/testing/test_rom:matcha_test_rom_otp_lib",
     ],
 )
 

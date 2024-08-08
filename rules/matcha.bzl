@@ -88,10 +88,10 @@ def _elf_to_scrambled_rom_impl(ctx):
             inputs = [
                 src,
                 ctx.executable._scramble_tool,
-                ctx.file._config,
+                ctx.file.config,
             ],
             arguments = [
-                ctx.file._config.path,
+                ctx.file.config.path,
                 src.path,
                 scrambled.path,
             ],
@@ -111,7 +111,7 @@ elf_to_scrambled_rom_vmem = rv_rule(
             executable = True,
             cfg = "exec",
         ),
-        "_config": attr.label(
+        "config": attr.label(
             default = "@//hw/top_matcha:top_gen_rom_ctrl_hjson",
             allow_single_file = True,
         ),
@@ -174,6 +174,7 @@ def opentitan_rom_binary(
           Containing all targets across all devices for the above generated rules.
     """
     deps = kwargs.pop("deps", [])
+    top_target = kwargs.pop("top_target", "matcha")
 
     # Place the default copts first to allow per-target override.
     copts = MATCHA_COPTS + kwargs.pop("copts", [])
@@ -216,12 +217,14 @@ def opentitan_rom_binary(
         # Generate Scrambled ROM VMEM
         scr_vmem_name = "{}_scr_vmem".format(devname)
         dev_targets.append(":" + scr_vmem_name)
+        top_gen_hjson_target = "@//hw/top_{}:top_gen_rom_ctrl_hjson".format(top_target)
         elf_to_scrambled_rom_vmem(
             name = scr_vmem_name,
             srcs = [elf_name],
             platform = platform,
             testonly = testonly,
             tags = tags,
+            config = top_gen_hjson_target,
         )
 
         # Create a filegroup with just the current device's targets.
