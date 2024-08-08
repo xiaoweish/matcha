@@ -21,7 +21,9 @@
 
 #include "encode.h"
 #include "i2s.h"
+#if DEVICE_EXISTS_mailbox
 #include "mailbox.h"
+#endif
 #include "ml_top.h"
 
 #endif  // EXAMPLES_SOUNDSTREAM_SOUNDSTREAM_H_
