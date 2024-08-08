@@ -38,6 +38,12 @@ new_local_repository(
     path = "../../out/kelvin/sw/bazel_out",
 )
 
+new_local_repository(
+    name = "cheriot-llvm",
+    build_file = "third_party/cheriot-llvm/BUILD",
+    path = "../../cache/cheriot-tools",
+)
+
 # Used by airgapped environment
 new_local_repository(
     name = "kelvin_core",
@@ -88,6 +94,9 @@ crt_register_toolchains(riscv32 = True)
 load("//platforms:registration.bzl", "kelvin_register_toolchain")
 
 kelvin_register_toolchain()
+
+load("//platforms:registration.bzl", "cheriot_register_toolchain")
+cheriot_register_toolchain()
 
 # Tools for release automation
 load("@lowrisc_opentitan//third_party/github:repos.bzl", "github_tools_repos")

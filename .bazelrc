@@ -27,6 +27,8 @@ build --workspace_status_command=util/get_matcha_workspace_status.sh
 build:riscv32 --platforms=@crt//platforms/riscv32:opentitan
 build:kelvin --platforms=//platforms/riscv32:kelvin
 build:sparrow --platforms=@matcha//platforms/riscv32:sparrow
+build:cheriot --platforms=@matcha//platforms/cheri/riscv32:cheriot
+build:cheriot-baremetal --platforms=@matcha//platforms/cheri/riscv32:cheriot-baremetal
 
 # Support airgapped build environment
 build:airgapped_env --//rules:build_env='airgapped'
