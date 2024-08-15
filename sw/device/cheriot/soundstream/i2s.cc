@@ -54,8 +54,8 @@ void i2s_init(void) {
   semaphore_put(&startup);
 }
 
-// NB: could be atomic but not needed for our usage.
 volatile bool rx_watermark_seen = false;
+uint32_t rx_watermark_seen_futex = 0;
 
 void i2s_isr(void) {
   Timeout t = {0, UnlimitedTimeout};
@@ -69,17 +69,18 @@ void i2s_isr(void) {
     Debug::Assert(futex_wait(rxWatermarkFutex, last) == 0, "futex_wait");
     last = *rxWatermarkFutex;
     Debug::log("i2s_isr: i2s {} last {})", i2s.base_addr.base, last);
-    rx_watermark_seen = true;
     // Acknowledge and disable the interrupt; it will be
     // re-enabled after the RX FIFO is drained.
     i2s_irq_acknowledge(kI2sIrqRxWatermark);
     i2s_irq_set_enabled(kI2sIrqRxWatermark, /*enabled=*/false);
     CHECK(interrupt_complete(
         STATIC_SEALED_VALUE(i2sRxWatermarkInterruptCapability)) == 0);
+
+    rx_watermark_seen = true;
+    futex_wake(&rx_watermark_seen_futex, 1);
   }
 }
 bool i2s_rx_watermark_seen(void) {
-  // return atomic_swap(&rx_watermark_seen, false);
   bool was_seen = rx_watermark_seen;
   if (was_seen) {
     rx_watermark_seen = false;
@@ -88,12 +89,13 @@ bool i2s_rx_watermark_seen(void) {
 }
 
 void i2s_wait_for_rx_watermark(void) {
-  const uint32_t *rxWatermarkFutex = interrupt_futex_get(
-      STATIC_SEALED_VALUE(i2sRxWatermarkInterruptCapability));
-  uint32_t last = *rxWatermarkFutex;
+  // NB: this is conservative; we only have one consumer so could
+  //   just do: if (!i2s_rx_watermark_seen()) futex_wait(...).
+  uint32_t last = rx_watermark_seen_futex;
   while (!i2s_rx_watermark_seen()) {
-    Debug::Assert(futex_wait(rxWatermarkFutex, last) == 0, "futex_wait");
-    last = *rxWatermarkFutex;
+    Debug::Assert(futex_wait(&rx_watermark_seen_futex, last) == 0,
+                  "futex_wait");
+    last = rx_watermark_seen_futex;
   }
 }
 
