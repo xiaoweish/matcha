@@ -148,6 +148,7 @@ def opentitan_rom_binary(
         per_device_deps = device_deps("secure_core"),
         platform = OPENTITAN_PLATFORM,
         testonly = False,
+        tags = [],
         **kwargs):
     """A helper macro for generating OpenTitan binary artifacts for ROM.
 
@@ -160,6 +161,7 @@ def opentitan_rom_binary(
       per_device_deps: List of devices and device deps to build the target for.
       platform: The target platform for the artifacts.
       testonly: The target is built for test only.
+      tags: List of tags to apply to each target.
       **kwargs: Arguments to forward to `opentitan_binary`.
     Emits rules:
       For each device in per_device_deps entry:
@@ -190,6 +192,7 @@ def opentitan_rom_binary(
             deps = deps + dev_deps,
             extract_sw_logs_db = device == "sim_dv",
             testonly = testonly,
+            tags = tags,
             **kwargs
         ))
 
@@ -206,6 +209,7 @@ def opentitan_rom_binary(
             bin = bin_name,
             platform = platform,
             testonly = testonly,
+            tags = tags,
             word_size = 32,
         )
 
@@ -217,6 +221,7 @@ def opentitan_rom_binary(
             srcs = [elf_name],
             platform = platform,
             testonly = testonly,
+            tags = tags,
         )
 
         # Create a filegroup with just the current device's targets.
@@ -224,6 +229,7 @@ def opentitan_rom_binary(
             name = devname,
             srcs = dev_targets,
             testonly = testonly,
+            tags = tags,
         )
         all_targets.extend(dev_targets)
 
@@ -232,6 +238,7 @@ def opentitan_rom_binary(
         name = name,
         srcs = all_targets,
         testonly = testonly,
+        tags = tags,
     )
 
 def flash_binary(
