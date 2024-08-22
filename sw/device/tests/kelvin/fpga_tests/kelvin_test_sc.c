@@ -61,13 +61,10 @@ void _ottf_main(void) {
   test_status_set(kTestStatusInTest);
   init_uart(TOP_MATCHA_UART0_BASE_ADDR, &uart);
   LOG_INFO("kelvin_test_sc");
-  const mmio_region_t spi_host_addr =
-      mmio_region_from_addr(TOP_MATCHA_SPI_HOST0_BASE_ADDR);
-  const mmio_region_t eflash_addr =
-      mmio_region_from_addr(TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR);
-  const mmio_region_t otp_addr =
-      mmio_region_from_addr(TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR);
-  spi_flash_init(spi_host_addr, eflash_addr, otp_addr);
+  const uintptr_t spi_host_addr = TOP_MATCHA_SPI_HOST0_BASE_ADDR;
+  const uintptr_t flash_ctrl_addr = TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR;
+  const uintptr_t otp_addr = TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR;
+  spi_flash_init(spi_host_addr, flash_ctrl_addr, otp_addr);
 
   // Copy binary to SMC RAM.
   CHECK_DIF_OK(load_file_from_tar(

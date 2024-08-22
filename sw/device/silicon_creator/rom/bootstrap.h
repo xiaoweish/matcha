@@ -35,8 +35,7 @@ extern "C" {
  *
  * @return Whether bootstrap is requested.
  */
-hardened_bool_t bootstrap_requested(mmio_region_t otp_addr,
-                                    mmio_region_t gpio_addr);
+hardened_bool_t bootstrap_requested(uintptr_t otp_addr, uintptr_t gpio_addr);
 
 /**
  * Bootstraps the data partition of the embedded flash with data received by the
@@ -54,8 +53,10 @@ hardened_bool_t bootstrap_requested(mmio_region_t otp_addr,
  *
  * @return Result of the operation.
  */
-rom_error_t bootstrap(mmio_region_t otp_addr, mmio_region_t gpio_addr,
-                      mmio_region_t spi_device_addr);
+rom_error_t bootstrap(uintptr_t flash_ctrl_addr,
+                      uintptr_t spi_device_addr,
+                      uintptr_t otp_addr,
+                      uintptr_t gpio_addr);
 
 #ifdef __cplusplus
 }

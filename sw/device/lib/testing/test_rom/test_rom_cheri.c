@@ -71,12 +71,19 @@ static dif_rstmgr_t rstmgr;
 static dif_uart_t uart0;
 static dif_rv_core_ibex_t ibex;
 
-// Helper to craft an mmio_region_t for fixed address.
+// Helper to craft a uintptr_t for a fixed address.
+static inline uintptr_t get_mmio_ptr(const uintptr_t root_cap,
+                                     const uint32_t base_addr,
+                                     const uint32_t size_bytes) {
+  return cderivecap(root_cap, base_addr, size_bytes,
+                    CHERI_PERM_LOAD | CHERI_PERM_STORE);
+}
+
+// Helper to craft an mmio_region_t for a fixed address.
 static inline mmio_region_t get_mmio_region(const uintptr_t root_cap,
                                             const uint32_t base_addr,
                                             const uint32_t size_bytes) {
-  return mmio_region_from_addr(cderivecap(root_cap, base_addr, size_bytes,
-                                          CHERI_PERM_LOAD | CHERI_PERM_STORE));
+  return mmio_region_from_addr(get_mmio_ptr(root_cap, base_addr, size_bytes));
 }
 
 // Helper to read a 32-bit value from a fixed address.
@@ -90,13 +97,16 @@ static inline uint32_t mmio_read32(const uintptr_t root_cap,
 // rom tests. By default, it simply jumps into the OTTF's flash.
 OT_WEAK
 bool rom_test_main(const uintptr_t root_cap) {
+  const uintptr_t otp_addr =
+      get_mmio_ptr(root_cap, TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR,
+                   TOP_MATCHA_OTP_CTRL_CORE_SIZE_BYTES);
+
   // Check the otp to see if execute should start
   // val: 0xFFFFFFFF
 #if defined(OTP_IS_RAM)
   uint32_t otp_val = 0xffffffff;
 #else
-  uint32_t otp_val = mmio_read32(
-      root_cap, TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR +
+  uint32_t otp_val = abs_mmio_read32(otp_addr +
                     OTP_CTRL_SW_CFG_WINDOW_REG_OFFSET +
                     OTP_CTRL_PARAM_CREATOR_SW_CFG_ROM_EXEC_EN_OFFSET);
 #endif
@@ -115,9 +125,9 @@ bool rom_test_main(const uintptr_t root_cap) {
   uint32_t cpuctrl_otp_val = 0x1;
 #else
   uint32_t cpuctrl_otp_val =
-      mmio_read32(root_cap, TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR +
-                                OTP_CTRL_SW_CFG_WINDOW_REG_OFFSET +
-                                OTP_CTRL_PARAM_CREATOR_SW_CFG_CPUCTRL_OFFSET);
+      abs_mmio_read32(otp_addr +
+                      OTP_CTRL_SW_CFG_WINDOW_REG_OFFSET +
+                      OTP_CTRL_PARAM_CREATOR_SW_CFG_CPUCTRL_OFFSET);
 #endif
   cpuctrl_csr = bitfield_field32_write(
       cpuctrl_csr, (bitfield_field32_t){.mask = 0x3f, .index = 0},
@@ -217,9 +227,8 @@ bool rom_test_main(const uintptr_t root_cap) {
 #if defined(OTP_IS_RAM)
   otp_val = 0;
 #else
-  otp_val = mmio_read32(
-      root_cap,
-      TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR + OTP_CTRL_SW_CFG_WINDOW_REG_OFFSET +
+  otp_val = abs_mmio_read32(otp_addr +
+          OTP_CTRL_SW_CFG_WINDOW_REG_OFFSET +
           OTP_CTRL_PARAM_CREATOR_SW_CFG_FLASH_DATA_DEFAULT_CFG_OFFSET);
 #endif
 
@@ -237,20 +246,22 @@ bool rom_test_main(const uintptr_t root_cap) {
         &flash_ctrl, default_properties));
   }
   // TODO(sleffler): cannot run from eFLASH so this is pointless
-  const mmio_region_t otp_addr =
-      get_mmio_region(root_cap, TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR,
-                      TOP_MATCHA_OTP_CTRL_CORE_SIZE_BYTES);
-  const mmio_region_t gpio_addr = get_mmio_region(
-      root_cap, TOP_MATCHA_GPIO_BASE_ADDR, TOP_MATCHA_GPIO_SIZE_BYTES);
+  const uintptr_t gpio_addr =
+      get_mmio_ptr(root_cap, TOP_MATCHA_GPIO_BASE_ADDR,
+                   TOP_MATCHA_GPIO_SIZE_BYTES);
   if (bootstrap_requested(otp_addr, gpio_addr) == kHardenedBoolTrue) {
     // This log statement is used to synchronize the rom and DV testbench
     // for specific test cases.
     LOG_INFO("Boot strap requested");
 
-    const mmio_region_t spi_device_addr =
-        get_mmio_region(root_cap, TOP_MATCHA_SPI_DEVICE_BASE_ADDR,
-                        TOP_MATCHA_SPI_DEVICE_BASE_ADDR);
-    rom_error_t bootstrap_err = bootstrap(otp_addr, gpio_addr, spi_device_addr);
+    const uintptr_t flash_ctrl_addr =
+        get_mmio_ptr(root_cap, TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR,
+                     TOP_MATCHA_FLASH_CTRL_CORE_SIZE_BYTES);
+    const uintptr_t spi_device_addr =
+        get_mmio_ptr(root_cap, TOP_MATCHA_SPI_DEVICE_BASE_ADDR,
+                     TOP_MATCHA_SPI_DEVICE_BASE_ADDR);
+    rom_error_t bootstrap_err = bootstrap(flash_ctrl_addr, spi_device_addr,
+                                          otp_addr, gpio_addr);
     if (bootstrap_err != kErrorOk) {
       LOG_ERROR("Bootstrap failed with status code: %08x",
                 (uint32_t)bootstrap_err);
@@ -272,22 +283,21 @@ bool rom_test_main(const uintptr_t root_cap) {
       entry_point >
           TOP_MATCHA_EFLASH_BASE_ADDR + TOP_MATCHA_EFLASH_SIZE_BYTES) {
     LOG_INFO("Attempting to load from external flash...");
-    const mmio_region_t spi_host_addr =
-        get_mmio_region(root_cap, TOP_MATCHA_SPI_HOST0_BASE_ADDR,
-                        TOP_MATCHA_SPI_HOST0_SIZE_BYTES);
-    const mmio_region_t eflash_addr =
-        get_mmio_region(root_cap, TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR,
-                        TOP_MATCHA_FLASH_CTRL_CORE_SIZE_BYTES);
-    spi_flash_init(spi_host_addr, eflash_addr, otp_addr);
+    const uintptr_t spi_host_addr =
+        get_mmio_ptr(root_cap, TOP_MATCHA_SPI_HOST0_BASE_ADDR,
+                     TOP_MATCHA_SPI_HOST0_SIZE_BYTES);
+    const uintptr_t flash_ctrl_addr =
+        get_mmio_ptr(root_cap, TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR,
+                     TOP_MATCHA_FLASH_CTRL_CORE_SIZE_BYTES);
+    spi_flash_init(spi_host_addr, flash_ctrl_addr, otp_addr);
     // XXX max_mem_addr should not include the stack
 #if 0
     // NB: cannot run from eFLASH because global caps cannot be represented
     //   without tagged memory; this is left here in case something changes.
     dif_result_t load_result = load_file_from_tar(
         CHERIOT_FIRMWARE,
-        (void*) cderivecap(root_cap,
-            TOP_MATCHA_EFLASH_BASE_ADDR, TOP_MATCHA_EFLASH_SIZE_BYTES,
-            CHERI_PERM_LOAD | CHERI_PERM_STORE),
+        (void*) get_mmio_ptr(root_cap,
+            TOP_MATCHA_EFLASH_BASE_ADDR, TOP_MATCHA_EFLASH_SIZE_BYTES),
         TOP_MATCHA_EFLASH_BASE_ADDR + TOP_MATCHA_EFLASH_SIZE_BYTES);
     if (load_result == kDifOk) {
       entry_point = manifest_entry_point_get(manifest);
@@ -295,9 +305,8 @@ bool rom_test_main(const uintptr_t root_cap) {
     // Load from SPI to RAM.
     dif_result_t load_result = load_file_from_tar(
         CHERIOT_FIRMWARE,
-        // TODO(sleffler): get memory configuration from SOT
-        (void *)cderivecap(root_cap, RAM_START, RAM_SIZE_BYTES,
-                           CHERI_PERM_LOAD | CHERI_PERM_STORE),
+        // TODO(sleffler): get RAM configuration from SOT
+        (void *)get_mmio_ptr(root_cap, RAM_START, RAM_SIZE_BYTES),
         RAM_START + RAM_SIZE_BYTES);
     if (load_result == kDifOk) {
       // TODO(sleffler): get entry point from manifest

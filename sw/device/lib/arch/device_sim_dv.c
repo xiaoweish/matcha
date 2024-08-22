@@ -66,4 +66,4 @@ const uintptr_t kDeviceLogBypassUartAddress = 0x503ffffc;
 
 const bool kJitterEnabled = false;
 
-void device_fpga_version_print(void) {}
+void device_fpga_version_print(uintptr_t ibex_addr) {}

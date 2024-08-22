@@ -34,12 +34,12 @@
 static dif_flash_ctrl_state_t flash_ctrl;
 static dif_spi_host spi_host0;
 
-__attribute__((warn_unused_result)) bool eflash_chip_erase(void) {
-  flash_ctrl_bank_erase_perms_set(kHardenedBoolTrue);
-  rom_error_t err_0 = flash_ctrl_data_erase(0, kFlashCtrlEraseTypeBank);
-  rom_error_t err_1 = flash_ctrl_data_erase(FLASH_CTRL_PARAM_BYTES_PER_BANK,
+__attribute__((warn_unused_result)) bool eflash_chip_erase(uintptr_t flash_ctrl_addr) {
+  flash_ctrl_bank_erase_perms_set(flash_ctrl_addr, kHardenedBoolTrue);
+  rom_error_t err_0 = flash_ctrl_data_erase(flash_ctrl_addr, 0, kFlashCtrlEraseTypeBank);
+  rom_error_t err_1 = flash_ctrl_data_erase(flash_ctrl_addr, FLASH_CTRL_PARAM_BYTES_PER_BANK,
                                             kFlashCtrlEraseTypeBank);
-  flash_ctrl_bank_erase_perms_set(kHardenedBoolFalse);
+  flash_ctrl_bank_erase_perms_set(flash_ctrl_addr, kHardenedBoolFalse);
   if (err_0 != kErrorOk || err_1 != kErrorOk) {
     return false;
   }
@@ -49,20 +49,21 @@ __attribute__((warn_unused_result)) bool eflash_chip_erase(void) {
 // Writes 256-bytes from src to dst.
 // For now, lets take dst as a memory address, and mask off the top.
 #define EFLASH_PAGE_SIZE (256)
-__attribute__((warn_unused_result)) bool eflash_write_page(const void* dst,
+__attribute__((warn_unused_result)) bool eflash_write_page(uintptr_t flash_ctrl_addr,
+                                                           const void* dst,
                                                            uint8_t* src) {
   uint32_t flash_dst = (uint32_t)dst & ~TOP_MATCHA_EFLASH_BASE_ADDR;
-  flash_ctrl_data_default_perms_set((flash_ctrl_perms_t){
+  flash_ctrl_data_default_perms_set(flash_ctrl_addr, (flash_ctrl_perms_t){
       .read = kMultiBitBool4False,
       .write = kMultiBitBool4True,
       .erase = kMultiBitBool4False,
   });
   rom_error_t err = flash_ctrl_data_write(
-      flash_dst, EFLASH_PAGE_SIZE / sizeof(uint32_t), src);
+      flash_ctrl_addr, flash_dst, EFLASH_PAGE_SIZE / sizeof(uint32_t), src);
   if (err != kErrorOk) {
     return false;
   }
-  flash_ctrl_data_default_perms_set((flash_ctrl_perms_t){
+  flash_ctrl_data_default_perms_set(flash_ctrl_addr, (flash_ctrl_perms_t){
       .read = kMultiBitBool4True,
       .write = kMultiBitBool4False,
       .erase = kMultiBitBool4False,
@@ -335,7 +336,7 @@ size_t tar_read_data_from_spi(tar_header* buf, size_t offset) {
   return sizeof(tar_header);
 }
 
-int load_bin_from_tar(const char* filename, uint8_t* base_addr) {
+int load_bin_from_tar(uintptr_t flash_ctrl_addr, const char* filename, uint8_t* base_addr) {
   size_t size = 0;
   size_t bin_offset = reinterpret_cast<size_t>(
       find_file_in_tar(filename, tar_read_data_from_spi, &size));
@@ -349,8 +350,8 @@ int load_bin_from_tar(const char* filename, uint8_t* base_addr) {
   while (remaining >= SPI_PAGE_SIZE) {
     size_t offset = size - remaining;
     spi_read_page(&spi_host0, bin_offset + offset, page);
-    result = eflash_write_page(base_addr + offset, page);
-    result = eflash_write_page(base_addr + offset + EFLASH_PAGE_SIZE,
+    result = eflash_write_page(flash_ctrl_addr, base_addr + offset, page);
+    result = eflash_write_page(flash_ctrl_addr, base_addr + offset + EFLASH_PAGE_SIZE,
                                page + EFLASH_PAGE_SIZE);
     remaining -= SPI_PAGE_SIZE;
   }
@@ -358,8 +359,8 @@ int load_bin_from_tar(const char* filename, uint8_t* base_addr) {
   if (remaining) {
     size_t offset = size - remaining;
     spi_read_page(&spi_host0, bin_offset + offset, page);
-    result = eflash_write_page(base_addr + offset, page);
-    result = eflash_write_page(base_addr + offset + EFLASH_PAGE_SIZE,
+    result = eflash_write_page(flash_ctrl_addr, base_addr + offset, page);
+    result = eflash_write_page(flash_ctrl_addr, base_addr + offset + EFLASH_PAGE_SIZE,
                                page + EFLASH_PAGE_SIZE);
   }
   return 1;
@@ -382,7 +383,8 @@ int Puppeteer::on_boot_internal(Args args, bool tock) {
   flash_ctrl_testutils_wait_for_init(&flash_ctrl);
   dif_flash_ctrl_set_flash_enablement(&flash_ctrl, kDifToggleEnabled);
   dif_flash_ctrl_set_exec_enablement(&flash_ctrl, kDifToggleEnabled);
-  if (!eflash_chip_erase()) {
+  const uintptr_t flash_ctrl_addr = TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR;
+  if (!eflash_chip_erase(flash_ctrl_addr)) {
     io.printf("Erasing eflash failed\n");
     io.etx();
     return 0;
@@ -400,7 +402,7 @@ int Puppeteer::on_boot_internal(Args args, bool tock) {
 
   // Find the tock binary in the external flash.
   const char* kScBinary = "matcha-tock-bundle.bin";
-  int ret = load_bin_from_tar(kScBinary, kEflashBase);
+  int ret = load_bin_from_tar(flash_ctrl_addr, kScBinary, kEflashBase);
 
   if (!ret) {
     io.printf("Didn't find %s, don't try to start.\n", kScBinary);

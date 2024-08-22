@@ -62,9 +62,9 @@ const uintptr_t kDeviceLogBypassUartAddress = 0;
 
 const bool kJitterEnabled = false;
 
-void device_fpga_version_print(void) {
+void device_fpga_version_print(uintptr_t ibex_addr) {
   // This value is guaranteed to be zero on all non-FPGA implementations.
-  uint32_t fpga = ibex_fpga_version();
+  uint32_t fpga = ibex_fpga_version(ibex_addr);
   // The cast to unsigned int stops GCC from complaining about uint32_t
   // being a `long unsigned int` while the %x specifier takes `unsigned int`.
   rom_printf("ROM:%x\r\n", (unsigned int)fpga);

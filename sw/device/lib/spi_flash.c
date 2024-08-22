@@ -26,6 +26,7 @@
 #include "sw/device/lib/testing/test_framework/check.h"
 
 static dif_spi_host_t spi_host0;
+static uintptr_t flash_ctrl_addr;
 static const int kSpiFlashBytes = (64 * 1024 * 1024);
 
 dif_result_t spi_flash_read_page(uint32_t page, uint8_t* buf) {
@@ -70,16 +71,18 @@ dif_result_t spi_flash_read_page(uint32_t page, uint8_t* buf) {
   return kDifOk;
 }
 
-dif_result_t spi_flash_init(mmio_region_t spi_host_addr,
-                            mmio_region_t eflash_addr, mmio_region_t otp_addr) {
-  CHECK_DIF_OK(dif_spi_host_init(spi_host_addr, &spi_host0));
+dif_result_t spi_flash_init(uintptr_t spi_host_addr,
+                            uintptr_t flash_ctrl_addr_, uintptr_t otp_addr) {
+  flash_ctrl_addr = flash_ctrl_addr_;
+
+  CHECK_DIF_OK(dif_spi_host_init(mmio_region_from_addr(spi_host_addr), &spi_host0));
   dif_spi_host_config_t config = {
       .spi_clock = kClockFreqSpiFlashHz,
       .peripheral_clock_freq_hz = kClockFreqCpuHz,
   };
   CHECK_DIF_OK(dif_spi_host_configure(&spi_host0, config));
   CHECK_DIF_OK(dif_spi_host_output_set_enabled(&spi_host0, /*enabled=*/true));
-  CHECK_DIF_OK(eflash_init(eflash_addr, otp_addr));
+  CHECK_DIF_OK(eflash_init(flash_ctrl_addr, otp_addr));
   return kDifOk;
 }
 
@@ -159,7 +162,7 @@ static dif_result_t copy_flash_to_mem(size_t bin_offset, size_t size,
       (uintptr_t)addr <
           TOP_MATCHA_EFLASH_BASE_ADDR + TOP_MATCHA_EFLASH_SIZE_BYTES) {
     eflash = true;
-    CHECK_DIF_OK(eflash_chip_erase());
+    CHECK_DIF_OK(eflash_chip_erase(flash_ctrl_addr));
   };
   while (remaining > 0) {
     size_t page_used = remaining >= SPI_PAGE_SIZE ? SPI_PAGE_SIZE : remaining;
@@ -167,9 +170,9 @@ static dif_result_t copy_flash_to_mem(size_t bin_offset, size_t size,
     CHECK_DIF_OK(spi_flash_read_page(bin_offset + offset, page));
     void* dst = (uint8_t*)addr + offset;
     if (eflash) {
-      CHECK_DIF_OK(eflash_write_page(dst, page));
+      CHECK_DIF_OK(eflash_write_page(flash_ctrl_addr, dst, page));
       CHECK_DIF_OK(
-          eflash_write_page(dst + EFLASH_PAGE_SIZE, page + EFLASH_PAGE_SIZE));
+          eflash_write_page(flash_ctrl_addr, dst + EFLASH_PAGE_SIZE, page + EFLASH_PAGE_SIZE));
     } else {
       if (memcpy(dst, page, page_used) != dst) {
         return kDifError;

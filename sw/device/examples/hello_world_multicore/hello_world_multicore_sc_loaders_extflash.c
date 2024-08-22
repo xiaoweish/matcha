@@ -33,11 +33,8 @@ void load_kelvin(void) {
 }
 
 void load_init(void) {
-  const mmio_region_t spi_host_addr =
-      mmio_region_from_addr(TOP_MATCHA_SPI_HOST0_BASE_ADDR);
-  const mmio_region_t eflash_addr =
-      mmio_region_from_addr(TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR);
-  const mmio_region_t otp_addr =
-      mmio_region_from_addr(TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR);
+  const uintptr_t spi_host_addr = TOP_MATCHA_SPI_HOST0_BASE_ADDR;
+  const uintptr_t eflash_addr = TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR;
+  const uintptr_t otp_addr = TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR;
   spi_flash_init(spi_host_addr, eflash_addr, otp_addr);
 }

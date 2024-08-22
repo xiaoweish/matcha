@@ -29,10 +29,10 @@
 extern "C" {
 #endif
 
-OT_WARN_UNUSED_RESULT dif_result_t eflash_init(mmio_region_t base_addr,
-                                               mmio_region_t otp_addr);
-OT_WARN_UNUSED_RESULT dif_result_t eflash_chip_erase(void);
-OT_WARN_UNUSED_RESULT dif_result_t eflash_write_page(const void* dst,
+OT_WARN_UNUSED_RESULT dif_result_t eflash_init(uintptr_t base_addr,
+                                               uintptr_t otp_addr);
+OT_WARN_UNUSED_RESULT dif_result_t eflash_chip_erase(uintptr_t base_addr);
+OT_WARN_UNUSED_RESULT dif_result_t eflash_write_page(uintptr_t base_addr, const void* dst,
                                                      uint8_t* src);
 
 #if defined(__cplusplus)

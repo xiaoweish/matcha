@@ -30,8 +30,8 @@ extern "C" {
 #endif
 
 /* General SPI flash related methods */
-dif_result_t spi_flash_init(mmio_region_t spi_host_addr,
-                            mmio_region_t eflash_addr, mmio_region_t otp_addr);
+dif_result_t spi_flash_init(uintptr_t spi_host_addr, uintptr_t flash_ctrl_addr,
+                            uintptr_t otp_addr);
 dif_result_t spi_flash_read_page(uint32_t page, uint8_t* buf);
 
 /* Tar filesystem related methods */

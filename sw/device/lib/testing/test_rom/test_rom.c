@@ -86,13 +86,15 @@ static inline uintptr_t rom_ext_vma_get(const manifest_t *manifest,
 // rom tests. By default, it simply jumps into the OTTF's flash.
 OT_WEAK
 bool rom_test_main(void) {
+  const uintptr_t otp_addr = TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR;
+
   // Check the otp to see if execute should start
   // val: 0xFFFFFFFF
 #if defined(OTP_IS_RAM)
   uint32_t otp_val = 0xffffffff;
 #else
-  uint32_t otp_val = abs_mmio_read32(
-      TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR + OTP_CTRL_SW_CFG_WINDOW_REG_OFFSET +
+  uint32_t otp_val = abs_mmio_read32(otp_addr +
+      OTP_CTRL_SW_CFG_WINDOW_REG_OFFSET +
       OTP_CTRL_PARAM_CREATOR_SW_CFG_ROM_EXEC_EN_OFFSET);
 #endif
 
@@ -109,8 +111,8 @@ bool rom_test_main(void) {
 #if defined(OTP_IS_RAM)
   uint32_t cpuctrl_otp_val = 0x1;
 #else
-  uint32_t cpuctrl_otp_val = abs_mmio_read32(
-      TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR + OTP_CTRL_SW_CFG_WINDOW_REG_OFFSET +
+  uint32_t cpuctrl_otp_val = abs_mmio_read32(otp_addr +
+      OTP_CTRL_SW_CFG_WINDOW_REG_OFFSET +
       OTP_CTRL_PARAM_CREATOR_SW_CFG_CPUCTRL_OFFSET);
 #endif
   cpuctrl_csr = bitfield_field32_write(
@@ -217,18 +219,15 @@ bool rom_test_main(void) {
     CHECK_DIF_OK(dif_flash_ctrl_set_default_region_properties(
         &flash_ctrl, default_properties));
   }
-  const mmio_region_t otp_addr =
-      mmio_region_from_addr(TOP_MATCHA_OTP_CTRL_CORE_BASE_ADDR);
-  const mmio_region_t gpio_addr =
-      mmio_region_from_addr(TOP_MATCHA_GPIO_BASE_ADDR);
+  const uintptr_t gpio_addr = TOP_MATCHA_GPIO_BASE_ADDR;
   if (bootstrap_requested(otp_addr, gpio_addr) == kHardenedBoolTrue) {
     // This log statement is used to synchronize the rom and DV testbench
     // for specific test cases.
     LOG_INFO("Boot strap requested");
 
-    const mmio_region_t spi_device_addr =
-        mmio_region_from_addr(TOP_MATCHA_SPI_DEVICE_BASE_ADDR);
-    rom_error_t bootstrap_err = bootstrap(otp_addr, gpio_addr, spi_device_addr);
+    const uintptr_t flash_ctrl_addr = TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR;
+    const uintptr_t spi_device_addr = TOP_MATCHA_SPI_DEVICE_BASE_ADDR;
+    rom_error_t bootstrap_err = bootstrap(flash_ctrl_addr, spi_device_addr, otp_addr, gpio_addr);
     if (bootstrap_err != kErrorOk) {
       LOG_ERROR("Bootstrap failed with status code: %08x",
                 (uint32_t)bootstrap_err);
@@ -247,11 +246,9 @@ bool rom_test_main(void) {
       entry_point >
           TOP_MATCHA_EFLASH_BASE_ADDR + TOP_MATCHA_EFLASH_SIZE_BYTES) {
     LOG_INFO("Attempting to load from external flash...");
-    const mmio_region_t spi_host_addr =
-        mmio_region_from_addr(TOP_MATCHA_SPI_HOST0_BASE_ADDR);
-    const mmio_region_t eflash_addr =
-        mmio_region_from_addr(TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR);
-    spi_flash_init(spi_host_addr, eflash_addr, otp_addr);
+    const uintptr_t spi_host_addr = TOP_MATCHA_SPI_HOST0_BASE_ADDR;
+    const uintptr_t flash_ctrl_addr = TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR;
+    spi_flash_init(spi_host_addr, flash_ctrl_addr, otp_addr);
     dif_result_t load_result = load_file_from_tar(
         "matcha-tock-bundle.bin", (void *)TOP_MATCHA_EFLASH_BASE_ADDR,
         TOP_MATCHA_EFLASH_BASE_ADDR + TOP_MATCHA_EFLASH_SIZE_BYTES);

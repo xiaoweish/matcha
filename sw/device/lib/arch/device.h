@@ -196,6 +196,6 @@ uint64_t to_cpu_cycles(uint64_t usec);
  *
  * This function is a NOP unless we are building for an FPGA.
  */
-void device_fpga_version_print(void);
+void device_fpga_version_print(uintptr_t ibex_addr);
 
 #endif  // SW_DEVICE_LIB_ARCH_DEVICE_H_
