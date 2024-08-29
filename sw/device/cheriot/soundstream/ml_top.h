@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef EXAMPLES_SOUNDSTREAM_ML_TOP_H_
-#define EXAMPLES_SOUNDSTREAM_ML_TOP_H_
+#ifndef SW_DEVICE_CHERIOT_SOUNDSTREAM_ML_TOP_H_
+#define SW_DEVICE_CHERIOT_SOUNDSTREAM_ML_TOP_H_
 
 #include <compartment.h>
 
@@ -46,5 +46,7 @@ void __cheri_compartment("ml_top")
     ml_top_get_output_header(struct output_header* header);
 void __cheri_compartment("ml_top")
     ml_top_get_output_data(struct output_header* const header, void* buffer);
+void __cheri_compartment("ml_top")
+    ml_top_load_file_from_tar(const char* filename);
 
-#endif  // EXAMPLES_SOUNDSTREAM_ML_TOP_H_
+#endif  // SW_DEVICE_CHERIOT_SOUNDSTREAM_ML_TOP_H_

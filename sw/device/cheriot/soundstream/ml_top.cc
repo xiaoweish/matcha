@@ -38,6 +38,9 @@
 #include "compat.h"
 #include "hw/top_matcha/sw/autogen/top_matcha.h"
 #include "ml_top_regs.h"
+#if DEVICE_EXISTS_spi_host
+#include "spi.h"
+#endif
 
 typedef uint8_t ml_top_dmem_t[TOP_MATCHA_RAM_ML_DMEM_SIZE_BYTES];
 typedef uint32_t
@@ -52,6 +55,9 @@ static dif_ml_top_t ml_top;
 static CountingSemaphoreState startup = { 0, 1 };
 
 void ml_top_init(void) {
+#if DEVICE_EXISTS_spi_host
+  spi_init();
+#endif
   CHECK_DIF_OK(dif_ml_top_init(mmio_region_from_addr((uintptr_t)MMIO_CAPABILITY(
                                    ml_top_mmio_t, ml_top_core)),
                                &ml_top));
@@ -138,13 +144,15 @@ void ml_top_resume_ctrl_en(uint32_t resume_pc) {
 }
 
 void ml_top_set_input(void* const data, size_t data_len_bytes) {
-  uint8_t* ml_top_dmem_base = (uint8_t*) MMIO_CAPABILITY(ml_top_dmem_t, ml_top_dmem);
+  uint8_t* ml_top_dmem_base = (uint8_t*)
+      MMIO_CAPABILITY(ml_top_dmem_t, ml_top_dmem);
   void* input_ptr = ml_top_dmem_base + (TOP_MATCHA_RAM_ML_DMEM_SIZE_BYTES - 4096);
   memcpy(input_ptr, data, data_len_bytes);
 }
 
 void ml_top_get_output_header(struct output_header* header) {
-  const uint8_t* ml_top_dmem_base = (uint8_t*) MMIO_CAPABILITY(ml_top_dmem_t, ml_top_dmem);
+  const uint8_t* ml_top_dmem_base = (uint8_t*)
+      MMIO_CAPABILITY(ml_top_dmem_t, ml_top_dmem);
   const struct output_header* output_header_ptr = (const struct output_header*)
       (ml_top_dmem_base + (TOP_MATCHA_RAM_ML_DMEM_SIZE_BYTES - 0x40));
   header->return_code = output_header_ptr->return_code;
@@ -160,6 +168,20 @@ void ml_top_get_output_header(struct output_header* header) {
 }
 
 void ml_top_get_output_data(struct output_header* const header, void* buffer) {
-  const uint8_t* ml_top_dmem_base = (const uint8_t*) MMIO_CAPABILITY(ml_top_dmem_t, ml_top_dmem);
+  const uint8_t* ml_top_dmem_base = (const uint8_t*)
+      MMIO_CAPABILITY(ml_top_dmem_t, ml_top_dmem);
   memcpy(buffer, ml_top_dmem_base + header->output_ptr, header->length);
+}
+
+void ml_top_load_file_from_tar(const char* filename) {
+  CHECK_INIT();
+#if DEVICE_EXISTS_spi_host
+  uint8_t* ml_top_dmem_base = (uint8_t*)
+      MMIO_CAPABILITY(ml_top_dmem_t, ml_top_dmem);
+  spi_load_file_from_tar(
+      filename, ml_top_dmem_base,
+      TOP_MATCHA_ML_TOP_DMEM_BASE_ADDR + TOP_MATCHA_RAM_ML_DMEM_SIZE_BYTES);
+#else
+  Debug::log("No SPI support, expecting {} to be side-loaded", filename);
+#endif
 }

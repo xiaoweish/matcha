@@ -51,6 +51,9 @@ void __cheri_compartment("soundstream") entry(void) {
   i2s_irq_acknowledge_all();
   i2s_irq_set_enabled(kI2sIrqRxWatermark, /*enabled=*/true);
 
+  Debug::log("Loading Kelvin binary from SPI");
+  ml_top_load_file_from_tar("kelvin.bin");
+
   // NB: the stack is 4KiB so this uses 1/4 of it
   int16_t samples_left[kFilterSamples] = {0};
   int16_t samples_right[kFilterSamples] = {0};
