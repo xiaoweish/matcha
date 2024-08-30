@@ -257,11 +257,14 @@ bool rom_test_main(const uintptr_t root_cap) {
     const uintptr_t flash_ctrl_addr =
         get_mmio_ptr(root_cap, TOP_MATCHA_FLASH_CTRL_CORE_BASE_ADDR,
                      TOP_MATCHA_FLASH_CTRL_CORE_SIZE_BYTES);
+    const uintptr_t flash_mem_addr =
+        get_mmio_ptr(root_cap, TOP_MATCHA_FLASH_CTRL_MEM_BASE_ADDR,
+                     TOP_MATCHA_FLASH_CTRL_MEM_SIZE_BYTES);
     const uintptr_t spi_device_addr =
         get_mmio_ptr(root_cap, TOP_MATCHA_SPI_DEVICE_BASE_ADDR,
                      TOP_MATCHA_SPI_DEVICE_BASE_ADDR);
-    rom_error_t bootstrap_err = bootstrap(flash_ctrl_addr, spi_device_addr,
-                                          otp_addr, gpio_addr);
+    rom_error_t bootstrap_err = bootstrap(flash_ctrl_addr, flash_mem_addr,
+                                          spi_device_addr, otp_addr, gpio_addr);
     if (bootstrap_err != kErrorOk) {
       LOG_ERROR("Bootstrap failed with status code: %08x",
                 (uint32_t)bootstrap_err);

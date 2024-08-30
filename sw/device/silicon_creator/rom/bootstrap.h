@@ -54,6 +54,7 @@ hardened_bool_t bootstrap_requested(uintptr_t otp_addr, uintptr_t gpio_addr);
  * @return Result of the operation.
  */
 rom_error_t bootstrap(uintptr_t flash_ctrl_addr,
+                      uintptr_t flash_mem_addr,
                       uintptr_t spi_device_addr,
                       uintptr_t otp_addr,
                       uintptr_t gpio_addr);
