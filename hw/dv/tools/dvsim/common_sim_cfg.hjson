@@ -83,6 +83,8 @@
     { DUT_TOP: "{dut}" },
     { TB_TOP: "{tb}" },
     { dut_instance: "{dut_instance}" }
+    { BAZEL_DISTDIR: "{bazel_distdir}" }
+    { BAZEL_CACHEDIR: "{bazel_cachedir}" }
   ]
 
   // Build modes are collection of build_opts and run_opts

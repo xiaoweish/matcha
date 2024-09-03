@@ -389,6 +389,14 @@ def parse_args():
                        "-tr",
                        metavar="PATH",
                        help=('The root directory of the opentitan repo'))
+    pathg.add_argument("--bazel-distdir",
+                       "-bd",
+                       metavar="PATH",
+                       help=('The BAZEL_DISTDIR'))
+    pathg.add_argument("--bazel-cachedir",
+                       "-bc",
+                       metavar="PATH",
+                        help=('The BAZEL_CACHEDIR'))
 
     pathg.add_argument("--branch",
                        "-br",
@@ -752,7 +760,7 @@ def main():
     # Build infrastructure from hjson file and create the list of items to
     # be deployed.
     global cfg
-    cfg = make_cfg(args.cfg, args, proj_root, args.titan_root)
+    cfg = make_cfg(args.cfg, args, proj_root, args.titan_root, args.bazel_distdir, args.bazel_cachedir)
 
     # List items available for run if --list switch is passed, and exit.
     if args.list is not None:

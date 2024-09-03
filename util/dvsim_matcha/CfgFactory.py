@@ -97,7 +97,7 @@ def _make_child_cfg(path, args, initial_values):
     return cls(path, hjson_data, args, None)
 
 
-def make_cfg(path, args, proj_root, titan_root):
+def make_cfg(path, args, proj_root, titan_root, bazel_distdir, bazel_cachedir):
     '''Make a flow config by loading the config file at path
 
     args is the arguments passed to the dvsim.py tool and proj_root is the top
@@ -109,6 +109,11 @@ def make_cfg(path, args, proj_root, titan_root):
         'titan_root': titan_root,
         'self_dir': os.path.dirname(path),
     }
+    if args.bazel_distdir:
+        initial_values['bazel_distdir'] = bazel_distdir
+    if args.bazel_cachedir:
+        initial_values['bazel_cachedir'] = bazel_cachedir
+
     if args.tool is not None:
         initial_values['tool'] = args.tool
 
