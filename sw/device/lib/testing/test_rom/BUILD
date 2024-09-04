@@ -3,75 +3,80 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "opentitan_rom_binary")
 load("@lowrisc_opentitan//rules:autogen.bzl", "autogen_chip_info")
 load("@lowrisc_opentitan//rules:linker.bzl", "ld_library")
+load("//rules:matcha.bzl", "NEXUS_CORE_TARGETS", "OPENTITAN_CPU", "opentitan_rom_binary")
+load("//rules:targets.bzl", "get_targets")
 
 package(default_visibility = ["//visibility:public"])
+
+TARGETS = get_targets()
 
 autogen_chip_info(
     name = "chip_info",
     version = "//util:matcha_version_file",
 )
 
-ld_library(
-    name = "linker_script",
-    script = "test_rom.ld",
+[ld_library(
+    name = "{}_linker_script".format(target),
+    script = "{}_test_rom.ld".format(target),
     deps = [
-        "//hw/top_matcha/sw/autogen:top_matcha_memory",
+        "//hw/top_{}/sw/autogen:top_{}_memory".format(target, target),
         "@lowrisc_opentitan//sw/device:info_sections",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_sections",
     ],
-)
+) for target in TARGETS]
 
-opentitan_rom_binary(
-    name = "test_rom",
+[opentitan_rom_binary(
+    name = "{}_test_rom".format(target),
+    top_target = target,
     deps = [
-        ":linker_script",
-        ":test_rom_otp_lib",
+        ":{}_linker_script".format(target),
+        ":{}_test_rom_otp_lib".format(target),
     ],
-)
+) for target in TARGETS]
 
-opentitan_rom_binary(
-    name = "test_rom_no_otp",
+[opentitan_rom_binary(
+    name = "{}_test_rom_no_otp".format(target),
     srcs = [
         "test_rom.c",
         "test_rom_start.S",
     ],
     defines = ["OTP_IS_RAM"],
+    top_target = target,
     deps = [
-        ":linker_script",
-        ":test_rom_lib",
-        "@lowrisc_opentitan//sw/device/lib/crt",
+        ":{}_linker_script".format(target),
+        ":{}_test_rom_lib".format(target),
         "//sw/device/silicon_creator/rom:bootstrap_no_otp",
+        "@lowrisc_opentitan//sw/device/lib/crt",
     ],
-)
+) for target in TARGETS]
 
-cc_library(
-    name = "test_rom_otp_lib",
+[cc_library(
+    name = "{}_test_rom_otp_lib".format(target),
     srcs = [
         "test_rom.c",
         "test_rom_start.S",
     ],
     deps = [
-        ":test_rom_lib",
-        "@lowrisc_opentitan//sw/device/lib/crt",
+        ":{}_test_rom_lib".format(target),
         "//sw/device/silicon_creator/rom:bootstrap",
+        "@lowrisc_opentitan//sw/device/lib/crt",
     ],
-)
+) for target in TARGETS]
 
-cc_library(
-    name = "test_rom_lib",
+[cc_library(
+    name = "{}_test_rom_lib".format(target),
     srcs = [
     ],
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
         ":chip_info",
-        "//hw/top_matcha:ast_regs",
-        "//hw/top_matcha:clkmgr_regs",
-        "//hw/top_matcha/sw:top_matcha",
-        "//hw/top_matcha/ip/flash_ctrl/data/autogen:flash_ctrl_regs",
-        "//hw/top_matcha/ip/sensor_ctrl/data:sensor_ctrl_regs",
+        "//hw/top_{}:ast_regs".format(target),
+        "//hw/top_{}:clkmgr_regs".format(target),
+        "//hw/top_{}/sw:top_{}".format(target, target),
+        "//hw/top_{}/ip/flash_ctrl/data/autogen:flash_ctrl_regs".format(target),
+        "//hw/top_{}/ip/sensor_ctrl/data:sensor_ctrl_regs".format(target),
         "//sw/device/lib:spi_flash",
         "//sw/device/lib/dif:pinmux",
         "//sw/device/lib/testing:pinmux_testutils",
@@ -106,30 +111,31 @@ cc_library(
         "@lowrisc_opentitan//sw/device/silicon_creator/lib/drivers:flash_ctrl",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib/drivers:retention_sram",
     ],
-)
+) for target in TARGETS]
 
-ld_library(
-    name = "puppeteer_linker_script",
-    script = "puppeteer_rom.ld",
+[ld_library(
+    name = "{}_puppeteer_linker_script".format(target),
+    script = "{}_puppeteer_rom.ld".format(target),
     deps = [
-        "//hw/top_matcha/sw/autogen:top_matcha_memory",
+        "//hw/top_{}/sw/autogen:top_{}_memory".format(target, target),
     ],
-)
+) for target in TARGETS]
 
 # Only build for nexus FPGA.
-opentitan_rom_binary(
-    name = "puppeteer_rom",
+[opentitan_rom_binary(
+    name = "{}_puppeteer_rom".format(target),
     per_device_deps = {
         "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
     },
+    top_target = target,
     deps = [
-        ":puppeteer_linker_script",
-        ":puppeteer_rom_lib",
+        ":{}_puppeteer_linker_script".format(target),
+        ":{}_puppeteer_rom_lib".format(target),
     ],
-)
+) for target in TARGETS]
 
-cc_library(
-    name = "puppeteer_rom_lib",
+[cc_library(
+    name = "{}_puppeteer_rom_lib".format(target),
     srcs = [
         "puppeteer.cc",
         "puppeteer_rom.cc",
@@ -145,11 +151,11 @@ cc_library(
     ],
     target_compatible_with = [OPENTITAN_CPU],
     deps = [
-        "//hw/top_matcha:ast_regs",
-        "//hw/top_matcha:clkmgr_regs",
-        "//hw/top_matcha:pinmux_regs",
-        "//hw/top_matcha/sw:top_matcha",
-        "//hw/top_matcha/ip/sensor_ctrl/data:sensor_ctrl_regs",
+        "//hw/top_{}:ast_regs".format(target),
+        "//hw/top_{}:clkmgr_regs".format(target),
+        "//hw/top_{}:pinmux_regs".format(target),
+        "//hw/top_{}/sw:top_{}".format(target, target),
+        "//hw/top_{}/ip/sensor_ctrl/data:sensor_ctrl_regs".format(target),
         "//sw/device/lib/testing/test_rom/puppeteer_utils",
         "@lowrisc_opentitan//hw/ip/csrng/data:csrng_regs",
         "@lowrisc_opentitan//hw/ip/edn/data:edn_regs",
@@ -163,18 +169,13 @@ cc_library(
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib/drivers:flash_ctrl",
     ],
-)
+) for target in TARGETS]
 
 # Only build for CHERIoT targets. Requires that bazel be invoked with
 # --config=cheriot-baremetal --copt=-D_CHERIOT_BAREMETAL_=1
 # so that all dependencies use those options.
 opentitan_rom_binary(
     name = "test_rom_no_otp_cheri",
-    visibility = ["//visibility:private"],
-    # NB: fpga_nexus is used for renode sims
-    per_device_deps = {
-        "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
-    },
     srcs = [
         "test_rom_cheri.c",
         "test_rom_start_cheri.S",
@@ -182,14 +183,19 @@ opentitan_rom_binary(
         "crt_cheri.S",
     ],
     defines = ["OTP_IS_RAM"],
-    deps = [
-        ":linker_script_cheri",
-        ":baremetal_lib",
-        ":test_rom_lib",
-        "//sw/device/silicon_creator/rom:bootstrap_no_otp",
-    ],
+    # NB: fpga_nexus is used for renode sims
+    per_device_deps = {
+        "fpga_nexus": [NEXUS_CORE_TARGETS.get("secure_core")],
+    },
     tags = [
         "cheri",
+    ],
+    visibility = ["//visibility:private"],
+    deps = [
+        ":baremetal_lib",
+        ":linker_script_cheri",
+        ":sencha_test_rom_lib",
+        "//sw/device/silicon_creator/rom:bootstrap_no_otp",
     ],
 )
 
@@ -202,14 +208,14 @@ cc_library(
 
 ld_library(
     name = "linker_script_cheri",
-    visibility = ["//visibility:private"],
     script = "test_rom_cheri.ld",
+    tags = [
+        "cheri",
+    ],
+    visibility = ["//visibility:private"],
     deps = [
         "//hw/top_matcha/sw/autogen:top_matcha_memory_cheri",
         "@lowrisc_opentitan//sw/device:info_sections",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib/base:static_critical_sections",
-    ],
-    tags = [
-        "cheri",
     ],
 )
