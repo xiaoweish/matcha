@@ -205,7 +205,8 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" || \
     @rust_analyzer_1.67.0_tools//... \
     @rust_linux_x86_64__x86_64-unknown-linux-gnu__nightly_tools//... \
     @org_chipsalliance_chisel_plugin//... \
-    @kelvin_hw//lib:chisel_lib
+    @kelvin_hw//lib:chisel_lib \
+    @llvm_firtool//...
   cp -R $(${BAZEL_AIRGAPPED_DIR}/bazel info output_base)/external/${BAZEL_PYTHON_WHEEL_REPO} \
     ${BAZEL_AIRGAPPED_DIR}/
   echo "Done."
