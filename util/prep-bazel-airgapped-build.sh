@@ -206,7 +206,10 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" || \
     @rust_linux_x86_64__x86_64-unknown-linux-gnu__nightly_tools//... \
     @org_chipsalliance_chisel_plugin//... \
     @kelvin_hw//lib:chisel_lib \
-    @llvm_firtool//...
+    @llvm_firtool//... \
+    @bazel_tools//tools/jdk:prebuilt_singlejar_linux \
+    @remote_java_tools_linux//:prebuilt_singlejar \
+    @remote_java_tools_linux//:ijar_prebuilt_binary
   cp -R $(${BAZEL_AIRGAPPED_DIR}/bazel info output_base)/external/${BAZEL_PYTHON_WHEEL_REPO} \
     ${BAZEL_AIRGAPPED_DIR}/
   echo "Done."
