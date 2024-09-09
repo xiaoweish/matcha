@@ -109,11 +109,10 @@ _FPGA_NEXUS_TARGET_INFO = zip(
     srcs = [":{}_fpga_nexus".format(target)],
     output_group = "otp_mmi",
     tags = ["manual"],
-)
-for target in TARGETS]
+) for target in TARGETS]
 
 [filegroup(
-    name = "{}.logs".format(target),
+    name = "{}_logs".format(target),
     testonly = True,
     srcs = [":{}_fpga_nexus".format(target)],
     output_group = "logs",
