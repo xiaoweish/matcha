@@ -15,7 +15,7 @@ MEMORY {
   eflash(rx) : ORIGIN = 0x20000000, LENGTH = 0x100000
   ram_main(rwx) : ORIGIN = 0x10000000, LENGTH = 0x300000
   ram_rom(rw) : ORIGIN = 0x10300000, LENGTH = 0x100000
-  rom(rx) : ORIGIN = 0x00008000, LENGTH = 0xb000
+  rom(rx) : ORIGIN = 0x00008000, LENGTH = 0xc000
   ram_ml_dmem(rwx) : ORIGIN = 0x5A000000, LENGTH = 0x400000
 }
 
