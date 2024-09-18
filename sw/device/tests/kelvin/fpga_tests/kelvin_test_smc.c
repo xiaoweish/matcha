@@ -68,6 +68,11 @@ void ottf_external_isr(void) {
       mmio_region_t base_addr =
           mmio_region_from_addr(TOP_MATCHA_ML_TOP_CORE_BASE_ADDR);
       // Reset and halt Kelvin
+      // NB: Kelvin needs a few cycles in reset with a clock,
+      // so set the reset bit and the gate in two transactions.
+      mmio_region_write32(
+          base_addr, ML_TOP_CTRL_REG_OFFSET,
+          ML_TOP_CTRL_REG_RESVAL);
       mmio_region_write32(
           base_addr, ML_TOP_CTRL_REG_OFFSET,
           ML_TOP_CTRL_REG_RESVAL | (1 << ML_TOP_CTRL_FREEZE_BIT));
