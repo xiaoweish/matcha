@@ -1,1 +1,12 @@
-driver.sh
+#!/bin/bash --norc
+
+TOOLCHAIN="cheriot-llvm"
+VERSION="13.0.0"
+
+ARGS=()
+POSTARGS=()
+
+exec "external/${TOOLCHAIN}/bin/llvm-objcopy" \
+    "${ARGS[@]}" \
+    "$@"\
+    "${POSTARGS[@]}"
