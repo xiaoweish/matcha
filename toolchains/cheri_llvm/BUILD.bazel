@@ -4,6 +4,7 @@ load("//platforms/cheri/riscv32:devices.bzl", "DEVICES")
 package(default_visibility = ["//visibility:public"])
 
 SYSTEM_INCLUDE_PATHS = [
+    "external/cheriot-llvm/lib/clang/17.0.0/include",
     "external/cheriot-llvm/lib/clang/13.0.0/include",
     "external/cheriot-llvm/riscv32-unknown-elf/include",
 ]
