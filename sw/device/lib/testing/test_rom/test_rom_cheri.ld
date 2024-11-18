@@ -78,7 +78,7 @@ SECTIONS {
     /**
      * Immutable chip_info data, containing build-time-recorded information.
      */
-    (*(.chip_info))
+    *(.chip_info)
   } > rom
 
   /**
