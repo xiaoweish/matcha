@@ -172,7 +172,7 @@ autogen_chip_info(
 ) for target in TARGETS]
 
 # Only build for CHERIoT targets. Requires that bazel be invoked with
-# --config=cheriot-baremetal --copt=-D_CHERIOT_BAREMETAL_=1
+# --config=cheriot-baremetal
 # so that all dependencies use those options.
 opentitan_rom_binary(
     name = "test_rom_no_otp_cheri",

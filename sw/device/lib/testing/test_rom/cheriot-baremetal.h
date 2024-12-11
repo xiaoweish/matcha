@@ -17,7 +17,7 @@
 #define SW_DEVICE_LIB_TESTING_TEST_ROM_CHERIOT_BAREMETAL_H_
 
 // XXX just make this a noop?
-#ifndef _CHERIOT_BAREMETAL_
+#ifndef __CHERIOT_BAREMETAL__
 #error "This file is only useful when compiling for baremetal"
 #endif
 
