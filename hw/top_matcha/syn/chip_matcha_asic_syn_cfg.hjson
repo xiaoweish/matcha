@@ -45,8 +45,9 @@
   ]
 
   // Timing constraints for this module
-  sdc_file: "{proj_root}/hw/top_matcha/syn/asic.constraints.sdc"
+  sdc_file: "{proj_root}/hw/top_matcha/syn/chip_matcha_asic.sdc"
 
   // Technology specific timing constraints for this module
-  foundry_sdc_file: "{foundry_root}/top_matcha/syn/foundry.constraints.sdc"
+  foundry_sdc_file: ""
+  // foundry_sdc_file: "{foundry_root}/top_matcha/syn/foundry.constraints.sdc"
 }
