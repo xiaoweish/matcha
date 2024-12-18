@@ -25,7 +25,7 @@ includes(sdkdir)
 set_toolchains("cheriot-clang")
 
 option("board")
-    set_default("sail")
+    set_default("sencha")
 
 -- Support libraries
 includes(path.join(sdkdir, "lib"))

@@ -26,7 +26,7 @@ void local_function(const char* inp) {
   char b2[5] = "BBBB";
   Debug::log(b1);
   Debug::log(b2);
-  for (int i = 0; inp[i] != '\0' /*&& i < sizeof(b1)*/; i++) {
+  for (int i = 0; inp[i] != '\0' /*&& i < sizeof(b1)-1*/; i++) {
     b1[i] = inp[i];
   }
   Debug::log(b1);
