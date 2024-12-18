@@ -11,7 +11,6 @@ DEVICES = [
             "//constraints/extension:cheri",
         ],
         substitutions = {
-            "ARCHITECTURE": "rv32imcxcheri",
             "ABI": "cheriot",
             "CMODEL": "medany",
             "ENDIAN": "little",
@@ -34,7 +33,6 @@ DEVICES = [
             "//constraints/extension:cheri-baremetal",
         ],
         substitutions = {
-            "ARCHITECTURE": "rv32imcxcheri",
             "ABI": "cheriot-baremetal",
             "CMODEL": "medany",
             "ENDIAN": "little",
