@@ -511,6 +511,44 @@ sec_flash_binary(
     ],
 )
 
+sec_flash_binary(
+    name = "usbdev_test",
+    srcs = [
+        "usbdev_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/testing/test_framework:ottf_main",
+        "//sw/device/lib/dif:usbdev",
+        "//sw/device/lib/testing:usb_testutils",
+        "//sw/device/lib/testing:usb_testutils_simpleserial",
+        "@lowrisc_opentitan//hw/ip/usbdev/data:usbdev_regs",
+    ],
+)
+
+sec_flash_binary(
+    name = "usbdev_stream_test",
+    srcs = [
+        "usbdev_stream_test.c",
+    ],
+    copts = [
+        "-nostdlib",
+        "-ffreestanding",
+    ],
+    deps = [
+        ":test_lib",
+        "//sw/device/lib/testing/test_framework:ottf_main",
+        "//sw/device/lib/dif:usbdev",
+        "//sw/device/lib/testing:usb_testutils",
+        "//sw/device/lib/testing:usb_testutils_simpleserial",
+        "@lowrisc_opentitan//hw/ip/usbdev/data:usbdev_regs",
+    ],
+)
+
 cc_library(
     name = "test_lib",
     target_compatible_with = [OPENTITAN_CPU],
@@ -610,6 +648,18 @@ matcha_dv_test(
 
 # To test the following targets:
 # bazel test --test_output=streamed --test_tag_filters=verilator,-broken //sw/device/tests/...
+matcha_verilator_test(
+    name = "verilator_usbdev_test",
+    timeout = "long",
+    sec_flash_binary = ":usbdev_test",
+)
+
+matcha_verilator_test(
+    name = "verilator_usbdev_stream_test",
+    timeout = "long",
+    sec_flash_binary = ":usbdev_stream_test",
+)
+
 matcha_verilator_test(
     name = "verilator_tlul_mailbox_test",
     timeout = "long",

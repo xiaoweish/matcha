@@ -123,7 +123,7 @@ module chip_matcha_verilator (
     mio_in[MioPadIob8:MioPadIoa0] = cio_gpio_p2d_i[17:0];
     mio_in[MioPadIob12:MioPadIob10] = cio_gpio_p2d_i[20:18];
     mio_in[MioPadIoc6] = cio_gpio_p2d_i[21];
-    mio_in[MioPadIoc7] = cio_gpio_p2d_i[25];
+    mio_in[MioPadIoc7] = cio_usbdev_sense_p2d_i;
     mio_in[MioPadIoc9] = cio_gpio_p2d_i[26];
     mio_in[MioPadIor7:MioPadIor6] = cio_gpio_p2d_i[29:28];
     mio_in[MioPadIor10] = cio_gpio_p2d_i[31];
@@ -403,8 +403,6 @@ module chip_matcha_verilator (
   logic unused_pwr_clamp;
   assign unused_pwr_clamp = base_ast_pwr.pwr_clamp;
 
-  logic unused_cio_usbdev_sense_p2d_i;
-  assign unused_cio_usbdev_sense_p2d_i = cio_usbdev_sense_p2d_i;
 
   prim_mubi_pkg::mubi4_t ast_init_done;
   ast #(

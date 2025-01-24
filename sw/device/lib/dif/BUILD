@@ -273,4 +273,25 @@ cc_library(
     ],
 )
 
+cc_library(
+    name = "usbdev",
+    srcs = [
+        "autogen/dif_usbdev_autogen.c",
+        "autogen/dif_usbdev_autogen.h",
+        "dif_usbdev.c",
+    ],
+    hdrs = [
+        "dif_usbdev.h",
+    ],
+    deps = [
+        "@lowrisc_opentitan//sw/device/lib/dif:base",
+        "@lowrisc_opentitan//hw/ip/usbdev/data:usbdev_regs",
+        "@lowrisc_opentitan//sw/device/lib/base:bitfield",
+        "@lowrisc_opentitan//sw/device/lib/base:macros",
+        "@lowrisc_opentitan//sw/device/lib/base:memory",
+        "@lowrisc_opentitan//sw/device/lib/base:mmio",
+        "@lowrisc_opentitan//sw/device/lib/base:multibits",
+    ],
+)
+
 #TODO(b/249392661): Add unit test for each dif component.
