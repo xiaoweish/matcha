@@ -31,6 +31,9 @@ sec_flash_binary(
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
     ],
+    tags = [
+        "CI",
+    ],
 )
 
 sec_flash_binary(
@@ -44,6 +47,9 @@ sec_flash_binary(
     ],
     deps = [
         ":test_lib",
+    ],
+    tags = [
+        "CI",
     ],
 )
 
@@ -69,6 +75,9 @@ sec_flash_binary(
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
+    tags = [
+        "CI",
+    ],
 )
 
 sec_flash_binary(
@@ -93,6 +102,9 @@ sec_flash_binary(
         "@lowrisc_opentitan//sw/device/lib/base:mmio",
         "@lowrisc_opentitan//sw/device/silicon_creator/lib:manifest_def",
     ],
+    tags = [
+        "CI",
+    ],
 )
 
 sec_flash_binary(
@@ -107,6 +119,9 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:cam_ctrl",
+    ],
+    tags = [
+        "CI",
     ],
 )
 
@@ -137,6 +152,9 @@ sec_flash_binary(
     deps = [
         ":test_lib",
     ],
+    tags = [
+        "CI",
+    ],
 )
 
 sec_flash_binary(
@@ -151,6 +169,9 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
+    ],
+    tags = [
+        "CI",
     ],
 )
 
@@ -167,6 +188,9 @@ sec_flash_binary(
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
         "//sw/device/lib/dif:tlul_mailbox",
+    ],
+    tags = [
+        "CI",
     ],
 )
 
@@ -204,6 +228,9 @@ sec_flash_binary(
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
     ],
+    tags = [
+        "CI",
+    ],
 )
 
 sec_flash_binary(
@@ -224,6 +251,9 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
+    ],
+    tags = [
+        "CI",
     ],
 )
 
@@ -246,6 +276,9 @@ sec_flash_binary(
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
     ],
+    tags = [
+        "CI",
+    ],
 )
 
 sec_flash_binary(
@@ -266,6 +299,9 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
+    ],
+    tags = [
+        "CI",
     ],
 )
 
@@ -288,6 +324,9 @@ sec_flash_binary(
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
     ],
+    tags = [
+        "CI",
+    ],
 )
 
 sec_flash_binary(
@@ -309,6 +348,9 @@ sec_flash_binary(
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
     ],
+    tags = [
+        "CI",
+    ],
 )
 
 sec_flash_binary(
@@ -329,6 +371,9 @@ sec_flash_binary(
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
     ],
+    tags = [
+        "CI",
+    ],
 )
 
 sec_flash_binary(
@@ -345,6 +390,9 @@ sec_flash_binary(
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
         "@lowrisc_opentitan//sw/device/lib/dif:rv_timer",
+    ],
+    tags = [
+        "CI",
     ],
 )
 
@@ -367,6 +415,9 @@ sec_flash_binary(
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
     ],
+    tags = [
+        "CI_FLAKY",
+    ],
 )
 
 sec_flash_binary(
@@ -387,6 +438,9 @@ sec_flash_binary(
     deps = [
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
+    ],
+    tags = [
+        "CI",
     ],
 )
 
@@ -409,6 +463,9 @@ sec_flash_binary(
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
     ],
+    tags = [
+        "CI",
+    ],
 )
 
 sec_flash_binary(
@@ -430,6 +487,9 @@ sec_flash_binary(
         ":test_lib",
         "//sw/device/lib/dif:smc_ctrl",
     ],
+    tags = [
+        "CI",
+    ],
 )
 
 sec_flash_binary(
@@ -445,6 +505,9 @@ sec_flash_binary(
         ":test_lib",
         "//hw/ip/dma/data:dma_regs",
         "//sw/device/lib/dif:dma",
+    ],
+    tags = [
+        "CI",
     ],
 )
 
