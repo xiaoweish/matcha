@@ -185,6 +185,13 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" || \
     mkdir -p ${ROOTDIR}/out/kelvin/hw/kelvin_core
     touch ${ROOTDIR}/out/kelvin/hw/kelvin_core/kelvin.core
   fi
+  # bazel needs these dirs, even if they are empty
+  if [[ ! -f "${ROOTDIR}/cache/toolchain_kelvin" ]]; then
+    mkdir -p ${ROOTDIR}/cache/toolchain_kelvin
+  fi
+  if [[ ! -f "${ROOTDIR}/cache/cheriot_tools" ]]; then
+    mkdir -p ${ROOTDIR}/cache/cheriot_tools
+  fi
   # Patch airgap build environment
   git apply util/bazel_airgapped.patch
   # Make bazel forget everything it knows, then download everything.
@@ -202,6 +209,7 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" || \
     @python3_toolchains//... \
     @remotejdk11_linux//... \
     @rules_foreign_cc//toolchains/... \
+    @rules_hdl//:all \
     @rust_analyzer_1.67.0_tools//... \
     @rust_linux_x86_64__x86_64-unknown-linux-gnu__nightly_tools//... \
     @org_chipsalliance_chisel_plugin//... \
