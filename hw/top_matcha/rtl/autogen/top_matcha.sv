@@ -234,10 +234,10 @@ module top_matcha #(
   input  prim_mubi_pkg::mubi4_t       ast_init_done_i,
   output logic       sck_monitor_o,
   input  logic       usbdev_usb_rx_d_i,
+  output logic       usbdev_usb_rx_enable_o,
   output logic       usbdev_usb_tx_d_o,
   output logic       usbdev_usb_tx_se0_o,
   output logic       usbdev_usb_tx_use_d_se0_o,
-  output logic       usbdev_usb_rx_enable_o,
   output logic       usbdev_usb_ref_val_o,
   output logic       usbdev_usb_ref_pulse_o,
 

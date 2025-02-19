@@ -824,6 +824,7 @@ module chip_${top["name"]}_${target["name"]} #(
     manual_in_otp_ext_volt
   };
 
+% if target["name"] != "nexus":
   ///////////////////////////////
   // Differential USB Receiver //
   ///////////////////////////////
@@ -863,6 +864,7 @@ module chip_${top["name"]}_${target["name"]} #(
     .usb_diff_rx_obs_o ( usb_diff_rx_obs       ),
     .input_o           ( usb_rx_d              )
   );
+% endif
 
   //////////////////////
   // Top-level design //
@@ -975,6 +977,45 @@ module chip_${top["name"]}_${target["name"]} #(
 ## FPGA shared                                                   ##
 ###################################################################
 % if target["name"] in ["nexus"]:
+  //////////////////////////////////////////////
+  // USB for FPGA (USB1T1105AMHX transceiver) //
+  //////////////////////////////////////////////
+  logic usb_rx_d;
+  logic usb_tx_d;
+  logic usb_tx_se0;
+  logic usb_dp_pullup_en;
+
+  // RCV
+  assign manual_attr_io_uphy_rcv = '0;
+  assign usb_rx_d = manual_in_io_uphy_rcv;
+
+  // OEB
+  assign manual_attr_io_uphy_oeb = '0;
+  assign manual_out_io_uphy_oeb = ~dio_oe[DioUsbdevUsbDp];
+  assign manual_oe_io_uphy_oeb = 1'b1;
+
+  // VP / VPO
+  assign manual_attr_io_uphy_vpo = '0;
+  assign manual_out_io_uphy_vpo = dio_out[DioUsbdevUsbDp];
+  assign manual_oe_io_uphy_vpo = 1'b1;
+  assign dio_in[DioUsbdevUsbDp] = manual_in_io_uphy_vp;
+
+  // VM / VMO
+  assign manual_attr_io_uphy_vmo = '0;
+  assign manual_out_io_uphy_vmo = dio_out[DioUsbdevUsbDn];
+  assign manual_oe_io_uphy_vmo = 1'b1;
+  assign dio_in[DioUsbdevUsbDn] = manual_in_io_uphy_vm;
+
+  // MODE
+  assign manual_attr_io_uphy_mode = '0;
+  assign manual_out_io_uphy_mode = 1'b1;
+  assign manual_oe_io_uphy_mode = 1'b1;
+
+  // CONFIG
+  assign manual_attr_io_uphy_cfg = '0;
+  assign manual_out_io_uphy_cfg = usb_dp_pullup_en;
+  assign manual_oe_io_uphy_cfg = 1'b1;
+
   //////////////////
   // PLL for FPGA //
   //////////////////

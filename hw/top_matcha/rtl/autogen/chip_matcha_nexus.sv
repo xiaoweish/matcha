@@ -52,6 +52,14 @@ module chip_matcha_nexus #(
   inout IO_CLK_N, // Manual Pad
   inout POR_BUTTON_N, // Manual Pad
   inout JTAG_SRST_N, // Manual Pad
+  inout IO_UPHY_VPO, // Manual Pad
+  inout IO_UPHY_VMO, // Manual Pad
+  inout IO_UPHY_VP, // Manual Pad
+  inout IO_UPHY_VM, // Manual Pad
+  inout IO_UPHY_OEB, // Manual Pad
+  inout IO_UPHY_RCV, // Manual Pad
+  inout IO_UPHY_MODE, // Manual Pad
+  inout IO_UPHY_CFG, // Manual Pad
   inout IO_CLKOUT, // Manual Pad
   inout IO_TRIGGER, // Manual Pad
 
@@ -245,6 +253,14 @@ module chip_matcha_nexus #(
   logic manual_in_io_clk_n, manual_out_io_clk_n, manual_oe_io_clk_n;
   logic manual_in_por_button_n, manual_out_por_button_n, manual_oe_por_button_n;
   logic manual_in_jtag_srst_n, manual_out_jtag_srst_n, manual_oe_jtag_srst_n;
+  logic manual_in_io_uphy_vpo, manual_out_io_uphy_vpo, manual_oe_io_uphy_vpo;
+  logic manual_in_io_uphy_vmo, manual_out_io_uphy_vmo, manual_oe_io_uphy_vmo;
+  logic manual_in_io_uphy_vp, manual_out_io_uphy_vp, manual_oe_io_uphy_vp;
+  logic manual_in_io_uphy_vm, manual_out_io_uphy_vm, manual_oe_io_uphy_vm;
+  logic manual_in_io_uphy_oeb, manual_out_io_uphy_oeb, manual_oe_io_uphy_oeb;
+  logic manual_in_io_uphy_rcv, manual_out_io_uphy_rcv, manual_oe_io_uphy_rcv;
+  logic manual_in_io_uphy_mode, manual_out_io_uphy_mode, manual_oe_io_uphy_mode;
+  logic manual_in_io_uphy_cfg, manual_out_io_uphy_cfg, manual_oe_io_uphy_cfg;
   logic manual_in_io_clkout, manual_out_io_clkout, manual_oe_io_clkout;
   logic manual_in_io_trigger, manual_out_io_trigger, manual_oe_io_trigger;
 
@@ -255,6 +271,14 @@ module chip_matcha_nexus #(
   pad_attr_t manual_attr_io_clk_n;
   pad_attr_t manual_attr_por_button_n;
   pad_attr_t manual_attr_jtag_srst_n;
+  pad_attr_t manual_attr_io_uphy_vpo;
+  pad_attr_t manual_attr_io_uphy_vmo;
+  pad_attr_t manual_attr_io_uphy_vp;
+  pad_attr_t manual_attr_io_uphy_vm;
+  pad_attr_t manual_attr_io_uphy_oeb;
+  pad_attr_t manual_attr_io_uphy_rcv;
+  pad_attr_t manual_attr_io_uphy_mode;
+  pad_attr_t manual_attr_io_uphy_cfg;
   pad_attr_t manual_attr_io_clkout;
   pad_attr_t manual_attr_io_trigger;
 
@@ -275,11 +299,19 @@ module chip_matcha_nexus #(
   padring #(
     // Padring specific counts may differ from pinmux config due
     // to custom, stubbed or added pads.
-    .NDioPads(23),
+    .NDioPads(31),
     .NMioPads(53),
     .DioPadType ({
       BidirStd, // IO_TRIGGER
       BidirStd, // IO_CLKOUT
+      BidirStd, // IO_UPHY_CFG
+      BidirStd, // IO_UPHY_MODE
+      BidirStd, // IO_UPHY_RCV
+      BidirStd, // IO_UPHY_OEB
+      BidirStd, // IO_UPHY_VM
+      BidirStd, // IO_UPHY_VP
+      BidirStd, // IO_UPHY_VMO
+      BidirStd, // IO_UPHY_VPO
       InputStd, // JTAG_SRST_N
       InputStd, // POR_BUTTON_N
       AnalogIn0, // IO_CLK_N
@@ -366,6 +398,14 @@ module chip_matcha_nexus #(
     .dio_pad_io ({
       IO_TRIGGER,
       IO_CLKOUT,
+      IO_UPHY_CFG,
+      IO_UPHY_MODE,
+      IO_UPHY_RCV,
+      IO_UPHY_OEB,
+      IO_UPHY_VM,
+      IO_UPHY_VP,
+      IO_UPHY_VMO,
+      IO_UPHY_VPO,
       JTAG_SRST_N,
       POR_BUTTON_N,
       IO_CLK_N,
@@ -457,6 +497,14 @@ module chip_matcha_nexus #(
     .dio_in_o ({
         manual_in_io_trigger,
         manual_in_io_clkout,
+        manual_in_io_uphy_cfg,
+        manual_in_io_uphy_mode,
+        manual_in_io_uphy_rcv,
+        manual_in_io_uphy_oeb,
+        manual_in_io_uphy_vm,
+        manual_in_io_uphy_vp,
+        manual_in_io_uphy_vmo,
+        manual_in_io_uphy_vpo,
         manual_in_jtag_srst_n,
         manual_in_por_button_n,
         manual_in_io_clk_n,
@@ -482,6 +530,14 @@ module chip_matcha_nexus #(
     .dio_out_i ({
         manual_out_io_trigger,
         manual_out_io_clkout,
+        manual_out_io_uphy_cfg,
+        manual_out_io_uphy_mode,
+        manual_out_io_uphy_rcv,
+        manual_out_io_uphy_oeb,
+        manual_out_io_uphy_vm,
+        manual_out_io_uphy_vp,
+        manual_out_io_uphy_vmo,
+        manual_out_io_uphy_vpo,
         manual_out_jtag_srst_n,
         manual_out_por_button_n,
         manual_out_io_clk_n,
@@ -507,6 +563,14 @@ module chip_matcha_nexus #(
     .dio_oe_i ({
         manual_oe_io_trigger,
         manual_oe_io_clkout,
+        manual_oe_io_uphy_cfg,
+        manual_oe_io_uphy_mode,
+        manual_oe_io_uphy_rcv,
+        manual_oe_io_uphy_oeb,
+        manual_oe_io_uphy_vm,
+        manual_oe_io_uphy_vp,
+        manual_oe_io_uphy_vmo,
+        manual_oe_io_uphy_vpo,
         manual_oe_jtag_srst_n,
         manual_oe_por_button_n,
         manual_oe_io_clk_n,
@@ -532,6 +596,14 @@ module chip_matcha_nexus #(
     .dio_attr_i ({
         manual_attr_io_trigger,
         manual_attr_io_clkout,
+        manual_attr_io_uphy_cfg,
+        manual_attr_io_uphy_mode,
+        manual_attr_io_uphy_rcv,
+        manual_attr_io_uphy_oeb,
+        manual_attr_io_uphy_vm,
+        manual_attr_io_uphy_vp,
+        manual_attr_io_uphy_vmo,
+        manual_attr_io_uphy_vpo,
         manual_attr_jtag_srst_n,
         manual_attr_por_button_n,
         manual_attr_io_clk_n,
@@ -896,6 +968,45 @@ module chip_matcha_nexus #(
   );
 
 
+
+  ///////////////////
+  // USB for FPGA  //
+  ///////////////////
+  logic usb_rx_d;
+  logic usb_tx_d;
+  logic usb_tx_se0;
+  logic usb_dp_pullup_en;
+
+  // RCV
+  assign manual_attr_io_uphy_rcv = '0;
+  assign usb_rx_d = manual_in_io_uphy_rcv;
+
+  // OEB
+  assign manual_attr_io_uphy_oeb = '0;
+  assign manual_out_io_uphy_oeb = ~dio_oe[DioUsbdevUsbDp];
+  assign manual_oe_io_uphy_oeb = 1'b1;
+
+  // VP / VPO
+  assign manual_attr_io_uphy_vpo = '0;
+  assign manual_oe_io_uphy_vpo = 1'b1;
+  assign manual_out_io_uphy_vpo = dio_out[DioUsbdevUsbDp];
+  assign dio_in[DioUsbdevUsbDp] = manual_in_io_uphy_vp;
+
+  // VM / VMO
+  assign manual_attr_io_uphy_vmo = '0;
+  assign manual_oe_io_uphy_vmo = 1'b1;
+  assign manual_out_io_uphy_vmo = dio_out[DioUsbdevUsbDn];
+  assign dio_in[DioUsbdevUsbDn] = manual_in_io_uphy_vm;
+
+  // MODE
+  assign manual_attr_io_uphy_mode = '0;
+  assign manual_oe_io_uphy_mode = 1'b1;
+  assign manual_out_io_uphy_mode = 1'b1;
+
+  // CONFIG
+  assign manual_attr_io_uphy_cfg = '0;
+  assign manual_out_io_uphy_cfg = usb_dp_pullup_en;
+  assign manual_oe_io_uphy_cfg = 1'b1;
 
   //////////////////
   // PLL for FPGA //
