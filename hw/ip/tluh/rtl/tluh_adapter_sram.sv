@@ -101,6 +101,12 @@ module tluh_adapter_sram
     .tl_o
   );
 
+  localparam int DataWidth = top_pkg::TL_DW;
+  localparam int BusAddrWidth = top_pkg::TL_AW;
+  localparam int MemAddrWidth = BusAddrWidth - $clog2(DataWidth / 8);
+
+  logic [MemAddrWidth-1 : 0] addr_o_pre;
+  assign addr_o = (top_pkg::TL_AW)'(addr_o_pre);
 
   tluh_mem_bridge #(
   ) mem_bridge (
@@ -109,7 +115,7 @@ module tluh_adapter_sram
 
       .tlu_port  (tluh_if.target),
 
-      .mem_address(addr_o),
+      .mem_address(addr_o_pre),
       .mem_we(we_o),
       .mem_wdata(wdata_o),
       .mem_ble(mem_ble_int),

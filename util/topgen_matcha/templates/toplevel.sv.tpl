@@ -357,6 +357,10 @@ module top_${top["name"]} #(
   logic ${lib.bitarray(1,          max_char)} ${m["name"]}_rvalid;
   logic ${lib.bitarray(2,          max_char)} ${m["name"]}_rerror;
 
+  // intermediate addr to avoid port width mismatch
+  logic [top_pkg::TL_AW-1:0] ${m["name"]}_addr_pre;
+  assign ${m["name"]}_addr = ${m["name"]}_addr_pre${lib.bitarray(addr_width, max_char)};
+
   tluh_adapter_sram #(
     .MemLatency(1),
     .MaxBurstSize(2)
@@ -373,7 +377,7 @@ module top_${top["name"]} #(
     .req_o      (${m["name"]}_req),
     .gnt_i      (${m["name"]}_req),  // Grant when requests occur
     .we_o       (${m["name"]}_we),
-    .addr_o     (${m["name"]}_addr),
+    .addr_o     (${m["name"]}_addr_pre),
     .wdata_o    (${m["name"]}_wdata),
     .wmask_o    (${m["name"]}_wmask),
     .rdata_i    (${m["name"]}_rdata),

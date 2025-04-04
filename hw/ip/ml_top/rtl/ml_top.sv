@@ -135,7 +135,8 @@ module ml_top #(
                                     //            Writing 0 will take it out of reset.
 
     // Kelvin core execution start address {PC[21:0]}, 4MB address space. See register definition for bitfield lsb.
-    .pc_start     (ctrl.pc_start),
+    // Expand 22 bit ctrl.pc_start in ml_top control register to 32 bit pc_start in kelvin to avoid port width mismatch
+    .pc_start     ({10'b0, ctrl.pc_start}),
     .volt_sel     (ctrl.volt_sel), // Default 0 for 0.8V memory macros, write 1 for 0.65V.
 
     // SRAM Interface

@@ -17,8 +17,8 @@ package ahb_pkg;
 
   typedef struct packed {
       logic   [top_pkg::TL_AW-1:0]  haddr;
-      logic  [top_pkg::TL_SZW-1:0]  hsize;
-      logic                  [1:0]  hburst;
+      logic                  [2:0]  hsize;
+      logic                  [2:0]  hburst;
       logic   [top_pkg::TL_DW-1:0]  hwdata;
       logic                  [1:0]  htrans;
       logic                         hwrite;

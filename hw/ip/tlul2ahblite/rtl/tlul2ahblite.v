@@ -155,7 +155,8 @@ tlul_dec #(
 
 ahblite_enc  #(
            .AhbLiteDataWidth  (AhbLiteDataWidth),
-           .TlulDataWidth (TlulDataWidth)
+           .TlulDataWidth (TlulDataWidth),
+           .IdWidth ( IdWidth )
           ) u_ahblite_enc  (/*AUTOINST*/
 			    // Outputs
 			    .haddr		(haddr[31:0]),
