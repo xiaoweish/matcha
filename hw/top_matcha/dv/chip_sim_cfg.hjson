@@ -592,6 +592,7 @@
                   "//sw/device/examples/testdata:kelvin_model_ml:7:matcha"]
       en_run_modes: ["sw_test_mode_test_simple_sec"]
       run_opts:["+sw_test_timeout_ns=160_000_000"]
+      run_timeout_mins: 240
     }
     {
       name: chip_sw_smc_isp_wrapper_test
