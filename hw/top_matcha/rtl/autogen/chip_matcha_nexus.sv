@@ -969,9 +969,9 @@ module chip_matcha_nexus #(
 
 
 
-  ///////////////////
-  // USB for FPGA  //
-  ///////////////////
+  //////////////////////////////////////////////
+  // USB for FPGA (USB1T1105AMHX transceiver) //
+  //////////////////////////////////////////////
   logic usb_rx_d;
   logic usb_tx_d;
   logic usb_tx_se0;
@@ -988,20 +988,20 @@ module chip_matcha_nexus #(
 
   // VP / VPO
   assign manual_attr_io_uphy_vpo = '0;
-  assign manual_oe_io_uphy_vpo = 1'b1;
   assign manual_out_io_uphy_vpo = dio_out[DioUsbdevUsbDp];
+  assign manual_oe_io_uphy_vpo = 1'b1;
   assign dio_in[DioUsbdevUsbDp] = manual_in_io_uphy_vp;
 
   // VM / VMO
   assign manual_attr_io_uphy_vmo = '0;
-  assign manual_oe_io_uphy_vmo = 1'b1;
   assign manual_out_io_uphy_vmo = dio_out[DioUsbdevUsbDn];
+  assign manual_oe_io_uphy_vmo = 1'b1;
   assign dio_in[DioUsbdevUsbDn] = manual_in_io_uphy_vm;
 
   // MODE
   assign manual_attr_io_uphy_mode = '0;
-  assign manual_oe_io_uphy_mode = 1'b1;
   assign manual_out_io_uphy_mode = 1'b1;
+  assign manual_oe_io_uphy_mode = 1'b1;
 
   // CONFIG
   assign manual_attr_io_uphy_cfg = '0;

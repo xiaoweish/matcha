@@ -61,11 +61,11 @@ module isp_wrapper #(
   output out_cr_b_line_start_o,
   output out_cr_b_line_end_o,
   output out_y_r_val_stream_o,
-  output out_y_r_data_stream_o,
   output out_cb_g_val_stream_o,
-  output out_cb_g_data_stream_o,
   output out_cr_b_val_stream_o,
-  output out_cr_b_data_stream_o,
+  output [7:0] out_y_r_data_stream_o,
+  output [7:0] out_cb_g_data_stream_o,
+  output [7:0] out_cr_b_data_stream_o,
   //the others
   input  disable_isp_i,
   input  scanmode_i
@@ -134,6 +134,9 @@ module isp_wrapper #(
     .hresp             (ahb_d2h.hresp)
   );
 
+  logic [1:0] hresp_marvin_out_pre;
+  assign ahb_d2h.hresp = hresp_marvin_out_pre[0];
+
   VSISP_MARVIN_TOP_X u_isp
   (/*AUTOINST*/
     //MP Outputs
@@ -169,7 +172,7 @@ module isp_wrapper #(
     .axi_m2_marvin_wid                  (axi_sp_o.wid[3:0]),
     .axi_m2_marvin_bready               (axi_sp_o.bready),
     .hrdata_s                           (ahb_d2h.hrdata),
-    .hresp_s                            (ahb_d2h.hresp),
+    .hresp_s                            (hresp_marvin_out_pre), // Widen single bit to 2 bits for port compatibility vsisp_marvin
     .hready_s                           (ahb_d2h.hready),
     .mi_irq                             (intr_mi_o),
     .isp_irq                            (intr_isp_o),
@@ -224,12 +227,12 @@ module isp_wrapper #(
     .out_cr_b_ack_stream                (1'b1));
 
 
-axi2sramcrs u_axi2sramcrs (
+axi2sramcrs #() u_axi2sramcrs (
     .aclk                               (clk_i),
     .aresetn                            (rst_ni),
     .awid_s                             (axi_o.awid),
     .awaddr_s                           ({axi_o.awaddr[31:3],3'b0}),
-    .awlen_s                            (axi_o.awlen),
+    .awlen_s                            (axi_o.awlen[3:0]),  // 4 wide for axi3 used in axi2sramcrs
     .awsize_s                           (axi_o.awsize),
     .awburst_s                          (axi_o.awburst),
     .awlock_s                           (axi_o.awlock),
@@ -261,12 +264,16 @@ axi2sramcrs u_axi2sramcrs (
     .sram_wmask                         (isp_wmask_o)
 );
 
-axi2sramcrs u_axi2sramcrs_sp (
+axi2sramcrs #(
+        .AWID_WIDTH($bits(axi_sp_o.awid)),
+        .ARID_WIDTH($bits(axi_sp_o.awid)),
+        .ADDR_WIDTH($bits(axi_sp_o.awaddr))
+)u_axi2sramcrs_sp (
     .aclk                               (clk_i),
     .aresetn                            (rst_ni),
     .awid_s                             (axi_sp_o.awid),
     .awaddr_s                           ({axi_sp_o.awaddr[31:3],3'b0}),
-    .awlen_s                            (axi_sp_o.awlen),
+    .awlen_s                            (axi_o.awlen[3:0]), // 4 wide for axi3 used in axi2sramcrs
     .awsize_s                           (axi_sp_o.awsize),
     .awburst_s                          (axi_sp_o.awburst),
     .awlock_s                           (axi_sp_o.awlock),

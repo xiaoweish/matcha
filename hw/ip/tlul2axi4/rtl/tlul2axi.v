@@ -103,7 +103,7 @@ input                        awready;
 output                       awvalid;
 output [IdWidth-1:0]         awid;
 output [31:0]                awaddr;
-output [7:0]                 awlen;
+output [3:0]                 awlen;
 output [AxiSizeWidth-1:0]    awsize;
 output [1:0]                 awburst;
 input                        wready;
@@ -196,7 +196,7 @@ axi_enc  #(
                         .awvalid        (awvalid),
                         .awid           (awid[IdWidth-1:0]),
                         .awaddr         (awaddr[31:0]),
-                        .awlen          (awlen[7:0]),
+                        .awlen          (awlen[3:0]),
                         .awsize         (awsize[AxiSizeWidth-1:0]),
                         .awburst        (awburst[1:0]),
                         .wvalid         (wvalid),

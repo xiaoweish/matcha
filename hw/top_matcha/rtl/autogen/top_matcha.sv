@@ -1070,6 +1070,10 @@ module top_matcha #(
   logic        ram_smc_rvalid;
   logic [1:0]  ram_smc_rerror;
 
+  // intermediate addr to avoid port with mismatch
+  logic [top_pkg::TL_AW-1:0] ram_smc_addr_pre;
+  assign ram_smc_addr = ram_smc_addr_pre[19:0];
+
   tluh_adapter_sram #(
     .MemLatency(1),
     .MaxBurstSize(2)
@@ -1082,7 +1086,7 @@ module top_matcha #(
     .req_o      (ram_smc_req),
     .gnt_i      (ram_smc_req),  // Grant when requests occur
     .we_o       (ram_smc_we),
-    .addr_o     (ram_smc_addr),
+    .addr_o     (ram_smc_addr_pre),
     .wdata_o    (ram_smc_wdata),
     .wmask_o    (ram_smc_wmask),
     .rdata_i    (ram_smc_rdata),
@@ -2530,7 +2534,7 @@ module top_matcha #(
       .jtag_o(pinmux_aon_rv_jtag_rsp),
       .lc_hw_debug_en_i(lc_ctrl_lc_hw_debug_en),
       .pinmux_hw_debug_en_i(pinmux_aon_pinmux_hw_debug_en),
-      .unavailable_i(2'b0),
+      .unavailable_i(3'b0),
       .ndmreset_req_o(rv_dm_ndmreset_req),
       .dmactive_o(),
       .debug_req_o(rv_dm_debug_req),
