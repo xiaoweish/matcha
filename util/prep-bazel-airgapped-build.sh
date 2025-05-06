@@ -214,6 +214,9 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" || \
     @rust_linux_x86_64__x86_64-unknown-linux-gnu__nightly_tools//... \
     @org_chipsalliance_chisel_plugin//... \
     @kelvin_hw//lib:chisel_lib \
+    @cvfpu//... \
+    @common_cells//... \
+    @fpu_div_sqrt_mvp//... \
     @llvm_firtool//... \
     @bazel_tools//tools/jdk:prebuilt_singlejar_linux \
     @remote_java_tools_linux//:prebuilt_singlejar \
