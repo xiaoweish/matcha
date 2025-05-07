@@ -7,7 +7,21 @@ load("@matcha//rules:matcha.bzl", "matcha_extflash_tar")
 
 tarball_data = {}
 
-[tarball_data.update({"@kelvin-binary//:{}".format(test): "kelvin_{}".format(test)}) for test in glob(["*.bin"])]
+[
+    tarball_data.update(
+    {"@kelvin-binary//:{}".format(test): "kelvin_{}".format(test)}) for test in
+        glob(
+            ["*.bin"],
+            exclude = [
+                "instr_fault_elf.bin",
+                "load_fault_0_elf.bin",
+                "load_fault_1_elf.bin",
+                "rv32ui_sh_elf.bin",
+                "rv32ui_sw_elf.bin",
+                "store_fault_0_elf.bin",
+            ],
+        )
+]
 
 matcha_extflash_tar(
     name = "kelvin_fpga_test_extflash",
