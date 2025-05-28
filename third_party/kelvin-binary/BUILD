@@ -16,6 +16,7 @@ tarball_data = {}
                 "instr_fault_elf.bin",
                 "load_fault_0_elf.bin",
                 "load_fault_1_elf.bin",
+                "rv32ui_fence_i_elf.bin",
                 "rv32ui_sh_elf.bin",
                 "rv32ui_sw_elf.bin",
                 "store_fault_0_elf.bin",
