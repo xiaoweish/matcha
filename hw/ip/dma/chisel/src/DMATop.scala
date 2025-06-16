@@ -22,7 +22,8 @@ import DMAController.CSR.CSR
 import DMAController.Frontend._
 import DMAController.Worker.{InterruptBundle, WorkerCSRWrapper, SyncBundle}
 import DMAController.DMAConfig._
-import _root_.circt.stage.ChiselStage
+import _root_.circt.stage.{ChiselStage,FirtoolOption}
+import chisel3.stage.ChiselGeneratorAnnotation
 
 class DMATop extends Module {
 
@@ -64,5 +65,8 @@ class DMATop extends Module {
 }
 
 object EmitDMA extends App{
-  ChiselStage.emitSystemVerilogFile(new DMATop, args)
+  (new ChiselStage).execute(
+    Array("--target", "systemverilog") ++ args,
+    Seq(ChiselGeneratorAnnotation(() => new DMATop)) ++ Seq(FirtoolOption("-enable-layers=Verification"))
+  )
 }
