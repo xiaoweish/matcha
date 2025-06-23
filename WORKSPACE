@@ -163,10 +163,11 @@ http_file(
 )
 
 # kelvin verilog dependencies
-load("@kelvin_hw//rules:repos.bzl", "kelvin_repos", "cvfpu_repos")
+load("@kelvin_hw//rules:repos.bzl", "kelvin_repos", "cvfpu_repos", "rvvi_repos")
 
 kelvin_repos()
 cvfpu_repos()
+rvvi_repos()
 
 # Scala setup
 load("@io_bazel_rules_scala//:scala_config.bzl", "scala_config")
