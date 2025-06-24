@@ -15,8 +15,7 @@ SPDX-License-Identifier: Apache-2.0
 package DMAController.Frontend
 
 import DMAController.Bus._
-import DMAController.Worker.{XferDescBundle, WorkerCSRWrapper}
-import DMAController.CSR.CSR
+import DMAController.Worker.{XferDescBundle}
 import chisel3._
 import chisel3.util._
 

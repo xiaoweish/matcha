@@ -15,8 +15,6 @@ SPDX-License-Identifier: Apache-2.0
 
 package DMAController.DMAConfig
 
-import chisel3._
-
 object DMAConfig {
   val addrWidth = 32
   val readDataWidth = 32

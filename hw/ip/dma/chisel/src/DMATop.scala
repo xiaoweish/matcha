@@ -24,6 +24,7 @@ import DMAController.Worker.{InterruptBundle, WorkerCSRWrapper, SyncBundle}
 import DMAController.DMAConfig._
 import _root_.circt.stage.{ChiselStage,FirtoolOption}
 import chisel3.stage.ChiselGeneratorAnnotation
+import scala.annotation.nowarn
 
 class DMATop extends Module {
 
@@ -64,6 +65,7 @@ class DMATop extends Module {
   assert(DMAConfig.readDataWidth == DMAConfig.writeDataWidth)
 }
 
+@nowarn
 object EmitDMA extends App{
   (new ChiselStage).execute(
     Array("--target", "systemverilog") ++ args,

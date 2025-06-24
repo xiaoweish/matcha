@@ -18,10 +18,8 @@ package DMAController.Frontend
 import chisel3._
 import chisel3.util._
 
-import DMAController.Bus._
-import DMAController.CSR.{CSR, CSRBusBundle}
-import DMAController.Worker.{WorkerCSRWrapper, XferDescBundle}
-import DMAController.DMAConfig.DMAConfig
+import DMAController.CSR.{CSRBusBundle}
+import DMAController.Worker.{XferDescBundle}
 
 abstract class IOBus[+T] extends Module {
   val io : Bundle {
