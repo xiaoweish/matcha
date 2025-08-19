@@ -216,6 +216,8 @@ if [[ ${AIRGAPPED_DIR_CONTENTS} == "ALL" || \
     @kelvin_hw//lib:chisel_lib \
     @cvfpu//... \
     @RVVI//... \
+    @chipsalliance_rocket_chip//... \
+    @chipsalliance_diplomacy//... \
     @common_cells//... \
     @fpu_div_sqrt_mvp//... \
     @llvm_firtool//... \
